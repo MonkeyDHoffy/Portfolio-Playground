@@ -26,7 +26,7 @@ export const origins = {
 
 // Symbole der Module, gezeichnet auf einem 48er Raster.
 export const icons = {
-  uatchdog:
+  checks:
     '<circle cx="20" cy="20" r="12.5" fill="#fff" fill-opacity=".9"/><path d="M14 20.5l4.5 4.5 8-9.5" fill="none"/><path d="M29.5 29.5L42 42" stroke-width="6"/>',
   workflows:
     '<path d="M17 24h7V12h8M24 24v12h8" fill="none"/><rect x="4" y="17" width="13" height="14" rx="3" fill="#fff" fill-opacity=".9"/><rect x="32" y="5" width="13" height="14" rx="3" fill="#fff" fill-opacity=".9"/><rect x="32" y="29" width="13" height="14" rx="3" fill="#fff" fill-opacity=".9"/>',
@@ -46,15 +46,15 @@ export const icons = {
 
 export const projects = [
   {
-    id: 'uatchdog',
+    id: 'website-checks',
     origin: 'eigen',
     nr: '01',
-    icon: 'uatchdog',
-    title: 'UATchdog',
-    cartTitle: 'UATchdog',
-    kind: 'Website-Prüfplattform',
+    icon: 'checks',
+    title: 'Website-Prüfplattform',
+    cartTitle: 'Website-Checks',
+    kind: 'Eigene Prüfplattform',
     line: 'Prüft Websites automatisch, bevor sie live gehen.',
-    lead: 'UATchdog prüft Websites automatisch, bevor sie live gehen. So fallen Fehler auf, bevor der Kunde sie sieht.',
+    lead: 'Eine Plattform, die Websites automatisch prüft, bevor sie live gehen. So fallen Fehler auf, bevor der Kunde sie sieht.',
     facts: ['23 Prüfmodule', 'über 11.000 automatisierte Tests', 'REST-API mit 20 Endpunkten'],
     stack: ['TypeScript', 'React', 'Node.js', 'Playwright', 'Vitest', 'OpenAPI', 'Docker', 'GitHub Actions'],
     flowTitle: 'So läuft ein Prüflauf',
@@ -71,19 +71,19 @@ export const projects = [
         h: 'Worum es geht',
         p: [
           'Vor einem Go-live prüft man eine Website meistens von Hand. Das dauert, und manches rutscht trotzdem durch: eine gesperrte robots.txt, Blindtext, Bilder ohne Alternativtext oder Tracking, das schon vor der Einwilligung lädt.',
-          'UATchdog übernimmt diese Prüfungen. Alle Module laufen ohne Sprachmodell. Gleiche Seite, gleiches Ergebnis.',
+          'Die Plattform übernimmt diese Prüfungen. Alle Module laufen ohne Sprachmodell. Gleiche Seite, gleiches Ergebnis.',
         ],
       },
       {
         h: 'Meine Rolle',
         p: [
-          'Ich habe UATchdog allein geplant und gebaut. Dabei arbeite ich mit spezialisierten KI-Agenten in Claude Code: einer für die Architektur, einer für das Backend, einer für die Tests und einer, der jeden Stand gegenliest.',
+          'Ich habe die Plattform allein geplant und gebaut. Dabei arbeite ich mit spezialisierten KI-Agenten in Claude Code: einer für die Architektur, einer für das Backend, einer für die Tests und einer, der jeden Stand gegenliest.',
           'Entscheidungen zur Architektur halte ich schriftlich fest. So bleibt nachvollziehbar, warum etwas so gebaut ist.',
         ],
       },
       {
         h: 'Stand',
-        p: ['Ich baue UATchdog gerade als eigenes Projekt neu auf. Sobald das fertig ist, gibt es hier einen Clip und eine Demo.'],
+        p: ['Ich baue die Plattform gerade als eigenes Projekt neu auf. Sobald das fertig ist, gibt es hier einen Clip und eine Demo.'],
       },
     ],
   },

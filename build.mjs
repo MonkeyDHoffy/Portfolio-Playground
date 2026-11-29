@@ -224,7 +224,7 @@ ${header(true)}
     </div>
     <ul class="stats">
       <li><strong>6 Monate</strong><span>AI & Automation im Job</span></li>
-      <li><strong>11.000+</strong><span>automatisierte Tests in UATchdog</span></li>
+      <li><strong>11.000+</strong><span>automatisierte Tests in einem Projekt</span></li>
       <li><strong>7 Projekte</strong><span>zum Einstecken und Starten</span></li>
     </ul>
   </div>
@@ -248,7 +248,7 @@ ${header(true)}
   </dl>
   <p class="short-top">Drei Projekte zum Einstieg:</p>
   <ul class="short-list">
-    <li><a href="/projekte/uatchdog/">UATchdog, die Website-Prüfplattform</a></li>
+    <li><a href="/projekte/website-checks/">Eine Website-Prüfplattform mit 23 Modulen</a></li>
     <li><a href="/projekte/ki-workflows/">KI-Workflows und Agenten</a></li>
     <li><a href="/projekte/gastro-websites/">Websites für Gastronomie</a></li>
   </ul>
