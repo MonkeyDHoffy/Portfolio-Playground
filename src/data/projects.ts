@@ -14,7 +14,7 @@ export const projectOrigins: Record<ProjectOrigin, Str> = {
 };
 
 export type ProjectIconKey =
-  | 'uatchdog' | 'workflows' | 'skills' | 'gastro' | 'acorns' | 'bluff' | 'brainfood' | 'leads';
+  | 'checks' | 'workflows' | 'skills' | 'gastro' | 'acorns' | 'bluff' | 'brainfood' | 'leads';
 
 export type Project = {
   key: string;
@@ -36,16 +36,16 @@ const clipNote: Str = { de: 'Clip folgt', en: 'Clip coming soon' };
 
 export const projects: Project[] = [
   {
-    key: 'uatchdog',
-    title: 'UATchdog',
+    key: 'website-checks',
+    title: 'Website-Checks',
     origin: 'own',
-    tag: { de: 'Website-Prüfplattform', en: 'Website testing platform' },
+    tag: { de: 'Prüfplattform für den Go-live', en: 'Testing platform for go-live' },
     description: {
-      de: 'UATchdog prüft Websites automatisch, bevor sie live gehen: Erreichbarkeit, SEO, Barrierefreiheit, Cookie-Banner und Tracking. 23 Prüfmodule, über 11.000 automatisierte Tests und eine REST-API mit 20 Endpunkten. Ich baue es gerade als eigenes Projekt neu auf.',
-      en: 'UATchdog checks websites automatically before they go live: availability, SEO, accessibility, cookie banners and tracking. 23 check modules, more than 11,000 automated tests and a REST API with 20 endpoints. I am currently rebuilding it as my own project.',
+      de: 'Eine Plattform, die Websites automatisch prüft, bevor sie live gehen: Erreichbarkeit, SEO, Barrierefreiheit, Cookie-Banner und Tracking. 23 Prüfmodule, über 11.000 automatisierte Tests und eine REST-API mit 20 Endpunkten. Ich baue sie gerade als eigenes Projekt neu auf.',
+      en: 'A platform that checks websites automatically before they go live: availability, SEO, accessibility, cookie banners and tracking. 23 check modules, more than 11,000 automated tests and a REST API with 20 endpoints. I am currently rebuilding it as my own project.',
     },
     stack: ['TypeScript', 'React', 'Node.js', 'Playwright', 'Vitest', 'Docker'],
-    icon: 'uatchdog',
+    icon: 'checks',
     note: clipNote,
   },
   {

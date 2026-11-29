@@ -9,7 +9,7 @@ export function ProjectIcon({ icon, color }: { icon: ProjectIconKey; color: stri
       style={{ width: '44%', height: 'auto', display: 'block' }}
       fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"
     >
-      {icon === 'uatchdog' && (
+      {icon === 'checks' && (
         <>
           <circle cx="20" cy="20" r="12.5" {...soft} />
           <path d="M14 20.5l4.5 4.5 8-9.5" />
