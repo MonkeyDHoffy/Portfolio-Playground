@@ -12,7 +12,6 @@ export const translations = {
 
   hero: {
     status:      { de: 'Offen für Arbeit · Neue Seite im Aufbau', en: 'Open to work · New version of this site in progress' },
-    role:        { de: 'Software Developer · KI & Automatisierung', en: 'Software Developer · AI & Automation' },
     title1:      { de: 'Ich baue KI-Agenten, Automatisierungen und', en: 'I build AI agents, automations and' },
     titleAccent: { de: 'Web-Apps', en: 'web apps' },
     titleEnd:    { de: '.', en: '.' },
@@ -29,8 +28,6 @@ export const translations = {
   },
 
   about: {
-    label: { de: 'Wer ich bin', en: 'Who I Am' },
-    index: { de: '01', en: '01' },
     title: { de: 'Hey, ich bin Jannik.', en: "Hey, I'm Jannik." },
     p1: {
       de: 'Programmieren habe ich bei der Developer Akademie gelernt, von Hand und von Grund auf. Danach war ich sechs Monate bei einer Digitalagentur im Bereich AI & Automation und habe dort eigene Projekte verantwortet. Heute baue ich KI-Agenten, Automatisierungen und Web-Apps und arbeite dabei viel mit Coding-Agenten wie Claude Code.',
@@ -54,8 +51,6 @@ export const translations = {
   },
 
   skills: {
-    label: { de: 'Technologien', en: 'Technologies' },
-    index: { de: '02', en: '02' },
     titleA: { de: 'Mein', en: 'My' },
     titleB: { de: 'Werkzeugkasten', en: 'toolkit' },
     intro: {
@@ -72,8 +67,6 @@ export const translations = {
   },
 
   projects: {
-    label: { de: 'Portfolio', en: 'Portfolio' },
-    index: { de: '03', en: '03' },
     titleA: { de: 'Meine', en: 'My' },
     titleB: { de: 'Projekte', en: 'projects' },
     intro: {
@@ -88,8 +81,6 @@ export const translations = {
   },
 
   voices: {
-    label: { de: 'stimmen', en: 'voices' },
-    index: { de: '04', en: '04' },
     title: { de: 'Was andere sagen.', en: 'What others say.' },
     demo: { de: 'Demo-Voices', en: 'Demo voices' },
     reply: { de: 'Antworten', en: 'Reply' },
@@ -139,8 +130,6 @@ export const translations = {
   },
 
   contact: {
-    label: { de: 'Kontaktiere mich', en: 'Contact me' },
-    index: { de: '05', en: '05' },
     titleA: { de: "Lass uns", en: "Let's" },
     titleB: { de: 'zusammenarbeiten', en: 'work together' },
     blurb: {

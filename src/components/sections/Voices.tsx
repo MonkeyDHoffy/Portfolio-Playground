@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { voices } from '../../data/voices';
-import { SectionLabel } from '../ui/SectionLabel';
 import { ConfirmPopup } from '../ui/ConfirmPopup';
 
 const LINE = 'rgba(255,255,255,0.12)';
@@ -241,7 +240,6 @@ export function Voices() {
   return (
     <section className="voices-section" ref={sectionRef} style={{ padding: '40px 40px', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
-        <SectionLabel n={t('voices.index')} text={t('voices.label')} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, color: 'rgba(255,255,255,0.5)' }}>
           <h2 style={{
             fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 800, lineHeight: 1,

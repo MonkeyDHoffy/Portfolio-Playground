@@ -4,7 +4,6 @@ import { createPortal } from 'react-dom';
 import { useLang } from '../../i18n/LanguageContext';
 import { skillGroups, skills as allSkills } from '../../data/skills';
 import { skillIcons } from '../../data/skillIcons';
-import { SectionLabel } from '../ui/SectionLabel';
 import { SpotlightReactiveText } from '../ui/SpotlightReactiveText';
 import { EMERALD, MINT } from '../../styles/palette';
 
@@ -16,7 +15,6 @@ export function Skills() {
   return (
     <section id="skills" style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
-        <SectionLabel n={t('skills.index')} text={t('skills.label')} />
         <h2 style={{
           fontSize: 'clamp(40px, 6vw, 88px)', fontWeight: 800, lineHeight: 1,
           letterSpacing: '-0.03em', margin: '0 0 20px',

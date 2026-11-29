@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { SectionLabel } from '../ui/SectionLabel';
 import { SpotlightReactiveText } from '../ui/SpotlightReactiveText';
 import { EMERALD, MINT, TANGERINE } from '../../styles/palette';
 
@@ -260,7 +259,6 @@ export function Contact() {
           alignItems: 'start',
         }}>
           <div>
-            <SectionLabel n={t('contact.index')} text={t('contact.label')} />
             <h2 style={{
               fontSize: 'clamp(40px, 6vw, 88px)', fontWeight: 800, lineHeight: 1,
               letterSpacing: '-0.03em', margin: '0 0 24px',

@@ -42,21 +42,8 @@ export function Hero() {
       }}
     >
       <div style={{ position: 'relative', zIndex: 2, maxWidth: 1000 }}>
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: 10,
-          padding: '8px 16px', borderRadius: 999,
-          background: 'rgba(16,185,129,0.12)', border: `1px solid ${EMERALD}33`,
-          fontSize: 13, color: EMERALD, marginBottom: 24,
-        }}>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: EMERALD, boxShadow: `0 0 8px ${EMERALD}` }} />
+        <p style={{ fontSize: 16, fontWeight: 600, color: EMERALD, margin: '0 0 20px' }}>
           {t('hero.status')}
-        </div>
-
-        <p style={{
-          fontFamily: 'var(--ff-mono)', fontSize: 14, letterSpacing: '0.08em',
-          textTransform: 'uppercase', color: 'rgba(255,255,255,0.7)', margin: '0 0 20px',
-        }}>
-          {t('hero.role')}
         </p>
 
         <h1 style={{

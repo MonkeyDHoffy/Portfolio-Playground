@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { SectionLabel } from '../ui/SectionLabel';
 import { useInView } from '../../hooks/useAnim';
 import { EMERALD, PAPER, TANGERINE } from '../../styles/palette';
 
@@ -24,7 +23,6 @@ export function About() {
   return (
     <section id="about" ref={sectionRef} style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
-        <SectionLabel n={t('about.index')} text={t('about.label')} />
         <div
           className="about-grid"
           style={{

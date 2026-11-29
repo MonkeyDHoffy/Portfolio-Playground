@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { projectOrigins, projects } from '../../data/projects';
 import { ProjectIcon } from '../ui/ProjectIcon';
-import { SectionLabel } from '../ui/SectionLabel';
 import { SpotlightReactiveText } from '../ui/SpotlightReactiveText';
 import { useIsPhone } from '../../hooks/useIsPhone';
 import { EMERALD, PAPER, TANGERINE } from '../../styles/palette';
@@ -89,7 +88,6 @@ export function Projects() {
     <section id="projects" className="projects-section" style={{ padding: 'clamp(48px, 8vw, 64px) clamp(16px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1240, margin: '0 auto' }}>
         <div style={{ maxWidth: 'var(--maxw)', margin: '0 auto 48px' }}>
-          <SectionLabel n={t('projects.index')} text={t('projects.label')} />
           <h2 style={{
             fontSize: 'clamp(40px, 6vw, 88px)', fontWeight: 800, lineHeight: 1,
             letterSpacing: '-0.03em', margin: '0 0 20px',

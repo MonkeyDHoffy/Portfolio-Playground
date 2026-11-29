@@ -61,7 +61,6 @@ src/
     │   ├── GradientBlobs.tsx   # fixed blurred color blobs
     │   └── Spotlight.tsx       # teal cursor follower (fine-pointer only)
     ├── ui/
-    │   └── SectionLabel.tsx    # "01 · WHO I AM" pill
     └── sections/
         ├── Hero.tsx            # status pill, role line and headline
         ├── Ticker.tsx          # rotating teal marquee band
