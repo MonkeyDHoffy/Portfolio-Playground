@@ -4,3 +4,6 @@ dist
 .env.local
 .vscode
 *.log
+test/
+acorns-kopie/
+clips-roh/tmp/

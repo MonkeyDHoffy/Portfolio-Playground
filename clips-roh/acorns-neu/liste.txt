@@ -1,0 +1,17 @@
+Neue Aufnahmen Demolishion Acorns (29.11.2026), 1280x720, 30 fps, H.264 crf 23, ohne Ton.
+Gefilmt mit Godot 4.7.2 Movie Maker aus einer lokalen Kopie des Projekts. Maus und Tastatur per Skript simuliert, der Mauszeiger ist eingezeichnet.
+Datei | Länge | Was zu sehen ist
+editor_level_bauen.mp4 | 23,0 s | Level-Editor, leere Map mit Symmetrie: Erde-Boden als Kasten, Stein-Plattformen, Holzturm mit Stift, Busch-Streifen, Holzkisten, Glitschwand, Spawn. Das Level entsteht spiegelgleich.
+editor_level_antesten.mp4 | 6,2 s | Dasselbe Level per P sofort angetestet: Eichel gegen Bot, Schüsse, Schadenszahlen, Abschussmeldung.
+editor_alle_teile.mp4 | 14,5 s | Map Lagerhalle im Editor, Palette ALLE TEILE: rote Blechfässer, Geschützturm (Optionen-Blase), Trampolin, Pendel werden gesetzt.
+editor_antesten_lagerhalle.mp4 | 12,8 s | Die umgebaute Lagerhalle angetestet: Kampf gegen Bot, Pendel und Seile schwingen, Explosion an den Fässern.
+titelbild_beschuss.mp4 | 6,6 s | Titelbild, Buchstaben des Logos werden weggeschossen, Menü SPIELEN/ONLINE/BEENDEN.
+arena_eisfestung.mp4 | 11,5 s | Arena Eisfestung (ganze Map), Kampf gegen Bot bis zur Abschussmeldung und Rundenwechsel.
+arena_holzfort.mp4 | 9,0 s | Arena Holzfort (ganze Map), Kampf gegen Bot.
+arena_hochhaus.mp4 | 8,0 s | Arena Hochhaus (ganze Map), Kampf gegen Bot.
+match_2v2_kistenlager.mp4 | 8,0 s | Partie 2 gegen 2 mit Bots auf Kistenlager, Countdown und Start (ganze Map, Figuren klein).
+explosion_krater.mp4 | 5,1 s | Vier Explosionen reißen Krater ins Gelände, Rauch.
+explosion_fass.mp4 | 5,6 s | Großer Feuerball, brennende Fässer, Schadenszahl.
+geschuetzturm_rakete.mp4 | 4,6 s | Geschützturm feuert, Explosion, Eichel wird getroffen.
+bot_kampf_nah.mp4 | 7,1 s | Nah: Eichel gegen Bot, Treffer, Splitter, Schadenszahlen.
+Hinweis: In den Antest- und Arena-Clips steht oben mittig der Kasten "P: zurück zum Editor" bzw. die Punkteanzeige.
