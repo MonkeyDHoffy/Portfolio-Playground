@@ -112,6 +112,8 @@ export const projects: Project[] = [
     },
     stack: ['Godot 4', 'GDScript', 'Python', 'ElevenLabs-API'],
     icon: 'acorns',
+    clip: '/assets/clips/demolishion-acorns.mp4',
+    poster: '/assets/clips/demolishion-acorns.jpg',
     note: clipNote,
   },
   {
