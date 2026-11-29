@@ -28,8 +28,16 @@ export type Project = {
   icon?: ProjectIconKey;
   live?: string;
   github?: string;
-  /** Hinweis für Karten ohne Link, zum Beispiel wenn ein Clip noch folgt. */
+  /** Hinweis für Karten ohne Link und ohne Clip, zum Beispiel wenn ein Clip noch folgt. */
   note?: Str;
+  /** Hauptprojekt: steht in der Galerie groß oben. */
+  featured?: boolean;
+  /** Kurzer Clip ohne Ton (MP4), läuft beim Überfahren der Karte und in der großen Ansicht. */
+  clip?: string;
+  /** Standbild zum Clip, falls es kein Screenshot unter `image` gibt. */
+  poster?: string;
+  /** Noch im Aufbau: Karte und große Ansicht sagen, dass der Clip nicht das fertige Produkt zeigt. */
+  wip?: boolean;
 };
 
 const clipNote: Str = { de: 'Clip folgt', en: 'Clip coming soon' };
@@ -37,6 +45,7 @@ const clipNote: Str = { de: 'Clip folgt', en: 'Clip coming soon' };
 export const projects: Project[] = [
   {
     key: 'website-checks',
+    featured: true,
     title: 'Website-Checks',
     origin: 'own',
     tag: { de: 'Prüfplattform für den Go-live', en: 'Testing platform for go-live' },
@@ -50,6 +59,9 @@ export const projects: Project[] = [
   },
   {
     key: 'ki-workflows',
+    featured: true,
+    clip: '/assets/clips/ki-workflows.mp4',
+    poster: '/assets/clips/ki-workflows.jpg',
     title: 'KI-Workflows',
     origin: 'job',
     tag: { de: 'AI & Automation in einer Digitalagentur', en: 'AI & automation at a digital agency' },
@@ -62,6 +74,9 @@ export const projects: Project[] = [
   },
   {
     key: 'ki-skills',
+    featured: true,
+    clip: '/assets/clips/ki-skills.mp4',
+    poster: '/assets/clips/ki-skills.jpg',
     title: 'KI-Skills',
     origin: 'own',
     tag: { de: 'Arbeitsweise mit Coding-Agenten', en: 'Working with coding agents' },
@@ -86,6 +101,8 @@ export const projects: Project[] = [
   },
   {
     key: 'demolishion-acorns',
+    featured: true,
+    wip: true,
     title: 'Demolishion Acorns',
     origin: 'own',
     tag: { de: 'Multiplayer-Game', en: 'Multiplayer game' },
@@ -99,6 +116,7 @@ export const projects: Project[] = [
   },
   {
     key: 'directors-bluff',
+    wip: true,
     title: "Director's Bluff",
     origin: 'team',
     tag: { de: 'Game-Jam im Team', en: 'Team game jam' },
@@ -136,6 +154,7 @@ export const projects: Project[] = [
   },
   {
     key: 'pollapp',
+    clip: '/assets/clips/pollapp.mp4',
     title: 'PollApp',
     origin: 'academy',
     tag: {
@@ -153,6 +172,7 @@ export const projects: Project[] = [
   },
   {
     key: 'join',
+    clip: '/assets/clips/join.mp4',
     title: 'Join',
     origin: 'academy',
     tag: { de: 'Kanban Task Manager', en: 'Kanban Task Manager' },
@@ -167,6 +187,7 @@ export const projects: Project[] = [
   },
   {
     key: 'pollo',
+    clip: '/assets/clips/pollo.mp4',
     title: 'El Pollo Loco',
     origin: 'academy',
     tag: { de: 'Jump & Run Browser-Spiel', en: 'Jump & Run Browser Game' },
@@ -181,6 +202,7 @@ export const projects: Project[] = [
   },
   {
     key: 'bubble',
+    clip: '/assets/clips/bubble.mp4',
     title: 'Pokédex',
     origin: 'academy',
     tag: { de: 'React SPA mit PokéAPI', en: 'React SPA with PokéAPI' },
@@ -195,6 +217,7 @@ export const projects: Project[] = [
   },
   {
     key: 'memory',
+    clip: '/assets/clips/memory.mp4',
     title: 'Memory',
     origin: 'academy',
     tag: {
@@ -212,6 +235,7 @@ export const projects: Project[] = [
   },
   {
     key: 'github-profile',
+    clip: '/assets/clips/github-profile.mp4',
     title: 'GitHub Repository',
     tag: {
       de: 'Viele Projekte und laufend neue Updates',
@@ -227,6 +251,7 @@ export const projects: Project[] = [
   },
   {
     key: 'old-portfolio',
+    clip: '/assets/clips/old-portfolio.mp4',
     title: 'Altes Portfolio',
     tag: {
       de: 'Portfolio in Angular und React',

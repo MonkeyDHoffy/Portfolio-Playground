@@ -835,7 +835,7 @@ export function initFlug(els, opts) {
       if (nearWait > 0) nearWait -= dt;
       if (boost > 0) {
         boost -= dt;
-        if (boost <= 0) safe = 1.2;
+        if (boost <= 0) safe = 0.6;
       }
       if ((hold || boost > 0) && Math.random() < 0.7) {
         puffs.push({ x: p.x - 16, y: p.y - 2, vx: -speed * 0.5 + rand(-30, 30), vy: rand(60, 170), s: rand(5, 10), life: 1, colour: Math.random() < 0.3 ? C.tang : '#51605a' });
@@ -929,7 +929,7 @@ export function initFlug(els, opts) {
         } else if (safe <= 0) {
           if (shield) {
             shield = false;
-            safe = 1.1;
+            safe = 0.6;
             t.gone = true;
             burst(...centre(t), C.em, 16);
             jolt(8, 0.2);
