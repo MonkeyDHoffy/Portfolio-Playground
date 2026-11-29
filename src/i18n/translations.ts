@@ -11,7 +11,7 @@ export const translations = {
   },
 
   hero: {
-    status:      { de: 'Offen für Arbeit', en: 'Open to work' },
+    status:      { de: 'Offen für Arbeit · Neue Seite im Aufbau', en: 'Open to work · New version of this site in progress' },
     title1:      { de: 'Software mit', en: 'Software with' },
     titleAccent: { de: 'good vibes', en: 'good vibes' },
     titleEnd:    { de: '.', en: '.' },
@@ -35,8 +35,8 @@ export const translations = {
       en: "Hey, I'm Jannik — a passionate software developer with a strong interest in modern frontend and backend technologies. Building real, functional projects from scratch and improving them continuously motivates me to turn ideas into working applications.",
     },
     location: {
-      de: 'Ansässig in Deutschland; offen für Remote-Arbeit und bei der passenden Gelegenheit auch für einen Umzug.',
-      en: 'Based in Germany; open to remote work and relocation for the right opportunity.',
+      de: 'Ansässig in Saarlouis. Ich suche eine Festanstellung, remote oder hybrid im Saarland und in Luxemburg.',
+      en: 'Based in Saarlouis, Germany. Looking for a permanent role, remote or hybrid in Saarland and Luxembourg.',
     },
     cognition: {
       de: 'Offen und lernbereit: Ich probiere neue Tools aus und sehe Lernen als festen Bestandteil meiner Entwicklung.',
