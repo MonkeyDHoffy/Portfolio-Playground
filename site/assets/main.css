@@ -508,25 +508,26 @@ a.row-link:hover .row-go { transform: translateX(5px); color: var(--tang-text); 
 /* ---------- Minispiel ---------- */
 .mini {
   margin-top: clamp(40px, 6vw, 72px); padding-top: clamp(32px, 5vw, 56px); border-top: 2px dashed rgba(255, 255, 255, 0.3);
-  display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 64px); align-items: center;
   scroll-margin-top: 70px;
 }
+.mini-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 20px; }
 .mini .kicker { color: var(--mint); }
-.mini-h { font-size: clamp(1.6rem, 3.6vw, 2.5rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.02em; margin: 8px 0 12px; }
-.mini-text > p { color: #cfeadd; }
-.mini-hud { display: flex; gap: 10px; margin: 20px 0; }
-.mini-hud > div { flex: 1; max-width: 110px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 12px; padding: 8px 12px; }
+.mini-h { font-size: clamp(1.6rem, 3.6vw, 2.5rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.02em; margin: 8px 0 0; }
+.mini-hud { display: flex; gap: 28px; margin: 0; }
 .mini-hud dt { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mint); }
-.mini-hud dd { font-size: 1.7rem; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.mini-text > p + p { margin-top: 10px; color: #fff; font-weight: 600; }
-.mini-keys { font-family: var(--mono); font-size: 0.78rem; color: var(--mint) !important; font-weight: 400 !important; }
+.mini-hud dd { margin: 0; font-size: 1.5rem; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mini-keys { margin-top: 14px; text-align: right; font-family: var(--mono); font-size: 0.78rem; color: rgba(255, 255, 255, 0.7); }
 .mini-stage {
   position: relative; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px; background: #0a1210;
   box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9);
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
 }
-.mini-stage canvas { display: block; width: 100%; aspect-ratio: 16 / 7; border-radius: 19px; touch-action: pan-y; cursor: pointer; }
+.mini-stage canvas {
+  display: block; width: 100%; aspect-ratio: 2 / 1; max-height: 78vh; border-radius: 19px; touch-action: pan-y; cursor: pointer;
+  outline: none; -webkit-tap-highlight-color: transparent;
+}
 .mini-stage.is-running canvas { touch-action: none; }
-.mini-stage canvas:focus-visible { outline-offset: -6px; }
+.mini-stage canvas:focus-visible { outline: 3px solid var(--tang); outline-offset: -6px; }
 .mini-over {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   padding: 16px; text-align: center; color: var(--ink); background: rgba(8, 12, 11, 0.82); border-radius: 19px;
@@ -537,10 +538,12 @@ a.row-link:hover .row-go { transform: translateX(5px); color: var(--tang-text); 
 .form textarea.is-filled { animation: filled 1.6s; }
 @keyframes filled { 0%, 60% { box-shadow: 0 0 0 5px rgba(245, 130, 32, 0.55); background: var(--tang-soft); } }
 @media (max-width: 860px) {
-  .mini { grid-template-columns: 1fr; }
+  .mini-stage canvas { aspect-ratio: 4 / 3; max-height: 72vh; }
 }
-@media (max-width: 620px) {
-  .mini-stage canvas { aspect-ratio: 5 / 4; }
+@media (max-width: 520px) {
+  .mini-stage canvas { aspect-ratio: 1 / 1; }
+  .mini-hud { gap: 20px; }
+  .mini-hud dd { font-size: 1.25rem; }
 }
 
 /* ---------- Kontakt ---------- */
