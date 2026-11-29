@@ -1,0 +1,6 @@
+Gemalte Sets (Kopien aus epischegamejam\Codex_Lieferungen\CLI_*), je Welt die neueste Spielvorschau in 1440x810:
+a_bunker2 (Armee/Bunker), c_neon2 (Cyber/Neon), d_secondsite2 (Dino), f_hoard2 (Fantasy), g_airship2 (Luftschiff), h_lastfarm2 (Horror),
+i_express2 (Expresszug), k_midnightrain2 (Krimi/Nachtzug), m_hangar2 (Militär/Hangar), n_dojo2 (Ninja/Dojo), p_holidaybeach2 (Pirat/Strand),
+s_hull2 (Raumschiff), v_fjord2 (Wikinger/Fjord), w_saloon2 (Western/Saloon).
+Weitere vorhanden, nicht gepusht: insgesamt 61 CLI_*-Ordner mit Spielvorschauen je Set (u. a. w_mainstreet2, w_bank2, w_canyon2, d_volcano2, f_castle2, h_manor2, m_christmastower2 ...),
+dazu Codex_Gesamtpaket_Vorher_Nachher\*_vorher_nachher.jpg und Highlights.jpg.

@@ -1,0 +1,27 @@
+Director's Bluff, neue Spielaufnahme 29.11.2026 (Jannik spielt, Schnellstart 1 Mensch + 3 Bots, Blut-Stufe Standard SPLATTER).
+1280x720, 30 fps, H.264 crf 23, ohne Ton. Aufgenommen per ffmpeg ddagrab, Fenster 1920x1080 zugeschnitten.
+Datei | Länge | Welt/Bühne | Phase | Was zu sehen ist
+01_western_bauen.mp4 | 8,0 s | Western, Hauptstraße | Bauen | Tisch mit Handkarten, Fallen und Props werden ins Set gelegt
+02_western_wetten.mp4 | 7,0 s | Western, Hauptstraße | Wetten | Einsätze, Regie-Porträts mit Chips
+03_western_baurunde.mp4 | 6,0 s | Western, Hauptstraße | Bauen | Einblendung BAU-RUNDE 3/3
+04_western_showdown.mp4 | 6,0 s | Western, Hauptstraße | Showdown | RAUS-Stempel, Übergang zur Action
+05_western_action_lauf.mp4 | 10,5 s | Western, Hauptstraße | ACTION | Countdown, Klappe SZENE 1 TAKE 1, Läufe durchs Set, Tod in Falle (rote Pixel-Spritzer)
+06_western_cut_bonustake.mp4 | 7,5 s | Western, Hauptstraße | CUT / Bonus-Take | CUT-Einblendung, Frage BONUS-TAKE?
+08_zug_klappe.mp4 | 6,0 s | Expresszug bei Nacht | Szenenwechsel | Klappe SZENE 2, neue Bühne
+09_zug_bauen.mp4 | 12,0 s | Expresszug bei Nacht | Bauen | Fallen, Leitern, Kisten auf den Waggons
+10_zug_ausgang.mp4 | 6,0 s | Expresszug bei Nacht | Aufdecken | WO IST DER AUSGANG? / DA IST DER AUSGANG
+11_zug_wetten_set_steht.mp4 | 11,0 s | Expresszug bei Nacht | Wetten | EURE EINSÄTZE, DAS SET STEHT
+12_zug_action_lauf.mp4 | 12,0 s | Expresszug bei Nacht | ACTION | Countdown Quentin Tarantli, ACTION!, Lauf über die Waggons, Tod
+13_zug_bot_laeufe.mp4 | 12,0 s | Expresszug bei Nacht | ACTION | Läufe der Bots Fritz Langweilig und Stanley Rubrick, Countdown-Karten
+14_zug_tunnel_cut.mp4 | 14,0 s | Expresszug bei Nacht | ACTION | TUNNEL! DUCKEN!, Treffer, CUT
+15_zug_bonustake.mp4 | 6,0 s | Expresszug bei Nacht | Bonus-Take | BONUS-TAKE?-Abfrage am Tisch
+16_zahltag.mp4 | 8,0 s | Expresszug bei Nacht | Zahltag | Abrechnung mit Platzierungen
+17_canyon_requisite.mp4 | 8,0 s | Canyon / Mine | Gadgets auspacken | REQUISITE-Karten
+18_canyon_bauen.mp4 | 15,0 s | Canyon / Mine | Bauen | Bauen auf Holzgerüsten im Canyon
+19_canyon_wetten.mp4 | 8,0 s | Canyon / Mine | Wetten | Einsätze
+20_canyon_lauf.mp4 | 12,0 s | Canyon / Mine | ACTION | Countdown HOFF, eigener Lauf
+21_canyon_auszahlung.mp4 | 10,0 s | Canyon / Mine | Auszahlung / Zahltag | AUSZAHLUNG, Zahltag
+22_saloon_klappe_requisite.mp4 | 12,0 s | Saloon innen | Szenenwechsel / Gadgets | Klappe SZENE 4, REQUISITE
+23_saloon_bauen.mp4 | 8,0 s | Saloon innen | Bauen | Bauen im Saloon, DA IST DER AUSGANG
+24_saloon_wetten.mp4 | 5,5 s | Saloon innen | Wetten | Einsätze
+Nicht verwendet: rund 0:30 bis 1:00 am Anfang (Aufnahme-Neustart), ca. 6:05-6:15 (Fenster gewechselt, Desktop sichtbar), Pausenmenü am Ende.
