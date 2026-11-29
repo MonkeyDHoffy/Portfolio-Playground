@@ -9,7 +9,7 @@ export const site = {
   mail: 'hoffjannik95@gmail.com',
   linkedin: 'https://www.linkedin.com/in/jannik-hoff/',
   github: 'https://github.com/MonkeyDHoffy',
-  cv: 'https://hoffja.de/assets/cv/Hoff_Jannik_CV.pdf',
+  cv: '/assets/cv/Hoff_Jannik_CV.pdf',
   impressum: 'https://hoffja.de/impressum/index.html',
   datenschutz: 'https://hoffja.de/datenschutz/index.html',
   stand: '29.11.2026',

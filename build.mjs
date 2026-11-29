@@ -67,7 +67,7 @@ function header(home) {
     <a href="${pre}#spiele">Spiele</a>
     <a href="${pre}#kontakt">Kontakt</a>
   </nav>
-  <a class="btn btn-small btn-tang" href="${site.cv}">Lebenslauf</a>
+  <a class="btn btn-small btn-tang" href="${site.cv}" download="Lebenslauf_Jannik_Hoff.pdf">Lebenslauf</a>
 </header>`;
 }
 
@@ -253,7 +253,7 @@ ${header(true)}
     <li><a href="/projekte/gastro-websites/">Websites für Gastronomie</a></li>
   </ul>
   <div class="short-btns">
-    <a class="btn btn-tang" href="${site.cv}">Lebenslauf</a>
+    <a class="btn btn-tang" href="${site.cv}" download="Lebenslauf_Jannik_Hoff.pdf">Lebenslauf</a>
     <a class="btn btn-line" href="${site.linkedin}" rel="noopener">LinkedIn</a>
     <a class="btn btn-line" href="mailto:${site.mail}">E-Mail</a>
   </div>
