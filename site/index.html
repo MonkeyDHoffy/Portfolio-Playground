@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jannik Hoff · Software Developer, KI &amp; Automatisierung</title>
+<meta name="description" content="Jannik Hoff, Software Developer aus Saarlouis. KI-Agenten, Workflow-Automatisierung und Web-Apps mit TypeScript, React und Next.js.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#064e3b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jannik Hoff · Software Developer, KI &amp; Automatisierung">
+<meta property="og:description" content="Jannik Hoff, Software Developer aus Saarlouis. KI-Agenten, Workflow-Automatisierung und Web-Apps mit TypeScript, React und Next.js.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/main.css">
+<script src="/assets/main.js" defer></script>
+<script src="/assets/flug.js" defer></script>
+</head>
+<body data-page="home">
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<p class="draft">Entwurf. Das ist noch nicht die offizielle Seite.</p>
+<header class="top">
+  <a class="wordmark" href="/" aria-label="Jannik Hoff, Startseite"><span class="wordmark-jh">JH</span><span class="wordmark-name">Jannik Hoff</span></a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="#kiste">Projekte</a>
+    <a href="#ueber">Über mich</a>
+    <a href="#fundament">Fundament</a>
+    <a href="#spiele">Spiele</a>
+    <a href="#kontakt">Kontakt</a>
+  </nav>
+  <a class="btn btn-small btn-tang" href="https://hoffja.de/assets/cv/Hoff_Jannik_CV.pdf">Lebenslauf</a>
+</header>
+<main id="inhalt">
+
+<section class="hero">
+  <div class="hero-text">
+    <p class="kicker">Software Developer · KI &amp; Automatisierung</p>
+    <h1 data-react>Ich baue KI-Agenten, Automatisierungen und Web-Apps.</h1>
+    <p class="hero-sub">Ich bin Jannik aus Saarlouis und suche eine Festanstellung, remote oder hybrid im Saarland und in Luxemburg.</p>
+    <div class="timer" role="group" aria-labelledby="timer-q">
+      <p id="timer-q" class="timer-q">Wie viel Zeit hast du?</p>
+      <div class="timer-btns">
+        <button type="button" class="btn btn-tang" data-open-short>30 Sekunden</button>
+        <a class="btn btn-emerald" href="#kiste">Ein paar Minuten</a>
+      </div>
+    </div>
+  </div>
+  <figure class="hero-card aura">
+    <img src="/assets/img/jannik.jpg" alt="Porträt von Jannik Hoff" width="560" height="695">
+    <figcaption><span class="hero-card-p">Spieler 1</span><span>Jannik Hoff, Saarlouis</span></figcaption>
+  </figure>
+</section>
+
+<dialog class="short" id="kurz" aria-labelledby="kurz-h">
+  <form method="dialog"><button class="short-close" aria-label="Schließen">×</button></form>
+  <p class="kicker">Die Kurzfassung</p>
+  <h2 id="kurz-h">Jannik Hoff in 30 Sekunden</h2>
+  <dl class="short-facts">
+    <div><dt>Was</dt><dd>Software Developer mit Schwerpunkt KI und Automatisierung</dd></div>
+    <div><dt>Baut</dt><dd>KI-Agenten, Workflow-Automatisierung, Web-Apps mit TypeScript, React und Next.js</dd></div>
+    <div><dt>Fundament</dt><dd>HTML, CSS, JavaScript, TypeScript, Angular und React, von Hand gelernt</dd></div>
+    <div><dt>Erfahrung</dt><dd>6 Monate AI & Automation bei der Digitalagentur ARTUS interactive. Developer Akademie, Frontend abgeschlossen.</dd></div>
+    <div><dt>Sucht</dt><dd>Festanstellung, remote oder hybrid im Saarland und in Luxemburg. Ab sofort.</dd></div>
+    <div><dt>Sprachen</dt><dd>Deutsch, Englisch fortgeschritten</dd></div>
+  </dl>
+  <p class="short-top">Drei Projekte zum Einstieg:</p>
+  <ul class="short-list">
+    <li><a href="/projekte/uatchdog/">UATchdog, die Website-Prüfplattform</a></li>
+    <li><a href="/projekte/ki-workflows/">KI-Workflows und Agenten</a></li>
+    <li><a href="/projekte/gastro-websites/">Websites für Gastronomie</a></li>
+  </ul>
+  <div class="short-btns">
+    <a class="btn btn-tang" href="https://hoffja.de/assets/cv/Hoff_Jannik_CV.pdf">Lebenslauf</a>
+    <a class="btn btn-line" href="https://www.linkedin.com/in/jannik-hoff/" rel="noopener">LinkedIn</a>
+    <a class="btn btn-line" href="mailto:hoffjannik95@gmail.com">E-Mail</a>
+  </div>
+</dialog>
+
+<section class="kiste" id="kiste" aria-labelledby="kiste-h">
+  <div class="sec-head">
+    <h2 id="kiste-h" data-react>Steck ein Projekt ein.</h2>
+    <p>Jedes Modul ist ein Projekt. Einstecken, Start drücken und zusehen, wie es arbeitet. <a href="#liste">Lieber als Liste?</a></p>
+  </div>
+  <div class="kiste-grid">
+    <div class="console" id="console">
+      <div class="slot" aria-hidden="true"><div class="slot-cart" id="slot-cart"></div></div>
+      <div class="console-body aura">
+        <div class="bezel">
+          <div class="screen" id="screen" aria-live="polite">
+            <div class="scr-idle">
+              <p class="scr-kicker">Kein Modul gesteckt</p>
+              <p class="scr-big">Wähl ein Modul aus der Kiste.<span class="cursor" aria-hidden="true"></span></p>
+              <noscript><p class="scr-note">Ohne JavaScript geht es hier nicht weiter. Alle Projekte stehen unten in der Liste.</p></noscript>
+            </div>
+          </div>
+        </div>
+        <div class="controls">
+          <span class="led" id="led" aria-hidden="true"></span>
+          <span class="model" aria-hidden="true">JH-26</span>
+          <span class="grill" aria-hidden="true"></span>
+          <button type="button" class="pad pad-eject" id="btn-eject" disabled>Auswerfen</button>
+          <button type="button" class="pad pad-start" id="btn-start" disabled>Start</button>
+        </div>
+      </div>
+    </div>
+    <div class="box">
+      <p class="box-stamp" aria-hidden="true">Projekte</p>
+      <ul class="box-grid" id="box"><li><button class="cart tone-emerald" type="button" data-cart="uatchdog" aria-pressed="false" aria-label="Modul UATchdog einstecken"><svg class="cart-svg" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+  <path class="cart-shell" d="M11 3H75L95 23v88q0 6-6 6H11q-6 0-6-6V9q0-6 6-6z"/>
+  <path class="cart-grip" d="M14 11h30M14 16h30M14 21h30"/>
+  <rect class="cart-label" x="13" y="28" width="74" height="62" rx="5"/>
+  <g class="cart-icon" transform="translate(32.5 29.5) scale(.76)"><circle cx="20" cy="20" r="12.5" fill="#fff" fill-opacity=".9"/><path d="M14 20.5l4.5 4.5 8-9.5" fill="none"/><path d="M29.5 29.5L42 42" stroke-width="6"/></g>
+  <rect class="cart-strip" x="13" y="68" width="74" height="22" rx="0"/>
+  <path class="cart-label-line" d="M13 68h74"/>
+  <rect class="cart-pins-bg" x="22" y="100" width="56" height="12" rx="2"/>
+  <path class="cart-pins" d="M28 101v10M34 101v10M40 101v10M46 101v10M52 101v10M58 101v10M64 101v10M70 101v10"/>
+</svg><span class="cart-title">UATchdog</span></button></li><li><button class="cart tone-tang" type="button" data-cart="ki-workflows" aria-pressed="false" aria-label="Modul KI-Workflows einstecken"><svg class="cart-svg" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+  <path class="cart-shell" d="M11 3H75L95 23v88q0 6-6 6H11q-6 0-6-6V9q0-6 6-6z"/>
+  <path class="cart-grip" d="M14 11h30M14 16h30M14 21h30"/>
+  <rect class="cart-label" x="13" y="28" width="74" height="62" rx="5"/>
+  <g class="cart-icon" transform="translate(32.5 29.5) scale(.76)"><path d="M17 24h7V12h8M24 24v12h8" fill="none"/><rect x="4" y="17" width="13" height="14" rx="3" fill="#fff" fill-opacity=".9"/><rect x="32" y="5" width="13" height="14" rx="3" fill="#fff" fill-opacity=".9"/><rect x="32" y="29" width="13" height="14" rx="3" fill="#fff" fill-opacity=".9"/></g>
+  <rect class="cart-strip" x="13" y="68" width="74" height="22" rx="0"/>
+  <path class="cart-label-line" d="M13 68h74"/>
+  <rect class="cart-pins-bg" x="22" y="100" width="56" height="12" rx="2"/>
+  <path class="cart-pins" d="M28 101v10M34 101v10M40 101v10M46 101v10M52 101v10M58 101v10M64 101v10M70 101v10"/>
+</svg><span class="cart-title">KI-Workflows</span></button></li><li><button class="cart tone-deep" type="button" data-cart="ki-skills" aria-pressed="false" aria-label="Modul KI-Skills einstecken"><svg class="cart-svg" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+  <path class="cart-shell" d="M11 3H75L95 23v88q0 6-6 6H11q-6 0-6-6V9q0-6 6-6z"/>
+  <path class="cart-grip" d="M14 11h30M14 16h30M14 21h30"/>
+  <rect class="cart-label" x="13" y="28" width="74" height="62" rx="5"/>
+  <g class="cart-icon" transform="translate(32.5 29.5) scale(.76)"><path d="M7 42L28 21" stroke-width="5"/><path d="M35 4l2.6 6.4L44 13l-6.4 2.6L35 22l-2.6-6.4L26 13l6.4-2.6z" fill="#fff" fill-opacity=".9"/><path d="M13 9v6M10 12h6M40 30v6M37 33h6" stroke-width="2.5"/></g>
+  <rect class="cart-strip" x="13" y="68" width="74" height="22" rx="0"/>
+  <path class="cart-label-line" d="M13 68h74"/>
+  <rect class="cart-pins-bg" x="22" y="100" width="56" height="12" rx="2"/>
+  <path class="cart-pins" d="M28 101v10M34 101v10M40 101v10M46 101v10M52 101v10M58 101v10M64 101v10M70 101v10"/>
+</svg><span class="cart-title">KI-Skills</span></button></li><li><button class="cart tone-tang" type="button" data-cart="gastro-websites" aria-pressed="false" aria-label="Modul Gastro-Websites einstecken"><svg class="cart-svg" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+  <path class="cart-shell" d="M11 3H75L95 23v88q0 6-6 6H11q-6 0-6-6V9q0-6 6-6z"/>
+  <path class="cart-grip" d="M14 11h30M14 16h30M14 21h30"/>
+  <rect class="cart-label" x="13" y="28" width="74" height="62" rx="5"/>
+  <g class="cart-icon" transform="translate(32.5 29.5) scale(.76)"><path d="M8 17h24v10a11 11 0 0 1-11 11h-2A11 11 0 0 1 8 27z" fill="#fff" fill-opacity=".9"/><path d="M32 20h3.5a5 5 0 0 1 0 10H31" fill="none"/><path d="M5 43h30M15 5c-2 3 2 4 0 7M23 5c-2 3 2 4 0 7" fill="none"/></g>
+  <rect class="cart-strip" x="13" y="68" width="74" height="22" rx="0"/>
+  <path class="cart-label-line" d="M13 68h74"/>
+  <rect class="cart-pins-bg" x="22" y="100" width="56" height="12" rx="2"/>
+  <path class="cart-pins" d="M28 101v10M34 101v10M40 101v10M46 101v10M52 101v10M58 101v10M64 101v10M70 101v10"/>
+</svg><span class="cart-title">Gastro-Websites</span></button></li><li><button class="cart tone-emerald" type="button" data-cart="demolishion-acorns" aria-pressed="false" aria-label="Modul Demolishion Acorns einstecken"><svg class="cart-svg" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+  <path class="cart-shell" d="M11 3H75L95 23v88q0 6-6 6H11q-6 0-6-6V9q0-6 6-6z"/>
+  <path class="cart-grip" d="M14 11h30M14 16h30M14 21h30"/>
+  <rect class="cart-label" x="13" y="28" width="74" height="62" rx="5"/>
+  <g class="cart-icon" transform="translate(32.5 29.5) scale(.76)"><path d="M11 23h26c0 11-6 19-13 22-7-3-13-11-13-22z" fill="#fff" fill-opacity=".9"/><path d="M8 23a16 12 0 0 1 32 0z" fill="#1f1d1a" fill-opacity=".28"/><path d="M24 11l2.5-7" fill="none"/></g>
+  <rect class="cart-strip" x="13" y="68" width="74" height="22" rx="0"/>
+  <path class="cart-label-line" d="M13 68h74"/>
+  <rect class="cart-pins-bg" x="22" y="100" width="56" height="12" rx="2"/>
+  <path class="cart-pins" d="M28 101v10M34 101v10M40 101v10M46 101v10M52 101v10M58 101v10M64 101v10M70 101v10"/>
+</svg><span class="cart-title">Demolishion Acorns</span></button></li><li><button class="cart tone-deep" type="button" data-cart="directors-bluff" aria-pressed="false" aria-label="Modul Director's Bluff einstecken"><svg class="cart-svg" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+  <path class="cart-shell" d="M11 3H75L95 23v88q0 6-6 6H11q-6 0-6-6V9q0-6 6-6z"/>
+  <path class="cart-grip" d="M14 11h30M14 16h30M14 21h30"/>
+  <rect class="cart-label" x="13" y="28" width="74" height="62" rx="5"/>
+  <g class="cart-icon" transform="translate(32.5 29.5) scale(.76)"><rect x="5" y="19" width="38" height="24" rx="3" fill="#fff" fill-opacity=".9"/><path d="M5 17.5L40 7l1.8 6.2L6.8 23.7z" fill="#fff" fill-opacity=".9"/><path d="M14 15l4 5.5M24 12l4 5.5M34 9l4 5.5M12 31h24M12 37h14" fill="none" stroke-width="2.5"/></g>
+  <rect class="cart-strip" x="13" y="68" width="74" height="22" rx="0"/>
+  <path class="cart-label-line" d="M13 68h74"/>
+  <rect class="cart-pins-bg" x="22" y="100" width="56" height="12" rx="2"/>
+  <path class="cart-pins" d="M28 101v10M34 101v10M40 101v10M46 101v10M52 101v10M58 101v10M64 101v10M70 101v10"/>
+</svg><span class="cart-title">Director's Bluff</span></button></li><li><button class="cart tone-tang" type="button" data-cart="reverse-engineering" aria-pressed="false" aria-label="Modul Brain Food einstecken"><svg class="cart-svg" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+  <path class="cart-shell" d="M11 3H75L95 23v88q0 6-6 6H11q-6 0-6-6V9q0-6 6-6z"/>
+  <path class="cart-grip" d="M14 11h30M14 16h30M14 21h30"/>
+  <rect class="cart-label" x="13" y="28" width="74" height="62" rx="5"/>
+  <g class="cart-icon" transform="translate(32.5 29.5) scale(.76)"><path d="M24 5a13.5 13.5 0 0 1 8 24.4V34H16v-4.6A13.5 13.5 0 0 1 24 5z" fill="#fff" fill-opacity=".9"/><path d="M17 39h14M20 44h8M20 20l4 4 4-4M24 24v10" fill="none"/></g>
+  <rect class="cart-strip" x="13" y="68" width="74" height="22" rx="0"/>
+  <path class="cart-label-line" d="M13 68h74"/>
+  <rect class="cart-pins-bg" x="22" y="100" width="56" height="12" rx="2"/>
+  <path class="cart-pins" d="M28 101v10M34 101v10M40 101v10M46 101v10M52 101v10M58 101v10M64 101v10M70 101v10"/>
+</svg><span class="cart-title">Brain Food</span></button></li><li><button class="cart tone-ink" type="button" data-cart="bonus" aria-pressed="false" aria-label="Modul Bonus einstecken" data-locked="true"><svg class="cart-svg" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+  <path class="cart-shell" d="M11 3H75L95 23v88q0 6-6 6H11q-6 0-6-6V9q0-6 6-6z"/>
+  <path class="cart-grip" d="M14 11h30M14 16h30M14 21h30"/>
+  <rect class="cart-label" x="13" y="28" width="74" height="62" rx="5"/>
+  <g class="cart-icon" transform="translate(32.5 29.5) scale(.76)"><path d="M24 4l5.6 12.2L43 18l-9.8 9.2L35.6 41 24 34.4 12.4 41l2.4-13.8L5 18l13.4-1.8z" fill="#fff" fill-opacity=".9"/></g>
+  <rect class="cart-strip" x="13" y="68" width="74" height="22" rx="0"/>
+  <path class="cart-label-line" d="M13 68h74"/>
+  <rect class="cart-pins-bg" x="22" y="100" width="56" height="12" rx="2"/>
+  <path class="cart-pins" d="M28 101v10M34 101v10M40 101v10M46 101v10M52 101v10M58 101v10M64 101v10M70 101v10"/>
+</svg><span class="cart-title">Bonus</span></button></li></ul>
+      <p class="box-count" id="count" aria-live="polite">0 von 7 Modulen gesteckt</p>
+      <p class="box-hint" id="bonus-hint">Wer alle 7 gesteckt hat, bekommt das Bonus-Modul. <button type="button" class="textbtn" id="bonus-skip">Oder gleich öffnen.</button></p>
+    </div>
+  </div>
+</section>
+
+<section class="liste" id="liste" aria-labelledby="liste-h">
+  <div class="sec-head">
+    <h2 id="liste-h" data-react>Alle Projekte als Liste</h2>
+    <p>Für alle, die es eilig haben. An jedem Projekt steht, woher es kommt: eigenes Projekt, Kundenauftrag, Job oder Team. Die Projekte aus der Developer Akademie stehen bei <a href="#fundament">Mein Fundament</a>.</p>
+  </div>
+  <ul class="rows"><li class="row tone-emerald">
+      <a class="row-link" href="/projekte/uatchdog/">
+        <span class="row-nr">01</span>
+        <span class="row-main"><span class="row-title">UATchdog</span><span class="row-kind"><span class="origin origin-eigen">Eigenes Projekt</span>Website-Prüfplattform</span></span>
+        <span class="row-line">Prüft Websites automatisch, bevor sie live gehen.</span>
+        <span class="row-go" aria-hidden="true">→</span>
+      </a>
+    </li><li class="row tone-tang">
+      <a class="row-link" href="/projekte/ki-workflows/">
+        <span class="row-nr">02</span>
+        <span class="row-main"><span class="row-title">KI-Workflows und Agenten</span><span class="row-kind"><span class="origin origin-job">Im Job</span>AI &amp; Automation in einer Digitalagentur</span></span>
+        <span class="row-line">Abläufe, die sich wiederholen, laufen von allein.</span>
+        <span class="row-go" aria-hidden="true">→</span>
+      </a>
+    </li><li class="row tone-deep">
+      <a class="row-link" href="/projekte/ki-skills/">
+        <span class="row-nr">03</span>
+        <span class="row-main"><span class="row-title">Eigene KI-Skills</span><span class="row-kind"><span class="origin origin-eigen">Eigenes Projekt</span>Arbeitsweise mit Coding-Agenten</span></span>
+        <span class="row-line">Ein Agent plant und prüft, ein zweites KI-Tool malt.</span>
+        <span class="row-go" aria-hidden="true">→</span>
+      </a>
+    </li><li class="row tone-tang">
+      <a class="row-link" href="/projekte/gastro-websites/">
+        <span class="row-nr">04</span>
+        <span class="row-main"><span class="row-title">Websites für Gastronomie</span><span class="row-kind"><span class="origin origin-kunde">Kundenauftrag</span>Kundenaufträge in Saarlouis</span></span>
+        <span class="row-line">Ein Café und eine Kneipe pflegen ihre Seiten selbst.</span>
+        <span class="row-go" aria-hidden="true">→</span>
+      </a>
+    </li><li class="row tone-tang">
+      <a class="row-link" href="/projekte/reverse-engineering/">
+        <span class="row-nr">07</span>
+        <span class="row-main"><span class="row-title">Reverse Engineering mit KI</span><span class="row-kind"><span class="origin origin-job">Im Job</span>Vortrag als Spiel</span></span>
+        <span class="row-line">Ein Vortrag, den man spielen kann.</span>
+        <span class="row-go" aria-hidden="true">→</span>
+      </a>
+    </li><li class="row row-plain">
+      <div class="row-link">
+        <span class="row-nr">+</span>
+        <span class="row-main"><span class="row-title">Lead-Finder</span><span class="row-kind"><span class="origin origin-team">Team-Projekt</span>Team-Projekt im Netzwerk Performance Dudes</span></span>
+        <span class="row-line">Mitarbeit an einem Vertriebstool, das Gastrobetriebe nach Postleitzahl sammelt und per KI bewertet. Meine Rolle war Frontend und UX.</span>
+      </div>
+    </li></ul>
+</section>
+
+<section class="ueber" id="ueber" aria-labelledby="ueber-h">
+  <div class="ueber-text">
+    <h2 id="ueber-h" data-react>Über mich</h2>
+    <p>Programmieren habe ich bei der Developer Akademie gelernt, von Hand und von Grund auf. <a href="#fundament">Das ist mein Fundament.</a> Danach war ich sechs Monate bei der Digitalagentur ARTUS interactive im Bereich AI & Automation und habe dort eigene Projekte verantwortet.</p>
+    <p>Heute arbeite ich viel mit Coding-Agenten wie Claude Code und baue mir dafür eigene Werkzeuge. Mich interessiert vor allem, wie man wiederkehrende Arbeit so automatisiert, dass das Ergebnis geprüft und verlässlich ist.</p>
+    <p>Und wenn ich nicht an Automatisierungen sitze, baue ich Spiele.</p>
+    <ol class="cv"><li><span class="cv-when">05/2026 bis 11/2026</span><div><h3>AI &amp; Automation bei ARTUS interactive</h3><p>Praktikum in Frankfurt (hybrid) mit eigenen Projekten: KI-Workflows, Agenten und interne Web-Anwendungen.</p></div></li><li><span class="cv-when">Seit 2024</span><div><h3>Developer Akademie</h3><p>Weiterbildung zum Software Developer. Frontend abgeschlossen.</p></div></li></ol>
+  </div>
+  <div class="stack">
+    <h2 class="h-small">Womit ich arbeite</h2>
+    <div class="stack-group"><h3>KI &amp; Automatisierung</h3><ul class="tags"><li>Claude Code</li><li>MCP</li><li>Langdock</li><li>n8n</li><li>Power Automate</li><li>KI-Agenten</li><li>REST-APIs</li><li>Webhooks</li></ul></div><div class="stack-group"><h3>Web</h3><ul class="tags"><li>TypeScript</li><li>JavaScript</li><li>React</li><li>Next.js</li><li>Angular</li><li>Node.js</li><li>Tailwind CSS</li></ul></div><div class="stack-group"><h3>Daten</h3><ul class="tags"><li>Supabase</li><li>PostgreSQL</li><li>SQLite</li><li>Payload CMS</li></ul></div><div class="stack-group"><h3>Testen &amp; Betrieb</h3><ul class="tags"><li>Playwright</li><li>Vitest</li><li>GitHub Actions</li><li>Docker</li><li>nginx</li><li>Linux</li></ul></div><div class="stack-group"><h3>Spiele</h3><ul class="tags"><li>Godot 4</li><li>Unreal Engine 5</li></ul></div>
+  </div>
+</section>
+
+<section class="akademie" id="fundament" aria-labelledby="fundament-h">
+  <div class="sec-head">
+    <p class="kicker">Developer Akademie</p>
+    <h2 id="fundament-h" data-react>Mein Fundament</h2>
+    <p>Programmieren habe ich von Hand gelernt. Coding-Agenten kamen erst danach dazu. Das Handwerk brauche ich jeden Tag, denn ich lese und prüfe, was ein Agent schreibt.</p>
+  </div>
+  <ul class="basics"><li class="basic aura">
+      <h3>HTML und CSS</h3>
+      <p>Seiten und Layouts von Hand gebaut, ohne Framework.</p>
+      <p class="basic-in">Zu sehen in <a href="#a-join">Join</a> und <a href="#a-pollo">El Pollo Loco</a></p>
+    </li><li class="basic aura">
+      <h3>JavaScript</h3>
+      <p>Klassen, Spiellogik und Animationen im Jump’n’Run. Dazu ein Kanban-Board ganz ohne Framework.</p>
+      <p class="basic-in">Zu sehen in <a href="#a-pollo">El Pollo Loco</a> und <a href="#a-join">Join</a></p>
+    </li><li class="basic aura">
+      <h3>TypeScript und Angular</h3>
+      <p>Web-Apps mit Angular und TypeScript, in der PollApp mit Signals.</p>
+      <p class="basic-in">Zu sehen in <a href="#a-pollapp">PollApp</a> und <a href="#a-memory">Memory</a></p>
+    </li><li class="basic aura">
+      <h3>React</h3>
+      <p>Meine bisherige Portfolio-Seite ist eine React-App mit TypeScript.</p>
+      
+    </li><li class="basic aura">
+      <h3>REST-APIs</h3>
+      <p>Daten aus einer fremden API laden, durchsuchen und anzeigen.</p>
+      <p class="basic-in">Zu sehen in <a href="#a-pokedex">Pokédex</a></p>
+    </li><li class="basic aura">
+      <h3>Datenbank und Login</h3>
+      <p>Firebase in den Übungsprojekten, Supabase mit Login per Magic Link in der PollApp.</p>
+      <p class="basic-in">Zu sehen in <a href="#a-pollapp">PollApp</a></p>
+    </li><li class="basic aura">
+      <h3>Git im Team</h3>
+      <p>Join ist zu dritt in einem gemeinsamen Repository entstanden.</p>
+      <p class="basic-in">Zu sehen in <a href="#a-join">Join</a></p>
+    </li></ul>
+  <div class="sec-head sec-head-2" id="akademie">
+    <h3 class="h-mid">Die Projekte dazu</h3>
+    <p>Damit hat es angefangen. Alle Projekte laufen noch und der Code ist offen.</p>
+  </div>
+  <ul class="schools"><li class="school aura" id="a-pollapp">
+      <img src="/assets/img/pollapp.jpg" alt="" loading="lazy" width="320" height="180">
+      <div>
+        <p class="kicker"><span class="origin origin-akademie">Developer Akademie</span></p>
+        <h3>PollApp</h3>
+        <p>Umfrage-Plattform mit Login per Magic Link, Ergebnissen in Echtzeit und CSV-Export.</p>
+        <p class="school-stack">Angular, Supabase</p>
+        <p class="school-links"><a href="https://pollapp.hoffja.de" rel="noopener">Live ansehen</a><a href="https://github.com/MonkeyDHoffy/PollApp" rel="noopener">Code auf GitHub</a></p>
+      </div>
+    </li><li class="school aura" id="a-join">
+      <img src="/assets/img/join.jpg" alt="" loading="lazy" width="320" height="180">
+      <div>
+        <p class="kicker"><span class="origin origin-akademie">Developer Akademie</span></p>
+        <h3>Join</h3>
+        <p>Kanban-Tool im Dreierteam. Mein erstes Projekt mit echter Teamarbeit über Git.</p>
+        <p class="school-stack">JavaScript</p>
+        <p class="school-links"><a href="https://join.hoffja.de" rel="noopener">Live ansehen</a><a href="https://github.com/MonkeyDHoffy/Join-a-project-management-tool" rel="noopener">Code auf GitHub</a></p>
+      </div>
+    </li><li class="school aura" id="a-pollo">
+      <img src="/assets/img/pollo.jpg" alt="" loading="lazy" width="320" height="180">
+      <div>
+        <p class="kicker"><span class="origin origin-akademie">Developer Akademie</span></p>
+        <h3>El Pollo Loco</h3>
+        <p>Mein erstes Spiel: ein Jump’n’Run mit Klassen, Animationen und Sound.</p>
+        <p class="school-stack">JavaScript</p>
+        <p class="school-links"><a href="https://pollo.hoffja.de" rel="noopener">Live ansehen</a><a href="https://github.com/MonkeyDHoffy/El-Pollo-Loco" rel="noopener">Code auf GitHub</a></p>
+      </div>
+    </li><li class="school aura" id="a-pokedex">
+      <img src="/assets/img/pokedex.jpg" alt="" loading="lazy" width="320" height="180">
+      <div>
+        <p class="kicker"><span class="origin origin-akademie">Developer Akademie</span></p>
+        <h3>Pokédex</h3>
+        <p>Lädt Daten aus der PokéAPI und zeigt sie als durchsuchbare Karten.</p>
+        <p class="school-stack">PokéAPI</p>
+        <p class="school-links"><a href="https://pokedex.hoffja.de" rel="noopener">Live ansehen</a><a href="https://github.com/MonkeyDHoffy/Pok-dex" rel="noopener">Code auf GitHub</a></p>
+      </div>
+    </li><li class="school aura" id="a-memory">
+      <img src="/assets/img/memory.jpg" alt="" loading="lazy" width="320" height="180">
+      <div>
+        <p class="kicker"><span class="origin origin-akademie">Developer Akademie</span></p>
+        <h3>Memory</h3>
+        <p>Memory-Spiel als Web-App.</p>
+        <p class="school-stack">Angular</p>
+        <p class="school-links"><a href="https://memory.hoffja.de" rel="noopener">Live ansehen</a><a href="https://github.com/MonkeyDHoffy/Memory-with-angular" rel="noopener">Code auf GitHub</a></p>
+      </div>
+    </li></ul>
+</section>
+
+<section class="spiele" id="spiele" aria-labelledby="spiele-h">
+  <div class="sec-head">
+    <h2 id="spiele-h" data-react>Die Spielecke</h2>
+    <p>Eigene Spiele zu bauen macht mir von allem am meisten Spaß. Ich arbeite an mehreren, die meisten sind online spielbar. Zeigen werde ich sie hier als kurze Clips.</p>
+  </div>
+  <div class="games"><article class="game aura tone-emerald">
+      <div class="game-clip" role="img" aria-label="Platz für den Clip zu Demolishion Acorns">
+        <div class="cart tone-emerald" ><svg class="cart-svg" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+  <path class="cart-shell" d="M11 3H75L95 23v88q0 6-6 6H11q-6 0-6-6V9q0-6 6-6z"/>
+  <path class="cart-grip" d="M14 11h30M14 16h30M14 21h30"/>
+  <rect class="cart-label" x="13" y="28" width="74" height="62" rx="5"/>
+  <g class="cart-icon" transform="translate(32.5 29.5) scale(.76)"><path d="M11 23h26c0 11-6 19-13 22-7-3-13-11-13-22z" fill="#fff" fill-opacity=".9"/><path d="M8 23a16 12 0 0 1 32 0z" fill="#1f1d1a" fill-opacity=".28"/><path d="M24 11l2.5-7" fill="none"/></g>
+  <rect class="cart-strip" x="13" y="68" width="74" height="22" rx="0"/>
+  <path class="cart-label-line" d="M13 68h74"/>
+  <rect class="cart-pins-bg" x="22" y="100" width="56" height="12" rx="2"/>
+  <path class="cart-pins" d="M28 101v10M34 101v10M40 101v10M46 101v10M52 101v10M58 101v10M64 101v10M70 101v10"/>
+</svg><span class="cart-title">Demolishion Acorns</span></div>
+        <span class="game-clip-note">Clip folgt</span>
+      </div>
+      <div class="game-text">
+        <p class="kicker"><span class="origin origin-eigen">Eigenes Projekt</span>Multiplayer-Game</p>
+        <h3>Demolishion Acorns</h3>
+        <p>Ein Online-Multiplayer-Game für Browser und Windows. Mein Hauptprojekt, wenn es um Spiele geht.</p>
+        <ul class="tags"><li>Godot 4</li><li>Eigener Spielserver</li><li>Bots und Level-Editor</li></ul>
+        <a class="link" href="/projekte/demolishion-acorns/">Mehr zum Spiel</a>
+      </div>
+    </article><article class="game aura tone-deep">
+      <div class="game-clip" role="img" aria-label="Platz für den Clip zu Director's Bluff">
+        <div class="cart tone-deep" ><svg class="cart-svg" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+  <path class="cart-shell" d="M11 3H75L95 23v88q0 6-6 6H11q-6 0-6-6V9q0-6 6-6z"/>
+  <path class="cart-grip" d="M14 11h30M14 16h30M14 21h30"/>
+  <rect class="cart-label" x="13" y="28" width="74" height="62" rx="5"/>
+  <g class="cart-icon" transform="translate(32.5 29.5) scale(.76)"><rect x="5" y="19" width="38" height="24" rx="3" fill="#fff" fill-opacity=".9"/><path d="M5 17.5L40 7l1.8 6.2L6.8 23.7z" fill="#fff" fill-opacity=".9"/><path d="M14 15l4 5.5M24 12l4 5.5M34 9l4 5.5M12 31h24M12 37h14" fill="none" stroke-width="2.5"/></g>
+  <rect class="cart-strip" x="13" y="68" width="74" height="22" rx="0"/>
+  <path class="cart-label-line" d="M13 68h74"/>
+  <rect class="cart-pins-bg" x="22" y="100" width="56" height="12" rx="2"/>
+  <path class="cart-pins" d="M28 101v10M34 101v10M40 101v10M46 101v10M52 101v10M58 101v10M64 101v10M70 101v10"/>
+</svg><span class="cart-title">Director's Bluff</span></div>
+        <span class="game-clip-note">Clip folgt</span>
+      </div>
+      <div class="game-text">
+        <p class="kicker"><span class="origin origin-team">Team-Projekt</span>Game-Jam im Team</p>
+        <h3>Director's Bluff</h3>
+        <p>Director's Bluff ist ein Strategiespiel, das wir zu dritt für den Epic MegaJam gebaut haben.</p>
+        <ul class="tags"><li>Unreal Engine 5</li><li>Team zu dritt</li><li>Online-Modus</li></ul>
+        <a class="link" href="/projekte/directors-bluff/">Mehr zum Spiel</a>
+      </div>
+    </article></div>
+  <div class="mini" id="spiel">
+    <div class="mini-text">
+      <p class="kicker">Eine Runde zum Schluss</p>
+      <h3 class="mini-h">Jannik hebt ab</h3>
+      <p>Halt gedrückt, dann zündet der Jetpack. Lass los, dann geht es abwärts. Weich den Bugs und Fehlermeldungen aus und sammle Module ein. Fünf Module ergeben einen Schutzschild.</p>
+      <p>Dein Highscore landet direkt in der Nachricht an mich.</p>
+      <dl class="mini-hud">
+        <div><dt>Meter</dt><dd id="flug-m">0</dd></div>
+        <div><dt>Module</dt><dd id="flug-mod">0</dd></div>
+        <div><dt>Rekord</dt><dd id="flug-best">0</dd></div>
+      </dl>
+      <p class="mini-keys">Maus, Finger oder Leertaste</p>
+    </div>
+    <div class="mini-stage aura" id="flug">
+      <canvas tabindex="0" role="img" aria-label="Spielfeld: Jannik fliegt mit einem Jetpack durch Bugs und Fehlermeldungen"></canvas>
+      <div class="mini-over" id="flug-over">
+        <p class="mini-over-h" id="flug-title">Bereit zum Abheben?</p>
+        <p class="mini-over-p" id="flug-text" aria-live="polite">Gedrückt halten heißt fliegen.</p>
+        <div class="mini-over-btns">
+          <button type="button" class="btn btn-tang" id="flug-start">Spiel starten</button>
+          <a class="btn" id="flug-go" href="#kontakt" hidden>Zur Nachricht</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="kontakt" id="kontakt" aria-labelledby="kontakt-h">
+  <div class="kontakt-text">
+    <h2 id="kontakt-h" data-react>Schreib mir.</h2>
+    <p>Erzähl mir kurz, worum es geht: eine Stelle, ein Projekt oder einfach eine Frage. Beim Absenden siehst du, was mit deiner Nachricht passiert.</p>
+    <ul class="kontakt-links">
+      <li><a href="mailto:hoffjannik95@gmail.com">hoffjannik95@gmail.com</a></li>
+      <li><a href="https://www.linkedin.com/in/jannik-hoff/" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/MonkeyDHoffy" rel="noopener">GitHub</a></li>
+    </ul>
+  </div>
+  <form class="form aura" id="form" novalidate>
+    <label for="f-name">Name</label>
+    <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+    <label for="f-mail">E-Mail</label>
+    <input id="f-mail" name="email" type="email" autocomplete="email" required>
+    <label for="f-msg">Nachricht</label>
+    <textarea id="f-msg" name="message" rows="5" maxlength="2000" required></textarea>
+    <div class="hp" aria-hidden="true"><label for="f-web">Firma</label><input id="f-web" name="company" type="text" tabindex="-1" autocomplete="off"></div>
+    <p class="form-err" id="form-err" role="alert"></p>
+    <button class="btn btn-tang" type="submit">Absenden</button>
+    <ol class="pipe" id="pipe" aria-live="polite">
+      <li data-step="check"><span class="pipe-dot"></span><span class="pipe-label">Eingabe prüfen</span><span class="pipe-state"></span></li>
+      <li data-step="bot"><span class="pipe-dot"></span><span class="pipe-label">Bot-Check</span><span class="pipe-state"></span></li>
+      <li data-step="send"><span class="pipe-dot"></span><span class="pipe-label">Mail senden</span><span class="pipe-state"></span></li>
+      <li data-step="done"><span class="pipe-dot"></span><span class="pipe-label">Bestätigung</span><span class="pipe-state"></span></li>
+    </ol>
+    <p class="form-out" id="form-out" aria-live="polite"></p>
+  </form>
+</section>
+
+</main>
+<script type="application/json" id="data">{"projects":[{"id":"uatchdog","nr":"01","origin":"Eigenes Projekt","title":"UATchdog","cartTitle":"UATchdog","kind":"Website-Prüfplattform","line":"Prüft Websites automatisch, bevor sie live gehen.","facts":["23 Prüfmodule","über 11.000 automatisierte Tests","REST-API mit 20 Endpunkten"],"flowTitle":"So läuft ein Prüflauf","demoNote":"Beispieldaten","tone":"emerald","nodes":[{"label":"Adresse","log":"Start: beispiel-shop.test"},{"label":"Seiten finden","log":"14 Seiten gefunden"},{"label":"Im Browser öffnen","log":"Seiten geladen, Cookie-Banner erkannt"},{"label":"23 Module prüfen","log":"Fund: 3 Bilder ohne Alternativtext\nFund: Tracking lädt vor der Einwilligung\nFund: robots.txt sperrt die ganze Seite"},{"label":"Bericht","log":"Bericht fertig: 3 Funde"}]},{"id":"ki-workflows","nr":"02","origin":"Im Job","title":"KI-Workflows und Agenten","cartTitle":"KI-Workflows","kind":"AI & Automation in einer Digitalagentur","line":"Abläufe, die sich wiederholen, laufen von allein.","facts":["6 Monate AI & Automation","Langdock, n8n, Power Automate","APIs und Webhooks"],"flowTitle":"So läuft ein Protokoll-Workflow","demoNote":"Beispieldaten","tone":"tang","nodes":[{"label":"Transkript","log":"Transkript geladen: 42 Minuten"},{"label":"KI fasst zusammen","log":"5 Themen, 4 Aufgaben erkannt"},{"label":"Vorlage füllen","log":"Protokoll in Vorlage geschrieben"},{"label":"Ablegen","log":"Im Wiki abgelegt"},{"label":"Team informieren","log":"Link an 6 Personen verschickt"}]},{"id":"ki-skills","nr":"03","origin":"Eigenes Projekt","title":"Eigene KI-Skills","cartTitle":"KI-Skills","kind":"Arbeitsweise mit Coding-Agenten","line":"Ein Agent plant und prüft, ein zweites KI-Tool malt.","facts":["Claude Code","Codex","Prüfung per Skript und Screenshot"],"flowTitle":"So entsteht eine Spielgrafik","demoNote":"Beispielablauf","tone":"deep","nodes":[{"label":"Auftrag","log":"Auftrag: neue Kulisse für Level 3"},{"label":"Zielbild","log":"Zielbild geliefert"},{"label":"Prüfung","log":"Prüfung bestanden"},{"label":"Ebenen","log":"4 Ebenen geliefert"},{"label":"Einbau","log":"Eingebaut, Spiel startet"}]},{"id":"gastro-websites","nr":"04","origin":"Kundenauftrag","title":"Websites für Gastronomie","cartTitle":"Gastro-Websites","kind":"Kundenaufträge in Saarlouis","line":"Ein Café und eine Kneipe pflegen ihre Seiten selbst.","facts":["Next.js","Payload CMS","Inhalte pflegt der Betrieb selbst"],"flowTitle":"So kommt eine Änderung auf die Seite","demoNote":"Beispielablauf","tone":"tang","nodes":[{"label":"Karte ändern","log":"Getränkekarte: 1 Preis geändert"},{"label":"Speichern","log":"Gespeichert"},{"label":"Seite aktualisiert","log":"Seite neu erzeugt"},{"label":"Gast scannt","log":"Karte am Tisch geöffnet"}]},{"id":"demolishion-acorns","nr":"05","origin":"Eigenes Projekt","title":"Demolishion Acorns","cartTitle":"Demolishion Acorns","kind":"Multiplayer-Game","line":"Mein Hauptprojekt in der Spieleentwicklung.","facts":["Godot 4","Eigener Spielserver","Bots und Level-Editor"],"flowTitle":"So läuft eine Partie","demoNote":"Beispielablauf","tone":"emerald","nodes":[{"label":"Beitreten","log":"2 Spieler verbunden, 1 Bot füllt auf"},{"label":"Runde","log":"Runde 1 läuft"},{"label":"Karte wählen","log":"Karte gewählt"},{"label":"Nächste Runde","log":"Runde 2 startet"}]},{"id":"directors-bluff","nr":"06","origin":"Team-Projekt","title":"Director's Bluff","cartTitle":"Director's Bluff","kind":"Game-Jam im Team","line":"Ein Strategiespiel für den Epic MegaJam.","facts":["Unreal Engine 5","Team zu dritt","Online-Modus"],"flowTitle":"So läuft eine Runde","demoNote":"Beispielablauf","tone":"deep","nodes":[{"label":"Bauen","log":"Szene: 5 Karten gelegt"},{"label":"Wetten","log":"Pot steht"},{"label":"ACTION!","log":"Lauf 1: geschafft"},{"label":"Zahltag","log":"Zahltag"}]},{"id":"reverse-engineering","nr":"07","origin":"Im Job","title":"Reverse Engineering mit KI","cartTitle":"Brain Food","kind":"Vortrag als Spiel","line":"Ein Vortrag, den man spielen kann.","facts":["Spielbare Präsentation","JavaScript und Vite","Playwright-Tests"],"flowTitle":"So läuft der Vortrag","demoNote":"Beispielablauf","tone":"tang","nodes":[{"label":"Figur läuft los","log":"Raum 1 betreten"},{"label":"Auslöser","log":"Auslöser berührt"},{"label":"Folie erscheint","log":"Folie 1 eingeblendet"},{"label":"Nächster Raum","log":"Weiter zu Raum 2"}]}],"puzzle":[{"task":"Eine Rechnung kommt per Mail. Am Ende soll sie in der Buchhaltung stehen.","steps":["Mail kommt an","Anhang auslesen","KI liest Betrag und Absender","Eintrag in die Tabelle","Nachricht ans Team"]},{"task":"Nach einem Meeting soll ein Protokoll im Wiki stehen.","steps":["Transkript holen","KI fasst zusammen","Vorlage füllen","Im Wiki ablegen"]},{"task":"Vor dem Go-live soll eine Website geprüft werden.","steps":["Seiten finden","Im Browser öffnen","Prüfungen laufen","Bericht schreiben","Team entscheidet"]}]}</script>
+<footer class="foot">
+  <div class="foot-in">
+    <p class="foot-name">Jannik Hoff · Saarlouis</p>
+    <ul class="foot-links">
+      <li><a href="mailto:hoffjannik95@gmail.com">E-Mail</a></li>
+      <li><a href="https://www.linkedin.com/in/jannik-hoff/" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/MonkeyDHoffy" rel="noopener">GitHub</a></li>
+      <li><a href="https://hoffja.de/impressum/index.html">Impressum</a></li>
+      <li><a href="https://hoffja.de/datenschutz/index.html">Datenschutz</a></li>
+    </ul>
+    <p class="foot-note">Entwurf, Stand 29.11.2026. Schriften und Bilder liegen auf dem eigenen Server.</p>
+  </div>
+</footer>
+</body>
+</html>

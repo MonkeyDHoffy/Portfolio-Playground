@@ -1,0 +1,22 @@
+# Entwurf der neuen Seite unter https://second.hoffja.de
+# Liegt auf meinserver unter /opt/second (eigenes Compose-Projekt neben /opt/webserver und /opt/humpen).
+# TLS und Zertifikat kommen vom vorhandenen nginx-proxy + acme (Netz webserver_default), keine Host-Ports.
+name: second
+services:
+  web:
+    image: nginx:alpine
+    container_name: second-web
+    restart: unless-stopped
+    environment:
+      VIRTUAL_HOST: second.hoffja.de
+      LETSENCRYPT_HOST: second.hoffja.de
+    volumes:
+      - /opt/second/site:/usr/share/nginx/html:ro
+      - /opt/second/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    mem_limit: 64m
+    pids_limit: 64
+    security_opt: ["no-new-privileges:true"]
+    networks: [webserver_default]
+    logging: {driver: json-file, options: {max-size: "5m", max-file: "2"}}
+networks:
+  webserver_default: {external: true}
