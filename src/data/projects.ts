@@ -3,13 +3,14 @@ import type { Lang } from '../i18n/translations';
 type Str = Record<Lang, string>;
 
 /** Woher ein Projekt kommt. Steht als Schild an jeder Karte. */
-export type ProjectOrigin = 'own' | 'job' | 'client' | 'team' | 'academy';
+export type ProjectOrigin = 'own' | 'job' | 'client' | 'team' | 'jam' | 'academy';
 
 export const projectOrigins: Record<ProjectOrigin, Str> = {
   own:     { de: 'Eigenes Projekt', en: 'Own project' },
   job:     { de: 'Im Job', en: 'On the job' },
   client:  { de: 'Kundenauftrag', en: 'Client work' },
   team:    { de: 'Team-Projekt', en: 'Team project' },
+  jam:     { de: 'Game-Jam-Projekt', en: 'Game jam project' },
   academy: { de: 'Developer Akademie', en: 'Developer Akademie' },
 };
 
@@ -120,11 +121,11 @@ export const projects: Project[] = [
     key: 'directors-bluff',
     wip: true,
     title: "Director's Bluff",
-    origin: 'team',
-    tag: { de: 'Game-Jam im Team', en: 'Team game jam' },
+    origin: 'jam',
+    tag: { de: 'Epic MegaJam', en: 'Epic MegaJam' },
     description: {
-      de: 'Ein Strategiespiel, das wir zu dritt für den Epic MegaJam gebaut haben. Die Regisseure machen eine Filmszene abwechselnd gefährlicher und wetten darauf, wer sie noch schafft. Technisch stecken Unreal Engine mit C++ und ein Online-Modus über einen eigenen Relay-Server drin.',
-      en: 'A strategy game the three of us built for the Epic MegaJam. The directors take turns making a film scene more dangerous and bet on who can still pull it off. Under the hood: Unreal Engine with C++ and an online mode running on our own relay server.',
+      de: 'Ein Strategiespiel, entstanden für den Epic MegaJam. Die Regisseure machen eine Filmszene abwechselnd gefährlicher und wetten darauf, wer sie noch schafft. Technisch stecken Unreal Engine mit C++ und ein Online-Modus über einen eigenen Relay-Server drin.',
+      en: 'A strategy game made for the Epic MegaJam. The directors take turns making a film scene more dangerous and bet on who can still pull it off. Under the hood: Unreal Engine with C++ and an online mode running on a dedicated relay server.',
     },
     stack: ['Unreal Engine 5', 'C++', 'Python', 'Docker'],
     icon: 'bluff',

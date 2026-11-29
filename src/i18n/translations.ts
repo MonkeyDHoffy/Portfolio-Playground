@@ -70,8 +70,8 @@ export const translations = {
     titleA: { de: 'Meine', en: 'My' },
     titleB: { de: 'Projekte', en: 'projects' },
     intro: {
-      de: 'Eine Auswahl meiner Arbeiten. An jeder Karte steht, woher das Projekt kommt: eigenes Projekt, Job, Kundenauftrag, Team oder Developer Akademie.',
-      en: 'A selection of my work. Each card says where the project comes from: own project, job, client work, team or Developer Akademie.',
+      de: 'Eine Auswahl meiner Arbeiten. An jeder Karte steht, woher das Projekt kommt: eigenes Projekt, Job, Kundenauftrag, Team, Game-Jam oder Developer Akademie.',
+      en: 'A selection of my work. Each card says where the project comes from: own project, job, client work, team, game jam or Developer Akademie.',
     },
     hintDesktop: { de: 'Fahr über eine Karte, dann läuft der Clip. Ein Klick öffnet die große Ansicht.', en: 'Hover a card to play its clip. Click to open the large view.' },
     hintPhone:   { de: 'Wisch durch die Karten. Ein Tipp öffnet die große Ansicht.', en: 'Swipe through the cards. Tap to open the large view.' },
