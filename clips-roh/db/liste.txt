@@ -1,0 +1,9 @@
+Director's Bluff, vorhandenes Material (nur Kopien, 29.11.2026). Neue Spielaufnahmen fehlen noch.
+menue-clips/: fünf Hauptmenü-Clips vom 13.11.2026 aus DirectorsBluff-Origin\devlog\team-megajam2026\media
+  2026-11-13-hauptmenue-v05-v1-diorama-kamerafahrt.mp4 | Kamerafahrt über das Menü-Diorama
+  2026-11-13-hauptmenue-v05-v2-strasse-kamerafahrt.mp4 | Kamerafahrt Straße
+  2026-11-13-hauptmenue-v06-schiessen.mp4 | Menü mit Schießen
+  2026-11-13-hauptmenue-v07-optionen.mp4 / -v08-optionen.mp4 | Optionen-Menü
+bilder/: logo.png (DB-release\Tools\launcher), Pitch-Screenshots desk.png, set0-set5.png (DirectorsBluff-Pitch\screenshots)
+musik/: laut DB-release\Content\Audio\CREDITS.md selbst erzeugt (procedural, original composition): music_menu, music_build, music_tension, music_run und die Weltvarianten _d/_p/_s/_h, dazu stinger_action/wrap/cut/jackpot.
+Weggelassen: music_outtakes.wav (laut CREDITS aus der gekauften Gamemaster-Library), music_scene_w_saloon.wav (in CREDITS nicht aufgeführt, Herkunft unklar), alle Geräusche (sfx, Library).
