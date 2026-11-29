@@ -18,6 +18,15 @@ export type FlugTexts = {
   /** Satz, der nach einem Rekord an das Urteil gehängt wird. */
   written: string;
   verdict: (metres: number) => string;
+  /** Bedienhinweis im Spielfeld, bis das erste Mal gezündet wurde. */
+  hint: string;
+  /** Kurze Einblendungen im Spielfeld. */
+  near: string;
+  shield: string;
+  boost: string;
+  newRecord: string;
+  /** Beschriftung der Rekordmarke, die Zahl hängt das Spiel an. */
+  best: string;
 };
 
 export type FlugOptions = {
@@ -25,6 +34,10 @@ export type FlugOptions = {
   texts: () => FlugTexts;
   /** Wird bei einem neuen Rekord aufgerufen. Gibt zurück, ob der Rekord ins Nachrichtenfeld geschrieben wurde. */
   onRecord: (best: number) => boolean;
+  /** Schrift für Texte im Spielfeld (CSS font-family). */
+  font?: string;
+  /** Ordner mit head_upper.webp und head_jaw.webp, mit Schrägstrich am Ende. */
+  assets?: string;
 };
 
 export function initFlug(els: FlugElements, opts: FlugOptions): () => void;

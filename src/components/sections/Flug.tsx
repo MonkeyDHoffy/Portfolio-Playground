@@ -48,6 +48,12 @@ export function Flug() {
       again: tRef.current('flug.again'),
       written: tRef.current('flug.written'),
       verdict: (m) => fill(verdictKey(m), m),
+      hint: tRef.current('flug.hint'),
+      near: tRef.current('flug.near'),
+      shield: tRef.current('flug.shield'),
+      boost: tRef.current('flug.boost'),
+      newRecord: tRef.current('flug.newRecord'),
+      best: tRef.current('flug.best'),
     });
     const onRecord = (best: number) => {
       window.dispatchEvent(new CustomEvent('flug:record', {
@@ -71,26 +77,25 @@ export function Flug() {
       id="game"
       style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px) 96px', position: 'relative', zIndex: 1 }}
     >
-      <div className="flug-grid" style={{ maxWidth: 1180, margin: '0 auto' }}>
-        <div>
-          <div style={{ fontSize: 13, color: DIM, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ width: 24, height: 1, background: EMERALD }} />
-            <span>{t('flug.kicker')}</span>
+      <div style={{ maxWidth: 1180, margin: '0 auto' }}>
+        <div className="flug-top">
+          <div>
+            <div style={{ fontSize: 13, color: DIM, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ width: 24, height: 1, background: EMERALD }} />
+              <span>{t('flug.kicker')}</span>
+            </div>
+            <h2 style={{
+              fontSize: 'clamp(28px, 3.6vw, 44px)', fontWeight: 800, lineHeight: 1,
+              letterSpacing: '-0.03em', margin: 0,
+            }}>
+              {t('flug.title')}
+            </h2>
           </div>
-          <h2 style={{
-            fontSize: 'clamp(32px, 4.4vw, 56px)', fontWeight: 800, lineHeight: 1,
-            letterSpacing: '-0.03em', margin: '0 0 16px',
-          }}>
-            {t('flug.title')}
-          </h2>
-          <p style={{ fontSize: 16, lineHeight: 1.55, color: DIM, margin: '0 0 10px' }}>{t('flug.intro')}</p>
-          <p style={{ fontSize: 16, lineHeight: 1.55, fontWeight: 700, margin: 0 }}>{t('flug.promise')}</p>
           <dl className="flug-hud">
             <div><dt>{t('flug.metres')}</dt><dd ref={metresRef}>0</dd></div>
             <div><dt>{t('flug.modules')}</dt><dd ref={modulesRef}>0</dd></div>
             <div><dt>{t('flug.best')}</dt><dd ref={bestRef}>0</dd></div>
           </dl>
-          <p style={{ fontFamily: 'var(--ff-mono)', fontSize: 12, color: EMERALD, margin: 0 }}>{t('flug.keys')}</p>
         </div>
 
         <div
@@ -119,34 +124,34 @@ export function Flug() {
             </div>
           </div>
         </div>
+        <p style={{ fontFamily: 'var(--ff-mono)', fontSize: 12, color: DIM, margin: '14px 0 0', textAlign: 'right' }}>
+          {t('flug.keys')}
+        </p>
       </div>
       <style>{`
-        .flug-grid {
-          display: grid;
-          grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-          gap: clamp(24px, 5vw, 64px);
-          align-items: center;
+        .flug-top {
+          display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+          gap: 16px 32px; margin-bottom: 20px;
         }
-        .flug-hud { display: flex; gap: 10px; margin: 20px 0 14px; }
-        .flug-hud > div {
-          flex: 1; max-width: 116px; padding: 8px 12px;
-          background: #16161A; border: 2px solid #000; border-radius: 12px; box-shadow: 3px 3px 0 #000;
-        }
+        .flug-hud { display: flex; gap: 28px; margin: 0; }
         .flug-hud dt {
           font-family: var(--ff-mono); font-size: 11px; text-transform: uppercase;
           letter-spacing: 0.06em; color: rgba(255,255,255,0.6);
         }
-        .flug-hud dd { font-size: 28px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .flug-hud dd { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
         .flug-stage {
           position: relative; background: #0a1210;
           border: 2px solid #000; border-radius: 20px; box-shadow: 6px 6px 0 #000;
+          -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+          -webkit-user-select: none; user-select: none;
         }
         .flug-stage canvas {
-          display: block; width: 100%; aspect-ratio: 16 / 7; border-radius: 18px;
-          touch-action: pan-y; cursor: pointer;
+          display: block; width: 100%; aspect-ratio: 2 / 1; max-height: 78vh; border-radius: 18px;
+          touch-action: pan-y; cursor: pointer; outline: none;
+          -webkit-tap-highlight-color: transparent;
         }
         .flug-stage.is-running canvas { touch-action: none; }
-        .flug-stage canvas:focus-visible { outline-offset: -6px; }
+        .flug-stage canvas:focus-visible { outline: 2px solid ${EMERALD}; outline-offset: -6px; }
         .flug-over {
           position: absolute; inset: 0; border-radius: 18px; padding: 16px;
           display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
@@ -164,8 +169,12 @@ export function Flug() {
         }
         .flug-btn[hidden] { display: none; }
         @media (max-width: 860px) {
-          .flug-grid { grid-template-columns: 1fr; }
-          .flug-stage canvas { aspect-ratio: 5 / 4; }
+          .flug-stage canvas { aspect-ratio: 4 / 3; max-height: 72vh; }
+        }
+        @media (max-width: 520px) {
+          .flug-stage canvas { aspect-ratio: 1 / 1; }
+          .flug-hud { gap: 20px; }
+          .flug-hud dd { font-size: 20px; }
         }
       `}</style>
     </section>
