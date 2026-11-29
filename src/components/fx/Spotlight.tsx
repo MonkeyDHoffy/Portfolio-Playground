@@ -11,7 +11,7 @@ export function Spotlight() {
   const tealRef = useRef<HTMLDivElement>(null);
   const whiteRef = useRef<HTMLDivElement>(null);
   const posRef = useRef({ x: -400, y: -400, tx: -400, ty: -400, scale: 1, ts: 1, c: 0, tc: 0, h: 0, th: 0, p: 0, tp: 0 });
-  const runnerFadeRef = useRef(0);
+  const hoverFadeRef = useRef(0);
 
   useEffect(() => {
     if (isTouch) return;
@@ -121,9 +121,9 @@ export function Spotlight() {
       const transform = `translate3d(${p.x - size / 2}px, ${p.y - size / 2}px, 0)`;
       const baseOpacity = Math.min(1, 0.8 + (p.scale - 1) * 0.3);
 
-      const rfTarget = document.body.classList.contains('runner-hovered') || document.body.classList.contains('contact-form-hovered') || document.body.classList.contains('nav-hovered') || document.body.classList.contains('about-photo-hovered') || document.body.classList.contains('projects-card-hovered') || document.body.classList.contains('popup-hovered') || document.body.classList.contains('voice-card-hovered') ? 1 : 0;
-      runnerFadeRef.current += (rfTarget - runnerFadeRef.current) * 0.08;
-      const rfMult = 1 - runnerFadeRef.current;
+      const rfTarget = document.body.classList.contains('game-hovered') || document.body.classList.contains('contact-form-hovered') || document.body.classList.contains('nav-hovered') || document.body.classList.contains('about-photo-hovered') || document.body.classList.contains('projects-card-hovered') || document.body.classList.contains('popup-hovered') || document.body.classList.contains('voice-card-hovered') ? 1 : 0;
+      hoverFadeRef.current += (rfTarget - hoverFadeRef.current) * 0.08;
+      const rfMult = 1 - hoverFadeRef.current;
 
       if (tealRef.current) {
         tealRef.current.style.transform = transform;
@@ -186,7 +186,7 @@ export function Spotlight() {
         aria-hidden
         style={{
           ...sharedStyle,
-          background: 'radial-gradient(circle at center, #3DCFB6ee 0%, #3DCFB688 25%, #3DCFB633 55%, transparent 75%)',
+          background: 'radial-gradient(circle at center, #10B981ee 0%, #10B98188 25%, #10B98133 55%, transparent 75%)',
         }}
       />
       <div
@@ -195,7 +195,7 @@ export function Spotlight() {
         style={{
           ...sharedStyle,
           // Ring shape in peach/orange — transparent core keeps button crisp, ring glows around it
-          background: 'radial-gradient(circle at center, transparent 0%, transparent 18%, #FFB27Acc 34%, #FFB27A66 50%, transparent 68%)',
+          background: 'radial-gradient(circle at center, transparent 0%, transparent 18%, #F58220cc 34%, #F5822066 50%, transparent 68%)',
           opacity: 0,
         }}
       />

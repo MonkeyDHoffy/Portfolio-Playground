@@ -1,21 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { projects } from '../../data/projects';
+import { projectOrigins, projects } from '../../data/projects';
+import { ProjectIcon } from '../ui/ProjectIcon';
 import { SectionLabel } from '../ui/SectionLabel';
 import { SpotlightReactiveText } from '../ui/SpotlightReactiveText';
 import { useIsPhone } from '../../hooks/useIsPhone';
+import { EMERALD, PAPER, TANGERINE } from '../../styles/palette';
 
-const TEAL  = '#3DCFB6';
-const PEACH = '#FFB27A';
-const LILAC = '#B8A4FF';
 const LINE  = 'rgba(255,255,255,0.12)';
-const COLORS = [TEAL, PEACH, LILAC];
+const COLORS = [EMERALD, TANGERINE, PAPER];
 
 const navCtaStyle: React.CSSProperties = {
   width: 52,
   height: 36,
   padding: 0,
-  background: PEACH,
+  background: TANGERINE,
   color: '#000',
   borderRadius: 999,
   border: '2px solid #000',
@@ -99,7 +98,7 @@ export function Projects() {
             <SpotlightReactiveText text={t('projects.titleB')} radius={260} />.
           </h2>
           <p style={{ maxWidth: 600, fontSize: 17, color: 'rgba(255,255,255,0.7)', margin: 0 }}>
-            {t('projects.intro')} <span style={{ color: TEAL }}>{t('projects.clickHint')}</span>
+            {t('projects.intro')} <span style={{ color: EMERALD }}>{t('projects.clickHint')}</span>
           </p>
         </div>
 
@@ -136,6 +135,7 @@ export function Projects() {
               const color = COLORS[i % COLORS.length];
               const isFlipped = flipped.has(p.key);
               const isActive = abs === 0;
+              const index = String(i + 1).padStart(2, '0');
               return (
                 <div
                   key={p.key}
@@ -196,19 +196,35 @@ export function Projects() {
                         padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                         color: '#000', fontFamily: 'var(--ff-mono)', fontSize: 14, fontWeight: 700,
                       }}>
-                        <span style={{ fontSize: 24, letterSpacing: '0.06em', fontWeight: 900, lineHeight: 1 }}>{p.index}</span>
+                        <span style={{ fontSize: 24, letterSpacing: '0.06em', fontWeight: 900, lineHeight: 1 }}>{index}</span>
                         <span style={{ padding: '8px 14px', fontSize: 16, letterSpacing: '0.04em', background: 'rgba(0,0,0,0.1)', borderRadius: 999, fontWeight: 900, lineHeight: 1 }}>
                           ↻ {t('projects.flip')}
                         </span>
                       </div>
                       <div style={{ flex: 1, padding: '0 20px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
                         <div style={{ borderRadius: 14, overflow: 'hidden', marginBottom: 16, border: '1px solid rgba(0,0,0,0.15)' }}>
-                          <img src={p.image} alt={p.title} loading="lazy" style={{
-                            width: '100%', aspectRatio: '4/3', objectFit: 'cover', display: 'block',
-                          }} />
+                          {p.image ? (
+                            <img src={p.image} alt={p.title} loading="lazy" style={{
+                              width: '100%', aspectRatio: '4/3', objectFit: 'cover', display: 'block',
+                            }} />
+                          ) : (
+                            <div style={{
+                              width: '100%', aspectRatio: '4/3', background: '#0F0F0F',
+                              display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            }}>
+                              {p.icon && <ProjectIcon icon={p.icon} color={color} />}
+                            </div>
+                          )}
                         </div>
                         <div style={{ color: '#000' }}>
-                          <h3 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 4px', letterSpacing: '-0.02em' }}>{p.title}</h3>
+                          {p.origin && (
+                            <span style={{
+                              display: 'inline-block', marginBottom: 8, padding: '4px 10px', borderRadius: 999,
+                              background: '#000', color: '#fff',
+                              fontFamily: 'var(--ff-mono)', fontSize: 11, fontWeight: 600, letterSpacing: '0.04em',
+                            }}>{projectOrigins[p.origin][lang]}</span>
+                          )}
+                          <h3 style={{ fontSize: 'clamp(26px, 8vw, 32px)', fontWeight: 800, margin: '0 0 4px', letterSpacing: '-0.02em' }}>{p.title}</h3>
                           <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'rgba(0,0,0,0.75)' }}>{p.tag[lang]}</p>
                         </div>
                       </div>
@@ -227,7 +243,7 @@ export function Projects() {
                         display: 'flex', justifyContent: 'space-between',
                       }}>
                         <span>/ {p.title.toLowerCase()}</span>
-                        <span>{p.index}</span>
+                        <span>{index}</span>
                       </div>
                       <h3 style={{ fontSize: 26, fontWeight: 800, margin: '0 0 16px' }}>{p.title}</h3>
                       <p style={{ fontSize: 14, lineHeight: 1.6, color: 'rgba(255,255,255,0.8)', margin: '0 0 20px', flex: 1 }}>
@@ -250,11 +266,20 @@ export function Projects() {
                             fontWeight: 700, fontSize: 13, textDecoration: 'none', textAlign: 'center',
                           }}>{t('projects.liveDemo')} ↗</a>
                         )}
-                        <a href={p.github} target="_blank" rel="noreferrer" style={{
-                          flex: p.live ? 1 : '1 1 100%', padding: '10px 14px', background: 'transparent', color: '#fff',
-                          border: `1px solid ${LINE}`, borderRadius: 10,
-                          fontWeight: 600, fontSize: 13, textDecoration: 'none', textAlign: 'center',
-                        }}>GitHub</a>
+                        {p.github && (
+                          <a href={p.github} target="_blank" rel="noreferrer" style={{
+                            flex: p.live ? 1 : '1 1 100%', padding: '10px 14px', background: 'transparent', color: '#fff',
+                            border: `1px solid ${LINE}`, borderRadius: 10,
+                            fontWeight: 600, fontSize: 13, textDecoration: 'none', textAlign: 'center',
+                          }}>GitHub</a>
+                        )}
+                        {!p.live && !p.github && p.note && (
+                          <span style={{
+                            flex: '1 1 100%', padding: '10px 14px', borderRadius: 10,
+                            border: `1px dashed ${LINE}`, color: 'rgba(255,255,255,0.7)',
+                            fontFamily: 'var(--ff-mono)', fontSize: 12, textAlign: 'center',
+                          }}>{p.note[lang]}</span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -266,7 +291,7 @@ export function Projects() {
           {/* Nav */}
           <div style={{
             display: 'flex', justifyContent: 'center', alignItems: 'center',
-            gap: 16, marginTop: 24,
+            gap: isPhone ? 10 : 16, marginTop: 24,
           }}>
             <button
               onMouseDown={(e) => e.preventDefault()}
@@ -275,10 +300,10 @@ export function Projects() {
                 e.currentTarget.blur();
               }}
               aria-label={t('projects.prev')}
-              className="cta-fx cta-peach nav-cta-arrow"
+              className="cta-fx cta-tangerine nav-cta-arrow"
               style={navCtaStyle}
             ><span className="triangle triangle-left" /></button>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', gap: isPhone ? 5 : 8 }}>
               {projects.map((_, i) => (
                 <button
                   key={i}
@@ -289,8 +314,9 @@ export function Projects() {
                   }}
                   aria-label={`Go to project ${i + 1}`}
                   style={{
-                    width: i === active ? 28 : 10, height: 10, borderRadius: 999,
-                    background: i === active ? TEAL : 'rgba(255,255,255,0.25)',
+                    width: i === active ? (isPhone ? 18 : 28) : (isPhone ? 6 : 10),
+                    height: isPhone ? 6 : 10, borderRadius: 999,
+                    background: i === active ? EMERALD : 'rgba(255,255,255,0.25)',
                     border: 'none', cursor: 'pointer',
                     transition: 'all 250ms ease',
                   }}
@@ -304,7 +330,7 @@ export function Projects() {
                 e.currentTarget.blur();
               }}
               aria-label={t('projects.next')}
-              className="cta-fx cta-peach nav-cta-arrow"
+              className="cta-fx cta-tangerine nav-cta-arrow"
               style={navCtaStyle}
             ><span className="triangle triangle-right" /></button>
           </div>
@@ -327,7 +353,7 @@ export function Projects() {
           margin-left: 1px;
         }
         .nav-cta-arrow:focus-visible {
-          outline: 2px solid #3DCFB6;
+          outline: 2px solid var(--emerald);
           outline-offset: 2px;
         }
         .pc-front::after {
@@ -355,7 +381,7 @@ export function Projects() {
           z-index: 1;
           opacity: 0;
           transition: opacity 400ms ease;
-          box-shadow: 0 0 0 1px rgba(255,178,122,0.25), 0 0 32px 8px rgba(255,178,122,0.3), 0 0 80px 20px rgba(255,178,122,0.14);
+          box-shadow: 0 0 0 1px rgba(245,130,32,0.25), 0 0 32px 8px rgba(245,130,32,0.3), 0 0 80px 20px rgba(245,130,32,0.14);
         }
         .pc-card:hover .pc-front::after {
           opacity: 0.96;

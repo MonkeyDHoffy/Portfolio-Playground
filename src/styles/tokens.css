@@ -1,6 +1,5 @@
-/* Design tokens — C Playground (dark, playful) */
+/* Design-Tokens: dunkel, mit Emerald, Weiß und Tangerine */
 :root {
-  /* Colors — mirror of variant-c.jsx */
   --bg:         #0F0F0F;
   --bg-soft:    #16161A;
   --bg-deeper:  #0a0a0a;
@@ -10,12 +9,11 @@
   --line:       rgba(255, 255, 255, 0.12);
   --line-soft:  rgba(255, 255, 255, 0.06);
 
-  --teal:       #3DCFB6;
-  --peach:      #FFB27A;
-  --lilac:      #B8A4FF;
-  --yellow:     #F4E06D;
-  --pink:       #FF6D8A;
-  --sky:        #6EB3FF;
+  --emerald:      #10B981;
+  --emerald-deep: #0F5C45;
+  --mint:         #8EE6C0;
+  --tangerine:    #F58220;
+  --paper:        #F4F7F5;
 
   /* Type */
   --ff-sans: "Karla", system-ui, -apple-system, sans-serif;

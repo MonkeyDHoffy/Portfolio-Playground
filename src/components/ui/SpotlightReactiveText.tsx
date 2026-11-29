@@ -7,10 +7,10 @@ type SpotlightReactiveTextProps = {
   radius?: number;
 };
 
-const BASE_A = '#3DCFB6';
-const BASE_B = '#B8A4FF';
-const WARM_A = '#FFB27A';
-const WARM_B = '#FFC091';
+const BASE_A = '#10B981';
+const BASE_B = '#F4F7F5';
+const WARM_A = '#F58220';
+const WARM_B = '#FF9A44';
 
 function mixHex(a: string, b: string, t: number): string {
   const aNum = parseInt(a.slice(1), 16);
@@ -44,7 +44,7 @@ function glowFor(mix: number): string {
   const outer = 16 + mix * 36;
   const a = (0.05 + mix * 0.31).toFixed(3);
   const b = (0.025 + mix * 0.22).toFixed(3);
-  return `0 0 ${inner.toFixed(1)}px rgba(255, 178, 122, ${a}), 0 0 ${outer.toFixed(1)}px rgba(255, 207, 164, ${b})`;
+  return `0 0 ${inner.toFixed(1)}px rgba(245,130,32, ${a}), 0 0 ${outer.toFixed(1)}px rgba(255,154,68, ${b})`;
 }
 
 export function SpotlightReactiveText({

@@ -13,7 +13,7 @@ const Skills   = lazy(() => import('./components/sections/Skills').then(m => ({ 
 const Projects = lazy(() => import('./components/sections/Projects').then(m => ({ default: m.Projects })));
 const Voices   = lazy(() => import('./components/sections/Voices').then(m => ({ default: m.Voices })));
 const Contact  = lazy(() => import('./components/sections/Contact').then(m => ({ default: m.Contact })));
-const Runner   = lazy(() => import('./components/sections/Runner').then(m => ({ default: m.Runner })));
+const Flug     = lazy(() => import('./components/sections/Flug').then(m => ({ default: m.Flug })));
 
 export function App() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -26,7 +26,7 @@ export function App() {
       import('./components/sections/Projects');
       import('./components/sections/Voices');
       import('./components/sections/Contact');
-      import('./components/sections/Runner');
+      import('./components/sections/Flug');
     };
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
     idle ? idle(preload) : setTimeout(preload, 200);
@@ -47,7 +47,7 @@ export function App() {
           <Suspense fallback={null}><Projects /></Suspense>
           <Suspense fallback={null}><Voices /></Suspense>
           <Suspense fallback={null}><Contact /></Suspense>
-          <Suspense fallback={null}><Runner /></Suspense>
+          <Suspense fallback={null}><Flug /></Suspense>
         </main>
         <Footer />
       </div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { EMERALD } from '../../styles/palette';
 
-const TEAL = '#3DCFB6';
 const POPUP_WIDTH = 296;
 const POPUP_GAP = 10;
 const MOBILE_BP = 860;
@@ -149,7 +149,7 @@ export function ConfirmPopup({
             zIndex: 0,
             opacity: hovered ? 1 : 0,
             transition: 'opacity 0.4s ease',
-            boxShadow: '0 0 0 1px rgba(255,178,122,0.25), 0 0 32px 8px rgba(255,178,122,0.3), 0 0 80px 20px rgba(255,178,122,0.14)',
+            boxShadow: '0 0 0 1px rgba(245,130,32,0.25), 0 0 32px 8px rgba(245,130,32,0.3), 0 0 80px 20px rgba(245,130,32,0.14)',
             animation: hovered ? 'element-aura-breathe 3.2s ease-in-out infinite' : 'none',
           }} />
 
@@ -158,7 +158,7 @@ export function ConfirmPopup({
             position: 'absolute', top: -7, left: '50%',
             transform: 'translateX(-50%) rotate(-2deg)',
             width: 52, height: 13,
-            background: 'rgba(244,224,109,0.65)',
+            background: 'rgba(245,130,32,0.65)',
             border: '1px dashed rgba(0,0,0,0.25)',
             borderRadius: 3,
             pointerEvents: 'none',
@@ -182,7 +182,7 @@ export function ConfirmPopup({
 
           {/* Buttons */}
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-            <button onClick={onCancel} className="cpop-btn-cancel cta-fx cta-peach">
+            <button onClick={onCancel} className="cpop-btn-cancel cta-fx cta-tangerine">
               {cancelLabel}
             </button>
             {confirmHref ? (
@@ -192,12 +192,12 @@ export function ConfirmPopup({
                 target={confirmDownload ? undefined : '_blank'}
                 rel={confirmDownload ? undefined : 'noopener noreferrer'}
                 onClick={onConfirm}
-                className="cpop-btn-confirm cta-fx cta-teal"
+                className="cpop-btn-confirm cta-fx cta-emerald"
               >
                 {confirmLabel}
               </a>
             ) : (
-              <button onClick={onConfirm} className="cpop-btn-confirm cta-fx cta-teal">
+              <button onClick={onConfirm} className="cpop-btn-confirm cta-fx cta-emerald">
                 {confirmLabel}
               </button>
             )}
@@ -217,7 +217,7 @@ export function ConfirmPopup({
           border-radius: 999px;
           border: 2px solid #000;
           box-shadow: 3px 3px 0 #000;
-          background: #FFB27A;
+          background: #F58220;
           color: #000;
           font-size: 13px;
           font-weight: 700;
@@ -233,7 +233,7 @@ export function ConfirmPopup({
           border-radius: 999px;
           border: 2px solid #000;
           box-shadow: 3px 3px 0 #000;
-          background: ${TEAL};
+          background: ${EMERALD};
           color: #000;
           font-size: 13px;
           font-weight: 700;

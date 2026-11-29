@@ -2,10 +2,8 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEv
 import { useLang } from '../../i18n/LanguageContext';
 import { SectionLabel } from '../ui/SectionLabel';
 import { SpotlightReactiveText } from '../ui/SpotlightReactiveText';
+import { EMERALD, MINT, TANGERINE } from '../../styles/palette';
 
-const TEAL  = '#3DCFB6';
-const PEACH = '#FFB27A';
-const LILAC = '#B8A4FF';
 const LINE  = 'rgba(255,255,255,0.12)';
 const DIM   = 'rgba(255,255,255,0.6)';
 
@@ -15,20 +13,18 @@ type FormState = { name: string; email: string; message: string; company: string
 /** Validation errors keyed by field name. Present only when a field is invalid. */
 type FormErrors = { name?: string; email?: string; message?: string };
 /**
- * Payload dispatched by the Runner section via the custom event `runner:send-highscore`.
- * Contact listens for this event and types the highscore message into the textarea.
+ * Payload of the custom event `flug:record`, dispatched by the game section after a new record.
+ * Contact listens for this event and writes the record into the message field.
  */
-type RunnerSendHighscoreEventDetail = {
-  /** Pre-filled message text that is typed character-by-character into the textarea. */
+type FlugRecordEventDetail = {
+  /** Full message that is typed character-by-character into an empty message field. */
   message: string;
-  /** Typing speed in milliseconds per character. Defaults to 30. */
-  speedMs?: number;
-  /** If true, the textarea is focused and scrolled into view after typing completes. */
-  focusField?: boolean;
-  /** If true, the contact section is scrolled into view before typing starts. */
-  scrollToContact?: boolean;
+  /** Short line that is appended instead when the visitor has already written something. */
+  postscript: string;
 };
 
+const TYPING_SPEED_MS = 22;
+const POSTSCRIPT_RE = /\n*PS: [^\n]*$/;
 const TOAST_DURATION = 4600;
 const API_ENDPOINT = 'https://api.hoffja.de/api/send-mail';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,7 +35,7 @@ const contactLinkStyle: React.CSSProperties = {
   alignItems: 'center',
   gap: 10,
   width: 'fit-content',
-  background: `linear-gradient(90deg, ${TEAL}, ${LILAC})`,
+  background: `linear-gradient(90deg, ${EMERALD}, ${MINT})`,
   WebkitBackgroundClip: 'text',
   WebkitTextFillColor: 'transparent',
   textDecoration: 'none',
@@ -49,8 +45,8 @@ const contactLinkStyle: React.CSSProperties = {
   lineHeight: 1.4,
   paddingBottom: 3,
   borderBottom: '1px solid transparent',
-  borderImage: `linear-gradient(90deg, ${TEAL}, ${LILAC}) 1`,
-  textShadow: '0 0 18px rgba(61,207,182,0.12)',
+  borderImage: `linear-gradient(90deg, ${EMERALD}, ${MINT}) 1`,
+  textShadow: '0 0 18px rgba(16,185,129,0.12)',
   transition: 'filter 180ms ease, transform 180ms ease',
 };
 
@@ -88,6 +84,8 @@ export function Contact() {
   const typingIntervalRef = useRef<number | null>(null);
   const typingActiveRef = useRef(false);
   const messageFieldRef = useRef<HTMLTextAreaElement | null>(null);
+  const messageRef = useRef('');
+  const lastRecordTextRef = useRef('');
   const viewportTimerRef = useRef<number[]>([]);
 
   const stopTypingAnimation = useCallback(() => {
@@ -165,40 +163,44 @@ export function Contact() {
   };
 
   useEffect(() => {
-    const onSendHighscore = (event: Event) => {
-      const customEvent = event as CustomEvent<RunnerSendHighscoreEventDetail>;
-      const detail = customEvent.detail;
+    messageRef.current = form.message;
+  }, [form.message]);
+
+  useEffect(() => {
+    const onRecord = (event: Event) => {
+      const detail = (event as CustomEvent<FlugRecordEventDetail>).detail;
       if (!detail?.message) return;
 
+      const wasTyping = typingActiveRef.current;
       stopTypingAnimation();
-      setForm((prev) => ({ ...prev, message: '' }));
 
-      if (detail.scrollToContact) {
-        alignMessageField(false);
+      // Eigener Text der Besucherin oder des Besuchers bleibt stehen, der Rekord kommt als PS dazu.
+      const own = messageRef.current.replace(POSTSCRIPT_RE, '').trim();
+      if (own && !wasTyping && own !== lastRecordTextRef.current) {
+        setForm((prev) => ({ ...prev, message: `${own}\n\n${detail.postscript}` }));
+        return;
       }
 
       const fullText = detail.message;
-      const speedMs = detail.speedMs ?? 30;
+      lastRecordTextRef.current = fullText;
+      setForm((prev) => ({ ...prev, message: '' }));
       let i = 0;
       typingActiveRef.current = true;
 
       typingIntervalRef.current = window.setInterval(() => {
         i += 1;
-        const next = fullText.slice(0, i);
-        setForm((prev) => ({ ...prev, message: next }));
-
-        if (i >= fullText.length) {
-          stopTypingAnimation();
-          if (detail.focusField) {
-            alignMessageField(true);
-          }
-        }
-      }, speedMs);
+        setForm((prev) => ({ ...prev, message: fullText.slice(0, i) }));
+        if (i >= fullText.length) stopTypingAnimation();
+      }, TYPING_SPEED_MS);
     };
 
-    window.addEventListener('runner:send-highscore', onSendHighscore as EventListener);
+    const onGoToMessage = () => alignMessageField(true);
+
+    window.addEventListener('flug:record', onRecord);
+    window.addEventListener('flug:go-to-message', onGoToMessage);
     return () => {
-      window.removeEventListener('runner:send-highscore', onSendHighscore as EventListener);
+      window.removeEventListener('flug:record', onRecord);
+      window.removeEventListener('flug:go-to-message', onGoToMessage);
       stopTypingAnimation();
       clearViewportTimers();
     };
@@ -300,7 +302,7 @@ export function Contact() {
                 zIndex: 10,
                 opacity: formGlow ? 1 : 0,
                 transition: 'opacity 0.4s ease',
-                boxShadow: '0 0 0 1px rgba(255,178,122,0.25), 0 0 32px 8px rgba(255,178,122,0.3), 0 0 80px 20px rgba(255,178,122,0.14)',
+                boxShadow: '0 0 0 1px rgba(245,130,32,0.25), 0 0 32px 8px rgba(245,130,32,0.3), 0 0 80px 20px rgba(245,130,32,0.14)',
                 animation: formGlow ? 'element-aura-breathe 3.2s ease-in-out infinite' : 'none',
               }}
             />
@@ -335,12 +337,12 @@ export function Contact() {
             />
             <button
               type="submit" disabled={sending}
-              className="cta-fx cta-teal"
+              className="cta-fx cta-emerald"
               style={{
                 alignSelf: 'flex-start',
                 marginTop: 'auto',
                 padding: '14px 28px',
-                background: TEAL, color: '#000',
+                background: EMERALD, color: '#000',
                 borderRadius: 999, fontWeight: 700, fontSize: 15,
                 border: '2px solid #000',
                 boxShadow: '4px 4px 0 #000',
@@ -364,7 +366,7 @@ export function Contact() {
             padding: '16px 20px', paddingRight: 40,
             background: '#16161A',
             border: '2px solid #000',
-            borderLeft: `6px solid ${toast.type === 'success' ? TEAL : '#ef4444'}`,
+            borderLeft: `6px solid ${toast.type === 'success' ? EMERALD : TANGERINE}`,
             borderRadius: 14,
             boxShadow: '6px 6px 0 #000',
             zIndex: 100,
@@ -429,15 +431,15 @@ function Field({
   /** When true, renders a `<textarea>` instead of an `<input>`. */
   textarea?: boolean;
   rows?: number;
-  /** Highlights the field border in red and uses a red-tinted background. */
+  /** Highlights the field border and background in tangerine. */
   hasError?: boolean;
   spellCheck?: boolean;
   textareaRef?: React.Ref<HTMLTextAreaElement>;
 }) {
   const base: React.CSSProperties = {
     width: '100%',
-    background: hasError ? 'rgba(239,68,68,0.08)' : 'rgba(255,255,255,0.04)',
-    border: `1px solid ${hasError ? '#ef4444' : LINE}`,
+    background: hasError ? 'rgba(245,130,32,0.08)' : 'rgba(255,255,255,0.04)',
+    border: `1px solid ${hasError ? TANGERINE : LINE}`,
     borderRadius: 12,
     padding: '14px 16px',
     fontSize: 15,
@@ -450,12 +452,12 @@ function Field({
   const common = {
     name, value, onChange, placeholder, required, spellCheck,
     onFocus: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      e.currentTarget.style.borderColor = TEAL;
-      e.currentTarget.style.background = 'rgba(61,207,182,0.06)';
+      e.currentTarget.style.borderColor = EMERALD;
+      e.currentTarget.style.background = 'rgba(16,185,129,0.06)';
     },
     onBlur: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      e.currentTarget.style.borderColor = hasError ? '#ef4444' : LINE;
-      e.currentTarget.style.background = hasError ? 'rgba(239,68,68,0.08)' : 'rgba(255,255,255,0.04)';
+      e.currentTarget.style.borderColor = hasError ? TANGERINE : LINE;
+      e.currentTarget.style.background = hasError ? 'rgba(245,130,32,0.08)' : 'rgba(255,255,255,0.04)';
     },
   };
   return textarea

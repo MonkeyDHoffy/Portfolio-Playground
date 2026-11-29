@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { SectionLabel } from '../ui/SectionLabel';
 import { useInView } from '../../hooks/useAnim';
+import { EMERALD, PAPER, TANGERINE } from '../../styles/palette';
 
-const TEAL  = '#3DCFB6';
-const PEACH = '#FFB27A';
-const LILAC = '#B8A4FF';
-const YELLOW = '#F4E06D';
 const LINE = 'rgba(255,255,255,0.12)';
 const FLIP_DURATION_MS = 700;
+const ICON_PIN = 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z';
+const ICON_BULB = 'M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v1.5H9V19zm1 2.5h4V23h-4v-1.5z';
+const ICON_WRENCH = 'M21.7 6.3 18 10l-4-4 3.7-3.7a6 6 0 0 0-7.6 7.6l-7.5 7.5a2 2 0 0 0 0 2.8l1.2 1.2a2 2 0 0 0 2.8 0l7.5-7.5a6 6 0 0 0 7.6-7.6z';
 
 let aboutAutoFlipDone = false;
 
@@ -17,9 +17,9 @@ export function About() {
   const sectionRef = useRef<HTMLElement>(null);
   const sectionVisible = useInView(sectionRef);
   const items = [
-    { emoji: '📍', color: TEAL,  text: t('about.location') },
-    { emoji: '🧠', color: LILAC, text: t('about.cognition') },
-    { emoji: '🛠', color: PEACH, text: t('about.releases') },
+    { icon: ICON_PIN, color: EMERALD, text: t('about.location') },
+    { icon: ICON_BULB, color: PAPER, text: t('about.cognition') },
+    { icon: ICON_WRENCH, color: TANGERINE, text: t('about.releases') },
   ];
   return (
     <section id="about" ref={sectionRef} style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
@@ -37,7 +37,7 @@ export function About() {
           <div style={{ position: 'relative' }}>
             <div style={{
               position: 'absolute', top: -20, right: -20, zIndex: 20,
-              width: 100, height: 100, borderRadius: '50%', background: YELLOW, color: '#000',
+              width: 100, height: 100, borderRadius: '50%', background: TANGERINE, color: '#000',
               display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
               fontSize: 12, fontWeight: 700, lineHeight: 1.2,
               transform: 'rotate(12deg)',
@@ -75,8 +75,12 @@ export function About() {
                   <div style={{
                     flexShrink: 0, width: 44, height: 44, borderRadius: 12,
                     background: it.color, color: '#000',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22,
-                  }}>{it.emoji}</div>
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    <svg viewBox="0 0 24 24" aria-hidden style={{ width: 24, height: 24, fill: '#000' }}>
+                      <path d={it.icon} fillRule="evenodd" />
+                    </svg>
+                  </div>
                   <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'rgba(255,255,255,0.85)' }}>{it.text}</p>
                 </div>
               ))}
@@ -105,7 +109,7 @@ export function About() {
           touch-action: manipulation;
         }
         .about-photo-trigger:focus-visible {
-          outline: 2px solid ${TEAL};
+          outline: 2px solid ${EMERALD};
           outline-offset: 8px;
         }
         @media (prefers-reduced-motion: reduce) {
@@ -233,7 +237,7 @@ function AboutPhotoFlip() {
           zIndex: 1,
           opacity: auraActive ? 1 : 0,
           transition: 'opacity 400ms ease',
-          boxShadow: '0 0 0 1px rgba(255,178,122,0.25), 0 0 32px 8px rgba(255,178,122,0.3), 0 0 80px 20px rgba(255,178,122,0.14)',
+          boxShadow: '0 0 0 1px rgba(245,130,32,0.25), 0 0 32px 8px rgba(245,130,32,0.3), 0 0 80px 20px rgba(245,130,32,0.14)',
           animation: auraActive && !reducedMotion ? 'element-aura-breathe 3.2s ease-in-out infinite' : 'none',
         }}
       />
@@ -261,7 +265,7 @@ function AboutPhotoFlip() {
           transition: reducedMotion ? 'none' : `transform ${FLIP_DURATION_MS}ms cubic-bezier(0.3, 0.7, 0.2, 1)`,
           transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
           borderRadius: 24,
-          boxShadow: `0 20px 60px ${TEAL}30`,
+          boxShadow: `0 20px 60px ${EMERALD}30`,
         }}>
           {/* Vorderseite: thedeveloper */}
           <div style={{
@@ -269,7 +273,7 @@ function AboutPhotoFlip() {
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
             borderRadius: 24, overflow: 'hidden',
-            border: `3px solid ${TEAL}`,
+            border: `3px solid ${EMERALD}`,
           }}>
             <img
               src="/assets/aboutme/thedeveloper.jpg"
@@ -288,7 +292,7 @@ function AboutPhotoFlip() {
             WebkitBackfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
             borderRadius: 24, overflow: 'hidden',
-            border: `3px solid ${PEACH}`,
+            border: `3px solid ${TANGERINE}`,
           }}>
             <img
               src="/assets/aboutme/avatar.jpg"

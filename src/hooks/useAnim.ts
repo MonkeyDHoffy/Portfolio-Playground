@@ -1,35 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react';
 
 /**
- * Tracks the mouse position relative to a given element (or the window if no ref is provided).
- * Returns `{ x, y, inside }` — `inside` is false when the cursor has left the target.
- */
-export function useMousePos(ref?: RefObject<HTMLElement>) {
-  const [pos, setPos] = useState({ x: -9999, y: -9999, inside: false });
-  useEffect(() => {
-    const el = ref?.current ?? window;
-    const onMove = (e: Event) => {
-      const ev = e as MouseEvent;
-      const target = ref?.current;
-      if (target) {
-        const r = target.getBoundingClientRect();
-        setPos({ x: ev.clientX - r.left, y: ev.clientY - r.top, inside: true });
-      } else {
-        setPos({ x: ev.clientX, y: ev.clientY, inside: true });
-      }
-    };
-    const onLeave = () => setPos((p) => ({ ...p, inside: false }));
-    el.addEventListener('mousemove', onMove);
-    el.addEventListener('mouseleave', onLeave);
-    return () => {
-      el.removeEventListener('mousemove', onMove);
-      el.removeEventListener('mouseleave', onLeave);
-    };
-  }, [ref]);
-  return pos;
-}
-
-/**
  * Returns `true` once the referenced element has entered the viewport.
  * Disconnects the observer after the first intersection — fires exactly once per mount.
  */

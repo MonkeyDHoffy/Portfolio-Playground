@@ -21,7 +21,7 @@ export type Voice = {
 export const voices: Voice[] = [
   {
     id: 'copilot',
-    avatar: { initials: 'GC', color: '#6EB3FF', image: '/assets/voices/copilot.png' },
+    avatar: { initials: 'GC', color: '#F4F7F5', image: '/assets/voices/copilot.png' },
     sender: 'GitHub Copilot',
     handle: '@copilot',
     wink: true,
@@ -36,7 +36,7 @@ export const voices: Voice[] = [
     id: 'alex',
     sender: 'Alexander Schulz',
     handle: '@alex_s',
-    avatar: { initials: 'AS', color: '#FFB27A', image: '/assets/voices/schulz.jpg' },
+    avatar: { initials: 'AS', color: '#F58220', image: '/assets/voices/schulz.jpg' },
     profileUrl: 'https://www.linkedin.com/in/alexander-schulz-aa012a209/',
     when: { de: 'gestern', en: 'yesterday' },
     text: {
@@ -49,7 +49,7 @@ export const voices: Voice[] = [
     id: 'gpt',
     sender: 'Till Ganster',
     handle: '@tillganster',
-    avatar: { initials: 'TG', color: '#3DCFB6', image: '/assets/voices/till.jpg' },
+    avatar: { initials: 'TG', color: '#10B981', image: '/assets/voices/till.jpg' },
     profileUrl: 'https://www.linkedin.com/in/till-ganster-179854197/',
     when: { de: 'vor 4h', en: '4h' },
     text: {
@@ -62,7 +62,7 @@ export const voices: Voice[] = [
     id: 'nico',
     sender: 'Nicolas Tran',
     handle: '@nico_t',
-    avatar: { initials: 'NT', color: '#B8A4FF', image: '/assets/voices/tran.jpg' },
+    avatar: { initials: 'NT', color: '#F4F7F5', image: '/assets/voices/tran.jpg' },
     profileUrl: 'https://www.linkedin.com/in/lenitran/',
     when: { de: 'vor 3 Tagen', en: '3d' },
     text: {
@@ -76,7 +76,7 @@ export const voices: Voice[] = [
     sender: 'Claude Code',
     handle: '@claudecode',
     wink: true,
-    avatar: { initials: 'CC', color: '#F4E06D' },
+    avatar: { initials: 'CC', color: '#F58220' },
     when: { de: 'vor 1h', en: '1h' },
     text: {
       de: 'Produktiv, fokussiert und schnell. Er nutzt das Tooling sinnvoll und hält das Projekt sauber.',

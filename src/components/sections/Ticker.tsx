@@ -2,12 +2,12 @@ import { useLang } from '../../i18n/LanguageContext';
 
 export function Ticker() {
   const { t } = useLang();
-  const items = [t('hero.tickerA'), t('hero.tickerB'), t('hero.tickerC')];
+  const items = [t('hero.tickerA'), t('hero.tickerB'), t('hero.tickerC'), t('hero.tickerD')];
   const loop = [...items, ...items, ...items, ...items];
   return (
     <div style={{
       padding: '16px 0', overflow: 'hidden',
-      background: 'var(--teal)', color: '#000',
+      background: 'var(--emerald)', color: '#000',
       transform: 'rotate(-1.2deg)', margin: '40px -4vw',
       position: 'relative', zIndex: 1,
     }}>

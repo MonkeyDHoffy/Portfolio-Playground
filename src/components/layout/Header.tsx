@@ -36,7 +36,7 @@ const cvLink: React.CSSProperties = {
   fontSize: 12,
   fontWeight: 700,
   letterSpacing: '0.05em',
-  background: 'var(--teal)',
+  background: 'var(--emerald)',
   border: '1px solid rgba(0,0,0,0.7)',
   textDecoration: 'none',
   position: 'relative',
@@ -149,7 +149,7 @@ export function Header() {
             zIndex: 10,
             opacity: navGlow ? 1 : 0,
             transition: 'opacity 0.4s ease',
-            boxShadow: '0 0 0 1px rgba(255,178,122,0.25), 0 0 32px 8px rgba(255,178,122,0.3), 0 0 80px 20px rgba(255,178,122,0.14)',
+            boxShadow: '0 0 0 1px rgba(245,130,32,0.25), 0 0 32px 8px rgba(245,130,32,0.3), 0 0 80px 20px rgba(245,130,32,0.14)',
             animation: navGlow ? 'element-aura-breathe 3.2s ease-in-out infinite' : 'none',
           }}
         />
@@ -276,7 +276,7 @@ export function Header() {
           bottom: -2px;
           height: 2px;
           border-radius: 999;
-          background: rgba(61, 207, 182, 0.9);
+          background: rgba(16,185,129, 0.9);
           transform: scaleX(0);
           transform-origin: left center;
           opacity: 0;
@@ -301,19 +301,19 @@ export function Header() {
         .social-link:focus-visible {
           transform: scale(1.14);
           opacity: 1;
-          background: rgba(61, 207, 182, 0.2) !important;
-          border-color: rgba(61, 207, 182, 0.7) !important;
-          box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 0 16px rgba(61, 207, 182, 0.6);
+          background: rgba(16,185,129, 0.2) !important;
+          border-color: rgba(16,185,129, 0.7) !important;
+          box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 0 16px rgba(16,185,129, 0.6);
         }
         .social-link:focus-visible {
-          outline: 2px solid rgba(61, 207, 182, 0.9);
+          outline: 2px solid rgba(16,185,129, 0.9);
           outline-offset: 2px;
         }
         .cv-download:hover,
         .cv-download:focus-visible {
           transform: translateY(-1px) scale(1.04);
           filter: saturate(1.08);
-          box-shadow: 0 0 0 1px rgba(0,0,0,0.75), 0 0 14px rgba(61, 207, 182, 0.45);
+          box-shadow: 0 0 0 1px rgba(0,0,0,0.75), 0 0 14px rgba(16,185,129, 0.45);
         }
         .cv-download::after {
           content: '';
@@ -334,7 +334,7 @@ export function Header() {
           animation: cv-shimmer 1280ms cubic-bezier(0.25, 0.7, 0.3, 1) infinite;
         }
         .cv-download:focus-visible {
-          outline: 2px solid rgba(61, 207, 182, 0.95);
+          outline: 2px solid rgba(16,185,129, 0.95);
           outline-offset: 2px;
         }
         .menu-toggle-bars {
@@ -372,7 +372,7 @@ export function Header() {
           border-radius: 18px;
           border: 1px solid rgba(255,255,255,0.14);
           background:
-            radial-gradient(120% 140% at 0% 0%, rgba(61, 207, 182, 0.12), transparent 55%),
+            radial-gradient(120% 140% at 0% 0%, rgba(16,185,129, 0.12), transparent 55%),
             linear-gradient(180deg, rgba(14,14,16,0.98), rgba(10,10,12,0.98));
           box-shadow: 0 18px 40px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.45);
           opacity: 0;
@@ -400,8 +400,8 @@ export function Header() {
         .mobile-nav-link.is-active,
         .mobile-nav-link:hover,
         .mobile-nav-link:focus-visible {
-          border-color: rgba(61, 207, 182, 0.65);
-          background: rgba(61, 207, 182, 0.14);
+          border-color: rgba(16,185,129, 0.65);
+          background: rgba(16,185,129, 0.14);
           color: #ddfff8;
         }
         .mobile-nav-action {
@@ -417,7 +417,7 @@ export function Header() {
         }
         .mobile-nav-cv {
           height: 38px;
-          background: var(--teal);
+          background: var(--emerald);
           color: #000;
           border: 1px solid rgba(0,0,0,0.7);
         }

@@ -313,7 +313,7 @@ export function Voices() {
                   width: 56,
                   height: 14,
                   borderRadius: 4,
-                  background: 'rgba(244,224,109,0.7)',
+                  background: 'rgba(245,130,32,0.7)',
                   border: '1px dashed rgba(0,0,0,0.25)',
                   opacity: 0.62,
                   pointerEvents: 'none',
@@ -348,7 +348,7 @@ export function Voices() {
                     <span style={{ color: 'rgba(255,255,255,0.35)' }}>·</span>
                     <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>{v.when[lang]}</span>
                     {v.profileUrl && (
-                      <span style={{ color: 'var(--sky)', fontSize: 12, fontWeight: 700 }}>
+                      <span style={{ color: 'var(--emerald)', fontSize: 12, fontWeight: 700 }}>
                         LinkedIn
                       </span>
                     )}
@@ -359,7 +359,7 @@ export function Voices() {
                   <div className="voice-card-stats" style={{ display: 'flex', gap: 20, color: 'rgba(255,255,255,0.55)', fontSize: 13 }}>
                     <Stat icon="💬" count={v.replies} label={t('voices.reply')} />
                     <Stat icon="↻" count={v.reposts} label={t('voices.repost')} />
-                    <Stat icon="♡" count={v.likes} label={t('voices.like')} color="#FF6D8A" />
+                    <Stat icon="♡" count={v.likes} label={t('voices.like')} color="#F58220" />
                   </div>
                 </div>
               </article>
@@ -390,7 +390,7 @@ export function Voices() {
         .voice-card:hover {
           background: rgba(255,255,255,0.06) !important;
           transform: scale(1.03) !important;
-          box-shadow: 0 14px 36px rgba(0,0,0,0.35), 0 0 22px rgba(61,207,182,0.18);
+          box-shadow: 0 14px 36px rgba(0,0,0,0.35), 0 0 22px rgba(16,185,129,0.18);
         }
         .voice-card-link {
           cursor: pointer;
@@ -457,7 +457,7 @@ export function Voices() {
           pointerEvents: 'none',
           zIndex: 9999,
           opacity: 0,
-          boxShadow: '0 0 0 1px rgba(255,178,122,0.25), 0 0 32px 8px rgba(255,178,122,0.3), 0 0 80px 20px rgba(255,178,122,0.14)',
+          boxShadow: '0 0 0 1px rgba(245,130,32,0.25), 0 0 32px 8px rgba(245,130,32,0.3), 0 0 80px 20px rgba(245,130,32,0.14)',
           animation: hoveredCardId ? 'element-aura-breathe 3.2s ease-in-out infinite' : 'none',
         }}
       />

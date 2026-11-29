@@ -1,20 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useIsPhone } from '../../hooks/useIsPhone';
 import { createPortal } from 'react-dom';
-import { siDocker, siFigma, siN8n } from 'simple-icons';
 import { useLang } from '../../i18n/LanguageContext';
-import { skills as allSkills } from '../../data/skills';
+import { skillGroups, skills as allSkills } from '../../data/skills';
+import { skillIcons } from '../../data/skillIcons';
 import { SectionLabel } from '../ui/SectionLabel';
 import { SpotlightReactiveText } from '../ui/SpotlightReactiveText';
+import { EMERALD, MINT } from '../../styles/palette';
 
-const TEAL  = '#3DCFB6';
-const LILAC = '#B8A4FF';
-
-const skillBrandIcons = {
-  Docker: siDocker,
-  Figma: siFigma,
-  n8n: siN8n,
-} as const;
 
 export function Skills() {
   const { t, lang } = useLang();
@@ -32,7 +25,7 @@ export function Skills() {
           <SpotlightReactiveText text={t('skills.titleB')} radius={260} />.
         </h2>
         <p style={{ maxWidth: 560, fontSize: 17, color: 'rgba(255,255,255,0.7)', lineHeight: 1.55, margin: '0 0 60px' }}>
-          {t('skills.intro')} <span style={{ color: TEAL }}>{t('skills.hoverTip')}</span>
+          {t('skills.intro')} <span style={{ color: EMERALD }}>{t('skills.hoverTip')}</span>
         </p>
         <div
           className="skills-grid"
@@ -40,6 +33,7 @@ export function Skills() {
             display: 'grid',
             gridTemplateColumns: 'repeat(4, 1fr)',
             gridAutoRows: '180px',
+            gridAutoFlow: 'dense',
             gap: 16,
           }}
         >
@@ -103,33 +97,13 @@ export function Skills() {
 
 type Skill = typeof allSkills[number];
 
-function SkillIcon({ skill, displayLabel }: { skill: Skill; displayLabel: string }) {
-  const brandIcon = skillBrandIcons[skill.label as keyof typeof skillBrandIcons];
-
-  if (skill.icon) {
-    return <img src={skill.icon} alt="" loading="lazy" style={{ width: 30, height: 30, objectFit: 'contain' }} />;
-  }
-
-  if (brandIcon) {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden style={{ width: 28, height: 28, display: 'block', fill: '#fff' }}>
-        <path d={brandIcon.path} />
-      </svg>
-    );
-  }
-
-  if (skill.label === 'Sonstiges') {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden style={{ width: 28, height: 28, display: 'block' }}>
-        <rect x="3" y="3" width="7" height="7" rx="2" fill="#fff" />
-        <rect x="14" y="3" width="7" height="7" rx="2" fill="#fff" />
-        <rect x="3" y="14" width="7" height="7" rx="2" fill="#fff" />
-        <rect x="14" y="14" width="7" height="7" rx="2" fill="#fff" />
-      </svg>
-    );
-  }
-
-  return <span>{displayLabel[0]}</span>;
+function SkillIcon({ skill }: { skill: Skill }) {
+  const icon = skillIcons[skill.icon];
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden style={{ width: 28, height: 28, display: 'block', fill: '#000' }}>
+      <path d={icon.path} fillRule={'evenOdd' in icon && icon.evenOdd ? 'evenodd' : undefined} />
+    </svg>
+  );
 }
 
 function SkillTile({
@@ -146,11 +120,12 @@ function SkillTile({
   const [hover, setHover] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const color = skill.color;
+  const group = skillGroups[skill.group];
+  const color = group.color;
   const span = skill.span;
   const rot = (index % 2 ? 1 : -1) * 0.8;
   const showBack = isPhone ? flipped : hover;
-  const shortNote = skill.noteShort?.[lang] ?? skill.note[lang];
+  const shortNote = skill.noteShort[lang];
   const displayLabel = skill.labelI18n?.[lang] ?? skill.label;
 
   useEffect(() => {
@@ -209,7 +184,7 @@ function SkillTile({
             <div style={{
               position: 'absolute', top: -8, left: '50%', transform: 'translateX(-50%) rotate(-4deg)',
               width: 60, height: 18,
-              background: 'rgba(244,224,109,0.7)',
+              background: 'rgba(245,130,32,0.7)',
               border: '1px dashed rgba(0,0,0,0.3)',
               pointerEvents: 'none', zIndex: 2,
             }} />
@@ -221,16 +196,15 @@ function SkillTile({
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 22, fontWeight: 800, color: '#000',
           }}>
-            <SkillIcon skill={skill} displayLabel={displayLabel} />
+            <SkillIcon skill={skill} />
           </div>
           <div>
             <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.01em' }}>{displayLabel}</div>
             <div style={{
-              marginTop: 8, height: 6, borderRadius: 999,
-              background: 'rgba(255,255,255,0.08)', overflow: 'hidden',
-              border: '1px solid rgba(255,255,255,0.1)',
+              marginTop: 8, fontFamily: 'var(--ff-mono)', fontSize: 11,
+              letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)',
             }}>
-              <div style={{ width: `${skill.level}%`, height: '100%', background: color }} />
+              {group.label[lang]}
             </div>
           </div>
         </div>
@@ -344,7 +318,7 @@ function GrowthTile({ label, sub, backText }: { label: string; sub: string; back
         <div style={{
           position: 'absolute', inset: 0, backfaceVisibility: 'hidden',
           borderRadius: 18, padding: 24,
-          background: `linear-gradient(135deg, ${TEAL}, ${LILAC})`,
+          background: `linear-gradient(135deg, ${EMERALD}, ${MINT})`,
           border: '2px solid #000',
           boxShadow: '6px 6px 0 #000',
           display: 'flex', alignItems: 'center', gap: 20,
@@ -387,7 +361,7 @@ function GrowthTile({ label, sub, backText }: { label: string; sub: string; back
           position: 'absolute', inset: 0, backfaceVisibility: 'hidden',
           transform: 'rotateY(180deg)',
           borderRadius: 18, padding: 22,
-          background: `linear-gradient(135deg, ${LILAC}, ${TEAL})`,
+          background: `linear-gradient(135deg, ${MINT}, ${EMERALD})`,
           border: '2px solid #000',
           boxShadow: '6px 6px 0 #000',
           display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
