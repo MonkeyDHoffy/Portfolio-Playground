@@ -167,6 +167,7 @@ h3 { font-size: 1.15rem; font-weight: 600; line-height: 1.25; letter-spacing: -0
 .origin-job { background: var(--em-soft); border-color: rgba(74, 222, 159, 0.5); color: var(--em-text); }
 .origin-kunde { background: var(--mint); border-color: transparent; color: var(--dark); }
 .origin-team { color: var(--mint); }
+.origin-jam { color: #ffb873; }
 .origin-akademie { color: var(--ink-2); }
 .sec-head a { font-weight: 700; text-underline-offset: 4px; }
 

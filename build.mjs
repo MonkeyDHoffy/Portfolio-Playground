@@ -298,7 +298,7 @@ ${header(true)}
 <section class="liste" id="liste" aria-labelledby="liste-h">
   <div class="sec-head">
     <h2 id="liste-h" data-react>Alle Projekte als Liste</h2>
-    <p>Für alle, die es eilig haben. An jedem Projekt steht, woher es kommt: eigenes Projekt, Kundenauftrag, Job oder Team. Die Projekte aus der Developer Akademie stehen bei <a href="#fundament">Mein Fundament</a>.</p>
+    <p>Für alle, die es eilig haben. An jedem Projekt steht, woher es kommt: eigenes Projekt, Kundenauftrag, Job, Team oder Game-Jam. Die Projekte aus der Developer Akademie stehen bei <a href="#fundament">Mein Fundament</a>.</p>
   </div>
   <ul class="rows">${list}${moreList}</ul>
 </section>

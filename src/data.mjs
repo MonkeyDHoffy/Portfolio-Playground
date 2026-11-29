@@ -21,6 +21,7 @@ export const origins = {
   job: 'Im Job',
   kunde: 'Kundenauftrag',
   team: 'Team-Projekt',
+  jam: 'Game-Jam-Projekt',
   akademie: 'Developer Akademie',
 };
 
@@ -236,16 +237,16 @@ export const projects = [
   },
   {
     id: 'directors-bluff',
-    origin: 'team',
+    origin: 'jam',
     nr: '06',
     icon: 'bluff',
     title: "Director's Bluff",
     cartTitle: "Director's Bluff",
-    kind: 'Game-Jam im Team',
+    kind: 'Epic MegaJam',
     game: true,
     line: 'Ein Strategiespiel für den Epic MegaJam.',
-    lead: "Director's Bluff ist ein Strategiespiel, das wir zu dritt für den Epic MegaJam gebaut haben.",
-    facts: ['Unreal Engine 5', 'Team zu dritt', 'Online-Modus'],
+    lead: "Director's Bluff ist ein Strategiespiel, entstanden für den Epic MegaJam.",
+    facts: ['Unreal Engine 5', 'Epic MegaJam', 'Online-Modus'],
     stack: ['Unreal Engine 5', 'C++', 'Python', 'C#', 'Docker'],
     flowTitle: 'So läuft eine Runde',
     demoNote: 'Beispielablauf',
