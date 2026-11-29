@@ -129,6 +129,8 @@ export const projects: Project[] = [
     },
     stack: ['Unreal Engine 5', 'C++', 'Python', 'Docker'],
     icon: 'bluff',
+    clip: '/assets/clips/directors-bluff.mp4',
+    poster: '/assets/clips/directors-bluff.jpg',
     note: clipNote,
   },
   {
