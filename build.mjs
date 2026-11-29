@@ -42,7 +42,7 @@ function head({ title, description, path, game = false }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#064e3b">
+<meta name="theme-color" content="#0b0e0d">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -222,6 +222,11 @@ ${header(true)}
         <a class="btn btn-emerald" href="#kiste">Ein paar Minuten</a>
       </div>
     </div>
+    <ul class="stats">
+      <li><strong>6 Monate</strong><span>AI & Automation im Job</span></li>
+      <li><strong>11.000+</strong><span>automatisierte Tests in UATchdog</span></li>
+      <li><strong>7 Projekte</strong><span>zum Einstecken und Starten</span></li>
+    </ul>
   </div>
   <figure class="hero-card aura">
     <img src="/assets/img/jannik.jpg" alt="Porträt von Jannik Hoff" width="560" height="695">

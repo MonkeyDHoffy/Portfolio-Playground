@@ -24,10 +24,11 @@
   const CEIL = 12;
   const TALL = 104; // Höhe der Figur
   const C = {
-    paper: '#f3f8f5', soft: '#d8f1e6', soft2: '#bfe6d4', ink: '#0c1f19', em: '#08805b', deep: '#064e3b',
+    paper: '#0a1210', soft: '#0f1f1a', soft2: '#142b24', win: '#1c3a31', ink: '#0a1512', em: '#0c9468', deep: '#061a15',
+    line: '#1f6b54', box: '#18211e', leg: '#ffd2a6', hud: '#f1f5f3',
     mint: '#8ee6c0', tang: '#f58220', tangD: '#c9651a', tangL: '#ffb873', white: '#ffffff',
-    hood: '#2f7a5c', hoodS: '#23634a', hoodD: '#174937', hoodL: '#4c9a77',
-    pants: '#353d48', pantsS: '#282f38', shoe: '#f3f1ea', sole: '#b9b3a6', skin: '#e8b996', metal: '#8f9b94',
+    hood: '#17a877', hoodS: '#0f8a61', hoodD: '#0a6a4a', hoodL: '#46c79a',
+    pants: '#5b6675', pantsS: '#434d5a', shoe: '#f3f1ea', sole: '#b9b3a6', skin: '#e8b996', metal: '#8f9b94',
   };
   const ERRORS = ['ERROR 500', '404', 'NULL', 'undefined', 'NaN', 'TODO', 'merge conflict', 'timeout'];
 
@@ -268,7 +269,7 @@
     drawHead(p.x + 1, p.y - 37, 68);
     g.restore();
     if (shield) {
-      g.strokeStyle = C.em;
+      g.strokeStyle = C.mint;
       g.lineWidth = 3;
       g.setLineDash([10, 7]);
       g.lineDashOffset = -time * 40;
@@ -297,27 +298,29 @@
         const w = gap * (0.5 + hash(i * 3 + gap) * 0.35);
         g.fillStyle = colour;
         g.fillRect(x, FLOOR - h, w, h);
-        g.fillStyle = C.paper;
-        for (let row = 0; row < h - 26; row += 22) g.fillRect(x + 8, FLOOR - h + 10 + row, w - 16, 5);
+        g.fillStyle = C.win;
+        for (let row = 0; row < h - 26; row += 22) g.fillRect(x + 8, FLOOR - h + 10 + row, w - 16, 4);
       }
     }
     // Boden
     g.fillStyle = C.deep;
     g.fillRect(0, FLOOR, W, H - FLOOR);
-    g.fillStyle = C.ink;
-    g.fillRect(0, FLOOR, W, 3);
+    g.fillStyle = C.line;
+    g.fillRect(0, FLOOR, W, 2);
     g.fillStyle = C.em;
     const off = dist % 64;
     for (let x = -off; x < W; x += 64) g.fillRect(x, FLOOR + 16, 34, 5);
     g.fillStyle = C.deep;
     g.fillRect(0, 0, W, CEIL - 4);
-    g.fillStyle = C.ink;
-    g.fillRect(0, CEIL - 4, W, 3);
+    g.fillStyle = C.line;
+    g.fillRect(0, CEIL - 4, W, 2);
   }
 
   function drawThing(t) {
     if (t.kind === 'box') {
-      g.fillStyle = C.ink;
+      g.fillStyle = C.tang;
+      g.fillRect(t.x - 1.5, t.y - 1.5, t.w + 3, t.h + 3);
+      g.fillStyle = C.box;
       g.fillRect(t.x, t.y, t.w, t.h);
       g.fillStyle = C.tang;
       g.fillRect(t.x + 3, t.y + 3, t.w - 6, 8);
@@ -330,7 +333,7 @@
     } else if (t.kind === 'bug') {
       const y = t.y;
       const wig = Math.sin(time * 16 + t.ph) * 3;
-      g.strokeStyle = C.ink;
+      g.strokeStyle = C.leg;
       g.lineWidth = 3;
       g.lineCap = 'round';
       g.beginPath();
@@ -343,25 +346,25 @@
         g.lineTo(t.x + s * 20, y + 17 + wig * s);
       }
       g.stroke();
+      g.strokeStyle = C.ink;
       g.fillStyle = C.tang;
       g.beginPath();
       g.ellipse(t.x, y + 2, 12, 15, 0, 0, Math.PI * 2);
       g.fill();
-      g.stroke();
       g.beginPath();
       g.moveTo(t.x - 11, y - 2);
       g.lineTo(t.x + 11, y - 2);
       g.moveTo(t.x, y - 10);
       g.lineTo(t.x, y + 16);
       g.stroke();
-      g.fillStyle = C.ink;
+      g.fillStyle = C.leg;
       g.beginPath();
       g.arc(t.x, y - 15, 7, 0, Math.PI * 2);
       g.fill();
     } else {
       // Modul zum Einsammeln
       const y = t.y + Math.sin(time * 5 + t.ph) * 3;
-      g.fillStyle = C.ink;
+      g.fillStyle = t.gold ? C.tang : C.mint;
       g.fillRect(t.x - 11, y - 13, 22, 26);
       g.fillStyle = C.white;
       g.fillRect(t.x - 9, y - 11, 18, 22);
@@ -380,14 +383,14 @@
     g.textBaseline = 'middle';
     const label = `${metres()} m`;
     const w = g.measureText(label).width + 20;
-    g.fillStyle = C.ink;
+    g.fillStyle = C.hud;
     g.fillRect(12, CEIL + 8, w, 26);
-    g.fillStyle = C.white;
+    g.fillStyle = C.ink;
     g.fillText(label, 22, CEIL + 22);
     // Fünf Module ergeben einen Schutzschild
     for (let i = 0; i < 5; i++) {
       const on = shield || i < mods % 5;
-      g.fillStyle = C.ink;
+      g.fillStyle = C.line;
       g.fillRect(20 + w + i * 16, CEIL + 13, 13, 16);
       g.fillStyle = on ? (shield ? C.mint : C.tang) : C.paper;
       g.fillRect(22 + w + i * 16, CEIL + 15, 9, 12);
@@ -478,7 +481,7 @@
       }
       p.run += dt * (8 + speed / 60);
       if (safe > 0) safe -= dt;
-      if (hold && Math.random() < 0.6) puffs.push({ x: p.x - 16, y: p.y - 2, vx: -speed * 0.5 + rand(-30, 30), vy: rand(60, 160), s: rand(5, 10), life: 1, colour: '#c9d4ce' });
+      if (hold && Math.random() < 0.6) puffs.push({ x: p.x - 16, y: p.y - 2, vx: -speed * 0.5 + rand(-30, 30), vy: rand(60, 160), s: rand(5, 10), life: 1, colour: '#51605a' });
 
       nextAt -= speed * dt;
       if (nextAt <= 0) {
@@ -505,14 +508,14 @@
         if (t.kind === 'mod') {
           t.gone = true;
           mods++;
-          burst(t.x, t.y, t.gold ? C.tang : C.em, 6);
+          burst(t.x, t.y, t.gold ? C.tang : C.mint, 6);
           if (mods % 5 === 0) shield = true;
         } else if (safe <= 0) {
           if (shield) {
             shield = false;
             safe = 1.1;
             t.gone = true;
-            burst(t.x + (t.w || 0) / 2, t.kind === 'box' ? t.y + t.h / 2 : t.y, C.ink, 14);
+            burst(t.x + (t.w || 0) / 2, t.kind === 'box' ? t.y + t.h / 2 : t.y, C.mint, 14);
           } else {
             state = 'crash';
             crashT = 0.9;

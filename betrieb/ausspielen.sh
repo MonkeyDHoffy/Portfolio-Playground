@@ -11,12 +11,17 @@ tar -czf - site -C betrieb compose.yaml nginx.conf | ssh meinserver 'set -eu
   mkdir -p /opt/second/neu
   rm -rf /opt/second/neu/*
   tar -xzf - -C /opt/second/neu
+  # Inhalt im vorhandenen Ordner ersetzen. Den Ordner selbst nicht verschieben,
+  # sonst zeigt der laufende Container weiter auf den alten Stand.
+  mkdir -p /opt/second/site
   rm -rf /opt/second/site.alt
-  [ -d /opt/second/site ] && mv /opt/second/site /opt/second/site.alt
-  mv /opt/second/neu/site /opt/second/site
+  cp -a /opt/second/site /opt/second/site.alt
+  find /opt/second/site -mindepth 1 -delete
+  cp -a /opt/second/neu/site/. /opt/second/site/
   cp /opt/second/neu/compose.yaml /opt/second/compose.yaml
   cp /opt/second/neu/nginx.conf /opt/second/nginx.conf
-  docker compose -f /opt/second/compose.yaml up -d
+  docker compose -f /opt/second/compose.yaml up -d --force-recreate
+  sleep 3
   docker exec second-web nginx -t
   docker exec second-web nginx -s reload
   sleep 5

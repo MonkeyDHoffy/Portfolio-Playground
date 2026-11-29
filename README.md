@@ -7,7 +7,7 @@ Die bisherige Seite liegt weiter auf dem Zweig `main`.
 
 - `src/data.mjs`: alle Texte und Projekte. Hier ändern.
 - `build.mjs`: baut daraus die statische Seite nach `site/`. Keine Abhängigkeiten.
-- `src/styles/main.css`: Gestaltung. Farben: Emerald, Weiß, Tangerine.
+- `src/styles/main.css`: Gestaltung. Dunkler Emerald-Grund, weiße Schrift, Tangerine als Akzent.
 - `src/js/main.js`: Modulkiste und Konsole, Kurzfassung, Kontakt-Ablauf, Spotlight und Aura.
 - `src/js/flug.js`: Minispiel „Jannik hebt ab“. Der Highscore landet im Nachrichtenfeld.
 - `betrieb/`: Dateien für den Server und `ausspielen.sh`.
