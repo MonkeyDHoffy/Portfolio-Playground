@@ -1,0 +1,30 @@
+Demolishion Acorns, Skillkarten für den Trailer (30.11.2026). 1280x720, 30 fps, H.264 crf 23, ohne Ton.
+Gefilmt mit Godot 4.7.2 Movie Maker aus einer lokalen Kopie des Projekts (Original unverändert). Eigene Eichel (rot) bekommt die Karten, ein stehender Bot (blau) daneben, Schießstand-Map. Kartennamen stehen im Bild nur in a1/a2.
+Datei | Länge | Karten (Namen wie im Spiel) | Was zu sehen ist
+a1_kartenwahl_rammbock.mp4 | 6,0 s | Dicke Schale, Testkarte, Rammbock, (Dicke Glocken, halb verdeckt), Flummibombe | Kartenwahl: Karten drehen sich um, Rammbock groß. Hinweis: enthält die Platzhalterkarte "Testkarte – Bild folgt" und rechts angeschnitten "…CKEN" (Dicke Glocken).
+a2_kartenwahl_sprungfeder_bummblock_wuchtgeschoss.mp4 | 6,0 s | Sprungfeder, Bummblock, Wuchtgeschoss | Kartenwahl im Kartentest: drei Karten drehen sich um.
+b_abrissladung.mp4 | 3,4 s | Abrissladung | Kugeln zerplatzen in kleinen Sprengsätzen
+b_bumerang.mp4 | 4,0 s | Bumerang-Kugeln | Kugeln kommen zurück, Treffer, Dash-Stoß
+b_dreifachknall.mp4 | 3,4 s | Dreifachknall | Salve aus drei Kugeln
+b_durchschlag.mp4 | 3,4 s | Durchschlag | Kugeln gehen durch
+b_eichelraketenwerfer.mp4 | 1,9 s | Eichelraketenwerfer | Rakete, große Explosion (56). Danach springt die Kamera kurz falsch (Spielfehler), am Ende kurz zu sehen.
+b_fahrstuhlkugeln.mp4 | 3,4 s | Fahrstuhlkugeln | Kugeln steigen auf
+b_fernlenkung.mp4 | 3,4 s | Fernlenkung | gelenkte Kugeln
+b_flummibombe.mp4 | 3,4 s | Flummibombe | springende Bombe, Explosion (60)
+b_frostfeld.mp4 | 3,4 s | Frostfeld | Frostwolke um die Eichel
+b_frostkern.mp4 | 3,4 s | Frostkern | Bot friert blau ein
+b_haftschuss.mp4 | 4,3 s | Haftschuss | Kugel klebt, explodiert später
+b_lmg.mp4 | 3,4 s | LMG | schnelle Kugelfolge
+b_raketenstiefel.mp4 | 3,4 s | Raketenstiefel | Flug mit Feuerstrahl bis zur Wand
+b_schattenfessel.mp4 | 3,4 s | Schattenfessel | dunkle Fessel am Bot
+b_schrotladung.mp4 | 3,4 s | Schrotladung | Streuschuss, Splitter
+b_teleportdash.mp4 | 3,4 s | Teleport-Dash | Teleport mit Funkeln
+c_dreifachknall_schrotladung_lmg.mp4 | 5,0 s | Dreifachknall + Schrotladung + LMG | Dauerfeuer-Kombi (eher ruhig)
+c_eichelraketenwerfer_dreifachknall.mp4 | 4,0 s | Eichelraketenwerfer + Dreifachknall | drei Raketen, Riesenexplosion
+c_flummibombe_dreifachknall.mp4 | 5,0 s | Flummibombe + Dreifachknall | mehrere Flummibomben, Explosionen
+c_haftschuss_abrissladung_schnellfeuer.mp4 | 5,0 s | Haftschuss + Abrissladung + Schnellfeuer | Kettenexplosionen, Schaden 82
+d_uebertreibung_nah.mp4 | 11,0 s | Eichelraketenwerfer x3, Abrissladung x3, Dicke Glocken x3, Dreifachknall x3, Flummibombe x2, LMG, Schnellfeuer x3, Schnelllader x3, Nachschub x3, Vorratskammer x2, Treibladung, Pulverfass x2, Schrotladung x2 | Dauerfeuer in alle Richtungen, Löcher im Boden, Säulen fallen. Nicht die ganze Map zerlegt.
+d_uebertreibung_dauerfeuer.mp4 | 8,0 s | LMG, Schnellfeuer, Bumerang-Kugeln, Dreifachknall, Abrissladung | Dauerfeuer, Explosion, Krater, Splitter
+e_hooligan_capo.mp4 | 5,0 s | – | neuer Ultras-Capo (Fischerhut, Megafon) nah, bewegt sich, im Hintergrund der Publikum-Werkstatt
+e_hooligan_trommler.mp4 | 5,0 s | – | Ultras-Trommler nah, brüllt und trommelt
+Bewusst nicht im Bild: Schwängern, Peniseichel, FKK (keine Aufnahme davon). "Dicke Glocken" ist im Spiel aktiv, ihr Name steht nur angeschnitten in a1.
