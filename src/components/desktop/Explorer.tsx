@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { CV_HREF, pathSteps, resolve, roots, usedIn, usedInSay, type AppId, type Doc, type Entry, type RootId } from '../../data/desktop';
+import { CV_HREF, LOCKED_SAY, pathSteps, resolve, roots, usedIn, usedInSay, type AppId, type Doc, type Entry, type RootId } from '../../data/desktop';
 import { projectOrigins, projects, type Project } from '../../data/projects';
 import { skillExtras, skillGroups } from '../../data/skills';
 import { skillIcons, type SkillIconKey } from '../../data/skillIcons';
@@ -20,7 +20,11 @@ type Props = {
 };
 
 /** Ordner, der nur Dateien und Verknüpfungen enthält: Seine Dateien stehen als Reihe über der Vorschau. */
-const isLeaf = (e: Entry) => e.type === 'folder' && e.children.length > 0 && e.children.every((c) => c.type !== 'folder');
+const isLeaf = (e: Entry) => e.type === 'folder' && e.children.length > 0 && e.children.every((c) => c.type !== 'folder' && c.type !== 'locked');
+
+/** Wie oft schon an einem verschlossenen Ordner gerüttelt wurde, je Ordner: bestimmt den nächsten Satz der Figur. */
+const rattled = new Map<string, number>();
+const TANGERINE = '#F58220';
 
 /**
  * Dateifenster des Desktops: Pfadleiste, darunter ein Ordner als Raster oder eine Datei in der Vorschau.
@@ -74,6 +78,22 @@ export function Explorer({ root, path, onNav, onProject, onApp, say }: Props) {
     else if (e.type === 'app') onApp(e.app);
   };
 
+  // Verschlossener Ordner: Er rüttelt kurz, das Schloss leuchtet auf, die Figur sagt, dass er zu bleibt.
+  const rattle = (e: Entry, el: HTMLElement) => {
+    const n = rattled.get(e.id) ?? 0, skip = e.say ? 1 : 0;
+    rattled.set(e.id, n + 1);
+    say(n < skip ? e.say?.[lang] : LOCKED_SAY[(n - skip) % LOCKED_SAY.length][lang]);
+    // Läuft vom letzten Klick noch etwas, beginnt es von vorn
+    const lock = el.querySelector<HTMLElement>('.wfx-end');
+    if (lock) {
+      lock.getAnimations().forEach((a) => a.cancel());
+      lock.animate([{ color: TANGERINE }, { color: TANGERINE, offset: 0.6 }, { color: getComputedStyle(lock).color }], { duration: 900 });
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.getAnimations().forEach((a) => { if (!(a instanceof CSSTransition)) a.cancel(); });
+    el.animate({ transform: ['none', 'translateX(-4px)', 'translateX(4px)', 'translateX(-2px)', 'none'] }, { duration: 320, easing: 'ease-out' });
+  };
+
   const tile = (e: Entry, row: boolean) => {
     const on = !!file && e.id === file.id;
     const inner = (
@@ -86,6 +106,15 @@ export function Explorer({ root, path, onNav, onProject, onApp, say }: Props) {
       </>
     );
     const cls = `wfx-item wfx-item--${e.type}${on ? ' is-on' : ''}`;
+    if (e.type === 'locked') {
+      return (
+        <button key={e.id} type="button" className={cls} onClick={(ev) => rattle(e, ev.currentTarget)}>
+          {inner}
+          <span className="wfx-end"><OsIcon icon="lock" size={15} /></span>
+          <span className="sr-only"> ({t('os.locked')})</span>
+        </button>
+      );
+    }
     return e.type === 'link' ? (
       <a key={e.id} className={cls} href={e.href} target="_blank" rel="noopener noreferrer" onClick={() => say(e.say?.[lang])}>
         {inner}<span className="sr-only"> ({t('os.newTab')})</span>
