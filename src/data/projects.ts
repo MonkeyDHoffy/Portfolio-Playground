@@ -92,6 +92,8 @@ export const projects: Project[] = [
   },
   {
     key: 'gastro-websites',
+    clip: '/assets/clips/gastro-websites.mp4',
+    poster: '/assets/clips/gastro-websites.jpg',
     title: 'Gastro-Websites',
     origin: 'client',
     tag: { de: 'Kundenaufträge in Saarlouis', en: 'Client work in Saarlouis' },
