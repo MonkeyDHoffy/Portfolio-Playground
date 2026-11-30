@@ -112,7 +112,7 @@ function shoe(g, ax, ay, rot, far) {
 // ---------- Hosenbein: Oberschenkel und Unterschenkel, unten gerade abgeschlossen ----------
 function leg(g, hx, hy, kx, ky, ax, ay, far, seated) {
   const cols = far ? PAL.pantsFar : PAL.pants;
-  const r = seated ? [7.2, 6.5, 6.3, 5.5] : [7.1, 6.5, 6.5, 5.7];
+  const r = seated ? [7.6, 7, 6.9, 6] : [7.1, 6.5, 6.5, 5.7];
   shapes(g, [
     { path: () => limb(g, hx, hy, kx, ky, r[0], r[1]), fill: across(g, hx, hy, kx, ky, r[0], cols) },
     { path: () => limb(g, kx, ky, ax, ay + 1.4, r[2], r[3], true), fill: across(g, kx, ky, ax, ay, r[2], cols) },
@@ -360,10 +360,10 @@ export function createRig() {
     const tap = type * Math.max(0, Math.sin(t * 5.2)) * 0.9;
 
     // hinteres Bein, vorderes Bein
-    shoe(g, 24.5, -8.5, 0, true);
-    leg(g, -5, -38, 23.6, -38.4, 24.5, -8.5, true, true);
-    shoe(g, 19.5, -8.4 - tap * 0.6, -tap * 0.16, false);
-    leg(g, -9, -36.4, 19, -36.8, 19.5, -8.4 - tap * 0.3, false, true);
+    shoe(g, 27.2, -8.5, 0, true);
+    leg(g, -5, -38, 26.2, -38.6, 27.2, -8.5, true, true);
+    shoe(g, 18.4, -8.4 - tap * 0.6, -tap * 0.16, false);
+    leg(g, -9, -36.4, 18.2, -36.8, 18.4, -8.4 - tap * 0.3, false, true);
 
     g.save();
     g.translate(-9, -36.4); g.rotate(lean); g.translate(9, 36.4);
@@ -400,17 +400,17 @@ export function createRig() {
     const body = () => {
       g.beginPath();
       g.moveTo(-9, -90 + sh);
-      g.bezierCurveTo(-15, -90 + sh, -20.5, -87.5 + sh, -23.2, -81 + sh);
-      g.lineTo(-25.6, -46);
-      g.quadraticCurveTo(-26.4, -32.6, -18.4, -32.8);
-      g.lineTo(10, -37.6);
-      g.quadraticCurveTo(17.6, -38.6, 17.6, -46);
-      g.lineTo(16.4, -77 + sh);
-      g.bezierCurveTo(15.6, -84.5 + sh, 11, -90 + sh, 5, -90 + sh);
+      g.bezierCurveTo(-14.5, -90 + sh, -19.6, -87.5 + sh, -21.8, -81 + sh);
+      g.bezierCurveTo(-23, -70, -20.2, -58, -21.2, -46);
+      g.quadraticCurveTo(-22.6, -33, -15.6, -33.2);
+      g.lineTo(9.4, -37.8);
+      g.quadraticCurveTo(15.8, -38.8, 15.6, -46);
+      g.bezierCurveTo(15.2, -58, 16.4, -68, 15.6, -77 + sh);
+      g.bezierCurveTo(14.8, -84.5 + sh, 10.6, -90 + sh, 5, -90 + sh);
       g.closePath();
     };
     shapes(g, [
-      { path: body, fill: span(g, -27, -82, 18, -48, PAL.shirt) },
+      { path: body, fill: span(g, -24, -82, 17, -48, PAL.shirt) },
       ...sleeve(g, near.sx, near.sy, near.ex, near.ey, near.wx, near.wy, PAL.shirt),
     ]);
     const tee = () => {
@@ -424,9 +424,9 @@ export function createRig() {
     g.restore();
     line(g, [-1.5, -86 + sh, 0.2, -36.2], OUT, LW);
     line(g, [7.9, -86.4 + sh, 9.8, -37.8], OUT, LW);
-    line(g, [-23, -36.2, 15.6, -41.6], 'rgba(16, 23, 20, 0.22)', 0.6);
-    line(g, [-19, -56, -15.5, -44], 'rgba(16, 23, 20, 0.2)', 1.2);
-    button(g, 12.3, -74, PAL.emerald); button(g, 12.8, -61, '#1b2420'); button(g, 13.3, -48, '#1b2420');
+    line(g, [-19.6, -36.4, 14, -41.6], 'rgba(16, 23, 20, 0.22)', 0.6);
+    line(g, [-16.4, -56, -13.4, -44], 'rgba(16, 23, 20, 0.2)', 1.2);
+    button(g, 12.1, -74, PAL.emerald); button(g, 12.3, -61, '#1b2420'); button(g, 12.3, -48, '#1b2420');
 
     // vorderer Arm: ab der Achsel mit eigener Kontur
     arm(g, near.sx, near.sy, near.ex, near.ey, near.wx, near.wy, false, near.kind, { press: press(0), thumb: -1, spread: Math.sin(t * 3.1), joint: 8.7 });
@@ -492,22 +492,22 @@ export function createRig() {
 
   // ---------- Tastatur auf dem Tisch (Tischplatte bei y = −50) ----------
   function keyboard(g) {
-    const top = [16.4, -55.6, 46.4, -55.6, 43.4, -51.4, 12.6, -51.4];
-    const front = [12.6, -51.4, 43.4, -51.4, 43.4, -50, 12.6, -50];
-    const side = [43.4, -51.4, 46.4, -55.6, 46.4, -54.2, 43.4, -50];
+    const top = [17.4, -57.6, 53, -57.6, 49.6, -51.9, 13.4, -51.9];
+    const front = [13.4, -51.9, 49.6, -51.9, 49.6, -50, 13.4, -50];
+    const side = [49.6, -51.9, 53, -57.6, 53, -55.8, 49.6, -50];
     shapes(g, [
-      { path: () => poly(g, top), fill: span(g, 12, -56, 46, -51, ['#34413b', '#27312c', '#1d2521']) },
+      { path: () => poly(g, top), fill: span(g, 13, -58, 53, -52, ['#34413b', '#27312c', '#1d2521']) },
       { path: () => poly(g, front), fill: '#141a17' },
       { path: () => poly(g, side), fill: '#10140f' },
     ]);
-    // Tasten in drei Reihen, einzelne in Emerald
-    for (let row = 0; row < 3; row++) {
-      const y = -54.9 + row * 1.25, shift = (2 - row) * 0.95;
+    // Tasten in vier Reihen, einzelne in Emerald
+    for (let row = 0; row < 4; row++) {
+      const y = -56.9 + row * 1.25, shift = (3.6 - row) * 0.75;
       for (let i = 0; i < 12; i++) {
-        const x = 14.2 + shift + i * 2.35;
-        const hot = (row === 0 && i === 3) || (row === 1 && i === 8) || (row === 2 && i === 5);
+        const x = 14.6 + shift + i * 2.78;
+        const hot = (row === 0 && i === 3) || (row === 1 && i === 8) || (row === 3 && i === 5);
         g.fillStyle = hot ? PAL.emerald : (row + i) % 5 === 0 ? '#5a6861' : '#46524c';
-        poly(g, [x + 0.35, y, x + 2.05, y, x + 1.75, y + 0.85, x, y + 0.85]); g.fill();
+        poly(g, [x + 0.45, y, x + 2.45, y, x + 2.05, y + 0.9, x, y + 0.9]); g.fill();
       }
     }
   }

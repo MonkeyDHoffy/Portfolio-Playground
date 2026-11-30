@@ -22,6 +22,7 @@ export function ProjectMedia({ project: p, color, playing, ratio = '4 / 3', larg
   const barRef = useRef<HTMLSpanElement>(null);
   const [running, setRunning] = useState(false);
   const still = p.poster ?? p.image;
+  const windowed = !!p.window && !still;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -44,9 +45,12 @@ export function ProjectMedia({ project: p, color, playing, ratio = '4 / 3', larg
   }, [playing]);
 
   return (
-    <div className="pm" style={{ aspectRatio: ratio }}>
+    <div className={`pm${windowed ? ' pm-window' : ''}`} data-station={windowed && !large ? 'window' : undefined} style={{ aspectRatio: ratio }}>
       {still ? (
         <img src={still} alt="" loading="lazy" className="pm-fill" style={{ objectFit: large ? 'contain' : 'cover' }} />
+      ) : windowed ? (
+        // Die Figur zeichnet game/stage.js: auf der Karte als Station ihrer Reise, in der großen Ansicht als Zugabe
+        <canvas className={`pm-fill ${large ? 'wst-view' : 'wst-canvas'}`} aria-hidden />
       ) : (
         <div className="pm-fill pm-icon">{p.icon && <ProjectIcon icon={p.icon} color={color} />}</div>
       )}
@@ -80,6 +84,18 @@ export const projectMediaCss = `
   .pm-fill { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .pm video { transition: opacity 220ms ease; background: #0F0F0F; }
   .pm-icon { display: flex; align-items: center; justify-content: center; }
+  /* Fenster: Raum wie die Schreibtisch-Szene, davor Glas */
+  .pm-window { background: radial-gradient(90% 100% at 50% 72%, #12281f 0%, #0c1210 66%, #0a0d0c 100%); }
+  .pm-window::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(16, 185, 129, 0.16) 1px, transparent 1.4px); background-size: 18px 18px;
+    -webkit-mask: radial-gradient(70% 80% at 50% 62%, #000, transparent 86%); mask: radial-gradient(70% 80% at 50% 62%, #000, transparent 86%);
+  }
+  .pm-window::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(112deg, transparent 0 16%, rgba(244, 247, 245, 0.075) 16% 25%, transparent 25% 31%, rgba(244, 247, 245, 0.045) 31% 35%, transparent 35%);
+    box-shadow: inset 0 0 0 1px rgba(244, 247, 245, 0.07), inset 0 0 44px rgba(0, 0, 0, 0.6);
+  }
   .pm-wip {
     position: absolute; top: 10px; left: 0; padding: 5px 10px 5px 12px;
     background: #000; color: ${TANGERINE}; border-right: 3px solid ${TANGERINE};

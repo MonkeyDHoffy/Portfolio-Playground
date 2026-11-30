@@ -317,7 +317,7 @@ p { text-wrap: pretty; }
 }
 /* ---------- Bühnen-System der Wackelkopf-Figur (game/stage.js) ----------
    Stationen liegen im Layout ihrer Sektion und scrollen mit. Ebenen: Sektionen (1) < Kabel (2) < Laufband mit
-   Figur und Sender (3) < Header (30). */
+   Figur und Sender sowie die Projekte (3) < Header (30). */
 .wst--band { position: relative; z-index: 3; }
 .wst-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
 .wst--band .wst-canvas { z-index: 2; }
@@ -331,6 +331,73 @@ p { text-wrap: pretty; }
 .wst-c-core { stroke: rgba(255, 226, 190, 0.75); stroke-width: 0.9; }
 .wst-c-plug rect:first-child { fill: #2c3833; }
 .wst-c-pin { fill: #3a4741; }
+.wst-c-socket rect { fill: #2c3833; stroke: #101714; stroke-width: 1.2; }
+/* Querleitungen zu den Skills */
+.wst-cable--thin .wst-c-shadow { stroke-width: 6; }
+.wst-cable--thin .wst-c-jacket { stroke-width: 3.4; }
+.wst-cable--thin .wst-c-shine { display: none; }
+.wst-cable--thin .wst-c-glow { stroke-width: 6; }
+.wst-cable--thin .wst-c-energy { stroke-width: 1.8; }
+.wst-cable--thin .wst-c-core { stroke-width: 0.6; }
+/* Knotenpunkt je Skill: leuchtet, sobald die Energie vorbeigelaufen ist */
+.wst-node {
+  position: absolute;
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: #2c3833;
+  box-shadow: 0 0 0 1.5px #101714;
+  pointer-events: none;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+.wst-node::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 7px;
+  height: 2px;
+  margin-top: -1px;
+  background: #2c3833;
+  transition: background 0.25s ease;
+}
+.wst-node.is-on { background: var(--tangerine); box-shadow: 0 0 0 1.5px #101714, 0 0 10px 1px rgba(245, 130, 32, 0.7); }
+.wst-node.is-on::after { background: var(--tangerine); }
+/* Spitze der Energie */
+.wst-pulse { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; pointer-events: none; display: none; }
+.wst-pulse.is-on { display: block; }
+.wst-pulse b, .wst-pulse i { position: absolute; will-change: transform; }
+.wst-pulse b {
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff0dc 0, rgba(245, 130, 32, 0.95) 24%, rgba(245, 130, 32, 0) 70%);
+}
+.wst-pulse i { left: -2px; top: -2px; width: 4px; height: 4px; background: var(--tangerine); }
+.wst-pulse i:nth-of-type(even) { background: var(--emerald); }
+.wst-pulse i:nth-of-type(n + 4) { opacity: 0.6; }
+.wst-pulse i:nth-of-type(n + 6) { opacity: 0.35; }
+/* Skills hängen am Kabel: unsichtbar, bis die Energie vorbeiläuft. game/stage.js setzt .wst-wired am <html>, schon
+   bevor die Sektion nachgeladen ist, damit beim Laden mitten in der Liste nichts aufblitzt. Ohne das Skript oder
+   mit „Bewegung reduzieren“ fehlt die Klasse und alles ist sofort da. Weich geblendet wird erst ab .wst-live. */
+.wst-wired .skills-head, .wst-wired .skills-list li, .wst-wired .skills-extras { opacity: 0; }
+.wst-live .skills-head, .wst-live .skills-list li, .wst-live .skills-extras {
+  transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+.wst-wired .skills-head { transform: translateY(5px); }
+.wst-wired .skills-list li { transform: translateX(-10px); }
+.wst-wired .skills-extras { transform: translateY(8px); }
+.wst-wired .skills-head.is-on, .wst-wired .skills-list li.is-on, .wst-wired .skills-extras.is-on { opacity: 1; transform: none; }
+.wst-wired .skills-list li.is-on svg { animation: wst-spark 0.55s ease-out; }
+@keyframes wst-spark {
+  0% { transform: scale(0.6); filter: drop-shadow(0 0 0 rgba(245, 130, 32, 0)); }
+  40% { transform: scale(1.28); filter: drop-shadow(0 0 7px rgba(245, 130, 32, 0.95)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(245, 130, 32, 0)); }
+}
 .ticker {
   position: relative;
   overflow: hidden;
@@ -442,8 +509,9 @@ p { text-wrap: pretty; }
   .edge-glow { display: none; }
 }
 
-/* Menü-Sprung: Die Szene liegt knapp unter dem Header, so sitzt die Figur sofort (Ankunftsschwelle in game/stage.js) */
-#about { scroll-margin-top: clamp(30px, calc(94px - 8vw), 46px); }
+/* Menü-Sprung: Die Überschrift landet unter dem Header statt dahinter. In „Über mich“ liegt die Szene so knapp
+   darunter, dass die Figur sofort sitzt (Ankunftsschwelle in game/stage.js). */
+#about, #skills, #projects, #contact { scroll-margin-top: clamp(30px, calc(94px - 8vw), 46px); }
 /* ---------- Wackel-Szene in „Über mich“: Figur am Schreibtisch, daneben ihr Monitor ---------- */
 .wscene {
   --floor: 40px;      /* Höhe des Bodenstreifens */
