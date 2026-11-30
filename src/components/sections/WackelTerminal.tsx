@@ -113,6 +113,7 @@ export function WackelTerminal() {
   const [prompt, setPrompt] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [rx, setRx] = useState(false);
   const [active, setActive] = useState<number | null>(null);
   const [file, setFile] = useState(FILES[0]);
   const job = useRef(0);
@@ -180,9 +181,15 @@ export function WackelTerminal() {
       enqueue((id) => runSteps(intro(i, lang), id));
     };
     const onSkip = () => { fast.current = true; };
+    // Figur kommt durchs Kabel an: Bildschirm leuchtet kurz auf
+    let rxTimer = 0;
+    const onRx = () => { setRx(true); window.clearTimeout(rxTimer); rxTimer = window.setTimeout(() => setRx(false), 900); };
     window.addEventListener('wackel:cue', onCue);
     window.addEventListener('wackel:skip', onSkip);
+    window.addEventListener('wackel:rx', onRx);
     return () => {
+      window.clearTimeout(rxTimer);
+      window.removeEventListener('wackel:rx', onRx);
       job.current++;
       emitTyping(false);
       window.removeEventListener('wackel:cue', onCue);
@@ -258,7 +265,7 @@ export function WackelTerminal() {
 
   return (
     <div className="wterm">
-      <div className="wterm-screen">
+      <div className={`wterm-screen${rx ? ' is-rx' : ''}`}>
         <div className="wterm-tabs" aria-hidden><span className="is-act">{file}</span><span>projekte.ts</span></div>
         <div className="wterm-out" ref={outRef} aria-hidden>
           {blocks}

@@ -67,21 +67,22 @@ function WackelStage() {
         await wait(900);
         if (id !== job.current) return;
       }
+      if (cues) greeted.current = true;
     };
     const stop = () => { job.current++; setTyping(false); say(false); };
     const onLand = () => {
       setLit(true); litRef.current = true;
       if (greeted.current) play([t('about.again')]);
+      // Vorstellung zählt erst als gehört, wenn sie durchgelaufen oder übersprungen ist; sonst beginnt sie neu
       else play([t('about.title'), ...t('about.p1').split(/(?<=[.!?])\s+/), t('about.intro2')], true);
-      greeted.current = true;
     };
     const onLeave = () => { stop(); setLit(false); litRef.current = false; setShown(''); };
-    const onAsk = (e: Event) => { if (litRef.current) play([(e as CustomEvent<string>).detail]); };
+    const onAsk = (e: Event) => { if (litRef.current) { greeted.current = true; play([(e as CustomEvent<string>).detail]); } };
     // Überspringen: letzte Zeile zeigen; bei der Vorstellung holt der Monitor die restlichen Stationen sofort nach
     const onSkip = () => {
       const { lines, i, cues } = run.current;
       stop();
-      if (cues) for (let n = i + 1; n < lines.length; n++) cue(n);
+      if (cues) { for (let n = i + 1; n < lines.length; n++) cue(n); greeted.current = true; }
       setShown(lines[lines.length - 1] ?? '');
     };
     window.addEventListener('wackel:land', onLand);
