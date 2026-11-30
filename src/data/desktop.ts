@@ -9,10 +9,26 @@ import { skillGroups } from './skills';
 type Str = Record<Lang, string>;
 const same = (s: string): Str => ({ de: s, en: s });
 
-export type OsIconKey = 'folder' | 'text' | 'video' | 'image' | 'link' | 'json' | 'pdf' | 'terminal' | 'trash' | 'card' | 'mail' | 'home' | 'game';
+export type OsIconKey = 'folder' | 'text' | 'video' | 'image' | 'link' | 'json' | 'pdf' | 'terminal' | 'trash' | 'card' | 'mail' | 'home' | 'game' | 'trophy' | 'lock' | 'check';
 
 /** Spiele, die als eigenes Fenster laufen (components/desktop/games). */
-export type AppId = 'pong' | 'snake';
+export type GameId = 'pong' | 'snake';
+/** Programme mit eigenem Fenster: die Spiele, das Video „ultra coole 3d animation“ und die Liste der Erfolge. */
+export type AppId = GameId | 'film' | 'awards';
+
+/** Das Video auf dem Desktop. Quelle: film/ (Remotion), gerendert nach public/assets/clips. */
+export const FILM = {
+  src: '/assets/clips/ultra-coole-3d-animation.mp4',
+  poster: '/assets/clips/ultra-coole-3d-animation.jpg',
+  /** Name auf dem Desktop. Das geschützte Leerzeichen hält „3d animation“ in einer Zeile. */
+  name: { de: 'ultra coole 3d\u00a0animation', en: 'ultra cool 3d\u00a0animation' } as Record<Lang, string>,
+  file: { de: 'ultra coole 3d animation.mp4', en: 'ultra cool 3d animation.mp4' } as Record<Lang, string>,
+  /** Sätze der Figur: beim Start und nach dem Abspann */
+  say: {
+    open: { de: 'Achtung, jetzt wird es ultra cool.', en: 'Careful, this is about to get ultra cool.' } as Record<Lang, string>,
+    end: { de: 'Eine Teekanne. Mehr 3D braucht kein Portfolio.', en: 'A teapot. No portfolio needs more 3D than that.' } as Record<Lang, string>,
+  },
+};
 
 /** Was eine Datei zeigt. */
 export type Doc =
@@ -40,7 +56,7 @@ export type Entry = {
   | { type: 'link'; href: string }
   /** große Ansicht des Projekts aus der Galerie */
   | { type: 'card'; project: string }
-  /** startet ein Spiel in seinem eigenen Fenster */
+  /** startet ein Programm in seinem eigenen Fenster */
   | { type: 'app'; app: AppId }
 );
 export type Folder = Extract<Entry, { type: 'folder' }>;

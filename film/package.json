@@ -1,0 +1,29 @@
+{
+  "name": "hoffja-film",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Quelle des Videos „ultra coole 3d animation“ im Monitor-Desktop (Remotion + Three.js). Nicht Teil des Website-Builds.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "still": "remotion still src/index.ts UltraCool out/still.png",
+    "master": "remotion render src/index.ts UltraCool out/master.mp4 --crf=12",
+    "web": "ffmpeg -y -i out/master.mp4 -vf scale=in_range=full:out_range=limited,format=yuv420p -c:v libx264 -preset slower -crf 24 -profile:v high -level 4.0 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart -an ../public/assets/clips/ultra-coole-3d-animation.mp4",
+    "poster": "remotion still src/index.ts UltraCool out/poster.png --frame=262 && ffmpeg -y -i out/poster.png -q:v 4 ../public/assets/clips/ultra-coole-3d-animation.jpg",
+    "build": "npm run master && npm run web && npm run poster"
+  },
+  "dependencies": {
+    "@fontsource/fira-code": "5.1.0",
+    "@react-three/fiber": "8.17.10",
+    "@remotion/cli": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.547",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/three": "0.170.0",
+    "typescript": "5.6.3"
+  }
+}

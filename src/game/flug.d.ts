@@ -34,6 +34,8 @@ export type FlugOptions = {
   texts: () => FlugTexts;
   /** Wird bei einem neuen Rekord aufgerufen. Gibt zurück, ob der Rekord ins Nachrichtenfeld geschrieben wurde. */
   onRecord: (best: number) => boolean;
+  /** Wird nach jedem Flug mit der geflogenen Strecke in Metern aufgerufen. */
+  onFinish?: (metres: number) => void;
   /** Schrift für Texte im Spielfeld (CSS font-family). */
   font?: string;
   /** Ordner mit head_upper.webp und head_jaw.webp, mit Schrägstrich am Ende. */

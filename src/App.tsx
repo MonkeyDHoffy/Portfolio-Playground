@@ -7,6 +7,7 @@ import { GradientBlobs } from './components/fx/GradientBlobs';
 import { Spotlight } from './components/fx/Spotlight';
 import { ScrollbarController } from './components/fx/ScrollbarController';
 import { CtaMagnet } from './components/fx/CtaMagnet';
+import { AwardToast } from './components/ui/AwardToast';
 import { useAutoScrollReveal } from './hooks/useAnim';
 import { initStage } from './game/stage';
 
@@ -83,6 +84,7 @@ export function App() {
         </main>
         <Footer />
       </div>
+      <AwardToast />
     </div>
   );
 }

@@ -221,6 +221,10 @@ export const translations = {
       lost:      { de: 'Verloren', en: 'You lost' },
       again:     { de: 'Revanche', en: 'Rematch' },
     },
+    film: {
+      label: { de: 'Video: ultra coole 3D-Animation', en: 'Video: ultra cool 3D animation' },
+      again: { de: 'Nochmal ansehen', en: 'Watch again' },
+    },
     snake: {
       units:     { de: 'Module', en: 'Modules' },
       best:      { de: 'Rekord', en: 'Best' },
@@ -228,6 +232,20 @@ export const translations = {
       hintKeys:  { de: 'Pfeiltasten oder WASD', en: 'Arrow keys or WASD' },
       hintTouch: { de: 'Wischen zum Lenken', en: 'Swipe to steer' },
     },
+  },
+
+  // Erfolge der Seite: Einblendung (components/ui/AwardToast.tsx) und Liste im Monitor (components/desktop/Awards.tsx).
+  // Die Erfolge selbst stehen in data/achievements.ts.
+  awards: {
+    title:    { de: 'Erfolge', en: 'Achievements' },
+    unlocked: { de: 'Erfolg freigeschaltet', en: 'Achievement unlocked' },
+    show:     { de: 'Erfolge ansehen', en: 'Show achievements' },
+    dismiss:  { de: 'Einblendung schließen', en: 'Dismiss' },
+    count:    { de: '{n} von {m} Erfolgen', en: '{n} of {m} achievements' },
+    done:     { de: 'geschafft', en: 'done' },
+    open:     { de: 'offen', en: 'open' },
+    secret:   { de: 'Versteckter Erfolg', en: 'Hidden achievement' },
+    all:      { de: 'Alle acht geschafft. Jetzt fehlt nur noch eine Nachricht an mich.', en: 'All eight done. The only thing missing now is a message to me.' },
   },
 
   popup: {

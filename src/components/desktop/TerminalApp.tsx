@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import type { AppId, RootId } from '../../data/desktop';
+import { FILM, type AppId, type RootId } from '../../data/desktop';
+import { awards } from '../../data/achievements';
+import { collect, countDone, resetAwards, unlock } from '../../achievements/store';
 
 // Terminal auf dem Desktop der Wackelkopf-Figur (MonitorOS). Drei Dinge laufen hier:
 //  1. Vorstellung: Während die Figur ihren Startsatz spricht, erscheinen die Stationen als Karten ('wackel:cue').
 //  2. Fragen: Man wählt eine Frage, sie wird getippt und abgeschickt, die Figur antwortet in der Sprechblase
 //     und im Terminal läuft die passende Ausgabe.
-//  3. Befehle: help, ls, open, whoami, clear und die Nummern der Fragen.
+//  3. Befehle: help, ls, open, whoami, clear, erfolge und die Nummern der Fragen.
 // Inhalte nur aus den Texten der Seite (about.p1, about.a1–a5, Hero, Footer).
 
 type Lang = 'de' | 'en';
@@ -125,12 +127,14 @@ const TARGETS: [RegExp, Target][] = [
   [/^(lebenslauf|cv)/, { root: 'about', path: ['cv'], name: { de: 'Lebenslauf', en: 'CV' } }],
   [/^skills/, { root: 'about', path: ['skills'], name: { de: 'Skills', en: 'Skills' } }],
   [/^pong/, { app: 'pong', name: { de: 'pong.exe', en: 'pong.exe' } }],
+  [/^(ultra|video|film|3d|animation)/, { app: 'film', name: FILM.file }],
+  [/^(erfolge|achievements|awards)/, { app: 'awards', name: { de: 'Erfolge', en: 'Achievements' } }],
   // steht nicht in der Hilfe: Wer „ls -a“ tippt, findet es
   [/^\.?snake/, { app: 'snake', name: { de: 'snake.exe', en: 'snake.exe' } }],
 ];
 
 /** Ausgabe zu einem getippten Befehl. „open“ nennt zusätzlich das Fenster, das aufgehen soll. */
-function command(raw: string, lang: Lang): { steps: Step[]; open?: Target; clear?: boolean } {
+function command(raw: string, lang: Lang): { steps: Step[]; open?: Target; clear?: boolean; reset?: boolean } {
   const de = lang === 'de';
   const [first, ...rest] = raw.trim().toLowerCase().split(/\s+/);
   const name = first.replace(/^\.\//, '').replace(/\.exe$/, '');
@@ -138,8 +142,8 @@ function command(raw: string, lang: Lang): { steps: Step[]; open?: Target; clear
   if (name === 'clear' || name === 'cls') return { steps: [], clear: true };
   if (name === 'help' || name === 'hilfe' || name === '?') {
     const rows: [string, string][] = de
-      ? [['help', 'diese Liste'], ['ls', 'was hier liegt'], ['open projekte', 'Ordner öffnen'], ['pong', 'gegen mich spielen'], ['whoami', 'wer hier sitzt'], ['clear', 'Ausgabe leeren'], ['1 bis 5', 'Frage stellen']]
-      : [['help', 'this list'], ['ls', 'what is here'], ['open projects', 'open a folder'], ['pong', 'play against me'], ['whoami', 'who sits here'], ['clear', 'clear the output'], ['1 to 5', 'ask a question']];
+      ? [['help', 'diese Liste'], ['ls', 'was hier liegt'], ['open projekte', 'Ordner öffnen'], ['pong', 'gegen mich spielen'], ['erfolge', 'was du geschafft hast'], ['whoami', 'wer hier sitzt'], ['clear', 'Ausgabe leeren'], ['1 bis 5', 'Frage stellen']]
+      : [['help', 'this list'], ['ls', 'what is here'], ['open projects', 'open a folder'], ['pong', 'play against me'], ['achievements', 'what you have done'], ['whoami', 'who sits here'], ['clear', 'clear the output'], ['1 to 5', 'ask a question']];
     return { steps: [echo, { s: 'out', segs: rows.flatMap(([c, d]): Seg[] => [['k', c.padEnd(15)], ['d', `${d}\n`]]) }] };
   }
   if (name === 'ls' || name === 'dir') {
@@ -148,15 +152,26 @@ function command(raw: string, lang: Lang): { steps: Step[]; open?: Target; clear
       ...(all ? [['d', '.snake\n'] as Seg] : []),
       ['s', de ? 'projekte/  ueber-mich/  papierkorb/\n' : 'projects/  about-me/  trash/\n'],
       ['', de ? 'lebenslauf.pdf  pong.exe\n' : 'cv.pdf  pong.exe\n'],
+      ['', `${FILM.file[lang].replace(/ /g, '-')}\n`],
     ] }] };
   }
   if (name === 'whoami') {
     return { steps: [echo, { s: 'card', card: { tag: 'Saarlouis', title: 'Jannik Hoff', sub: de ? 'Software Developer · KI & Automatisierung' : 'Software Developer · AI & Automation', tone: 'w' } }] };
   }
-  const direct = name === 'pong' || name === 'snake' || name === '.snake';
+  const list = name === 'erfolge' || name === 'achievements' || name === 'awards';
+  if (list && rest[0] === 'reset') {
+    return { steps: [echo, { s: 'out', segs: [['d', de ? 'Erfolge zurückgesetzt. Alles wieder offen.\n' : 'Achievements reset. Everything is open again.\n']] }], reset: true };
+  }
+  const direct = list || name === 'pong' || name === 'snake' || name === '.snake';
   if (name === 'open' || name === 'cd' || direct) {
     const hit = TARGETS.find(([re]) => re.test(direct ? name : rest.join(' ').replace(/^\.\//, '').replace(/[/.]+$/, '')));
-    if (hit) return { steps: [echo, { s: 'out', segs: [['k', '→ '], ['', `${hit[1].name[lang]} ${'app' in hit[1] ? (de ? 'gestartet' : 'started') : de ? 'geöffnet' : 'opened'}\n`]] }], open: hit[1] };
+    if (hit) {
+      const to = hit[1], app = 'app' in to ? to.app : null;
+      const verb = app && app !== 'awards' ? (de ? 'gestartet' : 'started') : de ? 'geöffnet' : 'opened';
+      const segs: Seg[] = [['k', '→ '], ['', `${to.name[lang]} ${verb}\n`]];
+      if (app === 'awards') segs.push(['d', `  ${countDone()} ${de ? 'von' : 'of'} ${awards.length}\n`]);
+      return { steps: [echo, { s: 'out', segs }], open: to };
+    }
     return { steps: [echo, { s: 'out', segs: [['d', de ? 'Das finde ich nicht. ls zeigt, was es gibt.\n' : 'I cannot find that. ls shows what is there.\n']] }] };
   }
   return { steps: [echo, { s: 'out', segs: [['d', de ? `Befehl nicht gefunden: ${name}. help zeigt, was geht.\n` : `Command not found: ${name}. help shows what works.\n`]] }] };
@@ -322,6 +337,7 @@ export function TerminalApp({ onFile, onOpen }: Props) {
       asking.current = -1;
       setItems([{ k: 'q', text: q }]);
       setFile(n);
+      collect('questions', String(n));
       window.dispatchEvent(new Event('wackel:nudge'));
       window.dispatchEvent(new CustomEvent('wackel:ask', { detail: t(`about.a${n}`) }));
       await pause(350);
@@ -333,6 +349,7 @@ export function TerminalApp({ onFile, onOpen }: Props) {
   const run = (raw: string) => {
     const text = raw.trim();
     if (!text) return;
+    unlock('terminal');
     if (/^[1-5]$/.test(text)) { ask(Number(text)); return; }
     const res = command(text, lang);
     if (res.clear) {
@@ -340,6 +357,7 @@ export function TerminalApp({ onFile, onOpen }: Props) {
       introAt.current = -1; setActive(null); activeRef.current = null; setItems([]); setFile(0);
       return;
     }
+    if (res.reset) resetAwards();
     cmds.current.push(text);
     // Läuft noch eine Ausgabe, kommt sie sofort zu Ende; der neue Befehl wird dahinter wieder getippt
     fast.current = true;

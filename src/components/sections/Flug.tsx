@@ -3,6 +3,8 @@ import { useLang } from '../../i18n/LanguageContext';
 import { initFlug, type FlugTexts } from '../../game/flug';
 import { EMERALD } from '../../styles/palette';
 import { ReactiveHeading } from '../ui/ReactiveHeading';
+import { FLIGHT_GOAL } from '../../data/achievements';
+import { unlock } from '../../achievements/store';
 
 const DIM = 'rgba(255,255,255,0.7)';
 
@@ -65,7 +67,7 @@ export function Flug() {
 
     const stop = initFlug(
       { stage, canvas, over, titleEl, textEl, startBtn, goLink, mEl, modEl, bestEl },
-      { texts, onRecord },
+      { texts, onRecord, onFinish: (m) => { if (m >= FLIGHT_GOAL) unlock('flight'); } },
     );
     return () => {
       stop();
