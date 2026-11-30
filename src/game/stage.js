@@ -106,7 +106,7 @@ export function initStage(opts = {}) {
         <path class="wst-c wst-c-shine" transform="translate(0 -1.6)"/>
         <g class="wst-c-lit" style="visibility:hidden"><path class="wst-c wst-c-glow"/><path class="wst-c wst-c-energy"/><path class="wst-c wst-c-core"/></g>
         <g class="wst-c-socket" style="display:none"><rect x="-4" y="-10" width="8" height="20" rx="2"/></g>
-        <g class="wst-c-plug" style="display:none"><rect x="-13" y="-5.5" width="14" height="11" rx="2.5"/><rect class="wst-c-pin" x="-9" y="-1.5" width="5" height="3"/></g>`;
+        <g class="wst-c-plug" style="display:none"><rect x="-15" y="-6" width="16" height="12" rx="2.5"/><rect class="wst-c-pin" x="-10.5" y="-5" width="3" height="10" rx="1"/></g>`;
       layer.insertBefore(svg, pulseEl);
       w = {
         svg, paths: [...svg.querySelectorAll('path')], lit: svg.querySelector('.wst-c-lit'),
@@ -151,7 +151,7 @@ export function initStage(opts = {}) {
     for (const el of w.litPaths) el.setAttribute('stroke-dashoffset', n1(w.len - v));
     w.lit.style.visibility = v > 0.4 ? 'visible' : 'hidden';
     const on = v >= w.len - 0.6;
-    if (on !== w.on) { w.on = on; w.pin.setAttribute('fill', on ? '#F58220' : '#3a4741'); }
+    if (on !== w.on) { w.on = on; w.pin.style.fill = on ? '#F58220' : ''; }
   }
 
   // Knotenpunkte an den Skills
@@ -387,14 +387,14 @@ export function initStage(opts = {}) {
       tail = { x: spineX, y: endY };
     }
 
-    // Fenster: Das Kabel läuft zwischen den Projektkarten zur Brain-Food-Karte und steckt in ihrer Seite
+    // Fenster: Das Kabel läuft zwischen den Hauptprojekten nach unten und steckt von oben in der Brain-Food-Karte
     const cEl = document.querySelector('[data-station="window"]');
     const cCanvas = cEl && cEl.querySelector('canvas.wst-canvas');
     const tile = cEl && cEl.closest('.pt');
     if (tail && cCanvas && tile && cEl.offsetHeight > 0) {
       const strip = tile.closest('.pg-strip');
       const pts = [[tail.x, tail.y]];
-      let side = -1, pmB = 0;
+      let port = { x: 0, y: 0.56 }, pmB = 0;      // Eintritt der Energie in die Bildfläche, als Anteil von Breite und Höhe
       if (strip) {
         // Handy: Die Karten liegen in einer Reihe zum Wischen. Das Kabel steckt am linken Rand in der Reihe.
         const sr = rel(strip), pm = rel(strip.querySelector('.pm') || strip);
@@ -402,23 +402,30 @@ export function initStage(opts = {}) {
         pmB = pm.b;
         pts.push([tail.x, ty], [Math.max(tail.x + 16, sr.x + pad + 3), ty]);
       } else {
-        const tr = flat(tile), pm = flat(cEl), ty = pm.y + pm.h * 0.56;
+        const tr = flat(tile), pm = flat(cEl);
         pmB = pm.b;
         const big = [...document.querySelectorAll('.pg-big > .pt')].map(flat);
-        const gap = parseFloat(getComputedStyle(tile.parentElement).columnGap) || 24;
         const bigX = big.length > 1 ? (big[0].r + big[1].x) / 2 : tail.x;
-        const lanes = [tr.x - gap / 2, tr.r + gap / 2];
-        const laneX = Math.abs(lanes[0] - bigX) <= Math.abs(lanes[1] - bigX) ? lanes[0] : lanes[1];
-        side = laneX < tr.x ? -1 : 1;
+        // Einstieg oben auf der Seite, von der das Kabel kommt. Die Mitte gehört dem Kopf der Figur.
+        port = { x: bigX <= pm.x + pm.w / 2 ? 0.17 : 0.83, y: 0 };
+        const ex = pm.x + pm.w * port.x;
+        // Querstück auf Höhe der Zeile „Weitere Projekte“. Steht deren Text im Weg, läuft es knapp über den Karten.
+        const more = tile.parentElement.previousElementSibling;
+        let runY = tr.y - 30;
+        if (more && more.classList.contains('pg-more')) {
+          const m = flat(more), range = document.createRange();
+          range.selectNodeContents(more);
+          const textR = range.getBoundingClientRect().right - L.left;
+          runY = Math.min(bigX, ex) - 18 < textR ? tr.y - 9 : m.y + m.h / 2;
+        }
         if (big.length && Math.abs(bigX - tail.x) > 1) { const y = Math.min(...big.map((b) => b.y)) - 24; pts.push([tail.x, y], [bigX, y]); }
-        if (Math.abs(laneX - bigX) > 1) { const y = tr.y - gap / 2; pts.push([bigX, y], [laneX, y]); }
-        pts.push([laneX, ty], [side < 0 ? tr.x - 1 : tr.r + 1, ty]);
+        pts.push([bigX, runY], [ex, runY], [ex, tr.y + 2]);
       }
       const seg = addSpine('pj', pts, { plug: true, r: 12 });
       // Die Figur kommt, sobald die Bildfläche ganz im Fenster steht, nicht erst auf der Ankerlinie
       anchorKeys(seg, abs(pmB) - 0.86 * vh);
       const w = cEl.offsetWidth, h = cEl.offsetHeight, k = (h * 0.97) / BUST;
-      const C = { el: cEl, canvas: cCanvas, sec: cEl.closest('section'), own: true, k, foot: { x: w / 2, y: h + BUST_CUT * k }, port: { x: side < 0 ? 6 : w - 6, y: h * 0.56 }, box: { x: 0, y: 0, w, h }, rect: null, used: false };
+      const C = { el: cEl, canvas: cCanvas, sec: cEl.closest('section'), own: true, k, foot: { x: w / 2, y: h + BUST_CUT * k }, port: { x: clamp(w * port.x, 6, w - 6), y: Math.max(5, h * port.y) }, box: { x: 0, y: 0, w, h }, rect: null, used: false };
       sizeCanvas(C, w, h);
       next.C = C;
       // Zurück nach oben geht die Figur erst, wenn die Bildfläche unten aus dem Fenster rutscht
