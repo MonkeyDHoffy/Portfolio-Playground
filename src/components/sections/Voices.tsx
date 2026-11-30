@@ -198,7 +198,7 @@ export function Voices() {
 
         <div
           className={`voices-marquee-viewport${isDragging ? ' is-dragging' : ''}`}
-          style={{ marginTop: 16 }}
+          style={{ marginTop: -74, marginBottom: -90 }}
           onPointerDown={startDrag}
           onPointerMove={moveDrag}
           onPointerUp={endDrag}
@@ -254,8 +254,12 @@ export function Voices() {
           margin-left: 50%;
           transform: translateX(-50%);
           overflow: hidden;
-          padding: 24px 0;
-          mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+          /* viel Luft oben und unten, damit der Schein der Karten weich ausläuft statt abgeschnitten zu werden */
+          padding: 90px 0;
+          -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 60px, #000 calc(100% - 60px), transparent 100%);
+          -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 60px, #000 calc(100% - 60px), transparent 100%);
+          mask-composite: intersect;
           touch-action: pan-y;
           cursor: grab;
           user-select: none;
@@ -320,6 +324,7 @@ export function Voices() {
             width: 100%;
             margin-left: 0;
             transform: none;
+            -webkit-mask-image: none;
             mask-image: none;
           }
           .voices-marquee-track {
