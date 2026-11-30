@@ -220,8 +220,13 @@ export function Flug() {
           position: absolute; left: var(--say-x); bottom: calc(100% - var(--fig-top) + 15px);
           width: max-content; max-width: min(340px, calc(100% - var(--say-x) - 12px));
           display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
-          padding: 13px 15px 14px; border-radius: 14px;
-          background: var(--paper); color: #111; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+          padding: 13px 15px 14px; border: 1.5px solid transparent; border-radius: 16px;
+          /* gleiches Papier wie die Sprechblase am Schreibtisch (styles/global.css, .wstage-bubble) */
+          background:
+            linear-gradient(180deg, #fff, var(--paper)) padding-box,
+            linear-gradient(135deg, var(--emerald), rgba(16, 185, 129, 0) 34%, rgba(245, 130, 32, 0) 66%, var(--tangerine)) border-box,
+            linear-gradient(180deg, #fff, var(--paper)) border-box;
+          color: #101714; filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.5));
           transform-origin: calc(var(--fig-x) - var(--say-x)) 100%;
           transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0s;
         }
@@ -230,11 +235,11 @@ export function Flug() {
           transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s 0.16s;
         }
         .flug-say::after {
-          content: ''; position: absolute; left: calc(var(--fig-x) - var(--say-x) - 9px); bottom: -9px;
-          border: 9px solid transparent; border-bottom: 0; border-top-color: var(--paper);
+          content: ''; position: absolute; z-index: -1; left: calc(var(--fig-x) - var(--say-x) - 9px); bottom: -7.5px;
+          width: 15px; height: 15px; border-radius: 0 0 4px 0; background: var(--paper); transform: rotate(45deg);
         }
         /* Der ganze Satz hält die Blase von Anfang an auf ihrer Größe, der getippte liegt darüber */
-        .flug-say-text { display: grid; margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.45; -webkit-user-select: text; user-select: text; }
+        .flug-say-text { display: grid; margin: 0; font-size: 15.5px; font-weight: 500; line-height: 1.45; -webkit-user-select: text; user-select: text; }
         .flug-say-text > span { grid-area: 1 / 1; }
         .flug-say-full { color: transparent; -webkit-user-select: none; user-select: none; }
         .flug-say .flug-btn { padding: 10px 18px; font-size: 14.5px; }

@@ -7,7 +7,7 @@
 .wos-desk {
   position: relative;
   /* gleiche Gesamthöhe wie der frühere Terminal-Monitor: Figur, Sprechblase und Monitor passen zusammen ins Bild */
-  --wos-h: clamp(371px, calc(100vh - 314px), 493px);
+  --wos-h: clamp(371px, calc(100vh - 327px), 493px);
   height: var(--wos-h);
   display: flex;
   flex-direction: column;

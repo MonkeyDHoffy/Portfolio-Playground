@@ -10,15 +10,28 @@ import { useEffect, useRef } from 'react';
  *   wide, so the light flows into their centre line right under the cursor instead of
  *   their centre. On leaving, a pulse runs along their edge from the exit point
  *   (`spot-release` with `--rx`/`--ry`, drawn by `.spot-pulse`).
+ * – A screen (`data-spot="screen"`, the monitor in "Über mich") takes the light in where the
+ *   cursor crosses its edge: it shrinks to a small tangerine light and is gone. Same pulse on leaving.
+ * – The light lies behind the page content. Opaque areas would hide it, so they carry a copy:
+ *   an empty element with `data-spot-mirror` ("all" = the whole light, "core" = only the small
+ *   tangerine light while it is being taken in). The copy is clipped to that element.
  */
 const isTouch = window.matchMedia('(pointer: coarse)').matches;
 const BUTTON_SELECTOR = '.cta-fx, button:not(:disabled)';
-const LINE_SELECTOR = '[data-spot="line"]';
+const AREA_SELECTOR = '[data-spot]';
+const MIRROR_SELECTOR = '[data-spot-mirror]';
 /** Parts of a line host that are not the bar itself (the phone menu hangs below the header). */
 const LINE_SKIP = '.mobile-nav-panel';
 const ABSORB_SCALE = 0.18;
 /** Diameter of the free light in px. */
 const SIZE = 256;
+const TEAL_BG = 'radial-gradient(circle at center, #10B981ee 0%, #10B98188 25%, #10B98133 55%, transparent 75%)';
+// Ring shape in peach/orange — transparent core keeps button crisp, ring glows around it
+const RING_BG = 'radial-gradient(circle at center, transparent 0%, transparent 18%, #F58220cc 34%, #F5822066 50%, transparent 68%)';
+const CORE_BG = 'radial-gradient(circle at center, #F58220 0%, #F58220bb 28%, #F5822044 52%, transparent 72%)';
+const LIGHT_STYLE = { filter: 'blur(14px)', mixBlendMode: 'screen', pointerEvents: 'none' } as const;
+
+type Mirror = { el: HTMLElement; lights: HTMLElement[]; rect: DOMRect | null; on: boolean };
 
 export function Spotlight() {
   const tealRef = useRef<HTMLDivElement>(null);
@@ -44,6 +57,28 @@ export function Spotlight() {
     let lastEl: HTMLElement | null = null;
     const releaseTimers = new Map<HTMLElement, number>();
     const isLine = (el: HTMLElement) => el.dataset.spot === 'line';
+    /** Bars and screens: wide hosts that answer with a pulse along their edge. */
+    const isArea = (el: HTMLElement) => el.dataset.spot !== undefined;
+
+    // Copies of the light inside opaque areas. Each gets its own lights, moved along with the real ones.
+    let mirrors: Mirror[] = [];
+    let mirrorRectsStale = true;
+    const refreshMirrors = () => {
+      const els = Array.from(document.querySelectorAll<HTMLElement>(MIRROR_SELECTOR));
+      if (els.length === mirrors.length && els.every((el, i) => mirrors[i].el === el)) return;
+      mirrors = els.map((el) => {
+        const known = mirrors.find((m) => m.el === el);
+        if (known) return known;
+        const lights = (el.dataset.spotMirror === 'core' ? [CORE_BG] : [TEAL_BG, RING_BG, CORE_BG]).map((background) => {
+          const light = document.createElement('i');
+          Object.assign(light.style, LIGHT_STYLE, { position: 'absolute', left: '0', top: '0', opacity: '0', background, willChange: 'transform, opacity' });
+          el.appendChild(light);
+          return light;
+        });
+        return { el, lights, rect: null, on: false };
+      });
+      mirrorRectsStale = true;
+    };
 
     const isClickable = (el: HTMLElement | null): boolean => {
       while (el && el !== document.body) {
@@ -58,6 +93,7 @@ export function Spotlight() {
 
     const refreshNodes = () => {
       interactiveNodes = Array.from(document.querySelectorAll<HTMLElement>(INTERACTIVE_SELECTOR)).slice(0, 180);
+      refreshMirrors();
     };
 
     const refreshRects = () => {
@@ -77,6 +113,7 @@ export function Spotlight() {
       if (!interactiveRects.length || now - lastRectRefresh > RECT_REFRESH_MS) {
         refreshRects();
         lastRectRefresh = now;
+        mirrorRectsStale = true;
       }
     };
 
@@ -94,9 +131,9 @@ export function Spotlight() {
     };
 
     const release = (el: HTMLElement) => {
-      const cls = isLine(el) ? 'spot-release' : 'cta-release';
-      if (isLine(el)) {
-        // The pulse starts where the light leaves the bar
+      const cls = isArea(el) ? 'spot-release' : 'cta-release';
+      if (isArea(el)) {
+        // The pulse starts where the light leaves the bar or screen
         const r = el.getBoundingClientRect();
         el.style.setProperty('--rx', `${Math.min(r.width, Math.max(0, posRef.current.tx - r.left)).toFixed(1)}px`);
         el.style.setProperty('--ry', `${Math.min(r.height, Math.max(0, posRef.current.ty - r.top)).toFixed(1)}px`);
@@ -108,10 +145,10 @@ export function Spotlight() {
       releaseTimers.set(el, window.setTimeout(() => { el.classList.remove(cls); releaseTimers.delete(el); }, 820));
     };
 
-    /** What takes the light in at this spot: a bar wins over the buttons inside it, so the light stays put. */
+    /** What takes the light in at this spot: a bar or screen wins over the buttons inside it, so the light stays put. */
     const hostOf = (target: HTMLElement | null): HTMLElement | null => {
       if (!target?.closest) return null;
-      const line = target.closest<HTMLElement>(LINE_SELECTOR);
+      const line = target.closest<HTMLElement>(AREA_SELECTOR);
       if (line && !target.closest(LINE_SKIP)) return line;
       return target.closest<HTMLElement>(BUTTON_SELECTOR);
     };
@@ -137,6 +174,7 @@ export function Spotlight() {
 
     const onScrollOrResize = () => {
       lastRectRefresh = 0;
+      mirrorRectsStale = true;
     };
 
     window.addEventListener('mousemove', onMove);
@@ -183,11 +221,12 @@ export function Spotlight() {
         p.scale += p.vs;
       }
 
-      // Position: drawn towards the button centre while absorbing, for a bar towards its centre line under the cursor
+      // Position: drawn towards the button centre while absorbing, for a bar towards its centre line under the cursor.
+      // A screen takes the light in right where the cursor is.
       let x = p.x;
       let y = p.y;
       const el = absorbing ? absorbEl : lastEl;
-      if (el && p.a > 0 && !reduceMotion) {
+      if (el && p.a > 0 && !reduceMotion && el.dataset.spot !== 'screen') {
         const r = el.getBoundingClientRect();
         const k = p.a * p.a * (3 - 2 * p.a);
         let cx = r.left + r.width / 2;
@@ -214,26 +253,56 @@ export function Spotlight() {
       hoverFadeRef.current += (rfTarget - hoverFadeRef.current) * 0.08;
       const rfMult = 1 - hoverFadeRef.current;
 
+      const tealOpacity = baseOpacity * (1 - p.c * 0.92) * tealMult * rfMult;
+      // The ring stays outside: it must not sit inside a button or bar once the light is in
+      const ringOpacity = baseOpacity * p.c * 0.55 * (1 - p.a) * rfMult;
+      const coreNow = coreOpacity * rfMult;
+
       if (tealRef.current) {
         tealRef.current.style.transform = transform;
         tealRef.current.style.width = size + 'px';
         tealRef.current.style.height = size + 'px';
-        tealRef.current.style.opacity = String(baseOpacity * (1 - p.c * 0.92) * tealMult * rfMult);
+        tealRef.current.style.opacity = String(tealOpacity);
       }
 
       if (whiteRef.current) {
         whiteRef.current.style.transform = transform;
         whiteRef.current.style.width = size + 'px';
         whiteRef.current.style.height = size + 'px';
-        // The ring stays outside: it must not sit inside a button or bar once the light is in
-        whiteRef.current.style.opacity = String(baseOpacity * p.c * 0.55 * (1 - p.a) * rfMult);
+        whiteRef.current.style.opacity = String(ringOpacity);
       }
 
       if (coreRef.current) {
         coreRef.current.style.transform = transform;
         coreRef.current.style.width = size + 'px';
         coreRef.current.style.height = size + 'px';
-        coreRef.current.style.opacity = String(coreOpacity * rfMult);
+        coreRef.current.style.opacity = String(coreNow);
+      }
+
+      // Copies inside opaque areas: same light, placed relative to the area and clipped by it
+      if (mirrors.length) {
+        if (mirrorRectsStale) {
+          mirrorRectsStale = false;
+          for (const m of mirrors) m.rect = m.el.isConnected ? m.el.getBoundingClientRect() : null;
+        }
+        const reach = size / 2 + 30;
+        for (const m of mirrors) {
+          const r = m.rect;
+          const opacities = m.lights.length === 1 ? [coreNow] : [tealOpacity, ringOpacity, coreNow];
+          const show = !!r && r.width > 0 && x + reach > r.left && x - reach < r.right && y + reach > r.top && y - reach < r.bottom && opacities.some((o) => o > 0.004);
+          if (!show || !r) {
+            if (m.on) { m.on = false; for (const light of m.lights) light.style.opacity = '0'; }
+            continue;
+          }
+          m.on = true;
+          const at = `translate3d(${(x - r.left - size / 2).toFixed(1)}px, ${(y - r.top - size / 2).toFixed(1)}px, 0)`;
+          m.lights.forEach((light, i) => {
+            light.style.transform = at;
+            light.style.width = size + 'px';
+            light.style.height = size + 'px';
+            light.style.opacity = String(opacities[i]);
+          });
+        }
       }
 
       document.body.style.setProperty('--spotlight-prox', p.c.toFixed(3));
@@ -254,6 +323,7 @@ export function Spotlight() {
       window.removeEventListener('mousemove', onMove);
       document.documentElement.removeEventListener('mouseleave', onLeaveWindow);
       releaseTimers.forEach((t, el) => { window.clearTimeout(t); el.classList.remove('cta-release', 'spot-release'); });
+      for (const m of mirrors) for (const light of m.lights) light.remove();
       window.removeEventListener('scroll', onScrollOrResize);
       window.removeEventListener('resize', onScrollOrResize);
       document.body.classList.remove('spotlight-near');
@@ -271,10 +341,8 @@ export function Spotlight() {
     left: 0,
     width: SIZE,
     height: SIZE,
-    pointerEvents: 'none',
     zIndex: 5,
-    filter: 'blur(14px)',
-    mixBlendMode: 'screen',
+    ...LIGHT_STYLE,
     willChange: 'transform, width, height, opacity',
   };
 
@@ -285,7 +353,7 @@ export function Spotlight() {
         aria-hidden
         style={{
           ...sharedStyle,
-          background: 'radial-gradient(circle at center, #10B981ee 0%, #10B98188 25%, #10B98133 55%, transparent 75%)',
+          background: TEAL_BG,
         }}
       />
       <div
@@ -293,8 +361,7 @@ export function Spotlight() {
         aria-hidden
         style={{
           ...sharedStyle,
-          // Ring shape in peach/orange — transparent core keeps button crisp, ring glows around it
-          background: 'radial-gradient(circle at center, transparent 0%, transparent 18%, #F58220cc 34%, #F5822066 50%, transparent 68%)',
+          background: RING_BG,
           opacity: 0,
         }}
       />
@@ -303,7 +370,7 @@ export function Spotlight() {
         aria-hidden
         style={{
           ...sharedStyle,
-          background: 'radial-gradient(circle at center, #F58220 0%, #F58220bb 28%, #F5822044 52%, transparent 72%)',
+          background: CORE_BG,
           opacity: 0,
         }}
       />

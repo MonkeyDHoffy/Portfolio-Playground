@@ -222,6 +222,11 @@ function collarLeaf(g, pts, cols) {
   g.fillStyle = span(g, pts[2], pts[3], pts[6], pts[7], cols); g.fill();
 }
 
+// Schalenstuhl: Umriss der Schale, Lichtkante an ihrer Außenseite und Glanz auf der Lehne
+const SHELL = new Path2D('M-41 -112 C-45.5 -112 -47 -107 -46.6 -100 C-45.6 -78 -43 -56 -38.4 -40 C-36 -28 -30 -22.4 -20 -22.4 L7 -22.4 C12.6 -22.4 14.4 -26 14 -29.4 C13.6 -32.6 11 -33.6 7 -33.4 L-18 -32.4 C-25.6 -32.2 -28.4 -37 -29.6 -45 C-32 -62 -32.6 -84 -34.6 -103 C-35.4 -109.6 -37 -112 -41 -112 Z');
+const SHELL_EDGE = new Path2D('M-45 -101 C-44 -78 -41.4 -57 -37 -41 C-34.8 -30 -29.4 -24.2 -20 -24.2 L6.6 -24.2');
+const SHELL_SHINE = new Path2D('M-38.6 -106 C-37.2 -90 -36.6 -66 -34 -48');
+
 export function createRig() {
   // hit = 0…1 Schlag der klopfenden Faust, fist = ihre Lage relativ zum Fußpunkt (für die Ringe auf der Scheibe)
   const st = { t: 0, walk: 0, wave: 0, type: 0, gest: 0, phase: 0, knock: 0, kph: 0, hit: 0, fist: { x: 0, y: 0 }, still: false };
@@ -441,53 +446,29 @@ export function createRig() {
     return { x: -9 + (cx + 9) * c - (cy + 36.4) * s, y: -36.4 + (cx + 9) * s + (cy + 36.4) * c };
   }
 
-  // ---------- Schreibtischstuhl (hinter der Figur), dip = Einfedern in Figur-Einheiten ----------
+  // ---------- Schalenstuhl (hinter der Figur): Sitz und Lehne aus einem Stück auf einer Säule mit Teller.
+  // dip = Einfedern in Figur-Einheiten ----------
   function chair(g, dip = 0) {
-    // Fußkreuz mit Rollen
-    const hub = [-12, -8];
-    const feet = [[-36, -3.5, 0], [10, -4.5, 0], [-12, -7.5, 0], [-28, 4.5, 1], [0, 5.5, 1]];
-    for (const [fx, fy, near] of feet) {
-      if (near) continue;
-      shapes(g, [{ path: () => limb(g, hub[0], hub[1], fx, fy - 2.6, 2, 1.5), fill: PAL.metal[2] }]);
-      g.fillStyle = OUT; g.beginPath(); g.arc(fx, fy, 2.7, 0, TAU); g.fill();
-      g.fillStyle = PAL.metal[1]; g.beginPath(); g.arc(fx, fy, 1.7, 0, TAU); g.fill();
-    }
-    // Gasfeder
-    g.beginPath(); g.roundRect(-14.2, -23.5 + dip, 4.4, 15.5 - dip, 1);
-    g.strokeStyle = OUT; g.lineWidth = LW * 2; g.stroke();
-    g.fillStyle = span(g, -14.2, 0, -9.8, 0, ['#6b7872', '#3d4a44', '#222b27']); g.fill();
-    g.beginPath(); g.roundRect(-15.4, -15.5 + dip * 0.5, 6.8, 8 - dip * 0.5, 1.4);
-    g.strokeStyle = OUT; g.lineWidth = LW * 2; g.stroke();
-    g.fillStyle = span(g, -15.4, 0, -8.6, 0, PAL.metal); g.fill();
-    for (const [fx, fy, near] of feet) {
-      if (!near) continue;
-      shapes(g, [{ path: () => limb(g, hub[0], hub[1], fx, fy - 2.6, 2.2, 1.7), fill: across(g, hub[0], hub[1], fx, fy, 2.2, PAL.metal) }]);
-      g.fillStyle = OUT; g.beginPath(); g.arc(fx, fy, 3, 0, TAU); g.fill();
-      g.fillStyle = PAL.metal[0]; g.beginPath(); g.arc(fx, fy, 1.9, 0, TAU); g.fill();
-      g.fillStyle = 'rgba(244, 247, 245, 0.25)'; g.beginPath(); g.arc(fx - 0.6, fy - 0.6, 0.6, 0, TAU); g.fill();
-    }
+    // Teller mit Schatten
+    g.fillStyle = 'rgba(0, 0, 0, 0.4)'; g.beginPath(); g.ellipse(-11, 1.2, 27, 3.6, 0, 0, TAU); g.fill();
+    const plate = () => { g.beginPath(); g.ellipse(-11, -0.6, 24, 3.4, 0, 0, TAU); };
+    shapes(g, [{ path: plate, fill: span(g, -35, 0, 13, 0, ['#34413b', '#27312c', '#1a211d']) }]);
+    g.strokeStyle = 'rgba(244, 247, 245, 0.14)'; g.lineWidth = 0.6;
+    g.beginPath(); g.ellipse(-11, -1.4, 19, 2, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
+    // Säule
+    const column = () => poly(g, [-13.6, -24 + dip, -14.4, -2, -7.6, -2, -8.4, -24 + dip]);
+    shapes(g, [{ path: column, fill: span(g, -14.4, 0, -7.6, 0, ['#4a5850', '#2c3731', '#171e1b']) }]);
     g.save();
     g.translate(0, dip);
-    // Lehnenträger
-    shapes(g, [{ path: () => limb(g, -22, -25.6, -33.5, -41, 2.2, 2), fill: PAL.metal[1] }]);
-    // Rückenlehne
-    const back = () => {
-      g.beginPath();
-      g.moveTo(-29, -40);
-      g.bezierCurveTo(-27.5, -58, -30, -80, -33.5, -93);
-      g.bezierCurveTo(-35, -98, -42.5, -97.5, -43, -91.5);
-      g.bezierCurveTo(-43.5, -74, -41, -54, -37.5, -40);
-      g.bezierCurveTo(-36.5, -36.5, -29.5, -36.5, -29, -40);
-      g.closePath();
-    };
-    shapes(g, [{ path: back, fill: span(g, -44, -70, -28, -66, PAL.seat) }]);
-    g.strokeStyle = PAL.emerald; g.lineWidth = 1.1; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(-40.6, -90); g.quadraticCurveTo(-38, -93.4, -35.2, -90.6); g.stroke();
-    line(g, [-39.4, -84, -36.4, -46], 'rgba(244, 247, 245, 0.07)', 1.6);
-    // Sitzfläche
-    const seat = () => { g.beginPath(); g.roundRect(-32, -29.6, 42, 7.4, [3.4, 3.8, 3.2, 3.2]); };
-    shapes(g, [{ path: seat, fill: span(g, 0, -29.6, 0, -22.2, PAL.seat) }]);
-    line(g, [-29.5, -28.4, 7.5, -28.4], 'rgba(244, 247, 245, 0.16)', 0.7);
+    // Schale
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.strokeStyle = OUT; g.lineWidth = LW * 2; g.stroke(SHELL);
+    g.fillStyle = span(g, -47, 0, 14.4, 0, ['#34413b', '#212b26', '#141a17'], [0, 0.5, 1]); g.fill(SHELL);
+    // Lichtkante außen an der Schale, von Emerald zu Tangerine wie die Kanten von Header und Laufband
+    const edge = g.createLinearGradient(-45, -101, 6.6, -24.2);
+    edge.addColorStop(0, PAL.emerald); edge.addColorStop(1, PAL.tangerine);
+    g.strokeStyle = edge; g.lineWidth = 0.9; g.stroke(SHELL_EDGE);
+    g.strokeStyle = 'rgba(244, 247, 245, 0.1)'; g.lineWidth = 1.6; g.stroke(SHELL_SHINE);
     g.restore();
   }
 
@@ -569,4 +550,9 @@ export const RIG = {
   feed: { x: -6.5, y: -34.4 },
   // Kabelanschluss am Sender (rechte Seite des Sockels)
   jack: { x: 16, y: -6 },
+  // Antenne auf dem Schreibtisch: derselbe Sender, kleiner. x = ihr Fußpunkt rechts vom Fußpunkt der Figur,
+  // k = Größe gegenüber der Figur.
+  ant: { x: 76, k: 0.69 },
+  // So weit reicht der Arbeitsplatz links und rechts vom Fußpunkt: Stuhllehne bis Buchse der Antenne
+  set: { l: 49, r: 89 },
 };

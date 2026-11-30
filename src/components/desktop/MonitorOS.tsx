@@ -162,6 +162,8 @@ export function MonitorOS() {
 
   // Solange der Monitor aus ist, ist der Desktop weder klickbar noch per Tabulatortaste erreichbar
   useEffect(() => { deskRef.current?.toggleAttribute('inert', power !== 'on'); }, [power]);
+  // Der Rechner unter dem Tisch gehört zum Monitor: Seine Leuchte zeigt denselben Zustand (.wscene[data-power])
+  useEffect(() => { screenRef.current?.closest('.wscene')?.setAttribute('data-power', power); }, [power]);
 
   // Ändert der Desktop seine Größe, stehen verschobene Fenster wieder an ihrem Platz
   useEffect(() => {
@@ -369,7 +371,8 @@ export function MonitorOS() {
 
   return (
     <div className="wterm">
-      <div ref={screenRef} className={`wterm-screen wos is-${power}${rx ? ' is-rx' : ''}`} data-station-port role="group" aria-label={t('os.screen')}>
+      <div className={`wterm-case${rx ? ' is-rx' : ''}`}>
+      <div ref={screenRef} className={`wterm-screen wos is-${power}${rx ? ' is-rx' : ''}`} data-station-port data-spot="screen" role="group" aria-label={t('os.screen')}>
         <div className="wos-desk" ref={deskRef}>
           <div className="wos-area" ref={areaRef}>
             <ul className="wos-icons">
@@ -441,8 +444,13 @@ export function MonitorOS() {
           </div>
         )}
         <CursorFx screen={screenRef} on={power === 'on'} />
+        {/* Cursor-Spotlight: Der Bildschirm zieht es in sich hinein wie ein Button (fx/Spotlight.tsx). Hier liegt das
+            kleine Licht, das dabei eindringt, und der Puls, der beim Verlassen über den Rand läuft. */}
+        <div className="wterm-spot" data-spot-mirror="core" aria-hidden />
+        <i className="spot-pulse" aria-hidden />
       </div>
-      <div className="wterm-stand" />
+      </div>
+      <div className="wterm-arm" aria-hidden><i /></div>
       <p className="sr-only" aria-live="polite">{said}</p>
     </div>
   );
