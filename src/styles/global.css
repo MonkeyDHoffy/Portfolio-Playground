@@ -309,14 +309,27 @@ p { text-wrap: pretty; }
 }
 
 /* Laufband unter dem Hero (Variante 07) */
-.ticker {
+.ticker-wrap {
   position: relative;
   z-index: 1;
-  overflow: hidden;
   margin: 40px -4vw;
+  transform: rotate(-1deg);
+}
+/* Bühne der Wackelkopf-Figur: liegt direkt auf der Oberkante des Bands */
+.ticker-walker {
+  position: absolute;
+  left: 4vw;
+  right: 4vw;
+  bottom: 100%;
+  width: calc(100% - 8vw);
+  height: 130px;
+  pointer-events: none;
+}
+.ticker {
+  position: relative;
+  overflow: hidden;
   padding: 17px 0;
   background: #0f1713;
-  transform: rotate(-1deg);
   box-shadow: 0 0 60px -10px rgba(16, 185, 129, 0.35);
 }
 .ticker::before,
