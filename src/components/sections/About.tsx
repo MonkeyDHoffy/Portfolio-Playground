@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { useInView } from '../../hooks/useAnim';
 import { EMERALD, PAPER, TANGERINE } from '../../styles/palette';
+import { ReactiveHeading } from '../ui/ReactiveHeading';
+import { EdgeGlow } from '../ui/EdgeGlow';
 
 const LINE = 'rgba(255,255,255,0.12)';
 const FLIP_DURATION_MS = 700;
@@ -50,12 +52,7 @@ export function About() {
             <AboutPhotoFlip />
           </div>
           <div>
-            <h2 style={{
-              fontSize: 'clamp(40px, 6vw, 88px)', fontWeight: 800, lineHeight: 1,
-              letterSpacing: '-0.03em', margin: '0 0 32px',
-            }}>
-              {t('about.title')}
-            </h2>
+            <ReactiveHeading text={t('about.title')} style={{ fontSize: 'clamp(1.8rem, 4.2vw, 3rem)', margin: '0 0 32px' }} />
             <p
               className="about-intro-hover"
               style={{ fontSize: 19, lineHeight: 1.55, margin: '0 0 24px', color: 'rgba(255,255,255,0.85)' }}
@@ -129,7 +126,6 @@ function AboutPhotoFlip() {
   const cardRef = useRef<HTMLButtonElement | null>(null);
   const [flipped, setFlipped] = useState(() => aboutAutoFlipDone);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [auraActive, setAuraActive] = useState(false);
   const [desktopAuraEnabled, setDesktopAuraEnabled] = useState(false);
 
   useEffect(() => {
@@ -151,7 +147,6 @@ function AboutPhotoFlip() {
       const enabled = media.matches;
       setDesktopAuraEnabled(enabled);
       if (!enabled) {
-        setAuraActive(false);
         document.body.classList.remove('about-photo-hovered');
       }
     };
@@ -203,12 +198,10 @@ function AboutPhotoFlip() {
 
   const activateAura = () => {
     if (!desktopAuraEnabled) return;
-    setAuraActive(true);
     document.body.classList.add('about-photo-hovered');
   };
 
   const deactivateAura = () => {
-    setAuraActive(false);
     document.body.classList.remove('about-photo-hovered');
   };
 
@@ -225,20 +218,7 @@ function AboutPhotoFlip() {
         transform: 'rotate(-2deg)',
       }}
     >
-      <div
-        aria-hidden
-        style={{
-          position: 'absolute',
-          inset: -4,
-          borderRadius: 28,
-          pointerEvents: 'none',
-          zIndex: 1,
-          opacity: auraActive ? 1 : 0,
-          transition: 'opacity 400ms ease',
-          boxShadow: '0 0 0 1px rgba(245,130,32,0.25), 0 0 32px 8px rgba(245,130,32,0.3), 0 0 80px 20px rgba(245,130,32,0.14)',
-          animation: auraActive && !reducedMotion ? 'element-aura-breathe 3.2s ease-in-out infinite' : 'none',
-        }}
-      />
+      <EdgeGlow radius={24} />
       <button
         ref={cardRef}
         type="button"

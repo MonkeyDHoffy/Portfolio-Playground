@@ -3,6 +3,7 @@ import { useLang } from '../../i18n/LanguageContext';
 import { LangToggle } from './LangToggle';
 import { ConfirmPopup } from '../ui/ConfirmPopup';
 import { useIsPhone } from '../../hooks/useIsPhone';
+import { EdgeGlow } from '../ui/EdgeGlow';
 
 const LINE = 'rgba(255,255,255,0.12)';
 
@@ -50,7 +51,6 @@ export function Header() {
   const cvDownloadHref = 'assets/cv/Hoff_Jannik_CV.pdf';
   const [activeNav, setActiveNav] = useState<string>('');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [navGlow, setNavGlow] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
   const [cvPopupOpen, setCvPopupOpen] = useState(false);
   const [cvAnchorEl, setCvAnchorEl] = useState<HTMLElement | null>(null);
@@ -127,8 +127,8 @@ export function Header() {
       )}
       <nav
         ref={navRef}
-        onMouseEnter={() => { setNavGlow(true); document.body.classList.add('nav-hovered'); }}
-        onMouseLeave={() => { setNavGlow(false); document.body.classList.remove('nav-hovered'); }}
+        onMouseEnter={() => { document.body.classList.add('nav-hovered'); }}
+        onMouseLeave={() => { document.body.classList.remove('nav-hovered'); }}
         style={{
           position: 'sticky', top: 20, zIndex: 30, margin: '20px clamp(12px, 4vw, 24px) 0',
           padding: isCompact ? '12px 14px' : '12px 20px',
@@ -139,20 +139,7 @@ export function Header() {
           gap: 12,
         }}
       >
-        <div
-          aria-hidden
-          style={{
-            position: 'absolute',
-            inset: -6,
-            borderRadius: 1005,
-            pointerEvents: 'none',
-            zIndex: 10,
-            opacity: navGlow ? 1 : 0,
-            transition: 'opacity 0.4s ease',
-            boxShadow: '0 0 0 1px rgba(245,130,32,0.25), 0 0 32px 8px rgba(245,130,32,0.3), 0 0 80px 20px rgba(245,130,32,0.14)',
-            animation: navGlow ? 'element-aura-breathe 3.2s ease-in-out infinite' : 'none',
-          }}
-        />
+        <EdgeGlow radius={999} />
       <a href="#top" style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#fff', textDecoration: 'none', minWidth: 0 }}>
         <img
           src="/jhicon.png"

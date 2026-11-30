@@ -83,6 +83,7 @@ export const translations = {
     title: { de: 'Was andere sagen.', en: 'What others say.' },
     demo: { de: 'Demo-Voices', en: 'Demo voices' },
     reply: { de: 'Antworten', en: 'Reply' },
+    wink:  { de: 'mit Augenzwinkern', en: 'with a wink' },
     repost: { de: 'Teilen', en: 'Repost' },
     like:   { de: 'Gefällt mir', en: 'Like' },
     leverLabel: { de: 'Carousel-Hebel', en: 'Carousel lever' },
@@ -95,7 +96,7 @@ export const translations = {
 
   flug: {
     kicker:     { de: 'Eine Runde zum Schluss', en: 'One round before you go' },
-    title:      { de: 'Jannik hebt ab', en: 'Jannik takes off' },
+    title:      { de: 'Zeig mir deine Skills', en: 'Show me your skills' },
     metres:     { de: 'Meter', en: 'Metres' },
     modules:    { de: 'Module', en: 'Modules' },
     best:       { de: 'Rekord', en: 'Best' },

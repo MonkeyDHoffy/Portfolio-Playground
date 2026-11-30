@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { initFlug, type FlugTexts } from '../../game/flug';
-import { EMERALD, TANGERINE } from '../../styles/palette';
+import { EMERALD } from '../../styles/palette';
+import { ReactiveHeading } from '../ui/ReactiveHeading';
 
 const DIM = 'rgba(255,255,255,0.7)';
 
@@ -84,12 +85,7 @@ export function Flug() {
               <span style={{ width: 24, height: 1, background: EMERALD }} />
               <span>{t('flug.kicker')}</span>
             </div>
-            <h2 style={{
-              fontSize: 'clamp(28px, 3.6vw, 44px)', fontWeight: 800, lineHeight: 1,
-              letterSpacing: '-0.03em', margin: 0,
-            }}>
-              {t('flug.title')}
-            </h2>
+            <ReactiveHeading text={t('flug.title')} style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.4rem)', margin: '0' }} />
           </div>
           <dl className="flug-hud">
             <div><dt>{t('flug.metres')}</dt><dd ref={metresRef}>0</dd></div>
@@ -110,13 +106,13 @@ export function Flug() {
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 6 }}>
               <button
                 ref={startRef} type="button"
-                className="cta-fx cta-tangerine flug-btn" style={{ background: TANGERINE }}
+                className="cta-fx cta-tangerine flug-btn"
               >
                 {t('flug.start')}
               </button>
               <a
                 ref={goRef} href="#contact" hidden
-                className="cta-fx cta-emerald flug-btn" style={{ background: EMERALD }}
+                className="cta-fx cta-emerald flug-btn"
                 onClick={() => window.dispatchEvent(new Event('flug:go-to-message'))}
               >
                 {t('flug.toMessage')}
@@ -163,9 +159,7 @@ export function Flug() {
         }
         .flug-over-text { max-width: 30em; font-weight: 600; color: rgba(255,255,255,0.85); }
         .flug-btn {
-          display: inline-block; padding: 12px 22px; border-radius: 999px;
-          border: 2px solid #000; box-shadow: 4px 4px 0 #000;
-          color: #000; font-weight: 700; font-size: 15px; text-decoration: none;
+          padding: 12px 22px; font-size: 15px;
         }
         .flug-btn[hidden] { display: none; }
         @media (max-width: 860px) {

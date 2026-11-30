@@ -1,6 +1,7 @@
 import { useLang } from '../../i18n/LanguageContext';
 import { projectOrigins, type Project } from '../../data/projects';
 import { ProjectMedia } from './ProjectMedia';
+import { EdgeGlow } from '../ui/EdgeGlow';
 
 type Props = {
   project: Project;
@@ -34,7 +35,7 @@ export function ProjectTile({ project: p, color, big = false, hot, onOpen, onHot
       onFocus={() => onHot?.(true)}
       onBlur={() => onHot?.(false)}
     >
-      <div className="pt-aura" aria-hidden />
+      <EdgeGlow radius={18} />
       <div className="pt-body">
         <ProjectMedia project={p} color={color} playing={hot} ratio={big ? '16 / 9' : '4 / 3'} />
         <div className="pt-text">
@@ -68,11 +69,6 @@ export const projectTileCss = `
   .pt-tag { font-size: 14px; line-height: 1.4; color: rgba(255,255,255,0.7); }
   .pt-big .pt-text { padding: 18px 20px 20px; }
   .pt-big .pt-tag { font-size: 15px; }
-  .pt-aura {
-    position: absolute; inset: -4px; border-radius: 22px; pointer-events: none; z-index: 1; opacity: 0;
-    transition: opacity 300ms ease;
-    box-shadow: 0 0 0 1px rgba(245,130,32,0.25), 0 0 32px 8px rgba(245,130,32,0.3), 0 0 80px 20px rgba(245,130,32,0.14);
-  }
   .pt:focus-visible .pt-body { border-color: var(--accent); }
   .pt.is-hot .pt-body { border-color: var(--accent); }
 `;

@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Archivo';
+  src: url('/assets/fonts/archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -110,6 +118,27 @@ h1, h2, h3, h4 {
 
 p { text-wrap: pretty; }
 
+/* Überschriften im Stil von second.hoffja.de */
+.reactive-heading {
+  font-family: var(--ff-head);
+  font-weight: 450;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  color: var(--paper);
+}
+.reactive-heading .wd { display: inline-block; white-space: nowrap; }
+.reactive-heading .ch { transition: color 0.35s ease, text-shadow 0.35s ease; }
+.reactive-heading .ch.is-near {
+  color: var(--tangerine);
+  text-shadow: 0 0 22px rgba(245, 130, 32, 0.45);
+  transition-duration: 0.08s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reactive-heading .ch { transition: none; }
+}
+
 ::selection { background: var(--emerald); color: #000; }
 
 /* Spotlight near interactive elements — buttons glow up (Idea 2) */
@@ -162,59 +191,71 @@ p { text-wrap: pretty; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-/* CTA button effects: glow + shimmer + scale */
-.cta-fx {
+/* Buttons: Mischung aus Schimmer-Rand (01), magnetisch (04) und Licht am Cursor (07).
+   Rand: drehender Lichtstreifen. Innen: Lichtfleck an der Maus. Magnet: CtaMagnet setzt --mag-x/--mag-y. */
+@property --cta-ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.cta-fx.cta-fx {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  transform: translateY(0) scale(1);
-  transition: transform 260ms cubic-bezier(.22,.9,.3,1), box-shadow 260ms cubic-bezier(.22,.9,.3,1), filter 260ms ease, background-color 260ms ease;
-  will-change: transform, box-shadow, filter;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #0f1713;
+  color: var(--paper);
+  box-shadow: none;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px));
+  transition: transform 350ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms ease, color 200ms ease;
 }
-
+.cta-fx.cta-emerald { color: var(--emerald); }
+.cta-fx[hidden] { display: none; }
+.cta-fx::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--cta-ang), rgba(16,185,129,0.28) 0 62%, var(--emerald) 78%, var(--paper) 86%, var(--tangerine) 93%, rgba(16,185,129,0.28) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: cta-spin 3.2s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+.cta-tangerine::before {
+  background: conic-gradient(from var(--cta-ang), rgba(245,130,32,0.3) 0 62%, var(--tangerine) 78%, var(--paper) 86%, var(--emerald) 93%, rgba(245,130,32,0.3) 100%);
+}
 .cta-fx::after {
   content: '';
   position: absolute;
-  top: -120%;
-  left: -40%;
-  width: 26%;
-  height: 340%;
-  background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.18) 45%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0.18) 55%, transparent 100%);
-  transform: rotate(18deg) translateX(-260%);
+  inset: 0;
+  background: radial-gradient(90px circle at var(--cta-x, -200px) var(--cta-y, -200px), rgba(16,185,129,0.5), transparent 70%);
+  opacity: 0;
+  transition: opacity 300ms ease;
   pointer-events: none;
+  z-index: -1;
 }
-
-.cta-fx:hover,
-.cta-fx:focus-visible {
-  transform: translateY(-2px) scale(1.03);
-  filter: saturate(1.08);
+.cta-tangerine::after {
+  background: radial-gradient(90px circle at var(--cta-x, -200px) var(--cta-y, -200px), rgba(245,130,32,0.5), transparent 70%);
 }
-
 .cta-fx:hover::after,
-.cta-fx:focus-visible::after {
-  animation: vc-cta-shimmer 1100ms linear infinite;
-}
-
+.cta-fx:focus-visible::after { opacity: 1; }
 .cta-emerald:hover,
-.cta-emerald:focus-visible {
-  background-color: #34D399;
-  box-shadow: 0 0 0 2px #000, 0 0 0 5px rgba(16,185,129, 0.35), 0 10px 24px rgba(16,185,129, 0.28);
-}
-
+.cta-emerald:focus-visible { box-shadow: 0 0 28px -6px rgba(16,185,129,0.6); }
 .cta-tangerine:hover,
-.cta-tangerine:focus-visible {
-  background-color: #FF9A44;
-  box-shadow: 0 0 0 2px #000, 0 0 0 5px rgba(245,130,32, 0.35), 0 10px 24px rgba(245,130,32, 0.28);
-}
-
+.cta-tangerine:focus-visible { box-shadow: 0 0 28px -6px rgba(245,130,32,0.6); }
 .cta-fx:disabled,
-.cta-fx[aria-disabled='true'] {
-  transform: none;
-  filter: none;
-}
-
-.cta-fx:disabled::after,
-.cta-fx[aria-disabled='true']::after {
-  display: none;
+.cta-fx[aria-disabled='true'] { cursor: wait; }
+@keyframes cta-spin { to { --cta-ang: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .cta-fx::before { animation: none; }
 }
 
 .cta-enter {
@@ -238,38 +279,7 @@ p { text-wrap: pretty; }
   transform: translateX(0);
 }
 
-@keyframes vc-cta-shimmer {
-  from { transform: rotate(18deg) translateX(-260%); }
-  to   { transform: rotate(18deg) translateX(520%); }
-}
-
-@keyframes element-aura-breathe {
-  0%, 100% {
-    box-shadow:
-      0 0 0 1px rgba(245,130,32,0.18),
-      0 0 24px 4px rgba(245,130,32,0.22),
-      0 0 60px 12px rgba(245,130,32,0.1);
-  }
-  50% {
-    box-shadow:
-      0 0 0 1px rgba(245,130,32,0.38),
-      0 0 44px 12px rgba(245,130,32,0.4),
-      0 0 100px 28px rgba(245,130,32,0.18);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .cta-fx {
-    transition: box-shadow 200ms ease, filter 200ms ease, background-color 200ms ease;
-    transform: none;
-  }
-  .cta-fx::after {
-    display: none;
-  }
-  .cta-fx:hover,
-  .cta-fx:focus-visible {
-    transform: none;
-  }
   .cta-enter,
   .cta-enter-right,
   .cta-enter.cta-in {
@@ -277,4 +287,119 @@ p { text-wrap: pretty; }
     transform: none;
     transition: none;
   }
+}
+
+/* Laufband unter dem Hero (Variante 07) */
+.ticker {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  margin: 40px -4vw;
+  padding: 17px 0;
+  background: #0f1713;
+  transform: rotate(-1deg);
+  box-shadow: 0 0 60px -10px rgba(16, 185, 129, 0.35);
+}
+.ticker::before,
+.ticker::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--emerald) 25%, var(--tangerine) 75%, transparent);
+}
+.ticker::before { top: 0; }
+.ticker::after { bottom: 0; opacity: 0.5; }
+.ticker-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(220px 120px at var(--mx, -999px) 50%, rgba(245, 130, 32, 0.18), transparent 70%);
+  pointer-events: none;
+}
+.ticker-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  z-index: 2;
+  background: radial-gradient(160px 6px at var(--mx, -999px) 50%, #fff, transparent 70%);
+  pointer-events: none;
+}
+.ticker .ch { transition: color 0.35s ease, text-shadow 0.35s ease; }
+.ticker .ch.is-near {
+  color: var(--tangerine);
+  text-shadow: 0 0 18px rgba(245, 130, 32, 0.5);
+  transition-duration: 0.08s;
+}
+.ticker-run {
+  position: relative;
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: vc-marquee 40s linear infinite;
+}
+.ticker-item { display: inline-flex; align-items: center; }
+.ticker-text {
+  padding: 0 36px;
+  font-family: var(--ff-head);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--paper);
+}
+.ticker-sep {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  border: 1.5px solid var(--emerald);
+  /* auf die Mitte der Großbuchstaben setzen, nicht auf die Mitte der Zeile */
+  transform: translateY(-1.5px);
+}
+@media (max-width: 640px) {
+  .ticker { padding: 13px 0; }
+  .ticker-text { font-size: 17px; padding: 0 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-run { animation: none; }
+}
+
+/* Leuchtender Rand am Cursor, überall gleich (Referenzkarten, Fenster, Kacheln).
+   ::before = feiner Rand, .edge-glow-halo = weicher Schein nach außen wie die alte Aura. */
+.edge-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 10;
+}
+.edge-glow::before,
+.edge-glow-halo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.edge-glow::before {
+  padding: 1.5px;
+  background: radial-gradient(240px circle at var(--gx, -999px) var(--gy, -999px), var(--tangerine), rgba(16, 185, 129, 0.4) 45%, rgba(244, 247, 245, 0.07) 75%);
+}
+.edge-glow-halo {
+  position: absolute;
+  inset: -10px;
+  border-radius: inherit;
+  filter: blur(16px);
+  opacity: 1;
+}
+.edge-glow-halo::before {
+  padding: 14px;
+  background: radial-gradient(280px circle at calc(var(--gx, -999px) + 10px) calc(var(--gy, -999px) + 10px), rgba(245, 130, 32, 1), rgba(245, 130, 32, 0.45) 35%, rgba(16, 185, 129, 0.3) 55%, transparent 75%);
+}
+@media (hover: none) {
+  .edge-glow { display: none; }
 }

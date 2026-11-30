@@ -2,7 +2,7 @@ import { useLang } from '../../i18n/LanguageContext';
 import { skillExtras, skillGroups } from '../../data/skills';
 import { skillIcons } from '../../data/skillIcons';
 import type { SkillIconKey } from '../../data/skillIcons';
-import { SpotlightReactiveText } from '../ui/SpotlightReactiveText';
+import { ReactiveHeading } from '../ui/ReactiveHeading';
 
 /** Skills als Liste wie im Lebenslauf: vier Spalten, darunter in kleinen Zeilen, was sonst dazugehört. */
 export function Skills() {
@@ -11,13 +11,7 @@ export function Skills() {
   return (
     <section id="skills" style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
-        <h2 style={{
-          fontSize: 'clamp(40px, 6vw, 88px)', fontWeight: 800, lineHeight: 1,
-          letterSpacing: '-0.03em', margin: '0 0 20px',
-        }}>
-          {t('skills.titleA')}{' '}
-          <SpotlightReactiveText text={t('skills.titleB')} radius={260} />.
-        </h2>
+        <ReactiveHeading text={`${t('skills.titleA')} ${t('skills.titleB')}.`} style={{ fontSize: 'clamp(1.8rem, 4.2vw, 3rem)', margin: '0 0 20px' }} />
         <p style={{ maxWidth: 560, fontSize: 17, color: 'rgba(255,255,255,0.7)', lineHeight: 1.55, margin: '0 0 44px' }}>
           {t('skills.intro')}
         </p>

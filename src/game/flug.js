@@ -687,10 +687,8 @@ export function initFlug(els, opts) {
 
   function addModules(n) {
     mods += n;
-    if (shield) {
-      slots = Math.min(4, slots + n);
-      return;
-    }
+    // Solange der Schild steht, zählen Module nur für die Punkte, nicht für den nächsten Schild
+    if (shield) return;
     slots += n;
     if (slots >= 5) {
       slots = 0;
@@ -928,7 +926,9 @@ export function initFlug(els, opts) {
           jolt(6);
         } else if (safe <= 0) {
           if (shield) {
+            // Treffer kostet den Schild und alle Module: für den nächsten Schild wieder fünf sammeln
             shield = false;
+            slots = 0;
             safe = 0.6;
             t.gone = true;
             burst(...centre(t), C.em, 16);
