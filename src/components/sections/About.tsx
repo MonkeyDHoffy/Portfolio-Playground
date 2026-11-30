@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { useInView } from '../../hooks/useAnim';
 import { TANGERINE } from '../../styles/palette';
-import { ReactiveHeading } from '../ui/ReactiveHeading';
 
 
 export function About() {
@@ -39,13 +38,8 @@ export function About() {
             <WackelStage />
           </div>
           <div>
-            <ReactiveHeading text={t('about.title')} style={{ fontSize: 'clamp(1.8rem, 4.2vw, 3rem)', margin: '0 0 32px' }} />
-            <p
-              className="about-intro-hover"
-              style={{ fontSize: 19, lineHeight: 1.55, margin: '0 0 24px', color: 'rgba(255,255,255,0.85)' }}
-            >
-              {t('about.p1')}
-            </p>
+            <h2 className="sr-only">{t('about.title')}</h2>
+            <p className="sr-only">{t('about.p1')}</p>
             <WackelQuestions />
           </div>
         </div>
@@ -111,7 +105,7 @@ function WackelStage() {
     const stop = () => { job.current++; setTyping(false); say(false); };
     const onLand = () => {
       setLit(true); litRef.current = true;
-      play(greeted.current ? [t('about.again')] : [t('about.intro1'), t('about.intro2')]);
+      play(greeted.current ? [t('about.again')] : [t('about.title'), ...t('about.p1').split(/(?<=[.!?])\s+/), t('about.intro2')]);
       greeted.current = true;
     };
     const onLeave = () => { stop(); setLit(false); litRef.current = false; setShown(''); };
