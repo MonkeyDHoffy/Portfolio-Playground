@@ -322,7 +322,7 @@ p { text-wrap: pretty; }
   right: 4vw;
   bottom: 100%;
   width: calc(100% - 8vw);
-  height: 130px;
+  height: 160px;
   pointer-events: none;
 }
 .ticker {
