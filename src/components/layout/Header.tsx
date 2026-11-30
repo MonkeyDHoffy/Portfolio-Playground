@@ -142,8 +142,8 @@ export function Header() {
         onPointerMove={onNavPointer}
         onPointerLeave={(e) => e.currentTarget.classList.remove('is-live')}
         style={{
-          position: 'sticky', top: 20, zIndex: 30, margin: '20px clamp(12px, 4vw, 24px) 0',
-          padding: isCompact ? '13px 15px' : '13px 21px',
+          position: 'sticky', top: 0, zIndex: 30,
+          padding: `13px calc(clamp(12px, 4vw, 24px) + ${isCompact ? 15 : 21}px)`,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           gap: 12,
         }}
@@ -361,7 +361,7 @@ export function Header() {
           position: absolute;
           top: calc(100% + 10px);
           left: auto;
-          right: 0;
+          right: clamp(12px, 4vw, 24px);
           width: min(92vw, 520px);
           display: grid;
           gap: 10px;
@@ -460,8 +460,8 @@ export function Header() {
         }
         @media (max-width: 560px) {
           .mobile-nav-panel {
-            left: 0;
-            right: 0;
+            left: clamp(12px, 4vw, 24px);
+            right: clamp(12px, 4vw, 24px);
             width: auto;
           }
         }

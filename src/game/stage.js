@@ -300,6 +300,7 @@ export function initStage(opts = {}) {
     };
     const W = L.width, vh = window.innerHeight;
     const nav = document.querySelector('nav');
+    // Zone oben im Fenster, die als verdeckt gilt: Header plus 20 px Luft (die Schwellen der Reise sind darauf abgestimmt)
     const hb = nav ? nav.offsetHeight + 20 : 0;
     const next = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb, top: L.top + window.scrollY, left: L.left + window.scrollX, inView: null, bus: null, tiles: new Set() };
     const abs = (y) => next.top + y;
