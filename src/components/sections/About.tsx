@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { WackelTerminal } from './WackelTerminal';
+import { MonitorOS } from '../desktop/MonitorOS';
 
 /**
  * „Über mich“ als Szene: Die Wackelkopf-Figur sitzt am Schreibtisch und tippt, daneben steht ihr Monitor.
- * Sie stellt sich in der Sprechblase vor; dazu erscheinen die Stationen auf dem Monitor.
- * Fragen stellt man im Monitor. Überschrift und Text stehen für Screenreader und Suchmaschinen weiter im Dokument.
+ * Sie stellt sich in der Sprechblase vor; dazu erscheinen die Stationen im Terminal auf dem Monitor.
+ * Der Monitor ist ein kleiner Desktop (components/desktop): Fragen stellt man im Terminal, in den Ordnern liegen
+ * Projekte, Werdegang und Skills. Was man öffnet, kommentiert die Figur.
+ * Überschrift und Text stehen für Screenreader und Suchmaschinen weiter im Dokument.
  */
 export function About() {
   const { t } = useLang();
@@ -18,7 +20,7 @@ export function About() {
           <div className="wscene-wall" />
           <WackelStage />
           <div className="wscene-mon">
-            <WackelTerminal />
+            <MonitorOS />
             <div className="wdesk wdesk--mon" />
           </div>
           <div className="wscene-floor" />
@@ -92,6 +94,13 @@ function WackelStage() {
     mounted.current = true;
     const onLeave = () => { stop(); setLit(false); litRef.current = false; setShown(''); };
     const onAsk = (e: Event) => { if (litRef.current) { greeted.current = true; play([(e as CustomEvent<string>).detail]); } };
+    // Kommentar zu etwas, das der Besucher auf dem Desktop geöffnet hat. Läuft die Vorstellung noch, kommt sie
+    // erst zu Ende wie beim Überspringen: Das Terminal zeigt dann alle Stationen.
+    const onSay = (e: Event) => {
+      if (!litRef.current) return;
+      if (run.current.cues && !greeted.current) window.dispatchEvent(new Event('wackel:skip'));
+      play([(e as CustomEvent<string>).detail]);
+    };
     // Überspringen: letzte Zeile zeigen; bei der Vorstellung holt der Monitor die restlichen Stationen sofort nach
     const onSkip = () => {
       const { lines, i, cues } = run.current;
@@ -102,6 +111,7 @@ function WackelStage() {
     window.addEventListener('wackel:land', onLand);
     window.addEventListener('wackel:leave', onLeave);
     window.addEventListener('wackel:ask', onAsk);
+    window.addEventListener('wackel:say', onSay);
     window.addEventListener('wackel:skip', onSkip);
     return () => {
       window.clearTimeout(relang);
@@ -109,6 +119,7 @@ function WackelStage() {
       window.removeEventListener('wackel:land', onLand);
       window.removeEventListener('wackel:leave', onLeave);
       window.removeEventListener('wackel:ask', onAsk);
+      window.removeEventListener('wackel:say', onSay);
       window.removeEventListener('wackel:skip', onSkip);
     };
   }, [t]);

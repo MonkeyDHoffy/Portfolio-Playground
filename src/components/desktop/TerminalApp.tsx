@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
+import type { RootId } from '../../data/desktop';
 
-// Monitor der Wackelkopf-Figur. Zwei Dinge laufen hier:
+// Terminal auf dem Desktop der Wackelkopf-Figur (MonitorOS). Drei Dinge laufen hier:
 //  1. Vorstellung: Während die Figur ihren Startsatz spricht, erscheinen die Stationen als Karten ('wackel:cue').
-//  2. Fragen: Man wählt im Monitor eine Frage, sie wird getippt und abgeschickt, die Figur antwortet in der
-//     Sprechblase und auf dem Monitor läuft die passende Ausgabe.
+//  2. Fragen: Man wählt eine Frage, sie wird getippt und abgeschickt, die Figur antwortet in der Sprechblase
+//     und im Terminal läuft die passende Ausgabe.
+//  3. Befehle: help, ls, open, whoami, clear und die Nummern der Fragen.
 // Inhalte nur aus den Texten der Seite (about.p1, about.a1–a5, Hero, Footer).
 
 type Lang = 'de' | 'en';
@@ -27,7 +29,6 @@ const FILES: Record<Lang, string[]> = {
   de: ['jannik.ts', 'lernweg.ts', 'workflow.ts', 'stack.ts', 'suche.ts', 'wackelkopf.ts'],
   en: ['jannik.ts', 'path.ts', 'workflow.ts', 'stack.ts', 'search.ts', 'bobblehead.ts'],
 };
-const TAB2: Record<Lang, string> = { de: 'projekte.ts', en: 'projects.ts' };
 const INTRO_STEPS = 5;
 const emitTyping = (on: boolean) => window.dispatchEvent(new CustomEvent('wackel:typing', { detail: on }));
 
@@ -114,6 +115,45 @@ function scene(n: number, lang: Lang): Step[] {
   }
 }
 
+/** Wohin „open“ führt: Fenster des Desktops und, wenn nötig, eine Datei darin. */
+type Target = { root: RootId; path?: string[]; name: Record<Lang, string> };
+const TARGETS: [RegExp, Target][] = [
+  [/^proje[ck]t/, { root: 'projects', name: { de: 'Projekte', en: 'Projects' } }],
+  [/^(ueber|über|about)/, { root: 'about', name: { de: 'Über mich', en: 'About me' } }],
+  [/^(papierkorb|trash)/, { root: 'trash', name: { de: 'Papierkorb', en: 'Trash' } }],
+  [/^(lebenslauf|cv)/, { root: 'about', path: ['cv'], name: { de: 'Lebenslauf', en: 'CV' } }],
+  [/^skills/, { root: 'about', path: ['skills'], name: { de: 'Skills', en: 'Skills' } }],
+];
+
+/** Ausgabe zu einem getippten Befehl. „open“ nennt zusätzlich das Fenster, das aufgehen soll. */
+function command(raw: string, lang: Lang): { steps: Step[]; open?: Target; clear?: boolean } {
+  const de = lang === 'de';
+  const [name, ...rest] = raw.trim().toLowerCase().split(/\s+/);
+  const echo: Step = { s: 'cmd', text: raw.trim() };
+  if (name === 'clear' || name === 'cls') return { steps: [], clear: true };
+  if (name === 'help' || name === 'hilfe' || name === '?') {
+    const rows: [string, string][] = de
+      ? [['help', 'diese Liste'], ['ls', 'was hier liegt'], ['open projekte', 'Ordner öffnen'], ['whoami', 'wer hier sitzt'], ['clear', 'Ausgabe leeren'], ['1 bis 5', 'Frage stellen']]
+      : [['help', 'this list'], ['ls', 'what is here'], ['open projects', 'open a folder'], ['whoami', 'who sits here'], ['clear', 'clear the output'], ['1 to 5', 'ask a question']];
+    return { steps: [echo, { s: 'out', segs: rows.flatMap(([c, d]): Seg[] => [['k', c.padEnd(15)], ['d', `${d}\n`]]) }] };
+  }
+  if (name === 'ls' || name === 'dir') {
+    return { steps: [echo, { s: 'out', segs: [
+      ['s', de ? 'projekte/  ueber-mich/  papierkorb/\n' : 'projects/  about-me/  trash/\n'],
+      ['', de ? 'lebenslauf.pdf\n' : 'cv.pdf\n'],
+    ] }] };
+  }
+  if (name === 'whoami') {
+    return { steps: [echo, { s: 'card', card: { tag: 'Saarlouis', title: 'Jannik Hoff', sub: de ? 'Software Developer · KI & Automatisierung' : 'Software Developer · AI & Automation', tone: 'w' } }] };
+  }
+  if (name === 'open' || name === 'cd') {
+    const hit = TARGETS.find(([re]) => re.test(rest.join(' ').replace(/[/.]+$/, '')));
+    if (hit) return { steps: [echo, { s: 'out', segs: [['k', '→ '], ['', `${hit[1].name[lang]} ${de ? 'geöffnet' : 'opened'}\n`]] }], open: hit[1] };
+    return { steps: [echo, { s: 'out', segs: [['d', de ? 'Das finde ich nicht. ls zeigt, was es gibt.\n' : 'I cannot find that. ls shows what is there.\n']] }] };
+  }
+  return { steps: [echo, { s: 'out', segs: [['d', de ? `Befehl nicht gefunden: ${name}. help zeigt, was geht.\n` : `Command not found: ${name}. help shows what works.\n`]] }] };
+}
+
 /** Fertige Ausgabe ohne Tippen (Sprachwechsel, Wiederherstellen). */
 function still(steps: Step[]): Item[] {
   const out: Item[] = [];
@@ -126,13 +166,19 @@ function still(steps: Step[]): Item[] {
   return out;
 }
 
-export function WackelTerminal() {
+type Props = {
+  /** Name der Datei, die gerade läuft: steht in der Titelzeile des Fensters. */
+  onFile: (name: string) => void;
+  /** Der Befehl „open“ öffnet ein Fenster des Desktops. */
+  onOpen: (root: RootId, path?: string[]) => void;
+};
+
+export function TerminalApp({ onFile, onOpen }: Props) {
   const { t, lang } = useLang() as { t: (k: string) => string; lang: Lang };
   const [items, setItems] = useState<Item[]>([]);
   const [prompt, setPrompt] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const [rx, setRx] = useState(false);
   const [active, setActive] = useState<number | null>(null);
   const [file, setFile] = useState(0);
   const job = useRef(0);
@@ -144,6 +190,7 @@ export function WackelTerminal() {
   const chain = useRef<Promise<void>>(Promise.resolve());
   const reduce = useRef(false);
   const outRef = useRef<HTMLDivElement>(null);
+  const cmds = useRef<string[]>([]);    // getippte Befehle seit der letzten Frage oder Vorstellung
 
   const pause = (ms: number) => (fast.current || reduce.current ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, ms)));
   const push = (it: Item) => setItems((prev) => [...prev, it]);
@@ -199,28 +246,23 @@ export function WackelTerminal() {
     reduce.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const onCue = (e: Event) => {
       const i = (e as CustomEvent<number>).detail;
-      if (i === 0) { job.current++; fast.current = false; setItems([]); setActive(null); activeRef.current = null; setFile(0); }
+      if (i === 0) { job.current++; fast.current = false; cmds.current = []; setItems([]); setPrompt(''); setActive(null); activeRef.current = null; setFile(0); }
       introAt.current = i;
       enqueue((id) => runSteps(intro(i, lang), id));
     };
     const onSkip = () => { fast.current = true; };
-    // Figur kommt durchs Kabel an: Bildschirm leuchtet kurz auf
-    let rxTimer = 0;
-    const onRx = () => { setRx(true); window.clearTimeout(rxTimer); rxTimer = window.setTimeout(() => setRx(false), 900); };
-    // Sprache gewechselt: laufende Ausgabe ist abgebrochen, der Monitor zeigt denselben Stand fertig in der neuen Sprache
+    // Sprache gewechselt: laufende Ausgabe ist abgebrochen, das Terminal zeigt denselben Stand fertig in der neuen Sprache
     if (mounted.current) {
       const n = activeRef.current;
       setPrompt('');
-      if (n !== null) setItems([{ k: 'q', text: t(`about.q${n}`) }, ...still(scene(n, lang))]);
-      else if (introAt.current >= 0) setItems(still(Array.from({ length: Math.min(INTRO_STEPS, introAt.current + 1) }, (_, i) => intro(i, lang)).flat()));
+      const typed = cmds.current.flatMap((c) => still(command(c, lang).steps));
+      if (n !== null) setItems([{ k: 'q', text: t(`about.q${n}`) }, ...still(scene(n, lang)), ...typed]);
+      else setItems([...still(Array.from({ length: Math.min(INTRO_STEPS, introAt.current + 1) }, (_, i) => intro(i, lang)).flat()), ...typed]);
     }
     mounted.current = true;
     window.addEventListener('wackel:cue', onCue);
     window.addEventListener('wackel:skip', onSkip);
-    window.addEventListener('wackel:rx', onRx);
     return () => {
-      window.clearTimeout(rxTimer);
-      window.removeEventListener('wackel:rx', onRx);
       job.current++;
       emitTyping(false);
       window.removeEventListener('wackel:cue', onCue);
@@ -229,6 +271,9 @@ export function WackelTerminal() {
     // enqueue/runSteps arbeiten nur mit Refs und Settern
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
+
+  const fileName = FILES[lang][file] ?? FILES[lang][0];
+  useEffect(() => { onFile(fileName); }, [fileName, onFile]);
 
   // Ausgabe bleibt am unteren Rand, wenn sie länger wird als der Bildschirm
   useEffect(() => {
@@ -242,6 +287,7 @@ export function WackelTerminal() {
   const ask = (n: number) => {
     job.current++;
     fast.current = false;
+    cmds.current = [];
     setActive(n); activeRef.current = n;
     setPrompt('');
     const q = t(`about.q${n}`);
@@ -270,6 +316,32 @@ export function WackelTerminal() {
       await pause(350);
       await runSteps(scene(n, lang), id);
     });
+  };
+
+  /** Getippten Befehl ausführen. Eine Zahl von 1 bis 5 stellt die Frage mit dieser Nummer. */
+  const run = (raw: string) => {
+    const text = raw.trim();
+    if (!text) return;
+    if (/^[1-5]$/.test(text)) { ask(Number(text)); return; }
+    const res = command(text, lang);
+    if (res.clear) {
+      job.current++; fast.current = false; cmds.current = [];
+      introAt.current = -1; setActive(null); activeRef.current = null; setItems([]); setFile(0);
+      return;
+    }
+    cmds.current.push(text);
+    fast.current = false;
+    enqueue(async (id) => {
+      await runSteps(res.steps, id);
+      if (id === job.current && res.open) onOpen(res.open.root, res.open.path);
+    });
+  };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    const text = prompt;
+    setPrompt('');
+    run(text);
   };
 
   // Aufeinanderfolgende Textabschnitte und Karten zu Blöcken zusammenfassen
@@ -301,32 +373,32 @@ export function WackelTerminal() {
   flush();
 
   return (
-    <div className="wterm">
-      <div className={`wterm-screen${rx ? ' is-rx' : ''}`} data-station-port>
-        <div className="wterm-tabs" aria-hidden><span className="is-act">{FILES[lang][file] ?? FILES[lang][0]}</span><span>{TAB2[lang]}</span></div>
-        <div className="wterm-out" ref={outRef} aria-hidden>
-          {blocks}
-          {!busy && items.length > 0 && <pre className="wterm-pre"><span className="t-p">$ </span><span className="wterm-cur" /></pre>}
-        </div>
-        <div className="wterm-ask">
-          <div className={`wterm-prompt${sent ? ' is-sent' : ''}`} aria-hidden>
-            <span className="wterm-prompt-mark">›</span>
-            {prompt ? <span>{prompt}</span> : <span className="wterm-prompt-ph">{t('about.ask')}</span>}
-            {prompt && <span className="wterm-cur" />}
-            <span className="wterm-enter">↵</span>
-          </div>
-          <ul className="wterm-qs" aria-label={t('about.ask')}>
-            {QUESTIONS.map((n) => (
-              <li key={n}>
-                <button type="button" className="wterm-qbtn" aria-pressed={active === n} onClick={() => ask(n)}>
-                  {t(`about.q${n}`)}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <div className="wterm-app">
+      <div className="wterm-out" ref={outRef} aria-hidden>
+        {blocks}
+        {!busy && items.length > 0 && <pre className="wterm-pre"><span className="t-p">$ </span><span className="wterm-cur" /></pre>}
       </div>
-      <div className="wterm-stand" />
+      <div className="wterm-ask">
+        <form className={`wterm-prompt${sent ? ' is-sent' : ''}`} onSubmit={submit}>
+          <span className="wterm-prompt-mark" aria-hidden>›</span>
+          <input
+            className="wterm-input" type="text" value={prompt} readOnly={busy}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder={t('os.termHint')} aria-label={t('os.termHint')}
+            autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="send"
+          />
+          <button type="submit" className="wterm-enter" aria-label={t('os.send')} tabIndex={-1}>↵</button>
+        </form>
+        <ul className="wterm-qs" aria-label={t('about.ask')}>
+          {QUESTIONS.map((n) => (
+            <li key={n}>
+              <button type="button" className="wterm-qbtn" aria-pressed={active === n} onClick={() => ask(n)}>
+                {t(`about.q${n}`)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
       <p className="sr-only" aria-live="polite">{active ? t(`about.a${active}`) : ''}</p>
     </div>
   );

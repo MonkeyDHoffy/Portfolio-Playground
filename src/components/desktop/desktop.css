@@ -1,0 +1,524 @@
+/* ---------- Desktop im Monitor der Wackelkopf-Figur (MonitorOS.tsx) ----------
+   .wos-*  Bildschirm, Symbole, Fenster, Taskleiste
+   .wfx-*  Dateifenster (Explorer.tsx)
+   Der Bildschirm ist ein Container: Ab 600 px Breite liegen die Fenster frei auf dem Desktop, darunter füllen sie ihn aus. */
+.wos { position: relative; container: wos / inline-size; }
+.wos-desk {
+  position: relative;
+  /* gleiche Gesamthöhe wie der frühere Terminal-Monitor: Figur, Sprechblase und Monitor passen zusammen ins Bild */
+  height: clamp(371px, calc(100vh - 314px), 493px);
+  display: flex;
+  flex-direction: column;
+  /* clip statt hidden: Der Desktop ist kein Scrollbereich. Mit hidden würde der Browser ihn verschieben, sobald der
+     Fokus auf etwas fällt, das mit einem Fenster über den Rand hinausgezogen wurde. hidden bleibt als Rückfall. */
+  overflow: hidden;
+  overflow: clip;
+  background:
+    radial-gradient(70% 60% at 86% 6%, rgba(16, 185, 129, 0.14), transparent 62%),
+    radial-gradient(60% 55% at 4% 100%, rgba(245, 130, 32, 0.1), transparent 60%),
+    #0a0d0c;
+}
+.wos-desk::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(244, 247, 245, 0.07) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+  pointer-events: none;
+}
+/* Fläche für Symbole und Fenster. Darunter kann die Zeile mit dem Satz der Figur aufgehen (.wos-say). */
+.wos-area { position: relative; flex: 1; min-height: 0; overflow: hidden; overflow: clip; }
+
+/* Symbole auf dem Desktop */
+.wos-icons {
+  position: absolute;
+  inset: 10px 8px auto;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 6px 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wos-icon {
+  width: 100%;
+  height: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.wos-icon:hover { background: rgba(244, 247, 245, 0.06); border-color: rgba(244, 247, 245, 0.1); }
+.wos-icon:active .wos-icon-pic { transform: scale(0.94); }
+.wos-icon-pic {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #121816;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: var(--emerald);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease;
+}
+.wos-icon-pic.is-terminal { color: var(--paper); border-color: rgba(244, 247, 245, 0.28); }
+.wos-icon-pic.is-pdf { color: var(--tangerine); border-color: rgba(245, 130, 32, 0.5); }
+.wos-icon-pic.is-trash { color: rgba(244, 247, 245, 0.7); border-color: rgba(244, 247, 245, 0.2); }
+.wos-icon-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.2;
+  color: rgba(244, 247, 245, 0.9);
+  text-shadow: 0 1px 2px #000;
+}
+.wos-icon:focus-visible, .wos-ctl:focus-visible, .wos-task:focus-visible, .wos-home:focus-visible, .wos-hello:focus-visible, .wos-power:focus-visible,
+.wfx-up:focus-visible, .wfx-item:focus-visible, .wfx-btn:focus-visible, .wfx-path li button:focus-visible, .wfx-skills li button:focus-visible {
+  outline: 2px solid var(--tangerine);
+  outline-offset: -2px;
+}
+
+/* Fenster */
+.wos-win {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overflow: clip;
+  background: #0b0f0e;
+  outline: none;
+}
+.wos-win[hidden] { display: none; }
+.wos-title {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 4px;
+  background: #121715;
+  border-bottom: 1px solid rgba(244, 247, 245, 0.08);
+  color: rgba(244, 247, 245, 0.6);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.wos-win.is-active .wos-title { color: var(--paper); box-shadow: inset 0 2px 0 var(--tangerine); }
+.wos-title b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--ff-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.wos-title-ico { display: grid; color: var(--emerald); }
+.wos-ctl {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 32px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: rgba(244, 247, 245, 0.75);
+  font: inherit;
+  cursor: pointer;
+}
+.wos-ctl:hover { background: rgba(244, 247, 245, 0.1); color: var(--paper); }
+.wos-ctl--close:hover { background: var(--tangerine); color: #111; }
+.wos-ctl--home { display: flex; width: auto; gap: 3px; padding: 0 10px 0 6px; font-size: 13px; }
+.wos-ctl--min { display: none; }
+.wos-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+@container wos (min-width: 600px) {
+  .wos-icons {
+    inset: 10px auto 10px 8px;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-template-rows: repeat(auto-fill, 66px);
+    grid-auto-columns: 88px;
+    gap: 2px;
+  }
+  .wos-win {
+    inset: auto;
+    left: calc(102px + var(--n) * 14px);
+    top: calc(8px + var(--n) * 8px);
+    width: min(calc(100% - 110px - var(--n) * 14px), 574px);
+    height: calc(100% - 16px - var(--n) * 8px);
+    translate: var(--dx) var(--dy);
+    border: 1px solid rgba(244, 247, 245, 0.14);
+    border-radius: 11px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    animation: wos-open 0.18s ease-out both;
+  }
+  .wos-win.is-active { border-color: rgba(16, 185, 129, 0.5); box-shadow: 0 18px 46px rgba(0, 0, 0, 0.7); }
+  .wos-title { height: 34px; padding: 0 4px 0 10px; cursor: grab; touch-action: none; }
+  .wos-title:active { cursor: grabbing; }
+  .wos-ctl { width: 30px; height: 26px; }
+  .wos-ctl--home { display: none; }
+  .wos-ctl--min { display: grid; }
+}
+@keyframes wos-open { from { opacity: 0; scale: 0.97; } to { opacity: 1; scale: 1; } }
+
+/* Taskleiste */
+.wos-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 8px 0 6px;
+  background: #111614;
+  border-top: 1px solid rgba(244, 247, 245, 0.08);
+}
+.wos-home {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  background: #121816;
+  color: var(--emerald);
+  cursor: pointer;
+}
+.wos-home:hover { border-color: var(--emerald); background: rgba(16, 185, 129, 0.12); }
+.wos-home:disabled { opacity: 0.4; cursor: default; }
+.wos-tasks { flex: 1; min-width: 0; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.wos-tasks li { flex: 0 1 148px; min-width: 0; }
+.wos-task {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: rgba(244, 247, 245, 0.04);
+  color: rgba(244, 247, 245, 0.7);
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+.wos-task svg { flex: none; }
+.wos-task span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wos-task:hover { color: var(--paper); background: rgba(244, 247, 245, 0.08); }
+.wos-task.is-active { color: var(--paper); border-color: rgba(244, 247, 245, 0.16); box-shadow: inset 0 -2px 0 var(--tangerine); }
+.wos-hello {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  color: var(--paper);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wos-hello svg { color: var(--tangerine); }
+.wos-hello:hover { background: rgba(245, 130, 32, 0.14); }
+.wos-clock { flex: none; padding: 0 2px 0 4px; font-family: var(--ff-mono); font-size: 12px; color: rgba(244, 247, 245, 0.6); }
+@container wos (max-width: 599px) {
+  /* Dateireihe zum Wischen: Die angeschnittene Datei rechts zeigt, dass es weitergeht */
+  .wfx-strip { padding-right: 34px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
+  .wos-tasks li { flex: 0 1 38px; }
+  .wos-task { justify-content: center; padding: 0; }
+  .wos-task span, .wos-hello span { display: none; }
+  .wos-hello { width: 38px; justify-content: center; padding: 0; }
+}
+/* Schmale Handys: Die Uhr macht Platz, damit vier offene Fenster neben „Sag Hallo“ passen */
+@container wos (max-width: 310px) { .wos-clock { display: none; } }
+
+/* Satz der Figur im Monitor: nur dort, wo die Figur über dem Monitor steht und ihre Sprechblase aus dem Bild sein kann.
+   Die Zeile geht über der Taskleiste auf und schiebt die Fenster zusammen, statt etwas zu verdecken. */
+.wos-say { display: none; }
+@media (max-width: 860px) {
+  .wos-desk { height: 440px; }
+  .wos-say {
+    position: relative;
+    flex: none;
+    display: grid;
+    grid-template-rows: 0fr;
+    background: #111614;
+    transition: grid-template-rows 0.24s cubic-bezier(0.22, 0.9, 0.3, 1);
+  }
+  .wos-say.is-on { grid-template-rows: 1fr; }
+  .wos-say-in { min-height: 0; overflow: hidden; }
+  .wos-say-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 9px;
+    padding: 7px 10px 8px 8px;
+    border-top: 1px solid rgba(244, 247, 245, 0.08);
+  }
+  .wos-say-head { flex: none; width: 42px; height: 50px; margin-top: -4px; }
+  .wos-say-row p {
+    position: relative;
+    margin: 0 0 3px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--paper);
+    color: #111;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .wos-say-row p::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    bottom: 11px;
+    border: 6px solid transparent;
+    border-left: 0;
+    border-right-color: var(--paper);
+  }
+}
+
+/* Aus und Hochfahren */
+.wos-boot { position: absolute; inset: 0; z-index: 80; display: grid; place-items: center; background: #060807; }
+.wos-power {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 22px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: rgba(244, 247, 245, 0.55);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.wos-power svg { color: var(--emerald); animation: wos-wait 2.4s ease-in-out infinite; }
+.wos-power:hover { color: var(--paper); }
+@keyframes wos-wait { 50% { opacity: 0.45; } }
+.wos-booting { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.wos-booting b { font-family: var(--ff-head); font-size: 26px; letter-spacing: -0.01em; color: var(--paper); }
+.wos-booting b i { font-style: normal; color: var(--emerald); }
+.wos-boot-bar { width: 160px; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(244, 247, 245, 0.12); }
+.wos-boot-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--emerald), var(--tangerine)); transform-origin: left; animation: wos-load 1.05s ease-in-out both; }
+.wos-booting small { font-family: var(--ff-mono); font-size: 11.5px; color: rgba(244, 247, 245, 0.5); }
+@keyframes wos-load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.wos.is-on .wos-icons { animation: wos-in 0.35s ease both; }
+@keyframes wos-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Dateifenster ---------- */
+.wfx { flex: 1; min-height: 0; display: flex; flex-direction: column; font-size: 14px; color: rgba(244, 247, 245, 0.88); }
+.wfx-path { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #0d1110; border-bottom: 1px solid rgba(244, 247, 245, 0.08); }
+.wfx-up {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 26px;
+  border: 1px solid rgba(244, 247, 245, 0.14);
+  border-radius: 7px;
+  background: none;
+  color: var(--paper);
+  cursor: pointer;
+}
+.wfx-up:hover:not(:disabled) { border-color: var(--emerald); }
+.wfx-up:disabled { opacity: 0.35; cursor: default; }
+.wfx-path ol { display: flex; align-items: center; min-width: 0; margin: 0; padding: 0; list-style: none; overflow: hidden; font-family: var(--ff-mono); font-size: 12.5px; }
+.wfx-path li { flex: none; display: flex; align-items: center; white-space: nowrap; }
+.wfx-path li:last-child { flex: 0 1 auto; min-width: 0; }
+.wfx-path li + li::before { content: '/'; margin: 0 4px; color: rgba(244, 247, 245, 0.35); }
+.wfx-path li button { padding: 2px 4px; border: 0; border-radius: 5px; background: none; color: rgba(244, 247, 245, 0.65); font: inherit; cursor: pointer; }
+.wfx-path li button:hover { color: var(--paper); background: rgba(244, 247, 245, 0.08); }
+.wfx-path li span { padding: 2px 4px; overflow: hidden; text-overflow: ellipsis; color: var(--paper); }
+
+.wfx-strip { flex: none; display: flex; gap: 2px; padding: 6px 8px 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(244, 247, 245, 0.08); }
+.wfx-strip::-webkit-scrollbar { display: none; }
+.wfx-strip .wfx-item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 7px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: none;
+  color: rgba(244, 247, 245, 0.68);
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.wfx-strip .wfx-item:hover { color: var(--paper); background: rgba(244, 247, 245, 0.06); }
+.wfx-strip .wfx-item.is-on { color: var(--paper); background: #0b0f0e; border-color: rgba(244, 247, 245, 0.14); box-shadow: inset 0 2px 0 var(--emerald); }
+.wfx-strip .wfx-name b { font-weight: 500; }
+
+.wfx-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  container-type: size;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 247, 245, 0.25) transparent;
+}
+.wfx-group + .wfx-group { margin-top: 14px; }
+.wfx-group h4, .wfx-kicker, .wfx-label {
+  margin: 0 0 6px;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--emerald);
+}
+.wfx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+.wfx-grid .wfx-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(244, 247, 245, 0.1);
+  border-radius: 9px;
+  background: rgba(244, 247, 245, 0.03);
+  color: var(--paper);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.wfx-grid .wfx-item:hover { border-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
+.wfx-ico { flex: none; display: grid; color: var(--emerald); }
+.wfx-item--file .wfx-ico { color: rgba(244, 247, 245, 0.8); }
+.wfx-item--link .wfx-ico, .wfx-item--card .wfx-ico { color: var(--tangerine); }
+.wfx-name { min-width: 0; display: flex; flex-direction: column; }
+.wfx-name b, .wfx-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wfx-grid .wfx-name b { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+.wfx-name small { font-size: 11.5px; line-height: 1.3; color: rgba(244, 247, 245, 0.6); }
+.wfx-hint { margin: 0; font-size: 13px; line-height: 1.45; color: rgba(244, 247, 245, 0.6); }
+
+/* Vorschau einer Datei */
+.wfx-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.wfx-kicker em { font-style: normal; color: var(--tangerine); }
+.wfx-label { margin-bottom: 3px; font-weight: 500; color: rgba(244, 247, 245, 0.5); }
+.wfx-doc h3, .wfx-way h3 { margin: 0; font-family: var(--ff-head); font-size: 19px; line-height: 1.2; color: var(--paper); }
+.wfx-tag { margin: 2px 0 10px; font-size: 13.5px; color: rgba(244, 247, 245, 0.65); }
+.wfx-text { margin: 0 0 12px; font-size: 14px; line-height: 1.55; }
+.wfx-stack { margin: 0 0 12px; font-family: var(--ff-mono); font-size: 12.5px; line-height: 1.6; color: #9fe3c9; }
+.wfx-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.wfx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid rgba(244, 247, 245, 0.18);
+  border-radius: 8px;
+  background: rgba(244, 247, 245, 0.04);
+  color: var(--paper);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.wfx-btn:hover { border-color: var(--emerald); background: rgba(16, 185, 129, 0.1); }
+.wfx-btn svg { color: var(--emerald); }
+.wfx-btn.is-main { border-color: var(--emerald); background: var(--emerald); color: #06140f; }
+.wfx-btn.is-main:hover { background: var(--emerald); filter: brightness(1.1); }
+.wfx-media { overflow: hidden; border: 1px solid rgba(244, 247, 245, 0.1); border-radius: 9px; background: #060807; }
+.wfx-media video, .wfx-media img { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: calc(100cqh - 26px); object-fit: contain; background: #060807; }
+.wfx-note { margin: 8px 0 0; padding-left: 9px; border-left: 3px solid var(--tangerine); font-size: 12.5px; line-height: 1.45; color: rgba(244, 247, 245, 0.75); }
+.wfx-way { display: flex; flex-direction: column; gap: 16px; margin: 0 0 0 5px; padding: 0 0 0 17px; list-style: none; border-left: 2px solid rgba(244, 247, 245, 0.12); }
+.wfx-way > li { position: relative; }
+.wfx-way > li::before { content: ''; position: absolute; left: -24px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 0 3px #0b0f0e; }
+.wfx-way > li.is-w::before { background: var(--paper); }
+.wfx-way > li.is-t::before { background: var(--tangerine); }
+.wfx-way > li.is-w .wfx-kicker { color: rgba(244, 247, 245, 0.7); }
+.wfx-way > li.is-t .wfx-kicker { color: var(--tangerine); }
+.wfx-way h3 { font-size: 16.5px; }
+.wfx-way p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.5; }
+.wfx-way ul { margin: 6px 0 0; padding-left: 16px; font-size: 13px; line-height: 1.5; color: rgba(244, 247, 245, 0.75); }
+.wfx-skills h3 { margin: 0 0 8px; font-family: var(--ff-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.wfx-skills ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.wfx-skills li > * {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+.wfx-skills li svg { flex: none; color: var(--emerald); }
+.wfx-skills li > span { color: rgba(244, 247, 245, 0.78); }
+.wfx-skills li button { border-color: rgba(244, 247, 245, 0.1); background: rgba(244, 247, 245, 0.03); cursor: pointer; transition: border-color 0.16s ease, background 0.16s ease; }
+.wfx-skills li button:hover { border-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
+.wfx-skills li button[aria-pressed='true'] { border-color: var(--tangerine); background: rgba(245, 130, 32, 0.08); }
+/* Skill-Datei: Die Fußzeile klebt am unteren Rand des Fensters, die Liste läuft darunter durch.
+   Der Abstand sitzt dafür in der Liste statt im scrollenden Feld. */
+.wfx-body.is-flush { padding: 0; }
+.wfx-body.is-flush > * { padding: 12px; }
+.wfx-body.is-flush > .wfx-skills { padding-bottom: 0; }
+.wfx-foot {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -12px;
+  padding: 9px 12px 12px;
+  background: #0b0f0e;
+  border-top: 1px solid rgba(244, 247, 245, 0.08);
+}
+.wfx-n { margin-left: auto; font-family: var(--ff-mono); font-size: 11px; color: rgba(244, 247, 245, 0.55); }
+.wfx-extras { display: grid; gap: 12px; margin: 0; }
+.wfx-extras dt { font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(244, 247, 245, 0.5); }
+.wfx-extras dd { margin: 2px 0 0; font-size: 14px; line-height: 1.5; }
+.wfx-json { margin: 0; font-family: var(--ff-mono); font-size: 13px; line-height: 1.8; color: #cfd8d3; white-space: pre-wrap; }
+.wfx-json i { font-style: normal; color: var(--tangerine); }
+.wfx-json b { font-weight: 400; color: #9fe3c9; }
+.wfx-cv { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.wfx-cv-ico { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 12px; background: #121816; border: 1px solid rgba(245, 130, 32, 0.5); color: var(--tangerine); }
+.wfx-cv p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+
+/* ---------- Terminal als Fenster (TerminalApp.tsx) ---------- */
+.wterm-app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.wterm-app .wterm-out { flex: 1; min-height: 0; }
+.wterm-app .wterm-ask { flex: none; }
+.wterm-input { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: none; color: inherit; font: inherit; }
+.wterm-input::placeholder { color: rgba(244, 247, 245, 0.42); opacity: 1; }
+.wterm-prompt:focus-within { border-color: var(--emerald); }
+button.wterm-enter { background: none; font: inherit; font-size: 12px; cursor: pointer; }
+/* Handy: unter 16 px vergrößert iOS die Seite, sobald das Feld den Fokus bekommt. Der Hinweis bleibt klein und passt in die Zeile. */
+@media (pointer: coarse) { .wterm-input { font-size: 16px; } .wterm-input::placeholder { font-size: 13px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wos-win, .wos-boot-bar i, .wos-power svg, .wos.is-on .wos-icons { animation: none; }
+  .wos-icon, .wos-icon-pic, .wos-say, .wfx-grid .wfx-item, .wfx-btn, .wfx-skills li button { transition: none; }
+}

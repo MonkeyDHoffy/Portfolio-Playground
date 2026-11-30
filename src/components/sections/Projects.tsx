@@ -32,6 +32,16 @@ export function Projects() {
 
   useEffect(() => () => document.body.classList.remove('projects-card-hovered'), []);
 
+  // Der Desktop im Monitor (components/desktop) öffnet die große Ansicht eines Projekts
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const index = projects.findIndex((p) => p.key === (e as CustomEvent<string>).detail);
+      if (index >= 0) setOpen(index);
+    };
+    window.addEventListener('projects:open', onOpen);
+    return () => window.removeEventListener('projects:open', onOpen);
+  }, []);
+
   // Handy: Die Karte, die in der Bildmitte steht, ist dran.
   useEffect(() => {
     const root = stripRef.current;

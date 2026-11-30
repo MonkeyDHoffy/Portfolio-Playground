@@ -24,6 +24,8 @@
 // Ereignisse auf window:
 //   raus:  'wackel:land' (sitzt am Schreibtisch), 'wackel:leave' (hat ihn verlassen), 'wackel:rx' (kommt am Monitor an)
 //   rein:  'wackel:talk' (detail: true/false, Mund klappt), 'wackel:typing' (tippt), 'wackel:nudge' (Kopf wackelt)
+// Unter den React-Teilen der Szene laufen zusätzlich 'wackel:cue', 'wackel:skip', 'wackel:ask' und 'wackel:say'
+// (Sprechblase und Monitor, siehe sections/About.tsx und components/desktop); die Bühne selbst hört darauf nicht.
 
 import { createHead } from './head';
 import { createRig, RIG } from './rig';
