@@ -33,6 +33,32 @@ export function App() {
     idle ? idle(preload) : setTimeout(preload, 200);
   }, []);
 
+  // Direktlink auf eine Sektion (#about …): Die Sektionen laden nach, deshalb springt der Browser von allein nicht hin.
+  // Nachziehen, bis das Ziel steht; sobald der Besucher selbst scrollt, ist Schluss.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    let tries = 0;
+    let timer = 0;
+    const halt = () => { window.clearInterval(timer); };
+    timer = window.setInterval(() => {
+      if (++tries > 24) { halt(); return; }
+      const el = document.getElementById(id);
+      if (!el) return;
+      const want = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      if (Math.abs(el.getBoundingClientRect().top - want) > 2) el.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
+    }, 150);
+    window.addEventListener('wheel', halt, { passive: true, once: true });
+    window.addEventListener('touchstart', halt, { passive: true, once: true });
+    window.addEventListener('keydown', halt, { once: true });
+    return () => {
+      halt();
+      window.removeEventListener('wheel', halt);
+      window.removeEventListener('touchstart', halt);
+      window.removeEventListener('keydown', halt);
+    };
+  }, []);
+
   return (
     <div ref={rootRef} className="app-shell">
       <GradientBlobs />
