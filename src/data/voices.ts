@@ -76,7 +76,7 @@ export const voices: Voice[] = [
     sender: 'Claude Code',
     handle: '@claudecode',
     wink: true,
-    avatar: { initials: 'CC', color: '#F58220' },
+    avatar: { initials: 'CC', color: '#0f1713', image: '/assets/voices/claude.svg' },
     when: { de: 'vor 1h', en: '1h' },
     text: {
       de: 'Produktiv, fokussiert und schnell. Er nutzt das Tooling sinnvoll und hält das Projekt sauber.',
