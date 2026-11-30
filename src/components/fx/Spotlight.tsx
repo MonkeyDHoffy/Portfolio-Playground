@@ -6,10 +6,19 @@ import { useEffect, useRef } from 'react';
  * – Over a button the light shrinks, turns tangerine and flows into the button's
  *   centre until it is gone. On leaving it shoots back out to the cursor
  *   (spring with a little overshoot) and the button gives off a short pulse.
+ * – Header and banner take the light in the same way (`data-spot="line"`). They are
+ *   wide, so the light flows into their centre line right under the cursor instead of
+ *   their centre. On leaving, a pulse runs along their edge from the exit point
+ *   (`spot-release` with `--rx`/`--ry`, drawn by `.spot-pulse`).
  */
 const isTouch = window.matchMedia('(pointer: coarse)').matches;
 const BUTTON_SELECTOR = '.cta-fx, button:not(:disabled)';
+const LINE_SELECTOR = '[data-spot="line"]';
+/** Parts of a line host that are not the bar itself (the phone menu hangs below the header). */
+const LINE_SKIP = '.mobile-nav-panel';
 const ABSORB_SCALE = 0.18;
+/** Diameter of the free light in px. */
+const SIZE = 256;
 
 export function Spotlight() {
   const tealRef = useRef<HTMLDivElement>(null);
@@ -33,7 +42,8 @@ export function Spotlight() {
     // Button the light is flowing into (or just left, while it shoots back out)
     let absorbEl: HTMLElement | null = null;
     let lastEl: HTMLElement | null = null;
-    let releaseTimer = 0;
+    const releaseTimers = new Map<HTMLElement, number>();
+    const isLine = (el: HTMLElement) => el.dataset.spot === 'line';
 
     const isClickable = (el: HTMLElement | null): boolean => {
       while (el && el !== document.body) {
@@ -84,11 +94,26 @@ export function Spotlight() {
     };
 
     const release = (el: HTMLElement) => {
-      el.classList.remove('cta-release');
+      const cls = isLine(el) ? 'spot-release' : 'cta-release';
+      if (isLine(el)) {
+        // The pulse starts where the light leaves the bar
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--rx', `${Math.min(r.width, Math.max(0, posRef.current.tx - r.left)).toFixed(1)}px`);
+        el.style.setProperty('--ry', `${Math.min(r.height, Math.max(0, posRef.current.ty - r.top)).toFixed(1)}px`);
+      }
+      el.classList.remove(cls);
       void el.offsetWidth; // restart the pulse animation
-      el.classList.add('cta-release');
-      window.clearTimeout(releaseTimer);
-      releaseTimer = window.setTimeout(() => el.classList.remove('cta-release'), 600);
+      el.classList.add(cls);
+      window.clearTimeout(releaseTimers.get(el));
+      releaseTimers.set(el, window.setTimeout(() => { el.classList.remove(cls); releaseTimers.delete(el); }, 820));
+    };
+
+    /** What takes the light in at this spot: a bar wins over the buttons inside it, so the light stays put. */
+    const hostOf = (target: HTMLElement | null): HTMLElement | null => {
+      if (!target?.closest) return null;
+      const line = target.closest<HTMLElement>(LINE_SELECTOR);
+      if (line && !target.closest(LINE_SKIP)) return line;
+      return target.closest<HTMLElement>(BUTTON_SELECTOR);
     };
 
     const onMove = (e: MouseEvent) => {
@@ -97,7 +122,7 @@ export function Spotlight() {
       posRef.current.tx = e.clientX;
       posRef.current.ty = e.clientY;
       posRef.current.th = clickable ? 1 : 0;
-      const btn = target?.closest?.(BUTTON_SELECTOR) as HTMLElement | null;
+      const btn = hostOf(target);
       if (btn !== absorbEl) {
         if (absorbEl && posRef.current.a > 0.3) release(absorbEl);
         absorbEl = btn;
@@ -158,18 +183,26 @@ export function Spotlight() {
         p.scale += p.vs;
       }
 
-      // Position: drawn towards the button centre while absorbing
+      // Position: drawn towards the button centre while absorbing, for a bar towards its centre line under the cursor
       let x = p.x;
       let y = p.y;
       const el = absorbing ? absorbEl : lastEl;
       if (el && p.a > 0 && !reduceMotion) {
         const r = el.getBoundingClientRect();
         const k = p.a * p.a * (3 - 2 * p.a);
-        x += (r.left + r.width / 2 - x) * k;
-        y += (r.top + r.height / 2 - y) * k;
+        let cx = r.left + r.width / 2;
+        let cy = r.top + r.height / 2;
+        if (isLine(el)) {
+          const inset = Math.min(r.width, r.height) / 2;
+          const lx = Math.min(r.right - inset, Math.max(r.left + inset, p.x));
+          cy += (lx - cx) * Math.tan(((Number(el.dataset.spotTilt) || 0) * Math.PI) / 180);
+          cx = lx;
+        }
+        x += (cx - x) * k;
+        y += (cy - y) * k;
       }
 
-      const size = 320 * Math.max(0.05, p.scale);
+      const size = SIZE * Math.max(0.05, p.scale);
       const transform = `translate3d(${x - size / 2}px, ${y - size / 2}px, 0)`;
       const baseOpacity = 0.8;
       // Emerald fades out as the light turns tangerine; the tangerine core peaks
@@ -177,7 +210,7 @@ export function Spotlight() {
       const tealMult = 1 - Math.min(1, p.a / 0.5);
       const coreOpacity = p.a < 0.6 ? p.a / 0.6 : Math.max(0, (1 - p.a) / 0.4) ** 1.5;
 
-      const rfTarget = document.body.classList.contains('game-hovered') || document.body.classList.contains('contact-form-hovered') || document.body.classList.contains('nav-hovered') || document.body.classList.contains('about-photo-hovered') || document.body.classList.contains('projects-card-hovered') || document.body.classList.contains('popup-hovered') || document.body.classList.contains('voice-card-hovered') ? 1 : 0;
+      const rfTarget = document.body.classList.contains('game-hovered') || document.body.classList.contains('contact-form-hovered') || document.body.classList.contains('about-photo-hovered') || document.body.classList.contains('projects-card-hovered') || document.body.classList.contains('popup-hovered') || document.body.classList.contains('voice-card-hovered') ? 1 : 0;
       hoverFadeRef.current += (rfTarget - hoverFadeRef.current) * 0.08;
       const rfMult = 1 - hoverFadeRef.current;
 
@@ -192,7 +225,8 @@ export function Spotlight() {
         whiteRef.current.style.transform = transform;
         whiteRef.current.style.width = size + 'px';
         whiteRef.current.style.height = size + 'px';
-        whiteRef.current.style.opacity = String(baseOpacity * p.c * 0.55 * rfMult);
+        // The ring stays outside: it must not sit inside a button or bar once the light is in
+        whiteRef.current.style.opacity = String(baseOpacity * p.c * 0.55 * (1 - p.a) * rfMult);
       }
 
       if (coreRef.current) {
@@ -219,7 +253,7 @@ export function Spotlight() {
       cancelAnimationFrame(raf);
       window.removeEventListener('mousemove', onMove);
       document.documentElement.removeEventListener('mouseleave', onLeaveWindow);
-      window.clearTimeout(releaseTimer);
+      releaseTimers.forEach((t, el) => { window.clearTimeout(t); el.classList.remove('cta-release', 'spot-release'); });
       window.removeEventListener('scroll', onScrollOrResize);
       window.removeEventListener('resize', onScrollOrResize);
       document.body.classList.remove('spotlight-near');
@@ -235,8 +269,8 @@ export function Spotlight() {
     position: 'fixed',
     top: 0,
     left: 0,
-    width: 320,
-    height: 320,
+    width: SIZE,
+    height: SIZE,
     pointerEvents: 'none',
     zIndex: 5,
     filter: 'blur(14px)',

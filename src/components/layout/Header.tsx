@@ -3,7 +3,6 @@ import { useLang } from '../../i18n/LanguageContext';
 import { LangToggle } from './LangToggle';
 import { ConfirmPopup } from '../ui/ConfirmPopup';
 import { useIsPhone } from '../../hooks/useIsPhone';
-import { EdgeGlow } from '../ui/EdgeGlow';
 import { unlock } from '../../achievements/store';
 
 const LINE = 'rgba(255,255,255,0.12)';
@@ -62,9 +61,17 @@ export function Header() {
     setCvPopupOpen(true);
   };
 
-  useEffect(() => {
-    return () => { document.body.classList.remove('nav-hovered'); };
-  }, []);
+  // Energie an der Kante: nur solange der Cursor im Header ist, und nur dann folgt sie ihm (Regeln: .site-nav in global.css).
+  // Das Handy-Menü hängt im selben Element unter der Leiste und zählt nicht dazu.
+  const onNavPointer = (e: React.PointerEvent<HTMLElement>) => {
+    const nav = e.currentTarget;
+    const inBar = e.pointerType !== 'touch' && !(e.target as Element).closest?.('.mobile-nav-panel');
+    nav.classList.toggle('is-live', inBar);
+    if (!inBar) return;
+    const r = nav.getBoundingClientRect();
+    nav.style.setProperty('--gx', `${(e.clientX - r.left).toFixed(1)}px`);
+    nav.style.setProperty('--gy', `${(e.clientY - r.top).toFixed(1)}px`);
+  };
 
   useEffect(() => {
     const updateActive = () => {
@@ -129,19 +136,20 @@ export function Header() {
       )}
       <nav
         ref={navRef}
-        onMouseEnter={() => { document.body.classList.add('nav-hovered'); }}
-        onMouseLeave={() => { document.body.classList.remove('nav-hovered'); }}
+        className="site-nav"
+        data-spot="line"
+        onPointerEnter={onNavPointer}
+        onPointerMove={onNavPointer}
+        onPointerLeave={(e) => e.currentTarget.classList.remove('is-live')}
         style={{
           position: 'sticky', top: 20, zIndex: 30, margin: '20px clamp(12px, 4vw, 24px) 0',
-          padding: isCompact ? '12px 14px' : '12px 20px',
+          padding: isCompact ? '13px 15px' : '13px 21px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          background: 'rgba(15,15,15,0.7)', backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          border: `1px solid ${LINE}`, borderRadius: 999,
           gap: 12,
         }}
       >
-        <EdgeGlow radius={999} />
+        <span className="site-nav-live" aria-hidden><i /></span>
+        <span className="spot-pulse" aria-hidden />
       <a href="#top" style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#fff', textDecoration: 'none', minWidth: 0 }}>
         <img
           src="/jhicon.png"
