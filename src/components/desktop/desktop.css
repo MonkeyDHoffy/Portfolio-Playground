@@ -473,6 +473,11 @@
 .wfx-ico { flex: none; display: grid; color: var(--emerald); }
 .wfx-item--file .wfx-ico { color: rgba(244, 247, 245, 0.8); }
 .wfx-item--link .wfx-ico, .wfx-item--card .wfx-ico { color: var(--tangerine); }
+/* Verschlossener Ordner: gedämpft, rechts ein Schloss. Ein Klick lässt ihn rütteln (Explorer.tsx). */
+.wfx-item--locked .wfx-ico { color: rgba(244, 247, 245, 0.5); }
+.wfx-item--locked .wfx-name b { color: rgba(244, 247, 245, 0.82); }
+.wfx-grid .wfx-item--locked:hover { border-color: rgba(244, 247, 245, 0.3); background: rgba(244, 247, 245, 0.05); }
+.wfx-end { flex: none; display: grid; margin-left: auto; color: rgba(244, 247, 245, 0.5); }
 .wfx-name { min-width: 0; display: flex; flex-direction: column; }
 .wfx-name b, .wfx-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wfx-grid .wfx-name b { font-size: 13.5px; font-weight: 600; line-height: 1.25; }

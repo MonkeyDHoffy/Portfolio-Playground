@@ -164,7 +164,10 @@ function command(raw: string, lang: Lang): { steps: Step[]; open?: Target; clear
   }
   const direct = list || name === 'pong' || name === 'snake' || name === '.snake';
   if (name === 'open' || name === 'cd' || direct) {
-    const hit = TARGETS.find(([re]) => re.test(direct ? name : rest.join(' ').replace(/^\.\//, '').replace(/[/.]+$/, '')));
+    const what = direct ? name : rest.join(' ').replace(/^\.\//, '').replace(/[/.]+$/, '');
+    // verschlossen, auch von hier aus (data/desktop.ts: second-brain)
+    if (/^(second|brain)/.test(what)) return { steps: [echo, { s: 'out', segs: [['d', de ? 'second-brain: Zugriff verweigert. Das ist privat.\n' : 'second-brain: permission denied. That one is private.\n']] }] };
+    const hit = TARGETS.find(([re]) => re.test(what));
     if (hit) {
       const to = hit[1], app = 'app' in to ? to.app : null;
       const verb = app && app !== 'awards' ? (de ? 'gestartet' : 'started') : de ? 'geöffnet' : 'opened';

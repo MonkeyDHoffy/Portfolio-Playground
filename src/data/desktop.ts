@@ -58,6 +58,8 @@ export type Entry = {
   | { type: 'card'; project: string }
   /** startet ein Programm in seinem eigenen Fenster */
   | { type: 'app'; app: AppId }
+  /** verschlossener Ordner: Er lässt sich nicht öffnen. `say` ist der Satz beim ersten Versuch. */
+  | { type: 'locked' }
 );
 export type Folder = Extract<Entry, { type: 'folder' }>;
 
@@ -288,6 +290,15 @@ export const pathSteps: PathStep[] = [
   },
 ];
 
+// ---------- Verschlossene Ordner ----------
+
+/** Sätze der Figur, wenn jemand weiter an einem verschlossenen Ordner rüttelt, der Reihe nach. Der erste Satz steht am Eintrag (`say`). */
+export const LOCKED_SAY: Str[] = [
+  { de: 'Verschlossen. Das ist privat.', en: 'Locked. That one is private.' },
+  { de: 'Der bleibt zu.', en: 'It stays shut.' },
+  { de: 'Du gibst nicht auf, oder?', en: 'You do not give up, do you?' },
+];
+
 // ---------- Desktop ----------
 
 /** Fenster-Wurzeln: je ein Ordner, den ein Symbol auf dem Desktop öffnet. */
@@ -307,6 +318,11 @@ export const roots: Record<'projects' | 'about' | 'trash', Folder> = {
       {
         id: 'skills', type: 'folder', icon: 'folder', name: same('skills'), children: skillFiles,
         say: { de: 'Meine Skills in vier Dateien, so wie in der Liste weiter unten.', en: 'My skills in four files, just like the list further down.' },
+      },
+      // Anspielung auf mein Second Brain: Der Ordner ist da, der Inhalt ist nicht Teil der Seite
+      {
+        id: 'second-brain', type: 'locked', icon: 'folder', name: same('second-brain'),
+        say: { de: 'Mein Second Brain. Da liegen meine Notizen, und die bleiben privat.', en: 'My second brain. My notes live in there, and they stay private.' },
       },
       { id: 'search', type: 'file', icon: 'json', name: { de: 'suche.json', en: 'looking-for.json' }, doc: { kind: 'search' }, say: translations.about.a4 },
       {

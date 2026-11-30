@@ -199,6 +199,7 @@ export const translations = {
     stack:       { de: 'Gebaut mit', en: 'Built with' },
     watchClip:   { de: 'Clip ansehen', en: 'Watch the clip' },
     newTab:      { de: 'öffnet in neuem Tab', en: 'opens in a new tab' },
+    locked:      { de: 'verschlossen', en: 'locked' },
     usedIn:      { de: 'Eingesetzt in', en: 'Used in' },
     pickSkill:   { de: 'Wähl einen Skill mit Zahl. Dann siehst du, in welchen Projekten er steckt.', en: 'Pick a skill with a number to see which projects it is part of.' },
     project:     { de: 'Projekt', en: 'project' },
