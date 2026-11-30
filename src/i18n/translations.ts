@@ -205,6 +205,29 @@ export const translations = {
     projects:    { de: 'Projekte', en: 'projects' },
     termHint:    { de: 'Frag mich was oder tippe help', en: 'Ask me something or type help' },
     send:        { de: 'Abschicken', en: 'Send' },
+    // Spiele im Monitor (components/desktop/games)
+    game: {
+      start:  { de: 'Los', en: 'Go' },
+      again:  { de: 'Nochmal', en: 'Again' },
+      resume: { de: 'Weiter', en: 'Resume' },
+      paused: { de: 'Pause', en: 'Paused' },
+    },
+    pong: {
+      title:     { de: 'Pong gegen Jannik', en: 'Pong against Jannik' },
+      you:       { de: 'Du', en: 'You' },
+      hintMouse: { de: 'Maus oder Pfeiltasten', en: 'Mouse or arrow keys' },
+      hintTouch: { de: 'Mit dem Finger ziehen', en: 'Drag with your finger' },
+      won:       { de: 'Gewonnen', en: 'You won' },
+      lost:      { de: 'Verloren', en: 'You lost' },
+      again:     { de: 'Revanche', en: 'Rematch' },
+    },
+    snake: {
+      units:     { de: 'Module', en: 'Modules' },
+      best:      { de: 'Rekord', en: 'Best' },
+      over:      { de: 'Kabelsalat', en: 'Cable tangle' },
+      hintKeys:  { de: 'Pfeiltasten oder WASD', en: 'Arrow keys or WASD' },
+      hintTouch: { de: 'Wischen zum Lenken', en: 'Swipe to steer' },
+    },
   },
 
   popup: {

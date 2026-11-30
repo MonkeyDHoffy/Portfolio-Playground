@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import type { RootId } from '../../data/desktop';
+import type { AppId, RootId } from '../../data/desktop';
 
 // Terminal auf dem Desktop der Wackelkopf-Figur (MonitorOS). Drei Dinge laufen hier:
 //  1. Vorstellung: Während die Figur ihren Startsatz spricht, erscheinen die Stationen als Karten ('wackel:cue').
@@ -115,40 +115,48 @@ function scene(n: number, lang: Lang): Step[] {
   }
 }
 
-/** Wohin „open“ führt: Fenster des Desktops und, wenn nötig, eine Datei darin. */
-type Target = { root: RootId; path?: string[]; name: Record<Lang, string> };
+/** Was „open“ aufmacht: ein Ordnerfenster (wenn nötig mit einer Datei darin) oder ein Spiel. */
+export type OpenTarget = { root: RootId; path?: string[] } | { app: AppId };
+type Target = OpenTarget & { name: Record<Lang, string> };
 const TARGETS: [RegExp, Target][] = [
   [/^proje[ck]t/, { root: 'projects', name: { de: 'Projekte', en: 'Projects' } }],
   [/^(ueber|über|about)/, { root: 'about', name: { de: 'Über mich', en: 'About me' } }],
   [/^(papierkorb|trash)/, { root: 'trash', name: { de: 'Papierkorb', en: 'Trash' } }],
   [/^(lebenslauf|cv)/, { root: 'about', path: ['cv'], name: { de: 'Lebenslauf', en: 'CV' } }],
   [/^skills/, { root: 'about', path: ['skills'], name: { de: 'Skills', en: 'Skills' } }],
+  [/^pong/, { app: 'pong', name: { de: 'pong.exe', en: 'pong.exe' } }],
+  // steht nicht in der Hilfe: Wer „ls -a“ tippt, findet es
+  [/^\.?snake/, { app: 'snake', name: { de: 'snake.exe', en: 'snake.exe' } }],
 ];
 
 /** Ausgabe zu einem getippten Befehl. „open“ nennt zusätzlich das Fenster, das aufgehen soll. */
 function command(raw: string, lang: Lang): { steps: Step[]; open?: Target; clear?: boolean } {
   const de = lang === 'de';
-  const [name, ...rest] = raw.trim().toLowerCase().split(/\s+/);
+  const [first, ...rest] = raw.trim().toLowerCase().split(/\s+/);
+  const name = first.replace(/^\.\//, '').replace(/\.exe$/, '');
   const echo: Step = { s: 'cmd', text: raw.trim() };
   if (name === 'clear' || name === 'cls') return { steps: [], clear: true };
   if (name === 'help' || name === 'hilfe' || name === '?') {
     const rows: [string, string][] = de
-      ? [['help', 'diese Liste'], ['ls', 'was hier liegt'], ['open projekte', 'Ordner öffnen'], ['whoami', 'wer hier sitzt'], ['clear', 'Ausgabe leeren'], ['1 bis 5', 'Frage stellen']]
-      : [['help', 'this list'], ['ls', 'what is here'], ['open projects', 'open a folder'], ['whoami', 'who sits here'], ['clear', 'clear the output'], ['1 to 5', 'ask a question']];
+      ? [['help', 'diese Liste'], ['ls', 'was hier liegt'], ['open projekte', 'Ordner öffnen'], ['pong', 'gegen mich spielen'], ['whoami', 'wer hier sitzt'], ['clear', 'Ausgabe leeren'], ['1 bis 5', 'Frage stellen']]
+      : [['help', 'this list'], ['ls', 'what is here'], ['open projects', 'open a folder'], ['pong', 'play against me'], ['whoami', 'who sits here'], ['clear', 'clear the output'], ['1 to 5', 'ask a question']];
     return { steps: [echo, { s: 'out', segs: rows.flatMap(([c, d]): Seg[] => [['k', c.padEnd(15)], ['d', `${d}\n`]]) }] };
   }
   if (name === 'ls' || name === 'dir') {
+    const all = rest.some((r) => /^-\w*a/.test(r));
     return { steps: [echo, { s: 'out', segs: [
+      ...(all ? [['d', '.snake\n'] as Seg] : []),
       ['s', de ? 'projekte/  ueber-mich/  papierkorb/\n' : 'projects/  about-me/  trash/\n'],
-      ['', de ? 'lebenslauf.pdf\n' : 'cv.pdf\n'],
+      ['', de ? 'lebenslauf.pdf  pong.exe\n' : 'cv.pdf  pong.exe\n'],
     ] }] };
   }
   if (name === 'whoami') {
     return { steps: [echo, { s: 'card', card: { tag: 'Saarlouis', title: 'Jannik Hoff', sub: de ? 'Software Developer · KI & Automatisierung' : 'Software Developer · AI & Automation', tone: 'w' } }] };
   }
-  if (name === 'open' || name === 'cd') {
-    const hit = TARGETS.find(([re]) => re.test(rest.join(' ').replace(/[/.]+$/, '')));
-    if (hit) return { steps: [echo, { s: 'out', segs: [['k', '→ '], ['', `${hit[1].name[lang]} ${de ? 'geöffnet' : 'opened'}\n`]] }], open: hit[1] };
+  const direct = name === 'pong' || name === 'snake' || name === '.snake';
+  if (name === 'open' || name === 'cd' || direct) {
+    const hit = TARGETS.find(([re]) => re.test(direct ? name : rest.join(' ').replace(/^\.\//, '').replace(/[/.]+$/, '')));
+    if (hit) return { steps: [echo, { s: 'out', segs: [['k', '→ '], ['', `${hit[1].name[lang]} ${'app' in hit[1] ? (de ? 'gestartet' : 'started') : de ? 'geöffnet' : 'opened'}\n`]] }], open: hit[1] };
     return { steps: [echo, { s: 'out', segs: [['d', de ? 'Das finde ich nicht. ls zeigt, was es gibt.\n' : 'I cannot find that. ls shows what is there.\n']] }] };
   }
   return { steps: [echo, { s: 'out', segs: [['d', de ? `Befehl nicht gefunden: ${name}. help zeigt, was geht.\n` : `Command not found: ${name}. help shows what works.\n`]] }] };
@@ -170,7 +178,7 @@ type Props = {
   /** Name der Datei, die gerade läuft: steht in der Titelzeile des Fensters. */
   onFile: (name: string) => void;
   /** Der Befehl „open“ öffnet ein Fenster des Desktops. */
-  onOpen: (root: RootId, path?: string[]) => void;
+  onOpen: (target: OpenTarget) => void;
 };
 
 export function TerminalApp({ onFile, onOpen }: Props) {
@@ -191,6 +199,7 @@ export function TerminalApp({ onFile, onOpen }: Props) {
   const reduce = useRef(false);
   const outRef = useRef<HTMLDivElement>(null);
   const cmds = useRef<string[]>([]);    // getippte Befehle seit der letzten Frage oder Vorstellung
+  const asking = useRef(-1);             // Auftrag, der gerade eine Frage in die Eingabezeile tippt
 
   const pause = (ms: number) => (fast.current || reduce.current ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, ms)));
   const push = (it: Item) => setItems((prev) => [...prev, it]);
@@ -289,6 +298,7 @@ export function TerminalApp({ onFile, onOpen }: Props) {
     fast.current = false;
     cmds.current = [];
     setActive(n); activeRef.current = n;
+    asking.current = job.current;
     setPrompt('');
     const q = t(`about.q${n}`);
     // Sprechblase aus dem Blick (unter dem Header oder weiter oben)? Dann die Szene so holen, dass man die Figur sieht.
@@ -309,6 +319,7 @@ export function TerminalApp({ onFile, onOpen }: Props) {
       if (id !== job.current) return;
       setSent(true); setTimeout(() => setSent(false), 380);
       setPrompt('');
+      asking.current = -1;
       setItems([{ k: 'q', text: q }]);
       setFile(n);
       window.dispatchEvent(new Event('wackel:nudge'));
@@ -330,15 +341,17 @@ export function TerminalApp({ onFile, onOpen }: Props) {
       return;
     }
     cmds.current.push(text);
-    fast.current = false;
+    // Läuft noch eine Ausgabe, kommt sie sofort zu Ende; der neue Befehl wird dahinter wieder getippt
+    fast.current = true;
     enqueue(async (id) => {
+      fast.current = pending.current > 1;   // wartet schon der nächste Befehl, wird auch dieser nicht mehr getippt
       await runSteps(res.steps, id);
-      if (id === job.current && res.open) onOpen(res.open.root, res.open.path);
+      if (id === job.current && res.open) onOpen(res.open);
     });
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (asking.current === job.current) return;
     const text = prompt;
     setPrompt('');
     run(text);
@@ -382,8 +395,8 @@ export function TerminalApp({ onFile, onOpen }: Props) {
         <form className={`wterm-prompt${sent ? ' is-sent' : ''}`} onSubmit={submit}>
           <span className="wterm-prompt-mark" aria-hidden>›</span>
           <input
-            className="wterm-input" type="text" value={prompt} readOnly={busy}
-            onChange={(e) => setPrompt(e.target.value)}
+            className="wterm-input" type="text" value={prompt}
+            onChange={(e) => { if (asking.current !== job.current) setPrompt(e.target.value); }}
             placeholder={t('os.termHint')} aria-label={t('os.termHint')}
             autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="send"
           />

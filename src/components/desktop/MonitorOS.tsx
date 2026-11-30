@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import type { Lang } from '../../i18n/translations';
-import { projectPath, resolve, roots, type OsIconKey, type RootId } from '../../data/desktop';
+import { projectPath, resolve, roots, type AppId, type OsIconKey, type RootId } from '../../data/desktop';
 import { OsIcon } from './OsIcon';
 import { Explorer } from './Explorer';
-import { TerminalApp } from './TerminalApp';
+import { TerminalApp, type OpenTarget } from './TerminalApp';
 import { SayHead } from './SayHead';
+import { Pong } from './games/Pong';
+import { Snake } from './games/Snake';
 import './desktop.css';
 
 // Monitor der Wackelkopf-Figur als kleiner Desktop: Symbole, Fenster und eine Taskleiste im Stil der Seite.
@@ -13,8 +15,9 @@ import './desktop.css';
 // Ab 600 px Breite liegen die Fenster frei auf dem Desktop und lassen sich verschieben, darunter füllen sie ihn aus.
 // Was der Besucher öffnet, kommentiert die Figur ('wackel:say', components/sections/About.tsx). Steht sie über dem
 // Monitor (Handy, Tablet), erscheint ihr Satz zusätzlich als Zeile über der Taskleiste; die Fenster rücken dafür zusammen.
+// Spiele (games/) laufen in eigenen Fenstern: Pong hat ein Symbol, Snake liegt versteckt im Papierkorb und im Terminal.
 
-type WinId = 'terminal' | RootId;
+type WinId = 'terminal' | RootId | AppId;
 type Win = { open: boolean; min: boolean; z: number; dx: number; dy: number; path: string[] };
 type State = { wins: Record<WinId, Win>; top: number };
 type Action =
@@ -25,9 +28,12 @@ type Action =
   | { type: 'home' }
   | { type: 'rest' };
 
-const ORDER: WinId[] = ['terminal', 'projects', 'about', 'trash'];
+const ORDER: WinId[] = ['terminal', 'projects', 'about', 'trash', 'pong', 'snake'];
+const FOLDERS: RootId[] = ['projects', 'about', 'trash'];
+const GAMES: AppId[] = ['pong', 'snake'];
+const isFolder = (id: WinId): id is RootId => id in roots;
 const blank = (): Win => ({ open: false, min: false, z: 0, dx: 0, dy: 0, path: [] });
-const START: State = { wins: { terminal: blank(), projects: blank(), about: blank(), trash: blank() }, top: 0 };
+const START: State = { wins: { terminal: blank(), projects: blank(), about: blank(), trash: blank(), pong: blank(), snake: blank() }, top: 0 };
 
 function reduce(s: State, a: Action): State {
   if (a.type === 'home') {
@@ -59,6 +65,7 @@ const SHORTCUTS: { id: string; win: WinId; path?: string[]; icon: OsIconKey; nam
   { id: 'about', win: 'about', icon: 'folder', name: roots.about.name },
   { id: 'terminal', win: 'terminal', icon: 'terminal', name: { de: 'Terminal', en: 'Terminal' } },
   { id: 'cv', win: 'about', path: ['cv'], icon: 'pdf', name: { de: 'Lebenslauf', en: 'CV' } },
+  { id: 'pong', win: 'pong', icon: 'game', name: { de: 'Pong', en: 'Pong' } },
   { id: 'trash', win: 'trash', icon: 'trash', name: roots.trash.name },
 ];
 const WIDE = 600;       // ab dieser Breite des Desktops liegen die Fenster frei
@@ -144,13 +151,15 @@ export function MonitorOS() {
   }, [lang]);
 
   // ---------- Kommentare der Figur ----------
-  const say = useCallback((text?: string) => {
+  const say = useCallback((text?: string, quiet = false) => {
     if (!text) return;
     window.dispatchEvent(new Event('wackel:nudge'));
     window.dispatchEvent(new CustomEvent('wackel:say', { detail: text }));
     setSaid(text);
-    setToast(true);
+    setToast(!quiet);
   }, []);
+  // Spiele zeigen den Satz in ihrem eigenen Fenster: Die Zeile über der Taskleiste würde das Spielfeld verschieben
+  const sayInGame = useCallback((text: string) => say(text, true), [say]);
   useEffect(() => {
     if (!toast) return;
     const id = window.setTimeout(() => setToast(false), Math.max(3600, said.length * 70));
@@ -161,26 +170,35 @@ export function MonitorOS() {
 
   // ---------- Fenster ----------
   const active = ORDER.filter((id) => state.wins[id].open && !state.wins[id].min).sort((a, b) => state.wins[b].z - state.wins[a].z)[0] ?? null;
-  const focusWin = (id: WinId) => requestAnimationFrame(() => winRefs.current[id]?.focus({ preventScroll: true }));
+  // Fokus ins Fenster. Spiele bieten ihren Startknopf an (data-autofocus): Dann startet Enter sofort.
+  const focusWin = useCallback((id: WinId) => requestAnimationFrame(() => {
+    const win = winRefs.current[id];
+    (win?.querySelector<HTMLElement>('[data-autofocus]') ?? win)?.focus({ preventScroll: true });
+  }), []);
 
   const openWin = useCallback((id: WinId, path?: string[], from?: string) => {
     if (from) opener.current[id] = from;
     dispatch({ type: 'open', id, path });
-    requestAnimationFrame(() => winRefs.current[id]?.focus({ preventScroll: true }));
-  }, []);
+    focusWin(id);
+  }, [focusWin]);
+  // Schließen gibt den Fokus an das Symbol zurück, von dem das Fenster kam. Gibt es keins (Snake aus dem
+  // Papierkorb oder dem Terminal), geht er an das Fenster, das danach vorn liegt.
   const closeWin = (id: WinId) => {
     dispatch({ type: 'close', id });
-    iconRefs.current[opener.current[id] ?? id]?.focus({ preventScroll: true });
+    const icon = iconRefs.current[opener.current[id] ?? id];
+    const next = ORDER.filter((w) => w !== id && state.wins[w].open && !state.wins[w].min).sort((a, b) => state.wins[b].z - state.wins[a].z)[0];
+    (icon ?? (next ? winRefs.current[next] : iconRefs.current[SHORTCUTS[0].id]))?.focus({ preventScroll: true });
   };
   const openProject = useCallback((key: string) => {
     const { root, path } = projectPath(key);
     openWin(root as RootId, path);
   }, [openWin]);
-  const openFromTerminal = useCallback((root: RootId, path?: string[]) => openWin(root, path ?? []), [openWin]);
+  const openFromTerminal = useCallback((to: OpenTarget) => ('app' in to ? openWin(to.app) : openWin(to.root, to.path ?? [])), [openWin]);
+  const openApp = useCallback((app: AppId) => openWin(app), [openWin]);
 
   const launch = (sc: (typeof SHORTCUTS)[number]) => {
-    openWin(sc.win, sc.path ?? (sc.win === 'terminal' ? undefined : []), sc.id);
-    if (sc.win !== 'terminal') say(resolve(roots[sc.win], sc.path ?? []).entry.say?.[lang]);
+    openWin(sc.win, sc.path ?? (isFolder(sc.win) ? [] : undefined), sc.id);
+    if (isFolder(sc.win)) say(resolve(roots[sc.win], sc.path ?? []).entry.say?.[lang]);
   };
   const task = (id: WinId) => {
     if (id === active) dispatch({ type: 'min', id });
@@ -213,8 +231,8 @@ export function MonitorOS() {
     head.addEventListener('pointercancel', end);
   };
 
-  const titleOf = (id: WinId) => (id === 'terminal' ? file : roots[id].name[lang]);
-  const iconOf = (id: WinId): OsIconKey => (id === 'terminal' ? 'terminal' : roots[id].icon);
+  const titleOf = (id: WinId) => (id === 'terminal' ? file : isFolder(id) ? roots[id].name[lang] : `${id}.exe`);
+  const iconOf = (id: WinId): OsIconKey => (id === 'terminal' ? 'terminal' : isFolder(id) ? roots[id].icon : 'game');
 
   const frame = (id: WinId, n: number, body: ReactNode) => {
     const w = state.wins[id], shown = w.open && !w.min;
@@ -222,7 +240,7 @@ export function MonitorOS() {
       <section
         key={id}
         ref={(el) => { winRefs.current[id] = el; }}
-        className={`wos-win wos-win--${id === 'terminal' ? 'term' : 'files'}${id === active ? ' is-active' : ''}`}
+        className={`wos-win wos-win--${id === 'terminal' ? 'term' : isFolder(id) ? 'files' : 'game'}${id === active ? ' is-active' : ''}`}
         style={{ zIndex: 10 + w.z, '--dx': `${w.dx}px`, '--dy': `${w.dy}px`, '--n': n } as React.CSSProperties}
         hidden={!shown}
         tabIndex={-1}
@@ -267,9 +285,13 @@ export function MonitorOS() {
               ))}
             </ul>
             {frame('terminal', 0, <TerminalApp onFile={setFile} onOpen={openFromTerminal} />)}
-            {(['projects', 'about', 'trash'] as RootId[]).map((id, i) => frame(id, i + 1, state.wins[id].open && (
-              <Explorer root={id} path={state.wins[id].path} onNav={(path) => dispatch({ type: 'nav', id, path })} onProject={openProject} say={say} />
+            {FOLDERS.map((id, i) => frame(id, i + 1, state.wins[id].open && (
+              <Explorer root={id} path={state.wins[id].path} onNav={(path) => dispatch({ type: 'nav', id, path })} onProject={openProject} onApp={openApp} say={say} />
             )))}
+            {GAMES.map((id, i) => {
+              const Game = id === 'pong' ? Pong : Snake;
+              return frame(id, i + 1, state.wins[id].open && <Game say={sayInGame} active={id === active && power === 'on'} />);
+            })}
           </div>
           <div className={`wos-say${toast && said ? ' is-on' : ''}`} aria-hidden>
             <div className="wos-say-in">

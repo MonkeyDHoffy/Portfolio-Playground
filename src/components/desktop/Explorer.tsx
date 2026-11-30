@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { CV_HREF, pathSteps, resolve, roots, usedIn, usedInSay, type Doc, type Entry, type RootId } from '../../data/desktop';
+import { CV_HREF, pathSteps, resolve, roots, usedIn, usedInSay, type AppId, type Doc, type Entry, type RootId } from '../../data/desktop';
 import { projectOrigins, projects, type Project } from '../../data/projects';
 import { skillExtras, skillGroups } from '../../data/skills';
 import { skillIcons, type SkillIconKey } from '../../data/skillIcons';
@@ -12,6 +12,8 @@ type Props = {
   onNav: (path: string[]) => void;
   /** Projektordner öffnen, egal in welchem Fenster er liegt. */
   onProject: (key: string) => void;
+  /** Spiel in seinem eigenen Fenster starten. */
+  onApp: (app: AppId) => void;
   /** Die Figur sagt einen Satz dazu. */
   say: (text?: string) => void;
 };
@@ -23,7 +25,7 @@ const isLeaf = (e: Entry) => e.type === 'folder' && e.children.length > 0 && e.c
  * Dateifenster des Desktops: Pfadleiste, darunter ein Ordner als Raster oder eine Datei in der Vorschau.
  * Der Inhalt kommt aus data/desktop.ts.
  */
-export function Explorer({ root, path, onNav, onProject, say }: Props) {
+export function Explorer({ root, path, onNav, onProject, onApp, say }: Props) {
   const { t, lang } = useLang();
   const bodyRef = useRef<HTMLDivElement>(null);
   const { entry, trail } = resolve(roots[root], path);
@@ -65,6 +67,7 @@ export function Explorer({ root, path, onNav, onProject, say }: Props) {
     say(e.say?.[lang]);
     if (e.type === 'folder' || e.type === 'file') onNav([...base, e.id]);
     else if (e.type === 'card') window.dispatchEvent(new CustomEvent('projects:open', { detail: e.project }));
+    else if (e.type === 'app') onApp(e.app);
   };
 
   const tile = (e: Entry, row: boolean) => {
