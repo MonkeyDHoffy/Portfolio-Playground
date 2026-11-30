@@ -83,6 +83,7 @@ export const translations = {
     title: { de: 'Was andere sagen.', en: 'What others say.' },
     demo: { de: 'Demo-Voices', en: 'Demo voices' },
     reply: { de: 'Antworten', en: 'Reply' },
+    wink:  { de: 'mit Augenzwinkern', en: 'with a wink' },
     repost: { de: 'Teilen', en: 'Repost' },
     like:   { de: 'Gefällt mir', en: 'Like' },
     leverLabel: { de: 'Carousel-Hebel', en: 'Carousel lever' },
