@@ -46,7 +46,8 @@ const cvLink: React.CSSProperties = {
 };
 
 export function Header() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const menuLabel = (open: boolean) => (lang === 'en' ? (open ? 'Close menu' : 'Open menu') : open ? 'Menü schließen' : 'Menü öffnen');
   const isCompact = useIsPhone();
   const cvDownloadHref = 'assets/cv/Hoff_Jannik_CV.pdf';
   const [activeNav, setActiveNav] = useState<string>('');
@@ -120,7 +121,7 @@ export function Header() {
       {isCompact && menuOpen && (
         <button
           type="button"
-          aria-label="Menü schließen"
+          aria-label={menuLabel(true)}
           className="mobile-nav-backdrop"
           onClick={closeMenu}
         />
@@ -156,7 +157,7 @@ export function Header() {
       {isCompact ? (
         <button
           type="button"
-          aria-label={menuOpen ? 'Menü schließen' : 'Menü öffnen'}
+          aria-label={menuLabel(menuOpen)}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
           className="menu-toggle"
@@ -218,7 +219,7 @@ export function Header() {
             onClick={(e) => { openCvPopup(e); closeMenu(); }}
             style={{ cursor: 'pointer' }}
           >
-            CV herunterladen
+            {t('popup.cvTitle')}
           </button>
           <div className="mobile-nav-actions">
             <a href="https://github.com/MonkeyDHoffy" target="_blank" rel="noreferrer" aria-label="GitHub" className="social-link" style={iconLink} onClick={closeMenu}>

@@ -315,15 +315,22 @@ p { text-wrap: pretty; }
   margin: 40px -4vw;
   transform: rotate(-1deg);
 }
-/* Wackelkopf-Figur: festes Canvas über der Seite, unter dem Header (z-index 30) */
-.wackel-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  z-index: 29;
-}
+/* ---------- Bühnen-System der Wackelkopf-Figur (game/stage.js) ----------
+   Stationen liegen im Layout ihrer Sektion und scrollen mit. Ebenen: Sektionen (1) < Kabel (2) < Laufband mit
+   Figur und Sender (3) < Header (30). */
+.wst--band { position: relative; z-index: 3; }
+.wst-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+.wst--band .wst-canvas { z-index: 2; }
+.wst-cable { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
+.wst-c { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.wst-c-shadow { stroke: rgba(0, 0, 0, 0.45); stroke-width: 9; }
+.wst-c-jacket { stroke: #232c28; stroke-width: 5.5; }
+.wst-c-shine { stroke: rgba(244, 247, 245, 0.13); stroke-width: 1; }
+.wst-c-glow { stroke: rgba(245, 130, 32, 0.3); stroke-width: 8; }
+.wst-c-energy { stroke: var(--tangerine); stroke-width: 2.6; }
+.wst-c-core { stroke: rgba(255, 226, 190, 0.75); stroke-width: 0.9; }
+.wst-c-plug rect:first-child { fill: #2c3833; }
+.wst-c-pin { fill: #3a4741; }
 .ticker {
   position: relative;
   overflow: hidden;
@@ -435,12 +442,13 @@ p { text-wrap: pretty; }
   .edge-glow { display: none; }
 }
 
-#about { scroll-margin-top: 44px; }
+/* Menü-Sprung: Die Szene liegt knapp unter dem Header, so sitzt die Figur sofort (Ankunftsschwelle in game/stage.js) */
+#about { scroll-margin-top: clamp(30px, calc(94px - 8vw), 46px); }
 /* ---------- Wackel-Szene in „Über mich“: Figur am Schreibtisch, daneben ihr Monitor ---------- */
 .wscene {
   --floor: 40px;      /* Höhe des Bodenstreifens */
-  --desk-h: 80px;     /* Oberkante der Tischplatte über dem Boden, setzt game/walker.js passend zur Figur */
-  --desk-x: 62%;      /* linke Tischkante im Figurenfeld, setzt game/walker.js */
+  --desk-h: 80px;     /* Oberkante der Tischplatte über dem Boden, setzt game/stage.js passend zur Figur */
+  --desk-x: 62%;      /* linke Tischkante im Figurenfeld, setzt game/stage.js */
   --desk-t: 9px;      /* Dicke der Tischplatte */
   position: relative;
   display: grid;
@@ -547,8 +555,10 @@ p { text-wrap: pretty; }
 }
 .wstage.is-lit .wstage-lamp::after { background: var(--paper); box-shadow: 0 0 14px 3px rgba(244, 247, 245, 0.5); }
 /* Tischplatte: beginnt vor der Figur und läuft unter dem Monitor weiter */
+.wstage .wst-canvas { z-index: 1; }
 .wdesk {
   position: absolute;
+  z-index: 2;
   left: var(--desk-x);
   right: 0;
   bottom: calc(var(--desk-h) - var(--desk-t));
@@ -660,14 +670,16 @@ p { text-wrap: pretty; }
 .wterm-tabs span { padding: 9px 14px; color: rgba(244, 247, 245, 0.5); }
 .wterm-tabs span.is-act { color: var(--paper); background: #090c0b; box-shadow: inset 0 2px 0 var(--tangerine); }
 .wterm-out {
-  height: 302px;
-  padding: 14px 18px 6px;
+  /* niedrige Bildschirme: Der Monitor wird kürzer, damit Figur, Sprechblase und Fragen zusammen ins Bild passen */
+  height: clamp(180px, calc(100vh - 505px), 302px);
+  padding: 10px 18px 4px;
   overflow: hidden;
   font-family: 'Fira Code', ui-monospace, monospace;
   font-size: clamp(12.5px, 1.2vw, 14px);
   line-height: 1.7;
   color: #cfd8d3;
 }
+.wterm-out.is-scrolled { -webkit-mask: linear-gradient(180deg, transparent 2px, #000 22px); mask: linear-gradient(180deg, transparent 2px, #000 22px); }
 .wterm-pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 .wterm-out .t-p { color: var(--emerald); }
 .wterm-out .t-k { color: var(--tangerine); }
@@ -675,7 +687,7 @@ p { text-wrap: pretty; }
 .wterm-out .t-d { color: rgba(244, 247, 245, 0.5); }
 .wterm-cur { display: inline-block; width: 0.6em; height: 1.1em; vertical-align: -2px; background: var(--emerald); animation: wstage-blink 1s steps(1) infinite; }
 /* Karten, die während der Vorstellung aufploppen */
-.wterm-cards { display: grid; gap: 10px; margin: 6px 0 12px; font-family: var(--ff-sans, 'Karla', system-ui, sans-serif); }
+.wterm-cards { display: grid; gap: 10px; margin: 4px 0 8px; font-family: var(--ff-sans, 'Karla', system-ui, sans-serif); }
 .wterm-cards.n1 { grid-template-columns: minmax(0, 1fr); }
 .wterm-cards.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .wterm-cards.n3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); }
@@ -776,13 +788,15 @@ p { text-wrap: pretty; }
   .wterm-stand { display: none; }
   /* Handy: Fragen direkt unter der Figur, die Ausgabe darunter */
   .wterm-ask { order: 1; border-top: 0; border-bottom: 1px solid rgba(244, 247, 245, 0.08); }
-  .wterm-out { order: 2; height: auto; min-height: 250px; padding-bottom: 14px; }
+  .wterm-out { order: 2; height: auto; min-height: 250px; padding-bottom: 14px; -webkit-mask: none; mask: none; }
   .wterm-cards.n3 { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .wterm-card { padding: 8px 12px 9px; }
   .wterm-card.is-w { flex-direction: column; gap: 2px; }
   .wterm-card.is-w .wterm-card-tag { order: 0; margin-left: 0; }
 }
 @media (max-width: 560px) {
+  .wstage { height: 370px; }
+  .wterm-out { padding: 12px 14px 14px; font-size: 11.5px; }
   /* Fragen als eine Reihe zum Wischen, die angeschnittene Frage rechts zeigt, dass es weitergeht */
   .wterm-qs {
     display: flex;
@@ -798,6 +812,12 @@ p { text-wrap: pretty; }
   .wterm-qs::-webkit-scrollbar { display: none; }
   .wterm-qs li { flex: none; scroll-snap-align: start; }
   .wterm-qbtn { white-space: nowrap; padding: 9px 12px; }
+}
+@media (max-width: 340px) {
+  /* sehr schmale Handys: lange Antworten brauchen mehr Zeilen, die Sprechblase darf den Kopf nicht berühren */
+  .wstage { height: 384px; }
+  .wstage-bubble { padding: 10px 12px; font-size: 14.5px; }
+  .wterm-out { font-size: 10.2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wstage-cursor, .wterm-cur, .wterm-card, .wterm-status, .wterm-q { animation: none; }

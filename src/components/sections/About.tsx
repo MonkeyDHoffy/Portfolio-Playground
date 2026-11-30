@@ -32,15 +32,17 @@ const say = (talking: boolean) => window.dispatchEvent(new CustomEvent('wackel:t
 const cue = (i: number) => window.dispatchEvent(new CustomEvent('wackel:cue', { detail: i }));
 
 /**
- * Platz der Figur. Die Figur selbst, Stuhl und Tastatur zeichnet game/walker.js auf ein festes Canvas über der Seite;
- * sie landet hier, sobald der Header sie vom Laufband stößt. Hier liegen Sprechblase, Licht und Tischkante.
+ * Station „Schreibtisch“ der Figur (data-station="desk"). Figur, Stuhl und Tastatur zeichnet game/stage.js in das
+ * Canvas dieser Station; es liegt zwischen Lichtkegel und Tischplatte. Darüber liegen Tischplatte und Sprechblase.
  */
 function WackelStage() {
   const { t } = useLang();
   const [lit, setLit] = useState(false);
   const [shown, setShown] = useState('');
   const [typing, setTyping] = useState(false);
+  const [running, setRunning] = useState(false);
   const job = useRef(0);
+  const mounted = useRef(false);
   const greeted = useRef(false);
   const litRef = useRef(false);
   // Was gerade läuft: alle Zeilen, aktuelle Zeile, ob der Monitor mitläuft (Vorstellung)
@@ -52,6 +54,7 @@ function WackelStage() {
     const play = async (lines: string[], cues = false) => {
       const id = ++job.current;
       run.current = { lines, i: 0, cues };
+      setRunning(true);
       for (let n = 0; n < lines.length; n++) {
         const line = lines[n];
         run.current.i = n;
@@ -64,18 +67,29 @@ function WackelStage() {
           await wait(/[.,:?!]/.test(line[i - 1]) ? 140 : 26);
         }
         setTyping(false); say(false);
+        if (n === lines.length - 1) setRunning(false);
         await wait(900);
         if (id !== job.current) return;
       }
+      setRunning(false);
       if (cues) greeted.current = true;
     };
-    const stop = () => { job.current++; setTyping(false); say(false); };
+    const stop = () => { job.current++; setTyping(false); setRunning(false); say(false); };
+    // Vorstellung zählt erst als gehört, wenn sie durchgelaufen oder übersprungen ist; sonst beginnt sie neu
+    const introduce = () => play([t('about.title'), ...t('about.p1').split(/(?<=[.!?])\s+/), t('about.intro2')], true);
     const onLand = () => {
       setLit(true); litRef.current = true;
       if (greeted.current) play([t('about.again')]);
-      // Vorstellung zählt erst als gehört, wenn sie durchgelaufen oder übersprungen ist; sonst beginnt sie neu
-      else play([t('about.title'), ...t('about.p1').split(/(?<=[.!?])\s+/), t('about.intro2')], true);
+      else introduce();
     };
+    // Sprache gewechselt, während die Figur am Schreibtisch sitzt: Szene in der neuen Sprache in den Ruhezustand.
+    // Erst im nächsten Takt, damit der Monitor schon wieder zuhört.
+    let relang = 0;
+    if (mounted.current && litRef.current) {
+      if (greeted.current) setShown(t('about.intro2'));
+      else { setShown(''); relang = window.setTimeout(introduce, 0); }
+    }
+    mounted.current = true;
     const onLeave = () => { stop(); setLit(false); litRef.current = false; setShown(''); };
     const onAsk = (e: Event) => { if (litRef.current) { greeted.current = true; play([(e as CustomEvent<string>).detail]); } };
     // Überspringen: letzte Zeile zeigen; bei der Vorstellung holt der Monitor die restlichen Stationen sofort nach
@@ -90,6 +104,7 @@ function WackelStage() {
     window.addEventListener('wackel:ask', onAsk);
     window.addEventListener('wackel:skip', onSkip);
     return () => {
+      window.clearTimeout(relang);
       stop();
       window.removeEventListener('wackel:land', onLand);
       window.removeEventListener('wackel:leave', onLeave);
@@ -99,8 +114,9 @@ function WackelStage() {
   }, [t]);
 
   return (
-    <div id="wackel-stage" className={`wstage${lit ? ' is-lit' : ''}`} role="group" aria-label={t('about.stageLabel')}>
+    <div id="wackel-stage" data-station="desk" className={`wstage${lit ? ' is-lit' : ''}`} role="group" aria-label={t('about.stageLabel')}>
       <div className="wstage-cone" />
+      <canvas className="wst-canvas" aria-hidden />
       <div className="wstage-lamp" />
       <div className="wdesk" />
       <div className="wstage-tag"><i />{t('about.live')}</div>
@@ -108,7 +124,7 @@ function WackelStage() {
         <div className="wstage-bubble" aria-hidden>
           {shown}{typing && <span className="wstage-cursor">&nbsp;</span>}
         </div>
-        {lit && typing && (
+        {lit && running && (
           <button type="button" className="wstage-skip" onClick={() => window.dispatchEvent(new Event('wackel:skip'))}>
             {t('about.skip')} <span aria-hidden>»</span>
           </button>

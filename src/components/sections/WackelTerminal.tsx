@@ -23,7 +23,12 @@ type Step =
   | { s: 'status'; text: string };
 
 const QUESTIONS = [1, 2, 3, 4, 5] as const;
-const FILES = ['jannik.ts', 'lernweg.ts', 'workflow.ts', 'stack.ts', 'suche.ts', 'wackelkopf.ts'];
+const FILES: Record<Lang, string[]> = {
+  de: ['jannik.ts', 'lernweg.ts', 'workflow.ts', 'stack.ts', 'suche.ts', 'wackelkopf.ts'],
+  en: ['jannik.ts', 'path.ts', 'workflow.ts', 'stack.ts', 'search.ts', 'bobblehead.ts'],
+};
+const TAB2: Record<Lang, string> = { de: 'projekte.ts', en: 'projects.ts' };
+const INTRO_STEPS = 5;
 const emitTyping = (on: boolean) => window.dispatchEvent(new CustomEvent('wackel:typing', { detail: on }));
 
 /** Vorstellung: Schritt i gehört zum i-ten Satz der Figur. */
@@ -56,18 +61,20 @@ function scene(n: number, lang: Lang): Step[] {
         { s: 'cmd', text: de ? 'jannik lernweg' : 'jannik learning-path' },
         { s: 'out', segs: [
           ['d', '▸ '], ['s', 'Developer Akademie\n'],
-          ['d', de ? '    von Hand und von Grund auf\n' : '    by hand, from the ground up\n'],
+          ['d', de ? '  von Hand und von Grund auf\n' : '  by hand, from the ground up\n'],
           ['d', '▸ '], ['s', de ? 'Digitalagentur\n' : 'Digital agency\n'],
-          ['d', de ? '    6 Monate · AI & Automation · eigene Projekte\n' : '    6 months · AI & automation · own projects\n'],
+          ['d', de ? '  6 Monate · AI & Automation\n' : '  6 months · AI & automation\n'],
+          ['d', de ? '  eigene Projekte verantwortet\n' : '  responsible for my own projects\n'],
         ] },
       ];
     case 2:
       return [
         { s: 'cmd', text: de ? 'workflow run protokoll' : 'workflow run minutes' },
         { s: 'out', segs: [
-          ['d', '[1/3] '], ['', de ? 'Meeting-Transkript lesen         ' : 'read meeting transcript          '], ['s', 'ok\n'],
-          ['d', '[2/3] '], ['', de ? 'KI-Workflow verarbeitet           ' : 'AI workflow processes             '], ['s', 'ok\n'],
-          ['d', '[3/3] '], ['', de ? 'Protokoll in Firmenvorlage       ' : 'minutes in company template     '], ['s', 'ok\n'],
+          ...(de
+            ? ['Transkript lesen', 'KI-Workflow verarbeitet', 'Protokoll in Vorlage']
+            : ['read transcript', 'AI workflow processes', 'minutes in template']
+          ).flatMap((label, i): Seg[] => [['d', `[${i + 1}/3] `], ['', label.padEnd(24)], ['s', 'ok\n']]),
           ['k', de ? '→ Protokoll fertig\n' : '→ minutes ready\n'],
           ['d', de ? '# Einzelheiten bleiben intern\n' : '# details stay internal\n'],
         ] },
@@ -91,20 +98,32 @@ function scene(n: number, lang: Lang): Step[] {
         { s: 'out', segs: [
           ['', '{\n  '], ['k', de ? '"rolle"' : '"role"'], ['', ': '], ['s', de ? '"Festanstellung"' : '"permanent role"'],
           ['', ',\n  '], ['k', de ? '"modell"' : '"mode"'], ['', ': '], ['s', '"remote | hybrid"'],
-          ['', ',\n  '], ['k', '"region"'], ['', ': ['], ['s', '"Saarland"'], ['', ', '], ['s', de ? '"Luxemburg"' : '"Luxembourg"'],
-          ['', '],\n  '], ['k', de ? '"verfügbar"' : '"available"'], ['', ': '], ['s', de ? '"ab sofort"' : '"now"'], ['', '\n}\n'],
+          ['', ',\n  '], ['k', '"region"'], ['', ': '], ['s', de ? '"Saarland, Luxemburg"' : '"Saarland, Luxembourg"'],
+          ['', ',\n  '], ['k', de ? '"verfügbar"' : '"available"'], ['', ': '], ['s', de ? '"ab sofort"' : '"now"'], ['', '\n}\n'],
         ] },
       ];
     default:
       return [
         { s: 'cmd', text: de ? 'jannik wackelkopf --warum' : 'jannik bobblehead --why' },
         { s: 'out', segs: [
-          ['d', '▸ '], ['', de ? 'gebaut für einen Vortrag, den man spielen kann\n' : 'built for a talk you can play\n'],
-          ['d', '▸ '], ['', de ? 'statt Folien: ein kleines Jump’n’Run\n' : 'instead of slides: a small platformer\n'],
-          ['d', '▸ '], ['k', de ? 'die Figur hat durch das Thema geführt\n' : 'the figure guided through the topic\n'],
+          ['d', '▸ '], ['', de ? 'gebaut für einen Vortrag,\n  den man spielen kann\n' : 'built for a talk you can play\n'],
+          ['d', '▸ '], ['', de ? 'statt Folien:\n  ein kleines Jump’n’Run\n' : 'instead of slides:\n  a small platformer\n'],
+          ['d', '▸ '], ['k', de ? 'die Figur führte durchs Thema\n' : 'the figure was the guide\n'],
         ] },
       ];
   }
+}
+
+/** Fertige Ausgabe ohne Tippen (Sprachwechsel, Wiederherstellen). */
+function still(steps: Step[]): Item[] {
+  const out: Item[] = [];
+  for (const st of steps) {
+    if (st.s === 'cmd') out.push({ k: 'seg', cls: 'p', text: '$ ' }, { k: 'seg', cls: '', text: `${st.text}\n` });
+    else if (st.s === 'out') for (const [cls, text] of st.segs) out.push({ k: 'seg', cls, text });
+    else if (st.s === 'card') out.push({ k: 'card', card: st.card });
+    else out.push({ k: 'status', text: st.text });
+  }
+  return out;
 }
 
 export function WackelTerminal() {
@@ -115,8 +134,11 @@ export function WackelTerminal() {
   const [sent, setSent] = useState(false);
   const [rx, setRx] = useState(false);
   const [active, setActive] = useState<number | null>(null);
-  const [file, setFile] = useState(FILES[0]);
+  const [file, setFile] = useState(0);
   const job = useRef(0);
+  const mounted = useRef(false);
+  const activeRef = useRef<number | null>(null);
+  const introAt = useRef(-1);            // letzter Schritt der Vorstellung, der auf dem Monitor angekommen ist
   const fast = useRef(false);
   const pending = useRef(0);
   const chain = useRef<Promise<void>>(Promise.resolve());
@@ -177,13 +199,22 @@ export function WackelTerminal() {
     reduce.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const onCue = (e: Event) => {
       const i = (e as CustomEvent<number>).detail;
-      if (i === 0) { job.current++; fast.current = false; setItems([]); setActive(null); setFile(FILES[0]); }
+      if (i === 0) { job.current++; fast.current = false; setItems([]); setActive(null); activeRef.current = null; setFile(0); }
+      introAt.current = i;
       enqueue((id) => runSteps(intro(i, lang), id));
     };
     const onSkip = () => { fast.current = true; };
     // Figur kommt durchs Kabel an: Bildschirm leuchtet kurz auf
     let rxTimer = 0;
     const onRx = () => { setRx(true); window.clearTimeout(rxTimer); rxTimer = window.setTimeout(() => setRx(false), 900); };
+    // Sprache gewechselt: laufende Ausgabe ist abgebrochen, der Monitor zeigt denselben Stand fertig in der neuen Sprache
+    if (mounted.current) {
+      const n = activeRef.current;
+      setPrompt('');
+      if (n !== null) setItems([{ k: 'q', text: t(`about.q${n}`) }, ...still(scene(n, lang))]);
+      else if (introAt.current >= 0) setItems(still(Array.from({ length: Math.min(INTRO_STEPS, introAt.current + 1) }, (_, i) => intro(i, lang)).flat()));
+    }
+    mounted.current = true;
     window.addEventListener('wackel:cue', onCue);
     window.addEventListener('wackel:skip', onSkip);
     window.addEventListener('wackel:rx', onRx);
@@ -200,20 +231,26 @@ export function WackelTerminal() {
   }, [lang]);
 
   // Ausgabe bleibt am unteren Rand, wenn sie länger wird als der Bildschirm
-  useEffect(() => { const el = outRef.current; if (el) el.scrollTop = el.scrollHeight; }, [items]);
+  useEffect(() => {
+    const el = outRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+    el.classList.toggle('is-scrolled', el.scrollTop > 1);
+  }, [items, busy]);
 
   /** Frage wählen: in die Eingabezeile tippen, abschicken, Figur antwortet, Ausgabe läuft. */
   const ask = (n: number) => {
     job.current++;
     fast.current = false;
-    setActive(n);
+    setActive(n); activeRef.current = n;
     setPrompt('');
     const q = t(`about.q${n}`);
     // Sprechblase aus dem Blick (unter dem Header oder weiter oben)? Dann die Szene so holen, dass man die Figur sieht.
     const talk = document.querySelector('.wstage-talk');
     const nav = document.querySelector('nav');
     if (talk) {
-      const top = talk.getBoundingClientRect().top, min = (nav?.getBoundingClientRect().bottom ?? 0) + 40;
+      // Handy: so weit oben wie möglich, damit unter der Figur noch Fragen und Ausgabe ins Bild passen
+      const top = talk.getBoundingClientRect().top, min = (nav?.getBoundingClientRect().bottom ?? 0) + (window.innerWidth <= 560 ? 12 : 40);
       if (top < min) window.scrollBy({ top: top - min, behavior: reduce.current ? 'auto' : 'smooth' });
     }
     enqueue(async (id) => {
@@ -227,7 +264,7 @@ export function WackelTerminal() {
       setSent(true); setTimeout(() => setSent(false), 380);
       setPrompt('');
       setItems([{ k: 'q', text: q }]);
-      setFile(FILES[n] ?? FILES[0]);
+      setFile(n);
       window.dispatchEvent(new Event('wackel:nudge'));
       window.dispatchEvent(new CustomEvent('wackel:ask', { detail: t(`about.a${n}`) }));
       await pause(350);
@@ -265,8 +302,8 @@ export function WackelTerminal() {
 
   return (
     <div className="wterm">
-      <div className={`wterm-screen${rx ? ' is-rx' : ''}`}>
-        <div className="wterm-tabs" aria-hidden><span className="is-act">{file}</span><span>projekte.ts</span></div>
+      <div className={`wterm-screen${rx ? ' is-rx' : ''}`} data-station-port>
+        <div className="wterm-tabs" aria-hidden><span className="is-act">{FILES[lang][file] ?? FILES[lang][0]}</span><span>{TAB2[lang]}</span></div>
         <div className="wterm-out" ref={outRef} aria-hidden>
           {blocks}
           {!busy && items.length > 0 && <pre className="wterm-pre"><span className="t-p">$ </span><span className="wterm-cur" /></pre>}
