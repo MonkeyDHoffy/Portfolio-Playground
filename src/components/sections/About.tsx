@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { useInView } from '../../hooks/useAnim';
 import { TANGERINE } from '../../styles/palette';
+import { WackelTerminal } from './WackelTerminal';
 
 
 export function About() {
@@ -15,8 +16,8 @@ export function About() {
           className="about-grid"
           style={{
             display: 'grid',
-            gridTemplateColumns: '1fr 1.5fr',
-            gap: 80,
+            gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.25fr)',
+            gap: 48,
             alignItems: 'start',
           }}
         >
@@ -40,6 +41,7 @@ export function About() {
           <div>
             <h2 className="sr-only">{t('about.title')}</h2>
             <p className="sr-only">{t('about.p1')}</p>
+            <WackelTerminal />
             <WackelQuestions />
           </div>
         </div>
@@ -151,9 +153,10 @@ function WackelQuestions() {
     setActive(n);
     window.dispatchEvent(new Event('wackel:nudge'));
     window.dispatchEvent(new CustomEvent('wackel:ask', { detail: t(`about.a${n}`) }));
+    window.dispatchEvent(new CustomEvent('wackel:scene', { detail: n }));
   };
   return (
-    <div style={{ marginTop: 32 }}>
+    <div style={{ marginTop: 24 }}>
       <p className="wq-label">{t('about.ask')}</p>
       <ul className="wq-list">
         {QUESTIONS.map((n) => (
@@ -165,7 +168,7 @@ function WackelQuestions() {
           </li>
         ))}
       </ul>
-      <p className="wq-answer" aria-live="polite">{active ? t(`about.a${active}`) : ''}</p>
+      <p className="sr-only" aria-live="polite">{active ? t(`about.a${active}`) : ''}</p>
     </div>
   );
 }
