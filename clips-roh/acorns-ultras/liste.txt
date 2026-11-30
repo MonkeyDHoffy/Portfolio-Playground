@@ -1,0 +1,7 @@
+Demolishion Acorns, Ultras (Hooligan-Eichhörnchen) auf der Tribüne (30.11.2026). 1280x720, 30 fps, ohne Ton.
+Aus dem Arena-Probewerkzeug des Projekts (Gewitterkrone, Ultras-Kurve), Kamera direkt an die Tribüne gezoomt, nicht vergrößert (außer Fahrt: 1,25x).
+Datei | Länge | Was zu sehen ist
+ultras_nah_fackeln_fahnen.mp4 | 4,5 s | nah: Fackeln, Fahnen mit Eichel, brüllende Eichhörnchen, Rauch
+ultras_nah_trommler_capo.mp4 | 4,5 s | nah: Trommler, Capo, Fahnen, Fackeln
+ultras_fahrt_tribuene.mp4 | 7,0 s | langsame Kamerafahrt an der Tribüne entlang (Schwenk per Zuschnitt, 1,25x vergrößert)
+Nicht geschafft: eine Einstellung mit Kampf unten im Bild. Im Probewerkzeug ist das Spielfeld leer (hellblau), in echten Partien zeigt die Kamera die Tribüne nur am Rand.

@@ -1,0 +1,14 @@
+Demolishion Acorns, Fähigkeiten auf verschiedenen Maps (30.11.2026). 1280x720, 30 fps, ohne Ton, Godot Movie Maker aus einer lokalen Kopie.
+Eigene Eichel rot, Bot blau. Kein Dash-Stoß im Ablauf außer bei Teleport-Dash. Kartennamen stehen nicht im Bild.
+Datei | Länge | Karten | Map | Was zu sehen ist
+b_schrotladung_holzfort_nah.mp4 | 3,5 s | Schrotladung | Holzfort | nah, Streuschuss trifft den Bot auf der Plattform darüber, Bot fliegt
+b_abrissladung_lagerhalle.mp4 | 4,5 s | Abrissladung | Lagerhalle | eigene Eichel rechts, Bot links oben, Sprengsätze, Schadenszahlen, Explosion
+b_eichelraketenwerfer_hochhaus_weit.mp4 | 2,4 s | Eichelraketenwerfer | Hochhaus | weit, Rakete und große Explosion an den Etagen
+b_frostfeld_kistenlager_nah.mp4 | 3,4 s | Frostfeld | Kistenlager | nah, Frostwolke um beide Eicheln (49 Schaden)
+b_teleportdash_eisfestung.mp4 | 3,5 s | Teleport-Dash | Eisfestung (Tribünenrand) | Teleport mit Funkeln, Treffer
+b_haftschuss_bunkerhof.mp4 | 3,2 s | Haftschuss | Bunkerhof | Kugel klebt am Bot, Explosion
+b_flummibombe_kistenlager_weit.mp4 | 3,5 s | Flummibombe | Kistenlager | weit, springende Bombe zwischen den Kisten (Wirkung eher klein im Bild)
+c_eichelraketenwerfer_dreifachknall_kistenlager.mp4 | 3,0 s | Eichelraketenwerfer + Dreifachknall | Kistenlager | quer über die Map, drei Raketen, Explosion
+c_schrotladung_dreifachknall_bunkerhof.mp4 | 4,0 s | Schrotladung + Dreifachknall | Bunkerhof | Salven aus Schrot, Bot wird weggeschleudert
+c_haftschuss_abrissladung_schnellfeuer_lagerhalle.mp4 | 3,0 s | Haftschuss + Abrissladung + Schnellfeuer | Lagerhalle | Kettenexplosion am Tribünenrand, 77 Schaden
+Verworfen (Wirkung im Bild nicht klar oder Kamera sprang weg): Bumerang-Kugeln, Dreifachknall einzeln, LMG, Fernlenkung, Frostkern, Schattenfessel, Raketenstiefel, Flummibombe+Dreifachknall.
