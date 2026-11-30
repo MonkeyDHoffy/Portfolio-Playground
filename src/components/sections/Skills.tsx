@@ -10,9 +10,10 @@ export function Skills() {
 
   return (
     <section id="skills" style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
-      <div style={{ maxWidth: 1180, margin: '0 auto' }}>
+      {/* Station „skills“ des Bühnen-Systems (game/stage.js): Das Kabel läuft als Stamm durch die Liste. */}
+      <div data-station="skills" style={{ maxWidth: 1180, margin: '0 auto' }}>
         <ReactiveHeading text={`${t('skills.titleA')} ${t('skills.titleB')}.`} style={{ fontSize: 'clamp(1.8rem, 4.2vw, 3rem)', margin: '0 0 20px' }} />
-        <p style={{ maxWidth: 560, fontSize: 17, color: 'rgba(255,255,255,0.7)', lineHeight: 1.55, margin: '0 0 44px' }}>
+        <p className="skills-lead" style={{ fontSize: 17, color: 'rgba(255,255,255,0.7)', lineHeight: 1.55, margin: '0 0 44px' }}>
           {t('skills.intro')}
         </p>
         <div className="skills-cols">
@@ -40,6 +41,8 @@ export function Skills() {
         </dl>
       </div>
       <style>{`
+        /* schmaler als die halbe Breite: In der Mitte läuft das Kabel durch */
+        .skills-lead { max-width: min(560px, calc(50% - 36px)); }
         .skills-cols {
           display: grid;
           grid-template-columns: repeat(4, 1fr);
@@ -92,6 +95,7 @@ export function Skills() {
           color: rgba(255,255,255,0.8);
         }
         @media (max-width: 860px) {
+          .skills-lead { max-width: 560px; }
           .skills-cols { grid-template-columns: repeat(2, 1fr); gap: 28px 24px; }
           .skills-extras { grid-template-columns: repeat(2, 1fr); gap: 16px 24px; }
           .skills-list li { font-size: 16px; }

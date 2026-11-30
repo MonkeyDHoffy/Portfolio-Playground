@@ -366,12 +366,16 @@ export function Header() {
           opacity: 0;
           transform: translateY(-8px) scale(0.98);
           pointer-events: none;
-          transition: opacity 220ms ease, transform 220ms cubic-bezier(.22,.9,.3,1);
+          /* geschlossen auch für die Tabulatortaste weg, erst nach dem Ausblenden */
+          visibility: hidden;
+          transition: opacity 220ms ease, transform 220ms cubic-bezier(.22,.9,.3,1), visibility 0s linear 220ms;
         }
         .mobile-nav-panel.is-open {
           opacity: 1;
           transform: translateY(0) scale(1);
           pointer-events: auto;
+          visibility: visible;
+          transition-delay: 0s;
         }
         .mobile-nav-link {
           display: block;

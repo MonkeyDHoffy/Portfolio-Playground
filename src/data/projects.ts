@@ -35,6 +35,8 @@ export type Project = {
   featured?: boolean;
   /** Kurzer Clip ohne Ton (MP4), läuft beim Überfahren der Karte und in der großen Ansicht. */
   clip?: string;
+  /** Statt des Symbols ein Fenster, in dem die Wackelkopf-Figur auftaucht (Station „window“ in game/stage.js). */
+  window?: boolean;
   /** Standbild zum Clip, falls es kein Screenshot unter `image` gibt. */
   poster?: string;
   /** Noch im Aufbau: Karte und große Ansicht sagen, dass der Clip nicht das fertige Produkt zeigt. */
@@ -144,6 +146,7 @@ export const projects: Project[] = [
     },
     stack: ['JavaScript', 'Vite', 'Playwright'],
     icon: 'brainfood',
+    window: true,
   },
   {
     key: 'lead-finder',

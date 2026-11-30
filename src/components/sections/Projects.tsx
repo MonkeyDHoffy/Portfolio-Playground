@@ -63,11 +63,12 @@ export function Projects() {
   );
 
   return (
-    <section id="projects" className="projects-section" style={{ padding: 'clamp(48px, 8vw, 64px) clamp(16px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
+    // Ebene 3: Das Kabel der Wackelkopf-Figur (game/stage.js, Ebene 2) läuft hinter den Karten durch
+    <section id="projects" className="projects-section" style={{ padding: 'clamp(48px, 8vw, 64px) clamp(16px, 5vw, 40px)', position: 'relative', zIndex: 3 }}>
       <div style={{ maxWidth: 1240, margin: '0 auto' }}>
         <div style={{ maxWidth: 'var(--maxw)', margin: '0 auto 40px' }}>
           <ReactiveHeading text={`${t('projects.titleA')} ${t('projects.titleB')}.`} style={{ fontSize: 'clamp(1.8rem, 4.2vw, 3rem)', margin: '0 0 20px' }} />
-          <p style={{ maxWidth: 640, fontSize: 17, color: 'rgba(255,255,255,0.7)', margin: 0 }}>
+          <p className="pg-lead" style={{ fontSize: 17, color: 'rgba(255,255,255,0.7)', margin: 0 }}>
             {t('projects.intro')}{' '}
             <span style={{ color: EMERALD }}>{t(isPhone ? 'projects.hintPhone' : 'projects.hintDesktop')}</span>
           </p>
@@ -79,7 +80,9 @@ export function Projects() {
               {strip.map((e) => tile(e, false))}
             </div>
             <div className="pg-dots" aria-hidden>
-              {strip.map((e) => <span key={e.project.key} className={hot === e.project.key ? 'is-on' : ''} />)}
+              {strip.map((e) => (
+                <span key={e.project.key} className={`${hot === e.project.key ? 'is-on' : ''}${e.project.window ? ' is-window' : ''}`} />
+              ))}
             </div>
           </>
         ) : (
@@ -94,6 +97,9 @@ export function Projects() {
       <style>{`
         ${projectMediaCss}
         ${projectTileCss}
+        /* schmaler als die halbe Breite: In der Mitte läuft das Kabel durch */
+        .pg-lead { max-width: min(640px, calc(50% - 36px)); }
+        @media (max-width: 860px) { .pg-lead { max-width: 640px; } }
         .pg-big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
         .pg-rest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
         .pg-more {
@@ -114,11 +120,17 @@ export function Projects() {
         }
         .pg-strip::-webkit-scrollbar { display: none; }
         .pg-strip .pt { flex: 0 0 82vw; max-width: 420px; scroll-snap-align: center; -webkit-tap-highlight-color: transparent; }
-        .pg-strip .pt:not(.is-hot) { opacity: 0.6; }
+        /* abgedunkelt statt durchsichtig: Hinter der Reihe liegt das Kabel */
+        .pg-strip .pt:not(.is-hot) { filter: brightness(0.6); }
         .pg-dots { display: flex; justify-content: center; gap: 5px; margin-top: 10px; }
         .pg-dots span { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.25); transition: width 250ms ease, background 250ms ease; }
         .pg-dots .is-on { width: 18px; background: ${EMERALD}; }
+        /* Die Energie der Wackelkopf-Figur ist in der Reihe angekommen (game/stage.js): Ihr Punkt zeigt, wo sie steckt */
+        .is-charged .pg-dots .is-window { background: ${TANGERINE}; box-shadow: 0 0 8px 1px rgba(245, 130, 32, 0.8); }
+        .is-charged .pg-dots .is-window:not(.is-on) { animation: pg-call 1.3s ease-in-out infinite; }
+        @keyframes pg-call { 50% { transform: scale(1.7); box-shadow: 0 0 12px 3px rgba(245, 130, 32, 0.9); } }
         @media (prefers-reduced-motion: reduce) {
+          .is-charged .pg-dots .is-window:not(.is-on) { animation: none; }
           .pt { transition: none; }
           .pg .pt.is-hot, .pg .pt-big.is-hot { transform: none; }
         }
