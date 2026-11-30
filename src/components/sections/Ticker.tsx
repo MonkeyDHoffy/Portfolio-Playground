@@ -7,7 +7,8 @@ const RADIUS = 120;
 /**
  * Laufband unter dem Hero: dunkles Band mit Kante von Emerald zu Tangerine.
  * Wo die Maus ist, glüht das Band orange, die Kante leuchtet weiß auf
- * und die Buchstaben werden orange.
+ * und die Buchstaben werden orange. Mit dem Cursor im Band zieht es das Spotlight in sich hinein
+ * (data-spot, siehe fx/Spotlight.tsx), beim Verlassen läuft ein Puls über beide Kanten (.spot-pulse).
  * Auf dem Band läuft einmal die Wackelkopf-Figur rein und winkt (siehe game/stage.js).
  */
 export function Ticker() {
@@ -63,9 +64,10 @@ export function Ticker() {
   return (
     <div className="wst wst--band" data-station="sender">
     <div className="ticker-wrap">
-    <div className="ticker" ref={bandRef}>
+    <div className="ticker" ref={bandRef} data-spot="line" data-spot-tilt="-1">
       <span className="ticker-glow" aria-hidden />
       <span className="ticker-edge" aria-hidden />
+      <span className="spot-pulse" aria-hidden />
       <div className="ticker-run">
         {loop.map((item, i) => (
           <span key={i} className="ticker-item" aria-hidden={i >= items.length ? true : undefined}>

@@ -137,7 +137,8 @@ export function createHead(ASSETS) {
       const ix = b.x - b.out * 39, ox = b.x + b.out * 39, iy = b.y + head.brows[i].l, oy = iy + 6;
       const cx2 = b.x + b.out * 6, cy = Math.min(iy, oy) - 13;
       g.lineCap = 'round';
-      for (const [w, c] of [[28, '#1d1d1b'], [20, '#4a3020']]) {
+      // Dunkelblond wie das Haar auf dem Foto, Kontur im Schattenton des Haars statt Schwarz
+      for (const [w, c] of [[28, '#3f2a1c'], [20, '#80593d']]) {
         g.strokeStyle = c; g.lineWidth = w;
         g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(cx2, cy, ox, oy); g.stroke();
       }

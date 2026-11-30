@@ -10,10 +10,9 @@ const STREAK_DEG = 310;
 const NEAR_PX = 260;
 
 /**
- * Für alle .cta-fx-Buttons: Lichtfleck innen folgt der Maus (--cta-x/--cta-y),
- * der Button zieht sich leicht zur Maus hin (--mag-x/--mag-y) und der
+ * Für alle .cta-fx-Buttons: Der Button zieht sich leicht zur Maus hin (--mag-x/--mag-y) und der
  * Lichtstreifen am Rand zeigt immer zum Cursor, auch von außen (--cta-ang,
- * --cta-near für die Helligkeit nach Abstand).
+ * --cta-near für die Helligkeit nach Abstand). Innen bleibt der Button dunkel.
  */
 export function CtaMagnet() {
   useEffect(() => {
@@ -77,8 +76,6 @@ export function CtaMagnet() {
       const offY = parseFloat(target.style.getPropertyValue('--mag-y')) || 0;
       const left = r.left - offX;
       const top = r.top - offY;
-      target.style.setProperty('--cta-x', `${e.clientX - r.left}px`);
-      target.style.setProperty('--cta-y', `${e.clientY - r.top}px`);
       if (reduce) return;
       const dx = e.clientX - (left + r.width / 2);
       const dy = e.clientY - (top + r.height / 2);

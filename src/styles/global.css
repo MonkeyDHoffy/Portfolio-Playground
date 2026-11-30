@@ -191,8 +191,8 @@ p { text-wrap: pretty; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-/* Buttons: Mischung aus Schimmer-Rand (01), magnetisch (04) und Licht am Cursor (07).
-   Rand: drehender Lichtstreifen. Innen: Lichtfleck an der Maus. Magnet: CtaMagnet setzt --mag-x/--mag-y. */
+/* Buttons: Schimmer-Rand (01) und magnetisch (04). Rand: drehender Lichtstreifen. Innen bleibt der Button dunkel,
+   das Licht kommt vom Spotlight, das er in sich hineinzieht. Magnet: CtaMagnet setzt --mag-x/--mag-y. */
 @property --cta-ang { syntax: '<angle>'; initial-value: 0deg; inherits: true; }
 .cta-fx.cta-fx {
   position: relative;
@@ -239,21 +239,6 @@ p { text-wrap: pretty; }
 .cta-tangerine::before {
   background: conic-gradient(from var(--cta-ang), rgba(245,130,32,0.3) 0 62%, var(--tangerine) 78%, var(--paper) 86%, var(--emerald) 93%, rgba(245,130,32,0.3) 100%);
 }
-.cta-fx::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(90px circle at var(--cta-x, -200px) var(--cta-y, -200px), rgba(16,185,129,0.5), transparent 70%);
-  opacity: 0;
-  transition: opacity 300ms ease;
-  pointer-events: none;
-  z-index: -1;
-}
-.cta-tangerine::after {
-  background: radial-gradient(90px circle at var(--cta-x, -200px) var(--cta-y, -200px), rgba(245,130,32,0.5), transparent 70%);
-}
-.cta-fx:hover::after,
-.cta-fx:focus-visible::after { opacity: 1; }
 .cta-emerald:hover,
 .cta-emerald:focus-visible { box-shadow: 0 0 28px -6px rgba(16,185,129,0.6); }
 .cta-tangerine:hover,
@@ -578,6 +563,94 @@ p { text-wrap: pretty; }
 }
 @media (hover: none) {
   .edge-glow { display: none; }
+}
+
+/* Header: gleiches Material wie das Laufband (dunkles Grün, Kante von Emerald zu Tangerine, Emerald-Schein).
+   Die Kante steht still. Erst mit dem Cursor im Header liegt Energie auf ihr und folgt ihm (--gx/--gy aus
+   Header.tsx): weiß am Cursor, Tangerine drumherum, wie die Kante des Laufbands. Das Spotlight zieht der Header
+   dabei in sich hinein (data-spot, fx/Spotlight.tsx). */
+.site-nav {
+  background: rgba(15, 23, 19, 0.8);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-radius: 999px;
+  box-shadow: 0 0 46px -12px rgba(16, 185, 129, 0.4);
+}
+.site-nav::before,
+.site-nav-live::before,
+.site-nav-live i::before,
+.site-nav > .spot-pulse {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Unten gedämpft wie die untere Kante des Laufbands */
+.site-nav::before {
+  padding: 1.5px;
+  background:
+    linear-gradient(180deg, rgba(15, 23, 19, 0) 30%, rgba(15, 23, 19, 0.55) 75%),
+    linear-gradient(90deg, var(--emerald) 10%, var(--tangerine) 90%);
+}
+.site-nav-live {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+.site-nav.is-live .site-nav-live { opacity: 1; transition-duration: 180ms; }
+.site-nav-live::before {
+  padding: 1.5px;
+  background: radial-gradient(210px circle at var(--gx, -999px) var(--gy, -999px), #fff 12%, var(--tangerine) 38%, rgba(245, 130, 32, 0) 78%);
+}
+.site-nav-live i {
+  position: absolute;
+  inset: -10px;
+  border-radius: inherit;
+  filter: blur(14px);
+}
+.site-nav-live i::before {
+  padding: 14px;
+  background: radial-gradient(250px circle at calc(var(--gx, -999px) + 10px) calc(var(--gy, -999px) + 10px), rgba(245, 130, 32, 0.95), rgba(245, 130, 32, 0.35) 42%, rgba(245, 130, 32, 0) 74%);
+}
+@media (hover: none) {
+  .site-nav-live { display: none; }
+}
+
+/* Das Spotlight verlässt Header oder Laufband: Von der Stelle läuft ein Puls über die Kante nach außen.
+   Spotlight.tsx setzt --rx/--ry und für die Dauer die Klasse spot-release. */
+@property --spot-r { syntax: '<length>'; initial-value: 0px; inherits: false; }
+.spot-pulse {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 11;
+  opacity: 0;
+  padding: 2px;
+  background: radial-gradient(circle at var(--rx, -999px) var(--ry, -999px), rgba(245, 130, 32, 0) calc(var(--spot-r) - 110px), var(--tangerine) calc(var(--spot-r) - 34px), #fff calc(var(--spot-r) - 10px), #fff var(--spot-r), rgba(245, 130, 32, 0) calc(var(--spot-r) + 16px));
+}
+.ticker > .spot-pulse {
+  z-index: 2;
+  padding: 0;
+  background: radial-gradient(circle at var(--rx, -999px) 50%, rgba(245, 130, 32, 0) calc(var(--spot-r) - 110px), var(--tangerine) calc(var(--spot-r) - 34px), #fff calc(var(--spot-r) - 10px), #fff var(--spot-r), rgba(245, 130, 32, 0) calc(var(--spot-r) + 16px));
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 2px no-repeat, linear-gradient(#000 0 0) bottom / 100% 2px no-repeat;
+  mask: linear-gradient(#000 0 0) top / 100% 2px no-repeat, linear-gradient(#000 0 0) bottom / 100% 2px no-repeat;
+}
+.spot-release > .spot-pulse { animation: spot-pulse 760ms cubic-bezier(.3, .6, .3, 1); }
+@keyframes spot-pulse {
+  0% { --spot-r: 24px; opacity: 1; }
+  40% { opacity: 1; }
+  100% { --spot-r: 480px; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot-release > .spot-pulse { animation: none; }
 }
 
 /* Menü-Sprung: Die Überschrift landet unter dem Header statt dahinter. In „Über mich“ liegt die Szene so knapp
