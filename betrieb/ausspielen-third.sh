@@ -6,7 +6,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-npm ci --no-audit --no-fund
+# Pakete nur holen, wenn sie fehlen. npm ci scheitert, solange die lokale Vorschau läuft und Dateien sperrt.
+[ -d node_modules ] || npm ci --no-audit --no-fund
 npm run build
 test -f dist/index.html
 
