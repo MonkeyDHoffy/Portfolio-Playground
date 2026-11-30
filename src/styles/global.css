@@ -329,7 +329,7 @@ p { text-wrap: pretty; }
 .wst-c-glow { stroke: rgba(245, 130, 32, 0.3); stroke-width: 8; }
 .wst-c-energy { stroke: var(--tangerine); stroke-width: 2.6; }
 .wst-c-core { stroke: rgba(255, 226, 190, 0.75); stroke-width: 0.9; }
-.wst-c-plug rect:first-child { fill: #2c3833; }
+.wst-c-plug rect:first-child { fill: #2c3833; stroke: rgba(244, 247, 245, 0.26); stroke-width: 1; }
 .wst-c-pin { fill: #3a4741; }
 .wst-c-socket rect { fill: #2c3833; stroke: #101714; stroke-width: 1.2; }
 /* Querleitungen zu den Skills */
