@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { initWalker } from '../../game/walker';
 
 /** Abstand in Pixeln, in dem Buchstaben auf den Cursor reagieren (wie bei den Überschriften). */
 const RADIUS = 120;
@@ -9,22 +8,12 @@ const RADIUS = 120;
  * Laufband unter dem Hero: dunkles Band mit Kante von Emerald zu Tangerine.
  * Wo die Maus ist, glüht das Band orange, die Kante leuchtet weiß auf
  * und die Buchstaben werden orange.
- * Auf dem Band läuft einmal die Wackelkopf-Figur rein und winkt (siehe game/walker.js).
+ * Auf dem Band läuft einmal die Wackelkopf-Figur rein und winkt (siehe game/stage.js).
  */
 export function Ticker() {
   const { t } = useLang();
   const bandRef = useRef<HTMLDivElement | null>(null);
 
-  // Wackelkopf-Figur: steht auf dem Band, wird vom Header heruntergestoßen und landet auf der Bühne in „Über mich“
-  useEffect(() => {
-    const band = bandRef.current;
-    if (!band) return;
-    return initWalker({
-      band,
-      header: () => document.querySelector('nav'),
-      stage: () => document.getElementById('wackel-stage'),
-    });
-  }, []);
   const items = [t('hero.tickerA'), t('hero.tickerB'), t('hero.tickerC'), t('hero.tickerD')];
   const loop = [...items, ...items, ...items, ...items];
 
@@ -72,6 +61,7 @@ export function Ticker() {
   }, []);
 
   return (
+    <div className="wst wst--band" data-station="sender">
     <div className="ticker-wrap">
     <div className="ticker" ref={bandRef}>
       <span className="ticker-glow" aria-hidden />
@@ -87,6 +77,9 @@ export function Ticker() {
         ))}
       </div>
     </div>
+    </div>
+    {/* Station der Wackelkopf-Figur: Sie steht hier neben dem Sender (game/stage.js) */}
+    <canvas className="wst-canvas" aria-hidden />
     </div>
   );
 }

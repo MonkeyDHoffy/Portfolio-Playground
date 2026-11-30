@@ -8,6 +8,7 @@ import { Spotlight } from './components/fx/Spotlight';
 import { ScrollbarController } from './components/fx/ScrollbarController';
 import { CtaMagnet } from './components/fx/CtaMagnet';
 import { useAutoScrollReveal } from './hooks/useAnim';
+import { initStage } from './game/stage';
 
 const About    = lazy(() => import('./components/sections/About').then(m => ({ default: m.About })));
 const Skills   = lazy(() => import('./components/sections/Skills').then(m => ({ default: m.Skills })));
@@ -19,6 +20,9 @@ const Flug     = lazy(() => import('./components/sections/Flug').then(m => ({ de
 export function App() {
   const rootRef = useRef<HTMLDivElement>(null);
   useAutoScrollReveal(rootRef);
+
+  // Bühnen-System der Wackelkopf-Figur: verbindet die Stationen, die Sektionen anmelden
+  useEffect(() => initStage(), []);
 
   useEffect(() => {
     const preload = () => {
