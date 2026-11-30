@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="700" viewBox="0 0 1180 700">
+  <defs>
+    <radialGradient id="wall-light" cx="0.16" cy="0.38" r="0.85">
+      <stop stop-color="#1c2520"/>
+      <stop offset="0.65" stop-color="#101512"/>
+      <stop offset="1" stop-color="#0b0e0d"/>
+    </radialGradient>
+    <linearGradient id="lamp-light" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#F4F7F5" stop-opacity="0.075"/>
+      <stop offset="0.72" stop-color="#F4F7F5" stop-opacity="0.018"/>
+      <stop offset="1" stop-color="#F4F7F5" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="surface" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#2a332e"/>
+      <stop offset="1" stop-color="#1c2420"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#151b18"/>
+      <stop offset="0.48" stop-color="#2a332e"/>
+      <stop offset="1" stop-color="#19211c"/>
+    </linearGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="0.85" y2="1">
+      <stop stop-color="#2a332e"/>
+      <stop offset="0.42" stop-color="#1c2420"/>
+      <stop offset="1" stop-color="#141a17"/>
+    </linearGradient>
+    <linearGradient id="floor-line" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#10B981" stop-opacity="0"/>
+      <stop offset="0.16" stop-color="#10B981" stop-opacity="0.28"/>
+      <stop offset="0.55" stop-color="#F4F7F5" stop-opacity="0.08"/>
+      <stop offset="0.9" stop-color="#F58220" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#F58220" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="wall-pads" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#10B981" fill-opacity="0.09"/>
+    </pattern>
+    <pattern id="keycaps" width="6.2" height="3.6" patternUnits="userSpaceOnUse">
+      <rect x="0.7" y="0.5" width="4.7" height="2.3" rx="0.6" fill="#2a332e"/>
+      <path d="M1.3 0.9h3.5" stroke="#F4F7F5" stroke-opacity="0.16" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+
+  <g id="room">
+    <path d="M0 0h1180v680H0z" fill="url(#wall-light)"/>
+    <path d="M0 0h1180v680H0z" fill="url(#wall-pads)"/>
+    <!-- Quiet circuit paths stay at the edges of the future figure's space. -->
+    <g fill="none" stroke="#10B981" stroke-width="1" stroke-opacity="0.12">
+      <path d="M0 203h31l24-24V78l18-18h47V0M0 217h38l31-31V88l14-14h27"/>
+      <path d="M0 631h36l21-21V294l-14-14H0M1180 604h-45l-25 25H957l-19 19H595"/>
+      <circle cx="110" cy="74" r="3"/>
+      <circle cx="595" cy="648" r="3"/>
+    </g>
+    <path d="M0 680h1180v20H0z" fill="#101512"/>
+    <path d="M0 680h1180" fill="none" stroke="url(#floor-line)" stroke-width="1.5"/>
+    <ellipse cx="165" cy="680" rx="111" ry="6" fill="#0b0e0d" fill-opacity="0.65"/>
+    <ellipse cx="1142" cy="680" rx="32" ry="4" fill="#0b0e0d" fill-opacity="0.65"/>
+    <path d="M165 87h40l149 593H16z" fill="url(#lamp-light)"/>
+  </g>
+
+  <g id="desk">
+    <!-- The rear edge gives objects a surface at y=545; the front lip is at y=560. -->
+    <path d="M1128 570h17v110h-17z" fill="url(#metal)"/>
+    <path d="M1130 576v100" fill="none" stroke="#F4F7F5" stroke-opacity="0.08"/>
+    <path d="M1130 678h17v2h-17z" fill="#0b0e0d"/>
+    <path d="M388 571h738v6H388z" fill="#0e1310"/>
+    <path d="M224 580h956v7H224z" fill="#0b0e0d" fill-opacity="0.28"/>
+    <path d="M215 560l19-15h946v15z" fill="url(#surface)"/>
+    <path d="M234 545h946" fill="none" stroke="#F4F7F5" stroke-opacity="0.08"/>
+    <path d="M221 560h959v12H221a6 6 0 0 1-6-6 6 6 0 0 1 6-6Z" fill="#1a211d"/>
+    <path d="M221 560.5h959" fill="none" stroke="#F4F7F5" stroke-opacity="0.17"/>
+    <path d="M222 570.5h958" fill="none" stroke="#0b0e0d" stroke-opacity="0.65"/>
+    <path d="M336 564h37" stroke="#10B981" stroke-opacity="0.55" stroke-linecap="round"/>
+  </g>
+
+  <g id="chair">
+    <!-- Side profile: the open seat faces right, with no armrest across the figure. -->
+    <g fill="none" stroke="#19211c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M164 652l-43 13M164 652l51 10M164 652l-6 12"/>
+    </g>
+    <g fill="#111713" stroke="#2a332e" stroke-width="1.5">
+      <rect x="111" y="662" width="17" height="15" rx="6"/>
+      <rect x="208" y="659" width="17" height="15" rx="6"/>
+      <rect x="149" y="663" width="17" height="15" rx="6"/>
+    </g>
+    <path d="M158 620h12v36h-12z" fill="url(#metal)"/>
+    <path d="M160 623h3v23h-3z" fill="#F4F7F5" fill-opacity="0.16"/>
+    <rect x="154" y="641" width="20" height="19" rx="5" fill="url(#metal)" stroke="#0b0e0d" stroke-width="1.5"/>
+    <path d="M163 654l-60 16M166 654l64 17" fill="none" stroke="#2a332e" stroke-width="8" stroke-linecap="round"/>
+    <path d="M160 652l-54 15M169 653l57 15" fill="none" stroke="#F4F7F5" stroke-opacity="0.07" stroke-width="1.5" stroke-linecap="round"/>
+    <g fill="#101512" stroke="#2a332e" stroke-width="1.5">
+      <rect x="92" y="668" width="22" height="12" rx="5"/>
+      <rect x="221" y="668" width="22" height="12" rx="5"/>
+    </g>
+    <g stroke="#F4F7F5" stroke-opacity="0.1" stroke-linecap="round">
+      <path d="M98 671h8M227 671h8"/>
+    </g>
+    <path d="M150 613c-18-5-30-13-36-32l-7-28" fill="none" stroke="#0b0e0d" stroke-width="13" stroke-linecap="round"/>
+    <path d="M150 613c-18-5-30-13-36-32l-7-28" fill="none" stroke="#2a332e" stroke-width="8" stroke-linecap="round"/>
+    <path d="M82 415c-3-14 3-23 13-23 9 0 15 7 17 20 9 51 9 107 20 158 3 12-1 20-10 22-10 2-17-4-20-15-12-47-14-110-20-162Z" fill="url(#surface)" stroke="#0b0e0d" stroke-width="2"/>
+    <path d="M93 420c6 44 8 103 17 141" fill="none" stroke="#F4F7F5" stroke-opacity="0.09" stroke-width="2" stroke-linecap="round"/>
+    <path d="M92 404c3-3 7-3 10 0" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+    <path d="M123 608h106c12 0 18 3 18 9 0 7-7 11-18 11H124c-9 0-14-4-14-10s5-10 13-10Z" fill="url(#surface)" stroke="#0b0e0d" stroke-width="2"/>
+    <path d="M124 611h103c6 0 10 1 13 3" fill="none" stroke="#F4F7F5" stroke-opacity="0.16" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M128 625h93" stroke="#0b0e0d" stroke-opacity="0.45"/>
+    <path d="M187 628v7h16" fill="none" stroke="#2a332e" stroke-width="3" stroke-linecap="round"/>
+    <rect x="200" y="631" width="13" height="5" rx="2.5" fill="#19211c"/>
+  </g>
+
+  <g id="cable" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M389 537c22 0 13 15 36 15h29c27 0 31-20 15-31-12-8-20-14-20-29v-57q0-8 12-8" stroke="#0b0e0d" stroke-width="5"/>
+    <path d="M389 536c22 0 13 15 36 15h29c27 0 31-20 15-31-12-8-20-14-20-29v-57q0-8 12-8" stroke="#2a332e" stroke-width="2"/>
+    <path d="M408 546c5 4 9 5 17 5h23" stroke="#F4F7F5" stroke-opacity="0.13" stroke-width="0.8"/>
+    <path d="M457 426h8" stroke="#19211c" stroke-width="7"/>
+  </g>
+
+  <g id="keyboard">
+    <ellipse cx="273" cy="548" rx="43" ry="2.5" fill="#0b0e0d" fill-opacity="0.55"/>
+    <path d="M239 531h72l-9 15h-72z" fill="url(#surface)" stroke="#0b0e0d" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M230 546h72v4h-72z" fill="#151b18"/>
+    <path d="M302 546l9-15v4l-9 15z" fill="#0e1310"/>
+    <path d="M240 533h67l-6 10h-67z" fill="url(#keycaps)"/>
+    <path d="M251 542h29l-1.6 2.4h-29z" fill="#2a332e"/>
+    <path d="M243 533h4.5l-1.2 2.3h-4.5z" fill="#10B981" fill-opacity="0.8"/>
+    <path d="M294 540h4.5l-1.2 2.3h-4.5z" fill="#10B981" fill-opacity="0.55"/>
+    <path d="M233 546.5h66" stroke="#F4F7F5" stroke-opacity="0.12"/>
+  </g>
+
+  <g id="monitor">
+    <ellipse cx="807" cy="545" rx="103" ry="4" fill="#0b0e0d" fill-opacity="0.5"/>
+    <path d="M785 439h47l6 88h-59z" fill="url(#metal)" stroke="#0b0e0d" stroke-width="1.5"/>
+    <path d="M791 463h3v49h-3z" fill="#F4F7F5" fill-opacity="0.07"/>
+    <rect x="798" y="481" width="20" height="14" rx="6" fill="#0e1310" stroke="#2a332e"/>
+    <path d="M780 521h58l57 14c6 1 9 4 9 7H710c0-3 3-6 9-7z" fill="url(#surface)" stroke="#0b0e0d" stroke-width="1.5"/>
+    <path d="M710 541h194v2a2 2 0 0 1-2 2H712a2 2 0 0 1-2-2z" fill="#151b18"/>
+    <path d="M724 536h164" stroke="#F4F7F5" stroke-opacity="0.1" stroke-linecap="round"/>
+    <rect x="460" y="5" width="695" height="449" rx="18" fill="#0e1310" stroke="#2a332e" stroke-width="1.5"/>
+    <rect x="463" y="8" width="689" height="442" rx="15" fill="url(#bezel)"/>
+    <path d="M480 9h655a16 16 0 0 1 16 16" fill="none" stroke="#F4F7F5" stroke-opacity="0.11" stroke-linecap="round"/>
+    <rect x="474" y="20" width="667" height="406" rx="7" fill="#0b0e0d" stroke="#F4F7F5" stroke-opacity="0.09"/>
+    <!-- Empty picture area, ready for independent content. -->
+    <rect id="screen" x="478" y="24" width="659" height="398" rx="4" fill="#0b0e0d"/>
+    <path d="M481 428h653" fill="none" stroke="#0b0e0d" stroke-opacity="0.5"/>
+    <rect x="1108" y="438" width="13" height="2" rx="1" fill="#10B981" fill-opacity="0.75"/>
+    <circle cx="1130" cy="439" r="2.5" fill="#101512" stroke="#2a332e"/>
+  </g>
+
+  <g id="lamp">
+    <path d="M185 0v55" fill="none" stroke="#0b0e0d" stroke-width="6"/>
+    <path d="M184 0v55" fill="none" stroke="#2a332e" stroke-width="2"/>
+    <rect x="175" y="49" width="20" height="12" rx="4" fill="url(#metal)"/>
+    <path d="M168 59h34l22 21c3 3 2 8-3 9h-72c-5-1-6-6-3-9z" fill="url(#surface)" stroke="#0b0e0d" stroke-width="1.5"/>
+    <path d="M169 61h32" stroke="#F4F7F5" stroke-opacity="0.12" stroke-linecap="round"/>
+    <path d="M149 87h72" stroke="#0b0e0d" stroke-width="4" stroke-linecap="round"/>
+    <path d="M157 88h56" stroke="#F4F7F5" stroke-opacity="0.8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M175 90h20" stroke="#F4F7F5" stroke-opacity="0.14" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <g id="antenna">
+    <!-- A small directional emitter, aimed into the empty seat. -->
+    <ellipse cx="365" cy="545" rx="35" ry="3" fill="#0b0e0d" fill-opacity="0.55"/>
+    <path d="M361 486h7v43h-7z" fill="url(#metal)" stroke="#0b0e0d"/>
+    <path d="M363 494v24" stroke="#F4F7F5" stroke-opacity="0.2"/>
+    <path d="M344 526h39l9 6h-57z" fill="url(#surface)" stroke="#0b0e0d" stroke-linejoin="round"/>
+    <path d="M335 532h57v9q0 4-4 4h-49q-4 0-4-4z" fill="#19211c" stroke="#0b0e0d"/>
+    <path d="M338 533h51" stroke="#F4F7F5" stroke-opacity="0.13"/>
+    <g stroke="#0b0e0d" stroke-width="2" stroke-linecap="round">
+      <path d="M342 537v3M347 537v3M352 537v3"/>
+    </g>
+    <rect x="378" y="536" width="7" height="3" rx="1.5" fill="#10B981"/>
+    <circle cx="366" cy="485" r="8" fill="url(#metal)" stroke="#0b0e0d" stroke-width="1.5"/>
+    <circle cx="366" cy="485" r="2" fill="#F58220"/>
+    <path d="M366 483l-13-14" stroke="#2a332e" stroke-width="6" stroke-linecap="round"/>
+    <path d="M353 448c11 1 23 9 29 20-7 9-17 14-29 12z" fill="url(#surface)" stroke="#0b0e0d" stroke-width="1.5"/>
+    <ellipse cx="353" cy="464" rx="8" ry="17" transform="rotate(-25 353 464)" fill="#111713" stroke="#2a332e" stroke-width="2"/>
+    <path d="M347 451c-4 6-2 17 5 25" fill="none" stroke="#10B981" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M354 465l-14-5" stroke="#2a332e" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="339" cy="459" r="5" fill="#F58220" fill-opacity="0.1"/>
+    <circle cx="339" cy="459" r="2.5" fill="#F58220"/>
+  </g>
+</svg>
