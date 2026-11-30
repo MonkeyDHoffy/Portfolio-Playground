@@ -41,6 +41,9 @@ const cue = (i: number) => window.dispatchEvent(new CustomEvent('wackel:cue', { 
  * der Seite steckt. Maße und Lage setzt game/stage.js passend zur Figur (--u, --desk-x, --pc-x), ebenso die Lage der
  * Sprechblase über dem Kopf (--talk-*).
  */
+/** So viele Zeichen vor dem getippten Text misst die Sprechblase ihre Höhe: gut 200 ms Tippen, so lange wächst sie. */
+const SAY_LEAD = 10;
+
 function WackelStage() {
   const { t } = useLang();
   const [lit, setLit] = useState(false);
@@ -140,17 +143,21 @@ function WackelStage() {
   // Die Blase kennt den ganzen Satz von Anfang an: Breite und Umbrüche stehen fest, kein Wort springt beim Tippen
   // in die nächste Zeile. Der noch nicht getippte Rest ist unsichtbar, die Höhe folgt der Zeile, in der gerade
   // getippt wird.
+  // Die Höhe richtet sich nach einem Zeichen ein Stück voraus (SAY_LEAD): Die Blase ist schon gewachsen, wenn der
+  // Text die neue Zeile erreicht, kein Buchstabe ist je abgeschnitten.
   const text = quip || shown;
   const whole = quip || full || shown;
   const rest = whole.startsWith(text) ? whole.slice(text.length) : '';
+  const lead = Math.min(SAY_LEAD, rest.length);
   const sayRef = useRef<HTMLParagraphElement>(null);
   const lastRef = useRef<HTMLSpanElement>(null);
+  const leadRef = useRef<HTMLSpanElement>(null);
   const fit = useRef(() => {
     const p = sayRef.current;
     if (!p) return;
     const lh = parseFloat(getComputedStyle(p).lineHeight) || 22;
-    const last = lastRef.current;
-    const rows = last ? Math.max(1, Math.round((last.offsetTop - p.offsetTop) / lh) + 1) : 1;
+    const mark = leadRef.current || lastRef.current;
+    const rows = mark ? Math.max(1, Math.round((mark.offsetTop - p.offsetTop) / lh) + 1) : 1;
     p.style.height = `${(rows * lh).toFixed(2)}px`;
   });
   useLayoutEffect(() => { fit.current(); });
@@ -181,7 +188,13 @@ function WackelStage() {
             <span className="wstage-say-in">
               {text.slice(0, -1)}
               {text && <span ref={lastRef} className={`wstage-last${typing && !quip ? ' is-typing' : ''}`}>{text.slice(-1)}</span>}
-              {rest && <span className="wstage-say-rest">{rest}</span>}
+              {rest && (
+                <span className="wstage-say-rest">
+                  {rest.slice(0, lead - 1)}
+                  <span ref={leadRef}>{rest.slice(lead - 1, lead)}</span>
+                  {rest.slice(lead)}
+                </span>
+              )}
             </span>
           </p>
           {lit && running && !quip && (
