@@ -20,6 +20,7 @@ const SHAPES: Record<OsIconKey, ReactNode> = {
   card: <><path d={FRAME} /><path d="M3 9.5h18M6.5 13h4.5v3H6.5z" /></>,
   mail: <><path d={FRAME} /><path d="M3.6 7.4 12 13.5l8.4-6.1" /></>,
   home: <><path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" /></>,
+  game: <><path d="M7.5 7.5h9a4.5 4.5 0 0 1 4.4 5.3l-.6 3.4a2.2 2.2 0 0 1-3.9 1L14.8 15H9.2l-1.6 2.2a2.2 2.2 0 0 1-3.9-1l-.6-3.4a4.5 4.5 0 0 1 4.4-5.3z" /><path d="M8.2 10v2.8M6.8 11.4h2.8M15.3 10.6h.01M17 12.2h.01" /></>,
 };
 
 export function OsIcon({ icon, size = 20 }: { icon: OsIconKey; size?: number }) {

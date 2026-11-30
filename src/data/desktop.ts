@@ -9,7 +9,10 @@ import { skillGroups } from './skills';
 type Str = Record<Lang, string>;
 const same = (s: string): Str => ({ de: s, en: s });
 
-export type OsIconKey = 'folder' | 'text' | 'video' | 'image' | 'link' | 'json' | 'pdf' | 'terminal' | 'trash' | 'card' | 'mail' | 'home';
+export type OsIconKey = 'folder' | 'text' | 'video' | 'image' | 'link' | 'json' | 'pdf' | 'terminal' | 'trash' | 'card' | 'mail' | 'home' | 'game';
+
+/** Spiele, die als eigenes Fenster laufen (components/desktop/games). */
+export type AppId = 'pong' | 'snake';
 
 /** Was eine Datei zeigt. */
 export type Doc =
@@ -37,6 +40,8 @@ export type Entry = {
   | { type: 'link'; href: string }
   /** große Ansicht des Projekts aus der Galerie */
   | { type: 'card'; project: string }
+  /** startet ein Spiel in seinem eigenen Fenster */
+  | { type: 'app'; app: AppId }
 );
 export type Folder = Extract<Entry, { type: 'folder' }>;
 
@@ -296,8 +301,12 @@ export const roots: Record<'projects' | 'about' | 'trash', Folder> = {
   },
   trash: {
     id: 'trash', type: 'folder', icon: 'trash', name: { de: 'Papierkorb', en: 'Trash' },
-    say: { de: 'Hier liegt nur mein altes Portfolio.', en: 'Only my old portfolio is in here.' },
-    children: projects.filter((p) => p.key === TRASHED).map((p) => ({ ...projectFolder(p), group: undefined })),
+    say: { de: 'Hier liegt mein altes Portfolio. Der Rest ist nicht wichtig.', en: 'My old portfolio is in here. The rest is not important.' },
+    children: [
+      ...projects.filter((p) => p.key === TRASHED).map((p) => ({ ...projectFolder(p), group: undefined })),
+      // verstecktes Spiel: liegt nur hier und hinter dem Befehl „snake“ im Terminal
+      { id: 'snake', type: 'app', icon: 'game', name: same('snake.exe'), hint: { de: 'nicht wichtig', en: 'not important' }, app: 'snake' },
+    ],
   },
 };
 export type RootId = keyof typeof roots;

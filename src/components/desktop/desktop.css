@@ -6,7 +6,8 @@
 .wos-desk {
   position: relative;
   /* gleiche Gesamthöhe wie der frühere Terminal-Monitor: Figur, Sprechblase und Monitor passen zusammen ins Bild */
-  height: clamp(371px, calc(100vh - 314px), 493px);
+  --desk-h: clamp(371px, calc(100vh - 314px), 493px);
+  height: var(--desk-h);
   display: flex;
   flex-direction: column;
   /* clip statt hidden: Der Desktop ist kein Scrollbereich. Mit hidden würde der Browser ihn verschieben, sobald der
@@ -148,8 +149,11 @@
 .wos-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 @container wos (min-width: 600px) {
+  /* Die Spalte ist so hoch wie der ganze Desktop: Geht unten die Zeile mit dem Satz der Figur auf, bleiben die
+     Symbole stehen, statt in eine zweite Spalte zu rutschen */
   .wos-icons {
-    inset: 10px auto 10px 8px;
+    inset: 10px auto auto 8px;
+    height: calc(var(--desk-h) - 20px);
     grid-auto-flow: column;
     grid-template-columns: none;
     grid-template-rows: repeat(auto-fill, 66px);
@@ -174,6 +178,13 @@
   .wos-ctl { width: 30px; height: 26px; }
   .wos-ctl--home { display: none; }
   .wos-ctl--min { display: grid; }
+  /* niedrige Bildschirme: Symbole etwas kleiner, damit alle sechs untereinander passen */
+  @media (min-width: 861px) and (max-height: 742px) {
+    .wos-icons { grid-template-rows: repeat(auto-fill, 56px); }
+    .wos-icon { height: 56px; gap: 3px; padding: 3px 4px; }
+    .wos-icon-pic { width: 32px; height: 32px; border-radius: 9px; }
+    .wos-icon-pic svg { width: 22px; height: 22px; }
+  }
 }
 @keyframes wos-open { from { opacity: 0; scale: 0.97; } to { opacity: 1; scale: 1; } }
 
@@ -255,7 +266,7 @@
    Die Zeile geht über der Taskleiste auf und schiebt die Fenster zusammen, statt etwas zu verdecken. */
 .wos-say { display: none; }
 @media (max-width: 860px) {
-  .wos-desk { height: 440px; }
+  .wos-desk { --desk-h: 440px; }
   .wos-say {
     position: relative;
     flex: none;
@@ -274,7 +285,7 @@
     border-top: 1px solid rgba(244, 247, 245, 0.08);
   }
   .wos-say-head { flex: none; width: 42px; height: 50px; margin-top: -4px; }
-  .wos-say-row p {
+  .wos-say-row p, .wgm-say p {
     position: relative;
     margin: 0 0 3px;
     padding: 8px 12px;
@@ -284,7 +295,7 @@
     font-size: 14px;
     line-height: 1.4;
   }
-  .wos-say-row p::before {
+  .wos-say-row p::before, .wgm-say p::before {
     content: '';
     position: absolute;
     left: -6px;
@@ -515,6 +526,61 @@
 .wterm-input::placeholder { color: rgba(244, 247, 245, 0.42); opacity: 1; }
 .wterm-prompt:focus-within { border-color: var(--emerald); }
 button.wterm-enter { background: none; font: inherit; font-size: 12px; cursor: pointer; }
+/* ---------- Spiele im Monitor (games/Board.tsx) ---------- */
+.wgm { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 7px 8px 8px; }
+.wgm-hud {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--ff-mono);
+  font-size: 12.5px;
+  color: rgba(244, 247, 245, 0.7);
+}
+.wgm-hud b { font-size: 15px; font-weight: 600; color: var(--paper); }
+.wgm-hud i { font-style: normal; color: rgba(244, 247, 245, 0.4); }
+.wgm-hud .is-fig { color: var(--tangerine); }
+.wgm-hud .is-you { color: var(--emerald); }
+.wgm-field {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(244, 247, 245, 0.12);
+  border-radius: 9px;
+  background: #070a09;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wgm-field:focus-visible { outline: 2px solid var(--tangerine); outline-offset: -2px; }
+/* Läuft das Spiel, gehört der Finger dem Spiel: Die Seite scrollt dann nicht mit */
+.wgm-field.is-live { touch-action: none; }
+.wgm-field canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.wgm-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  text-align: center;
+  background: rgba(7, 10, 9, 0.88);
+}
+.wgm-panel b { font-family: var(--ff-head); font-size: 20px; line-height: 1.2; color: var(--paper); }
+.wgm-panel span { margin-bottom: 6px; font-size: 13.5px; color: rgba(244, 247, 245, 0.7); }
+/* Satz der Figur im Spiel: nur dort, wo sie über dem Monitor steht. Feste Höhe, damit das Spielfeld nicht springt. */
+.wgm-say { display: none; }
+@media (max-width: 860px) {
+  .wgm-say { flex: none; display: flex; align-items: flex-end; gap: 9px; height: 68px; }
+  .wgm-say p { align-self: center; margin: 0; padding: 7px 11px; font-size: 13px; line-height: 1.35; }
+}
+
 /* Handy: unter 16 px vergrößert iOS die Seite, sobald das Feld den Fokus bekommt. Der Hinweis bleibt klein und passt in die Zeile. */
 @media (pointer: coarse) { .wterm-input { font-size: 16px; } .wterm-input::placeholder { font-size: 13px; } }
 
