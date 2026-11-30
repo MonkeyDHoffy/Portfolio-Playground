@@ -1,0 +1,22 @@
+# Vorschau der überarbeiteten Seite unter https://third.hoffja.de
+# Liegt auf meinserver unter /opt/third (eigenes Compose-Projekt neben /opt/webserver, /opt/second und /opt/humpen).
+# TLS und Zertifikat kommen vom vorhandenen nginx-proxy + acme (Netz webserver_default), keine Host-Ports.
+name: third
+services:
+  web:
+    image: nginx:alpine
+    container_name: third-web
+    restart: unless-stopped
+    environment:
+      VIRTUAL_HOST: third.hoffja.de
+      LETSENCRYPT_HOST: third.hoffja.de
+    volumes:
+      - /opt/third/site:/usr/share/nginx/html:ro
+      - /opt/third/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    mem_limit: 64m
+    pids_limit: 64
+    security_opt: ["no-new-privileges:true"]
+    networks: [webserver_default]
+    logging: {driver: json-file, options: {max-size: "5m", max-file: "2"}}
+networks:
+  webserver_default: {external: true}
