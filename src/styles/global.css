@@ -330,3 +330,54 @@ p { text-wrap: pretty; }
     transition: none;
   }
 }
+
+/* Laufband unter dem Hero (Variante 07) */
+.ticker {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  margin: 40px -4vw;
+  padding: 17px 0;
+  background: #0f1713;
+  transform: rotate(-1deg);
+  box-shadow: 0 0 60px -10px rgba(16, 185, 129, 0.35);
+}
+.ticker::before,
+.ticker::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--emerald) 25%, var(--tangerine) 75%, transparent);
+}
+.ticker::before { top: 0; }
+.ticker::after { bottom: 0; opacity: 0.5; }
+.ticker-run {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: vc-marquee 40s linear infinite;
+}
+.ticker-item { display: inline-flex; align-items: center; }
+.ticker-text {
+  padding: 0 28px;
+  font-family: var(--ff-head);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--paper);
+}
+.ticker-sep {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--emerald);
+}
+@media (max-width: 640px) {
+  .ticker { padding: 13px 0; }
+  .ticker-text { font-size: 17px; padding: 0 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-run { animation: none; }
+}
