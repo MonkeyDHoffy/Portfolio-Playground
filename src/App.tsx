@@ -43,8 +43,8 @@ export function App() {
           <Hero />
           <Ticker />
           <Suspense fallback={null}><About /></Suspense>
-          <Suspense fallback={null}><Projects /></Suspense>
           <Suspense fallback={null}><Skills /></Suspense>
+          <Suspense fallback={null}><Projects /></Suspense>
           <Suspense fallback={null}><Voices /></Suspense>
           <Suspense fallback={null}><Contact /></Suspense>
           <Suspense fallback={null}><Flug /></Suspense>

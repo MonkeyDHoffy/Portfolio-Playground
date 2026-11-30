@@ -6,8 +6,7 @@ import { useIsPhone } from '../../hooks/useIsPhone';
 
 const LINE = 'rgba(255,255,255,0.12)';
 
-// In der Reihenfolge der Abschnitte auf der Seite.
-const NAV_IDS = ['about', 'projects', 'skills', 'contact'] as const;
+const NAV_IDS = ['about', 'skills', 'projects', 'contact'] as const;
 
 const navLink: React.CSSProperties = {
   color: '#fff',
@@ -197,8 +196,8 @@ export function Header() {
         <>
           <div style={{ display: 'flex', gap: 28, fontSize: 13, fontWeight: 500 }} className="nav-links">
             <a href="#about" className={`nav-link${activeNav === 'about' ? ' nav-link-active' : ''}`} style={navLink} aria-current={activeNav === 'about' ? 'page' : undefined}>{t('nav.about')}</a>
-            <a href="#projects" className={`nav-link${activeNav === 'projects' ? ' nav-link-active' : ''}`} style={navLink} aria-current={activeNav === 'projects' ? 'page' : undefined}>{t('nav.projects')}</a>
             <a href="#skills" className={`nav-link${activeNav === 'skills' ? ' nav-link-active' : ''}`} style={navLink} aria-current={activeNav === 'skills' ? 'page' : undefined}>{t('nav.skills')}</a>
+            <a href="#projects" className={`nav-link${activeNav === 'projects' ? ' nav-link-active' : ''}`} style={navLink} aria-current={activeNav === 'projects' ? 'page' : undefined}>{t('nav.projects')}</a>
             <a href="#contact" className={`nav-link${activeNav === 'contact' ? ' nav-link-active' : ''}`} style={navLink} aria-current={activeNav === 'contact' ? 'page' : undefined}>{t('nav.contact')}</a>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -223,8 +222,8 @@ export function Header() {
       {isCompact && (
         <div className={`mobile-nav-panel${menuOpen ? ' is-open' : ''}`}>
           <a href="#about" onClick={closeMenu} className={`mobile-nav-link${activeNav === 'about' ? ' is-active' : ''}`}>{t('nav.about')}</a>
-          <a href="#projects" onClick={closeMenu} className={`mobile-nav-link${activeNav === 'projects' ? ' is-active' : ''}`}>{t('nav.projects')}</a>
           <a href="#skills" onClick={closeMenu} className={`mobile-nav-link${activeNav === 'skills' ? ' is-active' : ''}`}>{t('nav.skills')}</a>
+          <a href="#projects" onClick={closeMenu} className={`mobile-nav-link${activeNav === 'projects' ? ' is-active' : ''}`}>{t('nav.projects')}</a>
           <a href="#contact" onClick={closeMenu} className={`mobile-nav-link${activeNav === 'contact' ? ' is-active' : ''}`}>{t('nav.contact')}</a>
           <button
             type="button"

@@ -9,16 +9,16 @@ export function Skills() {
   const { t, lang } = useLang();
 
   return (
-    <section id="skills" style={{ padding: 'clamp(40px, 6vw, 56px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
+    <section id="skills" style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
         <h2 style={{
-          fontSize: 'clamp(30px, 3.8vw, 52px)', fontWeight: 800, lineHeight: 1.05,
-          letterSpacing: '-0.03em', margin: '0 0 14px',
+          fontSize: 'clamp(40px, 6vw, 88px)', fontWeight: 800, lineHeight: 1,
+          letterSpacing: '-0.03em', margin: '0 0 20px',
         }}>
           {t('skills.titleA')}{' '}
-          <SpotlightReactiveText text={t('skills.titleB')} radius={220} />.
+          <SpotlightReactiveText text={t('skills.titleB')} radius={260} />.
         </h2>
-        <p style={{ maxWidth: 620, fontSize: 16, color: 'rgba(255,255,255,0.7)', lineHeight: 1.55, margin: '0 0 36px' }}>
+        <p style={{ maxWidth: 560, fontSize: 17, color: 'rgba(255,255,255,0.7)', lineHeight: 1.55, margin: '0 0 44px' }}>
           {t('skills.intro')}
         </p>
         <div className="skills-cols">
