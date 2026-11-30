@@ -35,7 +35,7 @@ export function initWalker(els, opts = {}) {
   const head = {
     eyes: EYES.map(() => ({ x: 0, y: 4, vx: 0, vy: 0 })), look: { x: 0.4, y: 0 },
     blink: 0, nextBlink: 2.5, tilt: 0, tv: 0, brows: [{ l: 0, v: 0 }, { l: 0, v: 0 }], browT: 0,
-    open: 0, target: 0,
+    open: 0, target: 0, squint: 0,
   };
 
   function updateHead(dt, bounce) {
@@ -96,7 +96,7 @@ export function initWalker(els, opts = {}) {
     g.save();
     g.translate(PIVOT.x, PIVOT.y - lift); g.rotate(-a); g.translate(-PIVOT.x, -PIVOT.y);
     g.drawImage(upper, 0, 0, HW, HH);
-    const shut = head.blink > 0 ? Math.sin(head.blink * Math.PI) : 0;
+    const shut = Math.max(head.blink > 0 ? Math.sin(head.blink * Math.PI) : 0, head.squint);
     head.eyes.forEach((e, i) => {
       const { x, y } = EYES[i];
       g.fillStyle = 'rgba(40,25,15,0.25)';
@@ -164,6 +164,10 @@ export function initWalker(els, opts = {}) {
   const UNITS = 22 + HEAD_H; // Höhe der Figur in Einheiten (Füße bis Scheitel)
   const GRAV = 2600;
   let vw = 0, vh = 0, raf = 0, last = 0, talking = false;
+  // Cursor-Spotlight direkt auf dem Kopf: Figur kneift die Augen zu und beschwert sich
+  const ptr = { x: -9999, y: -9999, fine: matchMedia('(hover: hover) and (pointer: fine)').matches };
+  let dazzle = 0, lastHead = null;
+  const DAZZLE_TEXT = { de: 'Bitte hör auf, mich zu blenden!', en: 'Please stop blinding me!' };
   const F = { phase: 'wait', t: 0, x: -60, wf: 0, x0: 0, y0: 0, T: 0.85, rot: 0, vr: 0, lastY: 0, vy: 0, lastPhase: '' };
   const restX = () => Math.max(60, Math.min(vw * 0.26, vw / 2 - 160));
   const bannerS = () => Math.max(1.8, Math.min(4, vw / 360));
@@ -202,6 +206,28 @@ export function initWalker(els, opts = {}) {
     g.drawImage(s.img, f * FW, 0, FW, FH, -24 * k, -FEET * k, FW * k, FH * k);
     g.imageSmoothingEnabled = true;
     drawHead(0, (s.necks[f] + 3 - FEET) * k, HEAD_H * S);
+    g.restore();
+    const chin = y + (s.necks[f] + 3 - FEET) * k, hh = HEAD_H * S;
+    lastHead = { x: x - hh * 0.4, y: chin - hh, w: hh * 0.8, h: hh };
+  }
+
+  // Sprechblase über dem Kopf, auf das Canvas gezeichnet
+  function drawQuip(text, alpha) {
+    if (!lastHead || alpha <= 0) return;
+    g.save();
+    g.globalAlpha = alpha;
+    g.font = '600 15px Karla, system-ui, sans-serif';
+    const w = g.measureText(text).width + 24, h = 36;
+    let bx = lastHead.x + lastHead.w / 2 - w / 2;
+    bx = Math.max(8, Math.min(vw - w - 8, bx));
+    const by = Math.max(8, lastHead.y - h - 14);
+    g.fillStyle = '#F4F7F5';
+    g.beginPath(); g.roundRect(bx, by, w, h, 12); g.fill();
+    const tx = Math.max(bx + 14, Math.min(bx + w - 14, lastHead.x + lastHead.w / 2));
+    g.beginPath(); g.moveTo(tx - 8, by + h); g.lineTo(tx + 8, by + h); g.lineTo(tx, by + h + 9); g.fill();
+    g.fillStyle = '#111';
+    g.textBaseline = 'middle';
+    g.fillText(text, bx + 12, by + h / 2 + 1);
     g.restore();
   }
 
@@ -290,7 +316,13 @@ export function initWalker(els, opts = {}) {
 
     // nur zeichnen, wenn die Figur im Fenster ist
     const top = y - sy - UNITS * S;
-    if (top < vh && y - sy > -20) drawFigure(x, y - sy, S, name, f, rot);
+    const onScreen = top < vh && y - sy > -20;
+    lastHead = null;
+    if (onScreen) drawFigure(x, y - sy, S, name, f, rot);
+    const hovering = ptr.fine && lastHead && !reduce && ptr.x > lastHead.x && ptr.x < lastHead.x + lastHead.w && ptr.y > lastHead.y && ptr.y < lastHead.y + lastHead.h;
+    dazzle = hovering ? Math.min(1.6, dazzle + dt) : Math.max(0, dazzle - dt * 2);
+    head.squint += ((dazzle > 0.2 ? 1 : 0) - head.squint) * Math.min(1, dt * 14);
+    if (onScreen && dazzle > 0.3) drawQuip(DAZZLE_TEXT[document.documentElement.lang === 'en' ? 'en' : 'de'], Math.min(1, (dazzle - 0.3) * 4));
     raf = requestAnimationFrame(frame);
   }
 
@@ -303,6 +335,7 @@ export function initWalker(els, opts = {}) {
   }
 
   const onMove = (e) => {
+    if (e.pointerType === 'mouse') { ptr.x = e.clientX; ptr.y = e.clientY; }
     head.look.x = Math.max(-1, Math.min(1, (e.clientX / vw - 0.3) * 2));
     head.look.y = Math.max(-1, Math.min(1, (e.clientY / vh - 0.4) * 2));
   };
