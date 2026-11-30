@@ -7,7 +7,8 @@
 const TAU = Math.PI * 2;
 const OUT = '#101714';   // Kontur
 const LW = 1.1;          // Konturstärke in Figur-Einheiten
-const PAL = {
+// Auch das Minispiel (game/flug.js) kleidet seine Pixel-Figur aus dieser Palette.
+export const PAL = {
   shirt: ['#51645a', '#3a4941', '#27322c'],
   shirtFar: ['#3f4f46', '#2e3a33', '#202924'],
   tee: ['#ffffff', '#f4f7f5', '#cfd8d3'],
