@@ -105,10 +105,10 @@ export function initWalker(els, opts = {}) {
       grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.75, '#f4f2ec'); grad.addColorStop(1, '#d9d5cb');
       g.fillStyle = grad;
       g.beginPath(); g.arc(x, y, ER, 0, Math.PI * 2); g.fill();
-      // Freundliche Augen: braune Iris, große Pupille, zwei Lichtpunkte, entspannte Lider
+      // Freundliche Augen: grüne Iris, große Pupille, zwei Lichtpunkte, entspannte Lider
       const px = x + e.x, py = y + e.y;
       const iris = g.createRadialGradient(px, py, 4, px, py, IR);
-      iris.addColorStop(0, '#3b2414'); iris.addColorStop(0.55, '#7a5230'); iris.addColorStop(1, '#4a2f1a');
+      iris.addColorStop(0, '#24452f'); iris.addColorStop(0.55, '#5f8f5a'); iris.addColorStop(1, '#2f5235');
       g.fillStyle = iris;
       g.beginPath(); g.arc(px, py, IR, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#120c08';
