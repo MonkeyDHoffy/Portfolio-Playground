@@ -166,7 +166,7 @@ export function initWalker(els, opts = {}) {
   let vw = 0, vh = 0, raf = 0, last = 0, talking = false;
   const F = { phase: 'wait', t: 0, x: -60, wf: 0, x0: 0, y0: 0, T: 0.85, rot: 0, vr: 0, lastY: 0, vy: 0, lastPhase: '' };
   const restX = () => Math.max(60, Math.min(vw * 0.26, vw / 2 - 160));
-  const bannerS = () => Math.max(1.1, Math.min(1.9, vw / 760));
+  const bannerS = () => Math.max(1.8, Math.min(4, vw / 360));
 
   function fit() {
     const d = Math.min(2, devicePixelRatio || 1);
@@ -188,7 +188,7 @@ export function initWalker(els, opts = {}) {
     if (!el) return null;
     const r = el.getBoundingClientRect();
     if (!r.height) return null;
-    return { x: r.left + r.width / 2, y: r.top + window.scrollY + r.height * 0.865, S: Math.max(2.2, Math.min(4.2, (r.height * 0.46) / UNITS)) };
+    return { x: r.left + r.width / 2, y: r.top + window.scrollY + r.height * 0.865, S: Math.max(2.4, Math.min(5.5, (r.height * 0.5) / UNITS)) };
   }
 
   function drawFigure(x, y, S, name, f, rot) {
