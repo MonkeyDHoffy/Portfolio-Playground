@@ -1,0 +1,316 @@
+import { translations, type Lang } from '../i18n/translations';
+import { projectOrigins, projects, type Project, type ProjectOrigin } from './projects';
+import { skillGroups } from './skills';
+
+// Inhalt des Desktops im Monitor der Wackelkopf-Figur (components/desktop). Ordner und Dateien entstehen aus den
+// Daten der Seite: projects.ts, skills.ts, den Texten unter „about“ und dem öffentlichen Lebenslauf.
+// „say“ ist der Satz, den die Figur beim Öffnen sagt.
+
+type Str = Record<Lang, string>;
+const same = (s: string): Str => ({ de: s, en: s });
+
+export type OsIconKey = 'folder' | 'text' | 'video' | 'image' | 'link' | 'json' | 'pdf' | 'terminal' | 'trash' | 'card' | 'mail' | 'home';
+
+/** Was eine Datei zeigt. */
+export type Doc =
+  | { kind: 'project'; key: string }
+  | { kind: 'video'; key: string }
+  | { kind: 'image'; key: string }
+  | { kind: 'path' }
+  | { kind: 'skills'; group: string }
+  | { kind: 'search' }
+  | { kind: 'cv' };
+
+export type Entry = {
+  id: string;
+  name: Str;
+  icon: OsIconKey;
+  say?: Str;
+  /** Zwischenüberschrift in der Ordneransicht */
+  group?: Str;
+  /** zweite Zeile unter dem Namen */
+  hint?: Str;
+} & (
+  | { type: 'folder'; children: Entry[] }
+  | { type: 'file'; doc: Doc }
+  /** Link nach draußen, öffnet sich in einem neuen Tab */
+  | { type: 'link'; href: string }
+  /** große Ansicht des Projekts aus der Galerie */
+  | { type: 'card'; project: string }
+);
+export type Folder = Extract<Entry, { type: 'folder' }>;
+
+export const CV_HREF = 'assets/cv/Hoff_Jannik_CV.pdf';
+
+// ---------- Projekte ----------
+
+const PROJECT_SAY: Record<string, Str> = {
+  'website-checks': {
+    de: 'Mein technisch umfangreichstes Projekt: 23 Prüfmodule und über 11.000 automatisierte Tests.',
+    en: 'My most extensive project technically: 23 check modules and more than 11,000 automated tests.',
+  },
+  'ki-workflows': {
+    de: 'Das war in der Agentur. Aus einem Meeting-Transkript wird ein fertiges Protokoll.',
+    en: 'That was at the agency. A meeting transcript becomes finished minutes.',
+  },
+  'ki-skills': {
+    de: 'Claude plant und prüft, Codex malt die Grafiken für meine Spiele.',
+    en: 'Claude plans and reviews, Codex paints the graphics for my games.',
+  },
+  'gastro-websites': {
+    de: 'Websites für ein Café und eine Kneipe in Saarlouis. Beide pflegen ihre Inhalte selbst.',
+    en: 'Websites for a café and a pub in Saarlouis. Both maintain their content themselves.',
+  },
+  'demolishion-acorns': {
+    de: 'Mein Hauptprojekt bei den Spielen. Die Arena geht beim Kämpfen kaputt.',
+    en: 'My main project when it comes to games. The arena falls apart during the fight.',
+  },
+  'directors-bluff': {
+    de: 'Entstanden für den Epic MegaJam. Gebaut mit Unreal Engine und C++.',
+    en: 'Made for the Epic MegaJam. Built with Unreal Engine and C++.',
+  },
+  'brain-food': {
+    de: 'Für den Vortrag wollte ich keine normalen Folien. Also habe ich ein kleines Jump’n’Run gebaut.',
+    en: 'I did not want ordinary slides for that talk. So I built a small jump and run.',
+  },
+  'lead-finder': {
+    de: 'Ein Teamprojekt. Meine Rolle war Frontend und UX.',
+    en: 'A team project. My role was frontend and UX.',
+  },
+  pollapp: {
+    de: 'Umfragen erstellen und teilen. Gebaut mit Angular und Supabase.',
+    en: 'Create and share polls. Built with Angular and Supabase.',
+  },
+  join: {
+    de: 'Ein Task-Manager nach dem Kanban-Prinzip, mit Drag-and-Drop.',
+    en: 'A task manager based on Kanban, with drag and drop.',
+  },
+  pollo: {
+    de: 'Ein Jump-and-Run im Browser. Pepe sammelt Münzen und Tabasco für den Kampf gegen die Henne.',
+    en: 'A jump and run in the browser. Pepe collects coins and Tabasco to fight the hen.',
+  },
+  bubble: {
+    de: 'Eine React-App, die ihre Daten aus der PokéAPI lädt.',
+    en: 'A React app that loads its data from the PokéAPI.',
+  },
+  memory: {
+    de: 'Memory als Web-App, gebaut mit Angular.',
+    en: 'Memory as a web app, built with Angular.',
+  },
+  'github-profile': {
+    de: 'Mein GitHub-Profil. Dort kommt laufend Neues dazu.',
+    en: 'My GitHub profile. New work is added all the time.',
+  },
+  'old-portfolio': {
+    de: 'Mein altes Portfolio. Ich habe es zweimal gebaut, einmal mit Angular und einmal mit React.',
+    en: 'My old portfolio. I built it twice, once with Angular and once with React.',
+  },
+  'misc-lab': {
+    de: 'Hier tüftel ich an privaten Projekten, bevor sie live gehen.',
+    en: 'This is where I tinker with private projects before they go live.',
+  },
+};
+
+/** Liegt im Papierkorb statt unter „Projekte“. */
+const TRASHED = 'old-portfolio';
+const OTHER: Str = { de: 'Sonstiges', en: 'More' };
+const ORIGIN_ORDER: ProjectOrigin[] = ['own', 'job', 'client', 'team', 'jam', 'academy'];
+
+/** Ein Projekt als Ordner: Beschreibung, Clip, Bild und Links als Dateien. */
+function projectFolder(p: Project): Entry {
+  const list = p.stack.join(', ');
+  const files: Entry[] = [{
+    id: 'info', type: 'file', icon: 'text', name: same('info.txt'), doc: { kind: 'project', key: p.key },
+    say: { de: `Gebaut mit ${list}.`, en: `Built with ${list}.` },
+  }];
+  if (p.clip) {
+    files.push({
+      id: 'clip', type: 'file', icon: 'video', name: same('clip.mp4'), doc: { kind: 'video', key: p.key },
+      say: p.wip
+        ? { de: 'Der Clip zeigt einen Zwischenstand. Das Spiel ist noch im Aufbau.', en: 'The clip shows work in progress. The game is still being built.' }
+        : { de: 'Ein kurzer Clip ohne Ton.', en: 'A short clip without sound.' },
+    });
+  }
+  if (p.image) {
+    files.push({
+      id: 'image', type: 'file', icon: 'image', name: { de: 'bild.jpg', en: 'image.jpg' }, doc: { kind: 'image', key: p.key },
+      say: { de: 'So sieht es aus.', en: 'This is what it looks like.' },
+    });
+  }
+  if (p.live) {
+    files.push({
+      id: 'live', type: 'link', icon: 'link', name: same('live.url'), href: p.live,
+      say: { de: 'Das läuft live. Der Link öffnet sich in einem neuen Tab.', en: 'This one is live. The link opens in a new tab.' },
+    });
+  }
+  if (p.github) {
+    files.push({
+      id: 'github', type: 'link', icon: 'link', name: same('github.url'), href: p.github,
+      say: { de: 'Der Code liegt auf GitHub.', en: 'The code is on GitHub.' },
+    });
+  }
+  files.push({
+    id: 'card', type: 'card', icon: 'card', name: { de: 'galerie.lnk', en: 'gallery.lnk' }, project: p.key,
+    say: { de: 'Das ist die große Ansicht aus der Galerie weiter unten.', en: 'This is the large view from the gallery further down.' },
+  });
+  return {
+    id: p.key, type: 'folder', icon: 'folder', name: same(p.title), hint: p.tag, children: files,
+    say: PROJECT_SAY[p.key], group: p.origin ? projectOrigins[p.origin] : OTHER,
+  };
+}
+
+const listed = projects.filter((p) => p.key !== TRASHED);
+const byOrigin = [
+  ...ORIGIN_ORDER.flatMap((o) => listed.filter((p) => p.origin === o)),
+  ...listed.filter((p) => !p.origin),
+];
+
+// ---------- Skills ----------
+
+/** Kurze Dateinamen für die vier Spalten der Skill-Liste: Sie stehen nebeneinander über der Vorschau. */
+const SKILL_FILE: Record<string, Str> = {
+  ai: { de: 'ki.txt', en: 'ai.txt' },
+  web: same('web.txt'),
+  data: same('backend.txt'),
+  ops: { de: 'betrieb.txt', en: 'ops.txt' },
+};
+const SKILL_SAY: Record<string, Str> = {
+  ai: { de: 'Auf der KI-Seite arbeite ich mit Claude Code, Codex, n8n und MCP.', en: 'On the AI side I work with Claude Code, Codex, n8n and MCP.' },
+  web: { de: 'Im Web arbeite ich mit TypeScript, React und Next.js.', en: 'On the web I work with TypeScript, React and Next.js.' },
+  data: { de: 'Für Daten nehme ich Supabase, PostgreSQL oder Firebase.', en: 'For data I use Supabase, PostgreSQL or Firebase.' },
+  ops: { de: 'Betrieben wird das mit Docker, Linux und nginx.', en: 'It runs on Docker, Linux and nginx.' },
+};
+const skillFiles: Entry[] = [
+  ...skillGroups.map((g): Entry => ({
+    id: g.key, type: 'file', icon: 'text', doc: { kind: 'skills', group: g.key }, say: SKILL_SAY[g.key],
+    name: SKILL_FILE[g.key] ?? same(`${g.key}.txt`),
+  })),
+  {
+    id: 'extras', type: 'file', icon: 'text', doc: { kind: 'skills', group: 'extras' },
+    name: { de: 'sonst-noch.txt', en: 'more.txt' },
+    say: { de: 'Was sonst noch dazugehört. Django lerne ich gerade.', en: 'What else belongs to it. I am learning Django at the moment.' },
+  },
+];
+
+/** Stack-Einträge der Projekte, die zu einem Skill aus der Liste gehören. */
+const ALIAS: Record<string, string[]> = {
+  'Langdock Workflows': ['Langdock'],
+  'HTML, CSS & SCSS': ['HTML', 'CSS', 'SCSS'],
+  'Tailwind CSS': ['Tailwind'],
+  'REST-APIs & Webhooks': ['REST-APIs', 'Webhooks'],
+  'Python (Grundlagen)': ['Python'],
+};
+const NOT_A_PROJECT = new Set(['github-profile', 'misc-lab']);
+/** Projekte, in denen ein Skill steckt (laut `stack` in projects.ts). */
+export function usedIn(skill: string): Project[] {
+  const names = ALIAS[skill] ?? [skill];
+  return projects.filter((p) => !NOT_A_PROJECT.has(p.key) && p.stack.some((s) => names.includes(s)));
+}
+/** Satz der Figur zu einem Skill: nennt bis zu drei Projekte. „label“ ist der Name, wie er in der Liste steht. */
+export function usedInSay(skill: string, label: string, lang: Lang): string {
+  const all = usedIn(skill).map((p) => p.title);
+  if (!all.length) return '';
+  const de = lang === 'de';
+  const shown = all.slice(0, 3), rest = all.length - shown.length;
+  let list: string;
+  if (rest > 0) list = `${shown.join(', ')} ${de ? `und ${rest} ${rest === 1 ? 'weiteren Projekt' : 'weiteren Projekten'}` : `and ${rest} more ${rest === 1 ? 'project' : 'projects'}`}`;
+  else if (shown.length === 1) list = shown[0];
+  else list = `${shown.slice(0, -1).join(', ')} ${de ? 'und' : 'and'} ${shown[shown.length - 1]}`;
+  return de ? `${label} steckt in ${list}.` : `${label} is part of ${list}.`;
+}
+/** Wo ein Projekt auf dem Desktop liegt: [Fenster-Wurzel, …Pfad]. */
+export function projectPath(key: string): { root: string; path: string[] } {
+  return key === TRASHED ? { root: 'trash', path: [key] } : { root: 'projects', path: [key] };
+}
+
+// ---------- Werdegang ----------
+
+export type PathStep = { tag: Str; title: Str; text: Str; points?: Str[]; tone: 'e' | 'w' | 't' };
+/** Stationen wie in „Über mich“, ergänzt um Angaben aus dem öffentlichen Lebenslauf. */
+export const pathSteps: PathStep[] = [
+  {
+    tone: 'e',
+    tag: { de: 'Seit 2024', en: 'Since 2024' },
+    title: same('Developer Akademie'),
+    text: {
+      de: 'Weiterbildung zum Softwareentwickler, remote. Programmieren von Hand und von Grund auf.',
+      en: 'Software developer training, remote. Programming by hand, from the ground up.',
+    },
+    points: [
+      { de: 'Frontend-Track abgeschlossen: HTML, CSS, JavaScript, TypeScript, Angular', en: 'Frontend track completed: HTML, CSS, JavaScript, TypeScript, Angular' },
+      { de: 'Backend-Track mit Python läuft berufsbegleitend', en: 'Backend track with Python is running alongside work' },
+    ],
+  },
+  {
+    tone: 'w',
+    tag: { de: '2026 · 6 Monate', en: '2026 · 6 months' },
+    title: { de: 'Digitalagentur, AI & Automation', en: 'Digital agency, AI & automation' },
+    text: {
+      de: 'Eigene KI- und Automatisierungsprojekte von der Konzeption bis zum Betrieb umgesetzt. Die Einzelheiten bleiben intern.',
+      en: 'Delivered my own AI and automation projects from concept to operation. The details stay internal.',
+    },
+    points: [
+      { de: 'Protokoll-Workflow: Aus Meeting-Transkripten entstehen per KI fertige Protokolle in der Firmenvorlage', en: 'Minutes workflow: meeting transcripts become finished minutes in the company template' },
+      { de: 'KI-Agenten konzipiert und über APIs und Webhooks an bestehende Tools angebunden', en: 'Designed AI agents and connected them to existing tools via APIs and webhooks' },
+      { de: 'Nachrichten-Workflow: sammelt Meldungen, fasst sie per KI zusammen und verteilt sie ans Team', en: 'News workflow: collects news, summarises it with AI and distributes it to the team' },
+      { de: 'Interner Vortrag zur Arbeit mit Coding-Agenten', en: 'Internal talk about working with coding agents' },
+    ],
+  },
+  {
+    tone: 't',
+    tag: { de: 'Heute', en: 'Today' },
+    title: { de: 'KI-Agenten, Automatisierungen, Web-Apps', en: 'AI agents, automations, web apps' },
+    text: {
+      de: 'Viel davon mit Coding-Agenten wie Claude Code. Privat entwickle ich laufend Websites, Web-Apps und Videospiele.',
+      en: 'A lot of it with coding agents such as Claude Code. In my own time I keep building websites, web apps and video games.',
+    },
+  },
+];
+
+// ---------- Desktop ----------
+
+/** Fenster-Wurzeln: je ein Ordner, den ein Symbol auf dem Desktop öffnet. */
+export const roots: Record<'projects' | 'about' | 'trash', Folder> = {
+  projects: {
+    id: 'projects', type: 'folder', icon: 'folder', name: { de: 'Projekte', en: 'Projects' },
+    say: { de: 'Hier liegt, woran ich gebaut habe. Sortiert danach, woher das Projekt kommt.', en: 'This is what I have built. Sorted by where each project comes from.' },
+    children: byOrigin.map(projectFolder),
+  },
+  about: {
+    id: 'about', type: 'folder', icon: 'folder', name: { de: 'Über mich', en: 'About me' },
+    say: { de: 'Mein Werdegang, meine Skills und was ich gerade suche.', en: 'My path, my skills and what I am looking for.' },
+    children: [
+      { id: 'path', type: 'file', icon: 'text', name: { de: 'werdegang.txt', en: 'path.txt' }, doc: { kind: 'path' },
+        say: { de: 'Erst die Developer Akademie, danach sechs Monate in einer Digitalagentur.', en: 'First Developer Akademie, then six months at a digital agency.' },
+      },
+      {
+        id: 'skills', type: 'folder', icon: 'folder', name: same('skills'), children: skillFiles,
+        say: { de: 'Meine Skills in vier Dateien, so wie in der Liste weiter unten.', en: 'My skills in four files, just like the list further down.' },
+      },
+      { id: 'search', type: 'file', icon: 'json', name: { de: 'suche.json', en: 'looking-for.json' }, doc: { kind: 'search' }, say: translations.about.a4 },
+      {
+        id: 'cv', type: 'file', icon: 'pdf', name: { de: 'lebenslauf.pdf', en: 'cv.pdf' }, doc: { kind: 'cv' },
+        say: { de: 'Mein Lebenslauf als PDF.', en: 'My CV as a PDF.' },
+      },
+    ],
+  },
+  trash: {
+    id: 'trash', type: 'folder', icon: 'trash', name: { de: 'Papierkorb', en: 'Trash' },
+    say: { de: 'Hier liegt nur mein altes Portfolio.', en: 'Only my old portfolio is in here.' },
+    children: projects.filter((p) => p.key === TRASHED).map((p) => ({ ...projectFolder(p), group: undefined })),
+  },
+};
+export type RootId = keyof typeof roots;
+
+/** Eintrag zu einem Pfad innerhalb einer Fenster-Wurzel. */
+export function resolve(root: Folder, path: string[]): { entry: Entry; trail: Entry[] } {
+  const trail: Entry[] = [root];
+  let at: Entry = root;
+  for (const id of path) {
+    const next: Entry | undefined = at.type === 'folder' ? at.children.find((c) => c.id === id) : undefined;
+    if (!next) break;
+    at = next;
+    trail.push(at);
+  }
+  return { entry: at, trail };
+}

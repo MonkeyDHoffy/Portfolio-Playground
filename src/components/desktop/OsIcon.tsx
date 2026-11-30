@@ -1,0 +1,31 @@
+import type { ReactNode } from 'react';
+import type { OsIconKey } from '../../data/desktop';
+
+// Symbole des Desktops im Monitor: Linien auf einem 24er Raster, eine Strichstärke, Farbe kommt vom Text.
+
+const DOC = 'M7.5 3.5h6.2L18 7.8V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1.5-1.5z';
+const FOLD = 'M13.5 3.6V8H18';
+const FRAME = 'M5 5.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z';
+
+const SHAPES: Record<OsIconKey, ReactNode> = {
+  folder: <path d="M3 7.5a2 2 0 0 1 2-2h4.3l2 2.2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
+  text: <><path d={DOC} /><path d={FOLD} /><path d="M9 12h6M9 15.5h4.5" /></>,
+  video: <><path d={FRAME} /><path d="M10.4 9.4v5.2l4.4-2.6z" /></>,
+  image: <><path d={FRAME} /><circle cx="8.6" cy="10" r="1.5" /><path d="M4 17l4.8-4.2 3.4 3 3-2.6L20 17.5" /></>,
+  link: <><path d="M10.5 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5v-4" /><path d="M14 4.5h5.5V10M19.5 4.5 11.5 12.5" /></>,
+  json: <><path d="M9 4.5c-2 0-2.6 1-2.6 2.5v2.4c0 1.3-.6 2.1-2 2.6 1.4.5 2 1.3 2 2.6V17c0 1.5.6 2.5 2.6 2.5" /><path d="M15 4.5c2 0 2.6 1 2.6 2.5v2.4c0 1.3.6 2.1 2 2.6-1.4.5-2 1.3-2 2.6V17c0 1.5-.6 2.5-2.6 2.5" /></>,
+  pdf: <><path d={DOC} /><path d={FOLD} /><path d="M12 10.8v5.4M9.6 14l2.4 2.4 2.4-2.4" /></>,
+  terminal: <><path d="M5 4.5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2z" /><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17" /></>,
+  trash: <><path d="M4.5 7h15M9.5 7V5.2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7" /><path d="M6.5 7l.8 11.1a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4L17.5 7M10 10.5v5.5M14 10.5v5.5" /></>,
+  card: <><path d={FRAME} /><path d="M3 9.5h18M6.5 13h4.5v3H6.5z" /></>,
+  mail: <><path d={FRAME} /><path d="M3.6 7.4 12 13.5l8.4-6.1" /></>,
+  home: <><path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" /></>,
+};
+
+export function OsIcon({ icon, size = 20 }: { icon: OsIconKey; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+      {SHAPES[icon]}
+    </svg>
+  );
+}
