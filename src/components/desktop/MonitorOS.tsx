@@ -12,6 +12,7 @@ import { Pong } from './games/Pong';
 import { Snake } from './games/Snake';
 import { Film } from './Film';
 import { Awards } from './Awards';
+import { CursorFx } from './CursorFx';
 import './desktop.css';
 
 // Monitor der Wackelkopf-Figur als kleiner Desktop: Symbole, Fenster und eine Taskleiste im Stil der Seite.
@@ -439,6 +440,7 @@ export function MonitorOS() {
             )}
           </div>
         )}
+        <CursorFx screen={screenRef} on={power === 'on'} />
       </div>
       <div className="wterm-stand" />
       <p className="sr-only" aria-live="polite">{said}</p>

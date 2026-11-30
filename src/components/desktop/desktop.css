@@ -713,6 +713,71 @@ button.wterm-enter { background: none; font: inherit; font-size: 12px; cursor: p
 /* Handy: unter 16 px vergrößert iOS die Seite, sobald das Feld den Fokus bekommt. Der Hinweis bleibt klein und passt in die Zeile. */
 @media (pointer: coarse) { .wterm-input { font-size: 16px; } .wterm-input::placeholder { font-size: 13px; } }
 
+/* ---------- Mauszeiger ---------- */
+/* Im laufenden Desktop gehört der Mauszeiger zum Bildschirm: smaragdgrün, als Pfeil, Hand und Textmarke.
+   Es bleibt der Mauszeiger des Browsers, nur mit eigenem Bild. Bilder: public/assets/cursors, 32 px und für scharfe
+   Bildschirme 64 px, gezeichnet in den SVGs daneben. Die zwei Zahlen sind die Stelle im Bild, die klickt.
+   Den Übergang am Rand des Bildschirms macht CursorFx.tsx. */
+.wos.is-on {
+  --cur: url('/assets/cursors/arrow.png') 5 4, auto;
+  --cur-hand: url('/assets/cursors/hand.png') 11 3, pointer;
+  --cur-text: url('/assets/cursors/text.png') 16 16, text;
+  cursor: var(--cur);
+}
+@supports (cursor: -webkit-image-set(url('/assets/cursors/arrow.png') 1x, url('/assets/cursors/arrow-2x.png') 2x) 5 4, auto) {
+  .wos.is-on {
+    --cur: -webkit-image-set(url('/assets/cursors/arrow.png') 1x, url('/assets/cursors/arrow-2x.png') 2x) 5 4, auto;
+    --cur-hand: -webkit-image-set(url('/assets/cursors/hand.png') 1x, url('/assets/cursors/hand-2x.png') 2x) 11 3, pointer;
+    --cur-text: -webkit-image-set(url('/assets/cursors/text.png') 1x, url('/assets/cursors/text-2x.png') 2x) 16 16, text;
+  }
+}
+@supports (cursor: image-set(url('/assets/cursors/arrow.png') 1x, url('/assets/cursors/arrow-2x.png') 2x) 5 4, auto) {
+  .wos.is-on {
+    --cur: image-set(url('/assets/cursors/arrow.png') 1x, url('/assets/cursors/arrow-2x.png') 2x) 5 4, auto;
+    --cur-hand: image-set(url('/assets/cursors/hand.png') 1x, url('/assets/cursors/hand-2x.png') 2x) 11 3, pointer;
+    --cur-text: image-set(url('/assets/cursors/text.png') 1x, url('/assets/cursors/text-2x.png') 2x) 16 16, text;
+  }
+}
+/* Die Aufteilung steht genauso in CursorFx.tsx (HAND, TEXT) */
+.wos.is-on :is(a, button, summary, label, [role='button']) { cursor: var(--cur-hand); }
+.wos.is-on :is(button:disabled, .wos-title) { cursor: var(--cur); }
+.wos.is-on :is(input, textarea) { cursor: var(--cur-text); }
+
+/* Übergang: liegt über allem im Bildschirm und wird von seinem Rand abgeschnitten */
+.wos-cur { position: absolute; inset: 0; z-index: 90; overflow: hidden; pointer-events: none; }
+.wos-cur-fx { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+/* Ring um die Stelle, die klickt */
+.wos-cur-fx i {
+  position: absolute;
+  left: -30px;
+  top: -30px;
+  width: 60px;
+  height: 60px;
+  border: 2px solid var(--emerald);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.55), inset 0 0 10px rgba(16, 185, 129, 0.35);
+}
+/* Abbild des Zeigers, an der Stelle ausgerichtet, die klickt */
+.wos-cur-fx b {
+  position: absolute;
+  left: -5px;
+  top: -4px;
+  width: 32px;
+  height: 32px;
+  background: url('/assets/cursors/arrow-2x.png') 0 0 / 32px 32px no-repeat;
+  transform-origin: 5px 4px;
+}
+.wos-cur-fx.is-hand b { left: -11px; top: -3px; background-image: url('/assets/cursors/hand-2x.png'); transform-origin: 11px 3px; }
+.wos-cur-fx.is-text b { left: -16px; top: -16px; background-image: url('/assets/cursors/text-2x.png'); transform-origin: 16px 16px; }
+.wos-cur-fx.is-in i { animation: wos-cur-in 0.46s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+.wos-cur-fx.is-in b { animation: wos-cur-land 0.46s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+.wos-cur-fx.is-out i { animation: wos-cur-out 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.wos-cur-fx.is-out b { animation: wos-cur-fade 0.5s ease-out both; }
+@keyframes wos-cur-in { from { transform: scale(1); opacity: 0; } 25% { opacity: 1; } 70% { opacity: 0.9; } to { transform: scale(0.14); opacity: 0; } }
+@keyframes wos-cur-land { from { transform: scale(2.6); opacity: 0; filter: blur(2px); } 30% { opacity: 0.7; } to { transform: none; opacity: 0; filter: blur(0); } }
+@keyframes wos-cur-out { from { transform: scale(0.14); opacity: 1; } 30% { opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
+@keyframes wos-cur-fade { from { opacity: 0.95; } 35% { opacity: 0.8; } to { opacity: 0; transform: scale(0.5); filter: blur(1.5px); } }
+
 @media (prefers-reduced-motion: reduce) {
   .wos-win, .wos-boot-bar i, .wos-power svg, .wos.is-on .wos-icons { animation: none; }
   .wos-icon, .wos-icon-pic, .wos-say, .wos-tray, .waw-meter i, .wfx-grid .wfx-item, .wfx-btn, .wfx-skills li button { transition: none; }
