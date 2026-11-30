@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { SpotlightReactiveText } from '../ui/SpotlightReactiveText';
+import { ReactiveHeading } from '../ui/ReactiveHeading';
 import { EMERALD, MINT, TANGERINE } from '../../styles/palette';
 
 const LINE  = 'rgba(255,255,255,0.12)';
@@ -259,13 +259,7 @@ export function Contact() {
           alignItems: 'start',
         }}>
           <div>
-            <h2 style={{
-              fontSize: 'clamp(40px, 6vw, 88px)', fontWeight: 800, lineHeight: 1,
-              letterSpacing: '-0.03em', margin: '0 0 24px',
-            }}>
-              {t('contact.titleA')}{' '}
-              <SpotlightReactiveText text={t('contact.titleB')} radius={260} />.
-            </h2>
+            <ReactiveHeading text={`${t('contact.titleA')} ${t('contact.titleB')}.`} style={{ fontSize: 'clamp(1.8rem, 4.2vw, 3rem)', margin: '0 0 24px' }} />
             <p style={{ fontSize: 19, lineHeight: 1.55, color: 'rgba(255,255,255,0.85)', margin: '0 0 16px' }}>
               {t('contact.blurb')}
             </p>

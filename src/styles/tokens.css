@@ -17,6 +17,7 @@
 
   /* Type */
   --ff-sans: "Karla", system-ui, -apple-system, sans-serif;
+  --ff-head: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ff-mono: "Fira Code", ui-monospace, "SF Mono", monospace;
 
   /* Spacing */

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { voices } from '../../data/voices';
 import { ConfirmPopup } from '../ui/ConfirmPopup';
+import { ReactiveHeading } from '../ui/ReactiveHeading';
 
 const LINE = 'rgba(255,255,255,0.12)';
 const AUTOPLAY_SPEED = 42;
@@ -241,12 +242,7 @@ export function Voices() {
     <section className="voices-section" ref={sectionRef} style={{ padding: '40px 40px', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, color: 'rgba(255,255,255,0.5)' }}>
-          <h2 style={{
-            fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 800, lineHeight: 1,
-            margin: 0, letterSpacing: '-0.03em', color: '#fff',
-          }}>
-            {t('voices.title')}
-          </h2>
+          <ReactiveHeading text={t('voices.title')} style={{ fontSize: 'clamp(1.8rem, 4.2vw, 3rem)', margin: '0' }} />
         </div>
 
         <div

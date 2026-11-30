@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { initFlug, type FlugTexts } from '../../game/flug';
 import { EMERALD, TANGERINE } from '../../styles/palette';
+import { ReactiveHeading } from '../ui/ReactiveHeading';
 
 const DIM = 'rgba(255,255,255,0.7)';
 
@@ -84,12 +85,7 @@ export function Flug() {
               <span style={{ width: 24, height: 1, background: EMERALD }} />
               <span>{t('flug.kicker')}</span>
             </div>
-            <h2 style={{
-              fontSize: 'clamp(28px, 3.6vw, 44px)', fontWeight: 800, lineHeight: 1,
-              letterSpacing: '-0.03em', margin: 0,
-            }}>
-              {t('flug.title')}
-            </h2>
+            <ReactiveHeading text={t('flug.title')} style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.4rem)', margin: '0' }} />
           </div>
           <dl className="flug-hud">
             <div><dt>{t('flug.metres')}</dt><dd ref={metresRef}>0</dd></div>

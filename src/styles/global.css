@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Archivo';
+  src: url('/assets/fonts/archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -124,6 +132,27 @@ h1, h2, h3, h4 {
 }
 
 p { text-wrap: pretty; }
+
+/* Überschriften im Stil von second.hoffja.de */
+.reactive-heading {
+  font-family: var(--ff-head);
+  font-weight: 450;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  color: var(--paper);
+}
+.reactive-heading .wd { display: inline-block; white-space: nowrap; }
+.reactive-heading .ch { transition: color 0.35s ease, text-shadow 0.35s ease; }
+.reactive-heading .ch.is-near {
+  color: var(--tangerine);
+  text-shadow: 0 0 22px rgba(245, 130, 32, 0.45);
+  transition-duration: 0.08s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reactive-heading .ch { transition: none; }
+}
 
 ::selection { background: var(--emerald); color: #000; }
 

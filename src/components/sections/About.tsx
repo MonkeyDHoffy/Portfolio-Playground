@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { useInView } from '../../hooks/useAnim';
 import { EMERALD, PAPER, TANGERINE } from '../../styles/palette';
+import { ReactiveHeading } from '../ui/ReactiveHeading';
 
 const LINE = 'rgba(255,255,255,0.12)';
 const FLIP_DURATION_MS = 700;
@@ -50,12 +51,7 @@ export function About() {
             <AboutPhotoFlip />
           </div>
           <div>
-            <h2 style={{
-              fontSize: 'clamp(40px, 6vw, 88px)', fontWeight: 800, lineHeight: 1,
-              letterSpacing: '-0.03em', margin: '0 0 32px',
-            }}>
-              {t('about.title')}
-            </h2>
+            <ReactiveHeading text={t('about.title')} style={{ fontSize: 'clamp(1.8rem, 4.2vw, 3rem)', margin: '0 0 32px' }} />
             <p
               className="about-intro-hover"
               style={{ fontSize: 19, lineHeight: 1.55, margin: '0 0 24px', color: 'rgba(255,255,255,0.85)' }}

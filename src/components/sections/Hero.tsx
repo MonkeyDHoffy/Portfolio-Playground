@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { useInViewOnce } from '../../hooks/useAnim';
 import { EMERALD, TANGERINE } from '../../styles/palette';
+import { ReactiveHeading } from '../ui/ReactiveHeading';
 
 const btnPrimary: React.CSSProperties = {
   padding: '14px 26px', background: EMERALD, color: '#000',
@@ -46,19 +47,11 @@ export function Hero() {
           {t('hero.status')}
         </p>
 
-        <h1 style={{
-          fontFamily: 'var(--ff-sans)',
-          fontSize: 'clamp(34px, 7.2vw, 104px)',
-          fontWeight: 800, lineHeight: 1.02, letterSpacing: '-0.03em',
-          margin: '0 0 28px', overflowWrap: 'break-word',
-        }}>
-          {t('hero.title1')}{' '}
-          <span style={{
-            display: 'inline-block', background: EMERALD, color: '#000',
-            padding: '0 0.14em', borderRadius: 12, transform: 'rotate(-2deg)',
-          }}>{t('hero.titleAccent')}</span>
-          {t('hero.titleEnd')}
-        </h1>
+        <ReactiveHeading
+          as="h1"
+          text={`${t('hero.title1')} ${t('hero.titleAccent')}${t('hero.titleEnd')}`}
+          style={{ fontSize: 'clamp(2.6rem, 5.6vw, 4.9rem)', margin: '0 0 28px' }}
+        />
 
         <p style={{
           fontSize: 20, maxWidth: 640, margin: '0 auto 40px',

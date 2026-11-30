@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { projects } from '../../data/projects';
-import { SpotlightReactiveText } from '../ui/SpotlightReactiveText';
+import { ReactiveHeading } from '../ui/ReactiveHeading';
 import { useIsPhone } from '../../hooks/useIsPhone';
 import { ProjectTile, projectTileCss } from '../projects/ProjectTile';
 import { ProjectDialog } from '../projects/ProjectDialog';
@@ -66,13 +66,7 @@ export function Projects() {
     <section id="projects" className="projects-section" style={{ padding: 'clamp(48px, 8vw, 64px) clamp(16px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1240, margin: '0 auto' }}>
         <div style={{ maxWidth: 'var(--maxw)', margin: '0 auto 40px' }}>
-          <h2 style={{
-            fontSize: 'clamp(40px, 6vw, 88px)', fontWeight: 800, lineHeight: 1,
-            letterSpacing: '-0.03em', margin: '0 0 20px',
-          }}>
-            {t('projects.titleA')}{' '}
-            <SpotlightReactiveText text={t('projects.titleB')} radius={260} />.
-          </h2>
+          <ReactiveHeading text={`${t('projects.titleA')} ${t('projects.titleB')}.`} style={{ fontSize: 'clamp(1.8rem, 4.2vw, 3rem)', margin: '0 0 20px' }} />
           <p style={{ maxWidth: 640, fontSize: 17, color: 'rgba(255,255,255,0.7)', margin: 0 }}>
             {t('projects.intro')}{' '}
             <span style={{ color: EMERALD }}>{t(isPhone ? 'projects.hintPhone' : 'projects.hintDesktop')}</span>
