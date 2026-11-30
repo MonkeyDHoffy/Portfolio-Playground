@@ -1,7 +1,10 @@
 // Minispiel "Jannik hebt ab": gedrückt halten zum Fliegen.
-// Figur und Wackelkopf stammen aus der Brain-Food-Präsentation. Kein Framework, ein Canvas.
+// Der Wackelkopf stammt aus der Brain-Food-Präsentation. Der Pixel-Körper trägt dieselben Sachen wie die Figur der
+// Seite (game/rig.js): offenes Overshirt, weißes T-Shirt, graue Hose, weiße Schuhe. Kein Framework, ein Canvas.
 // Die Texte und die Übergabe des Highscores kommen von außen, siehe Flug.tsx.
 // Vor der ersten Runde kommt die Figur als Energie aus dem Kabel der Seite (game/stage.js) ins Spielfeld.
+
+import { PAL } from './rig';
 
 /**
  * Richtet das Spiel auf den übergebenen Elementen ein.
@@ -27,8 +30,9 @@ export function initFlug(els, opts) {
     night: '#0b0f0e', far: '#0d1917', near: '#12241f', win: '#1a332b', ink: '#0a1512', deep: '#07130f',
     em: '#10b981', emD: '#0f5c45', line: '#1f6b54', box: '#141c19', leg: '#ffd2a6', hud: '#f4f7f5',
     tang: '#f58220', tangD: '#c9651a', tangL: '#ffb873', white: '#ffffff',
-    hood: '#17a877', hoodS: '#0f8a61', hoodD: '#0a6a4a', hoodL: '#46c79a',
-    pants: '#5b6675', pantsS: '#434d5a', shoe: '#f3f1ea', sole: '#b9b3a6', skin: '#e8b996', metal: '#8f9b94',
+    shirt: PAL.shirt[0], shirtS: PAL.shirt[1], shirtD: PAL.shirt[2], tee: PAL.tee[0], teeS: PAL.tee[2],
+    pants: PAL.pants[0], pantsS: PAL.pantsFar[0], shoe: PAL.shoe[0], shoeS: PAL.sole[0], sole: PAL.sole[1],
+    skin: PAL.skin[0], button: '#1b2420', metal: '#8f9b94',
   };
   const ERRORS = ['ERROR 500', '404', 'NULL', 'undefined', 'NaN', 'TODO', 'merge conflict', 'timeout'];
 
@@ -277,7 +281,7 @@ export function initFlug(els, opts) {
       }
     };
     const shoe = (ax, ay, back) => {
-      R(ax - 1.5, ay - 1, 5, 2, back ? C.sole : C.shoe);
+      R(ax - 1.5, ay - 1, 5, 2, back ? C.shoeS : C.shoe);
       R(ax - 1.5, ay + 0.5, 5, 0.5, C.sole);
     };
     const swing = Math.sin(p.run);
@@ -300,20 +304,23 @@ export function initFlug(els, opts) {
     R(-10, -18.5, 5, 1.5, C.tangL);
     R(-10, -11, 5, 2.5, C.tangD);
     R(-9.5, -8.5, 4, 1.5, C.metal);
-    // Rumpf
-    R(-5, -19.5, 10, 12, C.hoodS);
-    R(-4, -19.5, 9, 11, C.hood);
-    R(2, -18.5, 2, 8, C.hoodL);
-    R(-5, -9, 10, 1.5, C.hoodD);
-    R(-6, -20.5, 4, 3, C.hoodD);
-    R(0.5, -18, 0.5, 4, '#eef5c9');
+    // Rumpf: offenes Overshirt, in der Knopfleiste das weiße T-Shirt, oberster Knopf in Emerald
+    R(-5, -19.5, 10.5, 12, C.shirtD);
+    R(-4, -19.5, 9.5, 11, C.shirt);
+    R(1.5, -19.5, 2.5, 11, C.tee);
+    R(1.5, -19.5, 0.5, 11, C.teeS);
+    R(-5, -9, 6.5, 1.5, C.shirtD);
+    R(-5.5, -20.5, 4, 2, C.shirtS);
+    R(4, -17, 1, 1, C.em);
+    R(4, -14, 1, 1, C.button);
+    R(4, -11, 1, 1, C.button);
     // vorderes Bein
     limb(1, -8, a1[0], a1[1] - 1, 3, C.pants);
     shoe(a1[0], a1[1], false);
     // vorderer Arm, schwingt gegen das vordere Bein
     const hand = flying ? [5.5, -15 + Math.sin(time * 9) * 0.5] : [3 - swing * 2.5, -11];
-    limb(0.5, -17, hand[0], hand[1], 3, C.hoodS);
-    limb(0.5, -17, hand[0], hand[1], 2, C.hood);
+    limb(0.5, -17, hand[0], hand[1], 3, C.shirtD);
+    limb(0.5, -17, hand[0], hand[1], 2, C.shirt);
     R(hand[0] - 1, hand[1] - 1, 2.5, 2.5, C.skin);
   }
 
