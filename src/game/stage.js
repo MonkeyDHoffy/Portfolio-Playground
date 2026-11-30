@@ -76,12 +76,13 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const n1 = (v) => v.toFixed(1);
 
-// Linienzug als Leiterbahn: Jede Ecke wird mit einem 45°-Stück abgeschrägt
+// Linienzug als Leiterbahn: Jede Ecke wird mit einem 45°-Stück abgeschrägt. Ein dritter Wert an einem Punkt
+// ([x, y, c]) begrenzt die Schräge dieser Ecke, 0 = rechter Winkel (für Abzweige, auf denen ein Lötauge sitzt).
 function tracePath(pts, cMax) {
   let d = `M${n1(pts[0][0])} ${n1(pts[0][1])}`;
   for (let i = 1; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i - 1], [bx, by] = pts[i], [cx, cy] = pts[i + 1];
-    const l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(cx - bx, cy - by), c = Math.min(cMax, l1 / 2, l2 / 2);
+    const l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(cx - bx, cy - by), c = Math.min(pts[i][2] ?? cMax, l1 / 2, l2 / 2);
     if (c < 0.5) { d += ` L${n1(bx)} ${n1(by)}`; continue; }
     d += ` L${n1(bx - ((bx - ax) / l1) * c)} ${n1(by - ((by - ay) / l1) * c)} L${n1(bx + ((cx - bx) / l2) * c)} ${n1(by + ((cy - by) / l2) * c)}`;
   }
@@ -401,13 +402,14 @@ export function initStage(opts = {}) {
     };
     // Kleine Karten: Brain Food (src) ist die Quelle. Unter ihrer Reihe läuft eine Sammelschiene durch die Lücke,
     // Stege gehen nach oben in ihre Reihe und nach unten in die nächste. Weitere Reihen hängen an einer Steigleitung
-    // in der Lücke neben ihrer Spalte. Zeiten in Sekunden ab Ankunft der Energie in der Karte.
+    // in der Lücke neben ihrer Spalte. Gibt es sie, ist sie Teil der Hauptbahn: bus.out = Weg der Hauptbahn durch
+    // das Raster bis nach außen. Zeiten in Sekunden ab Ankunft der Energie in der Karte.
     // Gruppen: Jede Reihe hat ihre eigene Uhr. Sie läuft erst, wenn die Reihe ins Bild kommt (arm), und nie vor
     // der Uhr der Brain-Food-Reihe. So springen auch die unteren Reihen vor den Augen des Besuchers an.
     const wireRest = (g, src) => {
       const rows = rowsOf([...g.rest.querySelectorAll('.pt')]);
       const rb = rows.findIndex((row) => row.list.some((t) => t.el === src));
-      const bus = { y0: abs(rows[0].y), y1: abs(rows[rows.length - 1].b), max: 0, src, on: null, groups: [{ arm: -Infinity, off: -Infinity, t0: 0, on: true }], fills: [], revs: [] };
+      const bus = { y0: abs(rows[0].y), y1: abs(rows[rows.length - 1].b), max: 0, src, on: null, groups: [{ arm: -Infinity, off: -Infinity, t0: 0, on: true }], fills: [], revs: [], out: null, lead: true };
       const at = (t) => { bus.max = Math.max(bus.max, t); return t; };
       const group = (row, t0, a = BUS_ARM) => bus.groups.push({ arm: abs(row.y) - a * vh, off: abs(row.y) - (a + 0.2) * vh - 20, t0, on: null }) - 1;
       const dir = g.right ? -1 : 1;       // Richtung weg vom Kabel
@@ -440,42 +442,58 @@ export function initStage(opts = {}) {
       };
       setTap({ el: src, r: g.tr }, 'top', (g.ex - g.tr.x) / g.tr.w);
 
-      // Schiene unter der Brain-Food-Reihe. Zur Seite des Kabels liegt sie auf dem Weiterweg der Hauptbahn.
+      // Schiene unter der Brain-Food-Reihe
       const y0 = g.gapY, x0 = g.ex, tJ = BUS_LEAD + (y0 - (g.tr.b - 2)) / BUS_SPEED;
       const below = rows[rb + 1] || null;
       const xs = tapsOf(y0, x0, tJ, rows[rb], 0, below, below ? group(below, Infinity) : 0);
-      // Steigleitung zu den Reihen darunter: in der Lücke neben der Spalte der Karte, auf der Seite weg vom Kabel
+      // Steigleitung zu den Reihen darunter: in der Lücke neben der Spalte der Karte, auf der Seite weg vom Kabel.
+      // So läuft die Energie auf der letzten Schiene an den Fenstern entlang zum Kabel hinaus.
       let xr = null;
       if (rows.length > rb + 2) {
         const list = rows[rb].list, cb = list.findIndex((t) => t.el === src), K = list.length;
         const gi = dir < 0 ? (cb >= 1 ? cb - 1 : cb) : (cb < K - 1 ? cb : cb - 1);
         xr = K > 1 ? (list[gi].r.r + list[gi + 1].r.x) / 2 + 2.5 : dir < 0 ? list[0].r.x - 14 : list[0].r.r + 19;
-        xs.push(xr);
       }
-      const mainSide = xs.filter((x) => (x - x0) * dir < -0.5);
       over = wire('bus0m');
-      setWire(over, mainSide.length ? [[x0, g.tr.b - 2], [x0, y0], [dir < 0 ? Math.max(...mainSide) : Math.min(...mainSide), y0]] : [[x0, g.tr.b - 2], [x0, y0]], { c: 12 });
-      bus.fills.push({ w: over, t0: BUS_LEAD, g: 0 });
       bus.revs.push({ el: node(nodeN++, x0, y0, 'via'), t: at(tJ), g: 0 });
-      rail('bus0', y0, x0, dir, xs, tJ, 0);
-      if (xr !== null) {
-        let yPrev = y0, tPrev = tJ + Math.abs(xr - x0) / BUS_SPEED, gPrev = 0;
+      // Äußerster Abgriff von x aus in Richtung side, sonst x selbst
+      const far = (list, x, side) => list.reduce((m, v) => ((v - m) * side > 0 ? v : m), x);
+      if (xr === null) {
+        // Nur diese eine Schiene: Zur Seite des Kabels liegt sie auf dem Weiterweg der Hauptbahn nach außen
+        setWire(over, [[x0, g.tr.b - 2], [x0, y0], [far(xs, x0, -dir), y0]], { c: 12 });
+        bus.fills.push({ w: over, t0: BUS_LEAD, g: 0 });
+        rail('bus0', y0, x0, dir, xs, tJ, 0);
+      } else {
+        // Die Hauptbahn läuft durch das Raster: über die Schiene zur Steigleitung, an ihr hinunter und auf der
+        // letzten Schiene nach außen. Sie verlässt die Karten also erst am letzten Fenster. Alles andere sind Abzweige.
+        const sR = xr < x0 ? -1 : 1, sE = g.edgeX < xr ? -1 : 1;
+        rail('bus0', y0, x0, -sR, xs, tJ, 0);
+        const parts = [{ g: 0, t0: BUS_LEAD, len: 0 }];     // Stücke der Hauptbahn, jedes mit der Uhr seiner Reihe
+        let yPrev = y0, tPrev = tJ + Math.abs(xr - x0) / BUS_SPEED, gPrev = 0, xEnd = xr;
+        rail('bus0b', y0, xr, sR, xs, tPrev, 0);
         for (let r = rb + 2, j = 1; r < rows.length; r += 2, j++) {
           // Zwei Reihen teilen sich die Schiene in ihrer Lücke. Bleibt eine Reihe übrig, läuft die Schiene über ihr.
-          const two = r + 1 < rows.length;
+          const two = r + 1 < rows.length, last = r + 2 >= rows.length;
           const y = two ? rows[r].b + half : rows[r].y - half;
           const gOwn = group(rows[r], tPrev, BUS_ARM_FAR);
-          const rw = wire(`busV${j}`, 'thin');
-          setWire(rw, [[xr, yPrev], [xr, y]]);
-          bus.fills.push({ w: rw, t0: tPrev, g: gOwn });
-          bus.revs.push({ el: node(nodeN++, xr, yPrev, 'dot'), t: at(tPrev), g: gPrev });
+          parts.push({ g: gOwn, t0: tPrev, len: y - yPrev });
+          bus.revs.push({ el: node(nodeN++, xr, yPrev, 'via'), t: at(tPrev), g: gPrev });
           const tY = tPrev + (y - yPrev) / BUS_SPEED;
-          bus.revs.push({ el: node(nodeN++, xr, y, 'dot'), t: at(tY), g: gOwn });
           const xj = two ? tapsOf(y, xr, tY, rows[r], gOwn, rows[r + 1], group(rows[r + 1], Infinity)) : tapsOf(y, xr, tY, null, 0, rows[r], gOwn);
-          rail(`bus${j}a`, y, xr, -1, xj, tY, gOwn);
-          rail(`bus${j}b`, y, xr, 1, xj, tY, gOwn);
+          rail(`bus${j}a`, y, xr, -sE, xj, tY, gOwn);
+          if (last) {
+            bus.revs.push({ el: node(nodeN++, xr, y, 'via'), t: at(tY), g: gOwn });
+            xEnd = far(xj, xr, sE);
+            parts.push({ g: gOwn, t0: tY, len: Math.abs(xEnd - xr) });
+          } else rail(`bus${j}b`, y, xr, sE, xj, tY, gOwn);
           yPrev = y; tPrev = tY; gPrev = gOwn;
         }
+        // Rechte Winkel an den Abzweigen: Dort sitzt je ein Lötauge
+        const way = [[x0, g.tr.b - 2], [x0, y0], [xr, y0, 0], [xr, yPrev, 0]];
+        const len = setWire(over, [...way, [xEnd, yPrev]], { c: 12 });
+        parts[0].len = len - parts.slice(1).reduce((sum, q) => sum + q.len, 0);
+        bus.fills.push({ w: over, parts });
+        bus.out = [...way, [g.edgeX, yPrev]];
       }
       // Reihen über der Karte hängen an keiner Schiene: Sie springen mit der Brain-Food-Reihe an
       for (let r = 0; r < rb; r++) for (const t of rows[r].list) { setTap(t, 'bottom', 0.5); bus.revs.push({ el: t.el, t: at(BUS_LEAD + (rb - r) * 0.2), g: 0, tile: true }); }
@@ -737,6 +755,7 @@ export function initStage(opts = {}) {
         }
         pts.push([edgeX, runY], [ex, runY], [ex, tr.y + 2]);
         // Weiter geht es unter der Karte hervor: durch die Lücke zur nächsten Kartenreihe wieder nach außen
+        // (wireRest legt den Weg durch das Raster, wenn darunter noch Reihen folgen)
         const gapY = tr.b + (parseFloat(getComputedStyle(tile.parentElement).rowGap) || 24) / 2;
         exit = { pts: [[ex, tr.b - 2], [ex, gapY], [edgeX, gapY]], x: edgeX, dep: tr.b, dot: null };
         if (pg) grid = { pg, rest: tile.parentElement, right, edgeX, ex, gapY, tr };
@@ -745,6 +764,8 @@ export function initStage(opts = {}) {
       // Die Figur kommt, sobald die Bildfläche ganz im Fenster steht, nicht erst auf der Ankerlinie
       anchorKeys(seg, abs(pmB) - 0.86 * vh, grid ? wireBig(seg, grid) : []);
       next.bus = grid ? wireRest(grid, tile) : strip ? wireStrip(strip, tile) : null;
+      // Hängen weitere Reihen an einer Steigleitung, geht es erst am letzten Fenster nach außen
+      if (next.bus && next.bus.out) exit.pts = next.bus.out;
       if (grid) {
         // Platine: Punktraster hinter den beiden Rastern, zu sehen nur in den Lücken und am Rand
         const xa = Math.max(0, Math.min(flat(grid.pg).x, grid.edgeX) - 16), xb = Math.min(W, Math.max(flat(grid.pg).r, grid.edgeX) + 16);
@@ -1295,10 +1316,12 @@ export function initStage(opts = {}) {
     if (bus) {
       const want = reduce || (!!cStop && F.len >= cStop.L - 1.5);
       const seen = bus.y0 - sy < vh && bus.y1 - sy > 0;
+      // Läuft die Energie auf der Hauptbahn schon weiter, ist die Schiene mindestens so weit wie ihre Spitze
+      const lead = bus.lead && cStop && F.len > cStop.L + 1 ? Math.min(bus.max, BUS_LEAD + (F.len - cStop.L) / BUS_SPEED) : 0;
       let c0 = busC[0] || 0;
       if (reduce) c0 = bus.max;
       else if (!seen) c0 = want ? bus.max : 0;         // außer Sicht: gleich am Ziel
-      else c0 = clamp(c0 + (want ? dt : -3 * dt), 0, bus.max);
+      else c0 = Math.max(lead, clamp(c0 + (want ? dt : -3 * dt), 0, bus.max));
       busC[0] = c0;
       for (let i = 1; i < bus.groups.length; i++) {
         const g = bus.groups[i];
@@ -1307,9 +1330,19 @@ export function initStage(opts = {}) {
         if (reduce) c = bus.max;
         else if (want && g.on) c = seen ? Math.min(c0, Math.max(c, g.t0) + dt) : c0;
         else c = Math.max(0, Math.min(c0, c) - 3 * dt);
-        busC[i] = c;
+        busC[i] = Math.max(c, lead);
       }
-      for (const f of bus.fills) fillWire(f.w, (busC[f.g] - f.t0) * BUS_SPEED);
+      for (const f of bus.fills) {
+        if (!f.parts) { fillWire(f.w, (busC[f.g] - f.t0) * BUS_SPEED); continue; }
+        // Hauptbahn im Raster: Stück für Stück, jedes mit der Uhr seiner Reihe
+        let l = 0;
+        for (const q of f.parts) {
+          const d = (busC[q.g] - q.t0) * BUS_SPEED;
+          l += clamp(d, 0, q.len);
+          if (d < q.len) break;
+        }
+        fillWire(f.w, l);
+      }
       for (const r of bus.revs) {
         const on = busC[r.g] >= r.t;
         if (on === r.on) continue;
