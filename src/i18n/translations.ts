@@ -96,7 +96,7 @@ export const translations = {
 
   flug: {
     kicker:     { de: 'Eine Runde zum Schluss', en: 'One round before you go' },
-    title:      { de: 'Jannik hebt ab', en: 'Jannik takes off' },
+    title:      { de: 'Zeig mir deine Skills', en: 'Show me your skills' },
     metres:     { de: 'Meter', en: 'Metres' },
     modules:    { de: 'Module', en: 'Modules' },
     best:       { de: 'Rekord', en: 'Best' },
