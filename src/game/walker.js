@@ -1,5 +1,5 @@
 // Wackelkopf auf dem Laufband: Die Figur aus der Brain-Food-Präsentation läuft nach dem Laden einmal
-// von links auf das Band, bleibt stehen und winkt. Kopf und Körper-Posen stammen aus Brain Food.
+// von links auf das Band, bleibt stehen und winkt. Kopf aus Brain Food, Körper als Pixel-Streifen.
 // Kein Framework, ein Canvas. Später soll die Figur von hier auf die Bühne in „Über mich“ hüpfen.
 
 const SEEN_KEY = 'jh.walker';
@@ -106,70 +106,32 @@ export function initWalker(canvas, opts = {}) {
     g.restore();
   }
 
-  // ---------- Körper in Pixeloptik (24 × 28, Füße bei y = 26) ----------
-  const P = {
-    skin: '#e7b894', skinD: '#cf9a76', sweater: '#ece2cd', sweaterD: '#d6c7a9', sweaterR: '#c3b18f',
-    jeans: '#46596d', jeansD: '#344456', shoe: '#2c2c2a', sole: '#efeee6', outline: '#2a2722',
-  };
-  const BW = 24, BH = 28, FEET = 26, NECK = 3, HEAD_H = 34;
-  const sprites = new Map();
-  const stamp = (c, x, y, w, col) => { c.fillStyle = col; const o = Math.floor(w / 2); c.fillRect(Math.round(x) - o, Math.round(y) - o, w, w); };
-  const limb = (c, x0, y0, x1, y1, w, col) => {
-    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
-    for (let i = 0; i <= n; i++) stamp(c, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, w, col);
-  };
-  function pose(name, f) {
-    const hangBack = [8, 8, 6, 15];
-    const legs = { back: [10, 17, 10, 22], front: [14, 17, 14, 22] };
-    if (name === 'walk') {
-      const sw = [3, 0, -3, 0][f], l = [0, 1, 0, 1][f];
-      return {
-        lift: l,
-        legs: { back: [10, 17, 10 - sw, 22 - (f === 1 ? 2 : 0)], front: [14, 17, 14 + sw, 22 - (f === 3 ? 2 : 0)] },
-        arms: { back: [8, 8 - l, 7 + sw, 15 - l], front: [16, 8 - l, 17 - sw, 15 - l] },
-      };
-    }
-    if (name === 'wave') return { lift: 0, legs, arms: { back: hangBack, front: f === 0 ? [16, 8, 19, 0] : [16, 8, 21, 2] } };
-    return { lift: f, legs, arms: { back: [8, 8 - f, 6, 15 - f], front: [16, 8 - f, 18, 15 - f] } };
-  }
-  function sprite(name, f) {
-    const key = name + f;
-    if (sprites.has(key)) return sprites.get(key);
-    const c = document.createElement('canvas');
-    c.width = BW; c.height = BH;
-    const x = c.getContext('2d');
-    const p = pose(name, f);
-    const arm = (sx, sy, hx, hy, back) => {
-      limb(x, sx, sy, hx, hy, 3, P.sweaterR);
-      limb(x, sx, sy, hx, hy, 1, back ? P.sweaterD : P.sweater);
-      x.fillStyle = back ? P.skinD : P.skin;
-      x.fillRect(Math.round(hx) - 1, Math.round(hy) + 1, 3, 2);
-    };
-    const leg = (hx, hy, ax, ay, back) => {
-      limb(x, hx, hy, ax, ay, 3, back ? P.jeansD : P.jeans);
-      x.fillStyle = P.shoe; x.fillRect(Math.round(ax) - 1, Math.round(ay) + 1, 5, 2);
-      x.fillStyle = P.sole; x.fillRect(Math.round(ax) - 1, Math.round(ay) + 3, 5, 1);
-    };
-    arm(...p.arms.back, true);
-    leg(...p.legs.back, true);
-    leg(...p.legs.front, false);
-    const y0 = 6 - p.lift;
-    x.fillStyle = P.sweater; x.fillRect(7, y0, 10, 12 + p.lift);
-    x.fillStyle = P.sweaterD; x.fillRect(7, y0, 2, 12 + p.lift); x.fillRect(16, y0 + 1, 1, 11 + p.lift);
-    x.clearRect(7, y0, 1, 1); x.clearRect(16, y0, 1, 1);
-    x.fillStyle = P.sweaterR; x.fillRect(7, 17, 10, 1); x.fillRect(9, y0, 6, 1);
-    x.fillStyle = P.skin; x.fillRect(10, NECK - p.lift, 4, y0 - (NECK - p.lift));
-    arm(...p.arms.front, false);
-    // Umriss
-    const img = x.getImageData(0, 0, BW, BH).data;
-    const solid = (a, b) => a >= 0 && b >= 0 && a < BW && b < BH && img[(b * BW + a) * 4 + 3] > 0;
-    x.fillStyle = P.outline;
-    for (let b = 0; b < BH; b++)
-      for (let a = 0; a < BW; a++)
-        if (!solid(a, b) && (solid(a - 1, b) || solid(a + 1, b) || solid(a, b - 1) || solid(a, b + 1))) x.fillRect(a, b, 1, 1);
-    const s = { c, neckY: NECK - p.lift };
-    sprites.set(key, s);
-    return s;
+  // ---------- Körper: Pixel-Streifen (je Frame 48 × 56, Füße bei y = 52), gezeichnet von Codex ----------
+  // Bomberjacke in den Seitenfarben. Kinn sitzt auf der obersten Halszeile des Frames.
+  const FW = 48, FH = 56, FEET = 52, HEAD_H = 34;
+  const POSES = ['idle', 'walk', 'wave', 'jump', 'fall', 'talk', 'hit', 'land'];
+  const strips = {};
+  for (const name of POSES) {
+    const img = new Image();
+    img.src = `${ASSETS}body_${name}.png`;
+    strips[name] = { img, necks: null };
+    img.addEventListener('load', () => {
+      // oberste deckende Zeile in der Körpermitte je Frame = Halsansatz
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = FH;
+      const x = c.getContext('2d');
+      x.drawImage(img, 0, 0);
+      const necks = [];
+      for (let f = 0; f < img.naturalWidth / FW; f++) {
+        const col = x.getImageData(f * FW + 22, 0, 4, FH).data;
+        let top = 6;
+        for (let y = 0; y < FH; y++) {
+          if (col[y * 16 + 3] || col[y * 16 + 7] || col[y * 16 + 11] || col[y * 16 + 15]) { top = y; break; }
+        }
+        necks.push(top);
+      }
+      strips[name].necks = necks;
+    });
   }
 
   // ---------- Ablauf ----------
@@ -185,18 +147,21 @@ export function initWalker(canvas, opts = {}) {
     canvas.width = Math.round(w * d);
     canvas.height = Math.round(h * d);
     g.setTransform(d, 0, 0, d, 0, 0);
-    S = Math.max(1, Math.min(1.45, w / 900));
+    S = Math.max(1.1, Math.min(1.9, w / 760));
     if (phase === 'idle') x = restX();
   }
 
+  // S = Bildschirmpixel pro Einheit; ein Sprite-Pixel ist eine halbe Einheit
   function draw(name, f) {
     g.clearRect(0, 0, w, h);
-    const s = sprite(name, f);
+    const s = strips[name];
+    if (!s.necks) return;
+    const k = S / 2;
     const feet = h - 1;
     g.imageSmoothingEnabled = false;
-    g.drawImage(s.c, x - 12 * S, feet - FEET * S, BW * S, BH * S);
+    g.drawImage(s.img, f * FW, 0, FW, FH, x - 24 * k, feet - FEET * k, FW * k, FH * k);
     g.imageSmoothingEnabled = true;
-    drawHead(x, feet + (s.neckY + 1.5 - FEET) * S, HEAD_H * S);
+    drawHead(x, feet + (s.necks[f] + 3 - FEET) * k, HEAD_H * S);
   }
 
   function frame(now) {
@@ -247,6 +212,7 @@ export function initWalker(canvas, opts = {}) {
     const still = () => { fit(); draw('idle', 0); };
     upper.addEventListener('load', still);
     jaw.addEventListener('load', still);
+    strips.idle.img.addEventListener('load', () => setTimeout(still));
     still();
   } else {
     io.observe(canvas);
