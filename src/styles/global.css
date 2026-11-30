@@ -386,6 +386,11 @@ p { text-wrap: pretty; }
 .wst-node--via::before { left: -6.5px; top: -6.5px; width: 13px; height: 13px; border-width: 2.8px; }
 .wst-node--via.is-on::before { box-shadow: 0 0 7px 2px rgba(var(--hot-rgb), 0.95), 0 0 26px 8px rgba(var(--hot-rgb), 0.5); }
 .wst-node--dot::after, .wst-node--via::after { display: none; }
+/* Abgriff an einer Schiene der Projektkarten: Lötpunkt auf der Bahn, Steg senkrecht zum Fenster (Länge --stub) */
+.wst-node--tapd::before, .wst-node--tapu::before { left: -3px; top: -3px; width: 6px; height: 6px; border: 0; background: var(--cu); }
+.wst-node--tapd.is-on::before, .wst-node--tapu.is-on::before { background: var(--hot); }
+.wst-node--tapd::after { left: -1px; top: 2px; width: 2px; height: max(0px, calc(var(--stub) - 2px)); }
+.wst-node--tapu::after { left: -1px; top: auto; bottom: 2px; width: 2px; height: max(0px, calc(var(--stub) - 2px)); }
 /* Prüfpunkt am Ende einer Begleitbahn, mit Aufdruck */
 .wst-node--tp { --hot: var(--emerald); --hot-rgb: 16, 185, 129; --cu: #0e4a37; }
 .wst-node--tp::before { left: -4.5px; top: -4.5px; width: 9px; height: 9px; border-width: 2px; }
@@ -394,6 +399,15 @@ p { text-wrap: pretty; }
   font: 500 8.5px/12px var(--ff-mono); letter-spacing: 0.04em; color: rgba(244, 247, 245, 0.32);
 }
 .wst-node--tp.is-on::after { background: none; box-shadow: none; }
+/* Punktraster hinter den Projektkarten, wie die Bohrungen einer Lochrasterplatine. Liegt unter allen Bahnen. */
+.wst-dots {
+  position: absolute; z-index: 2; pointer-events: none;
+  background-image: radial-gradient(rgba(16, 185, 129, 0.2) 1px, transparent 1.5px); background-size: 16px 16px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent), linear-gradient(transparent, #000 26px, #000 calc(100% - 26px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent), linear-gradient(transparent, #000 26px, #000 calc(100% - 26px), transparent);
+  mask-composite: intersect;
+}
 /* Nachricht verschickt: Der Abzweig am Kontaktformular blitzt einmal hell auf */
 .wst-cable.is-sent .wst-c-energy { animation: wst-sent 1.4s ease-out; }
 @keyframes wst-sent { 0%, 100% { stroke: var(--tangerine); stroke-width: 2.2px; } 12% { stroke: #fff6ea; stroke-width: 5px; } }
