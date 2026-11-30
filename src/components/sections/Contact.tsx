@@ -321,10 +321,7 @@ export function Contact() {
                 alignSelf: 'flex-start',
                 marginTop: 'auto',
                 padding: '14px 28px',
-                background: EMERALD, color: '#000',
-                borderRadius: 999, fontWeight: 700, fontSize: 15,
-                border: '2px solid #000',
-                boxShadow: '4px 4px 0 #000',
+                fontSize: 15,
                 cursor: sending ? 'wait' : 'pointer',
                 opacity: sending ? 0.7 : 1,
               }}

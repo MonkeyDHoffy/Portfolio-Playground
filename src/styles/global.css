@@ -191,59 +191,71 @@ p { text-wrap: pretty; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-/* CTA button effects: glow + shimmer + scale */
-.cta-fx {
+/* Buttons: Mischung aus Schimmer-Rand (01), magnetisch (04) und Licht am Cursor (07).
+   Rand: drehender Lichtstreifen. Innen: Lichtfleck an der Maus. Magnet: CtaMagnet setzt --mag-x/--mag-y. */
+@property --cta-ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.cta-fx.cta-fx {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  transform: translateY(0) scale(1);
-  transition: transform 260ms cubic-bezier(.22,.9,.3,1), box-shadow 260ms cubic-bezier(.22,.9,.3,1), filter 260ms ease, background-color 260ms ease;
-  will-change: transform, box-shadow, filter;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #0f1713;
+  color: var(--paper);
+  box-shadow: none;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px));
+  transition: transform 350ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms ease, color 200ms ease;
 }
-
+.cta-fx.cta-emerald { color: var(--emerald); }
+.cta-fx[hidden] { display: none; }
+.cta-fx::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--cta-ang), rgba(16,185,129,0.28) 0 62%, var(--emerald) 78%, var(--paper) 86%, var(--tangerine) 93%, rgba(16,185,129,0.28) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: cta-spin 3.2s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+.cta-tangerine::before {
+  background: conic-gradient(from var(--cta-ang), rgba(245,130,32,0.3) 0 62%, var(--tangerine) 78%, var(--paper) 86%, var(--emerald) 93%, rgba(245,130,32,0.3) 100%);
+}
 .cta-fx::after {
   content: '';
   position: absolute;
-  top: -120%;
-  left: -40%;
-  width: 26%;
-  height: 340%;
-  background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.18) 45%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0.18) 55%, transparent 100%);
-  transform: rotate(18deg) translateX(-260%);
+  inset: 0;
+  background: radial-gradient(90px circle at var(--cta-x, -200px) var(--cta-y, -200px), rgba(16,185,129,0.5), transparent 70%);
+  opacity: 0;
+  transition: opacity 300ms ease;
   pointer-events: none;
+  z-index: -1;
 }
-
-.cta-fx:hover,
-.cta-fx:focus-visible {
-  transform: translateY(-2px) scale(1.03);
-  filter: saturate(1.08);
+.cta-tangerine::after {
+  background: radial-gradient(90px circle at var(--cta-x, -200px) var(--cta-y, -200px), rgba(245,130,32,0.5), transparent 70%);
 }
-
 .cta-fx:hover::after,
-.cta-fx:focus-visible::after {
-  animation: vc-cta-shimmer 1100ms linear infinite;
-}
-
+.cta-fx:focus-visible::after { opacity: 1; }
 .cta-emerald:hover,
-.cta-emerald:focus-visible {
-  background-color: #34D399;
-  box-shadow: 0 0 0 2px #000, 0 0 0 5px rgba(16,185,129, 0.35), 0 10px 24px rgba(16,185,129, 0.28);
-}
-
+.cta-emerald:focus-visible { box-shadow: 0 0 28px -6px rgba(16,185,129,0.6); }
 .cta-tangerine:hover,
-.cta-tangerine:focus-visible {
-  background-color: #FF9A44;
-  box-shadow: 0 0 0 2px #000, 0 0 0 5px rgba(245,130,32, 0.35), 0 10px 24px rgba(245,130,32, 0.28);
-}
-
+.cta-tangerine:focus-visible { box-shadow: 0 0 28px -6px rgba(245,130,32,0.6); }
 .cta-fx:disabled,
-.cta-fx[aria-disabled='true'] {
-  transform: none;
-  filter: none;
-}
-
-.cta-fx:disabled::after,
-.cta-fx[aria-disabled='true']::after {
-  display: none;
+.cta-fx[aria-disabled='true'] { cursor: wait; }
+@keyframes cta-spin { to { --cta-ang: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .cta-fx::before { animation: none; }
 }
 
 .cta-enter {
@@ -267,23 +279,7 @@ p { text-wrap: pretty; }
   transform: translateX(0);
 }
 
-@keyframes vc-cta-shimmer {
-  from { transform: rotate(18deg) translateX(-260%); }
-  to   { transform: rotate(18deg) translateX(520%); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .cta-fx {
-    transition: box-shadow 200ms ease, filter 200ms ease, background-color 200ms ease;
-    transform: none;
-  }
-  .cta-fx::after {
-    display: none;
-  }
-  .cta-fx:hover,
-  .cta-fx:focus-visible {
-    transform: none;
-  }
   .cta-enter,
   .cta-enter-right,
   .cta-enter.cta-in {

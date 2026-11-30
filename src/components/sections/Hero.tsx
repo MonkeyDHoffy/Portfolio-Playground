@@ -1,25 +1,10 @@
 import { useRef } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { useInViewOnce } from '../../hooks/useAnim';
-import { EMERALD, TANGERINE } from '../../styles/palette';
+import { EMERALD } from '../../styles/palette';
 import { ReactiveHeading } from '../ui/ReactiveHeading';
 
-const btnPrimary: React.CSSProperties = {
-  padding: '14px 26px', background: EMERALD, color: '#000',
-  borderRadius: 999, fontWeight: 700, textDecoration: 'none', fontSize: 15,
-  border: '2px solid #000',
-  boxShadow: '4px 4px 0 #000',
-  transition: 'transform 150ms ease, box-shadow 150ms ease',
-  display: 'inline-block',
-};
-const btnGhost: React.CSSProperties = {
-  padding: '14px 26px', background: TANGERINE, color: '#000',
-  borderRadius: 999, fontWeight: 700, textDecoration: 'none', fontSize: 15,
-  border: '2px solid #000',
-  boxShadow: '4px 4px 0 #000',
-  transition: 'transform 150ms ease, box-shadow 150ms ease',
-  display: 'inline-block',
-};
+const btnStyle: React.CSSProperties = { padding: '14px 26px', fontSize: 15 };
 
 export function Hero() {
   const { t } = useLang();
@@ -71,10 +56,10 @@ export function Hero() {
 
         <div ref={ctaRef} style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
           <div className={`cta-enter cta-enter-left ${ctasInView ? 'cta-in' : ''}`}>
-            <a href="#projects" className="cta-fx cta-emerald" style={btnPrimary}>{t('hero.workCta')} →</a>
+            <a href="#projects" className="cta-fx cta-emerald" style={btnStyle}>{t('hero.workCta')} <span aria-hidden>→</span></a>
           </div>
           <div className={`cta-enter cta-enter-right ${ctasInView ? 'cta-in' : ''}`}>
-            <a href="#contact" className="cta-fx cta-tangerine" style={btnGhost}>{t('hero.contactCta')}</a>
+            <a href="#contact" className="cta-fx cta-tangerine" style={btnStyle}>{t('hero.contactCta')}</a>
           </div>
         </div>
       </div>

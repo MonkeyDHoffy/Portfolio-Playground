@@ -6,6 +6,7 @@ import { Ticker } from './components/sections/Ticker';
 import { GradientBlobs } from './components/fx/GradientBlobs';
 import { Spotlight } from './components/fx/Spotlight';
 import { ScrollbarController } from './components/fx/ScrollbarController';
+import { CtaMagnet } from './components/fx/CtaMagnet';
 import { useAutoScrollReveal } from './hooks/useAnim';
 
 const About    = lazy(() => import('./components/sections/About').then(m => ({ default: m.About })));
@@ -37,6 +38,7 @@ export function App() {
       <GradientBlobs />
       <Spotlight />
       <ScrollbarController />
+      <CtaMagnet />
       <div className="content-layer">
         <Header />
         <main>
