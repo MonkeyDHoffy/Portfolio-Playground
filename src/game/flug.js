@@ -78,6 +78,39 @@ export function initFlug(els, opts) {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const metres = () => Math.floor(dist / 20);
 
+  // Pixel-Grafik: jedes Zeichen steht für eine Farbe, '.' bleibt leer
+  const BUG = [[
+    '.a.........a.',
+    '..a.......a..',
+    '...xxxxxxx...',
+    '..xxewxewxx..',
+    '.xxxxx.xxxxx.',
+    'xxxxxx.xxxxxx',
+    '.xxxxx.xxxxx.',
+    'x.xxxx.xxxx.x',
+    '..x..xxx..x..',
+  ], [
+    '..a.......a..',
+    '..a.......a..',
+    '...xxxxxxx...',
+    'x.xxewxewxx.x',
+    '.xxxxx.xxxxx.',
+    '.xxxxx.xxxxx.',
+    'xxxxxx.xxxxxx',
+    '..xxxx.xxxx..',
+    '.x...xxx...x.',
+  ]];
+  function sprite(rows, map, x, y, px) {
+    for (let r = 0; r < rows.length; r++) {
+      for (let c = 0; c < rows[r].length; c++) {
+        const colour = map[rows[r][c]];
+        if (!colour) continue;
+        g.fillStyle = colour;
+        g.fillRect(Math.round(x + c * px), Math.round(y + r * px), px, px);
+      }
+    }
+  }
+
   // ---------- Größe ----------
   function resize() {
     const box = canvas.getBoundingClientRect();
@@ -319,18 +352,53 @@ export function initFlug(els, opts) {
     drawBody(p.x, p.y, flying);
     drawHead(p.x + 1, p.y - 37, 68);
     g.restore();
-    if (shield) {
-      g.globalCompositeOperation = 'lighter';
-      glow(p.x, p.y - 50, 74, '16,185,129', 0.16);
-      g.globalCompositeOperation = 'source-over';
-      g.strokeStyle = C.em;
-      g.lineWidth = 3;
-      g.setLineDash([10, 7]);
-      g.lineDashOffset = -time * 40;
-      g.beginPath();
-      g.ellipse(p.x, p.y - 50, 46, 58, 0, 0, Math.PI * 2);
-      g.stroke();
-      g.setLineDash([]);
+    if (shield) drawBubble(p.x, p.y - 50);
+  }
+
+  // Schild als Pixel-Blase: Stufenrand in Emerald, weißer Glanzpunkt oben links, pulsiert leicht
+  const BUBBLE_RX = 50;
+  const BUBBLE_RY = 60;
+  function drawBubble(cx, cy) {
+    const px = 4;
+    const k = 1 + (reduce ? 0 : Math.sin(time * 2.6) * 0.04);
+    const rx = BUBBLE_RX * k;
+    const ry = BUBBLE_RY * k;
+    g.globalAlpha = 0.1;
+    g.fillStyle = C.em;
+    g.beginPath();
+    g.ellipse(cx, cy, rx * 0.9, ry * 0.9, 0, 0, Math.PI * 2);
+    g.fill();
+    g.globalAlpha = 1;
+    const bx = Math.round(cx / px) * px;
+    const by = Math.round(cy / px) * px;
+    for (let y = -ry; y <= ry; y += px) {
+      for (let x = -rx; x <= rx; x += px) {
+        const d = Math.hypot(x / rx, y / ry);
+        if (d > 1) continue;
+        let colour = null;
+        if (d > 0.95) colour = C.em;
+        else if (d > 0.88) colour = C.emD;
+        else if (d > 0.7 && Math.round((x + y) / px) % 2 === 0) colour = 'rgba(16,185,129,0.3)';
+        if (!colour) continue;
+        g.fillStyle = colour;
+        g.fillRect(bx + Math.round(x / px) * px - px / 2, by + Math.round(y / px) * px - px / 2, px, px);
+      }
+    }
+    g.fillStyle = C.white;
+    g.fillRect(bx - rx * 0.45 - 4, by - ry * 0.5 - 4, 8, 8);
+    g.fillRect(bx - rx * 0.3 - 2, by - ry * 0.64 - 2, px, px);
+    g.fillRect(bx - rx * 0.6 - 2, by - ry * 0.32 - 2, px, px);
+  }
+  // Blase platzt in Pixel-Tropfen
+  function popBubble(cx, cy) {
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2;
+      const v = rand(140, 260);
+      puffs.push({
+        x: cx + Math.cos(a) * BUBBLE_RX, y: cy + Math.sin(a) * BUBBLE_RY,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60,
+        s: i % 4 ? 4 : 6, life: 0.9, colour: i % 3 ? C.em : C.white,
+      });
     }
   }
 
@@ -433,36 +501,19 @@ export function initFlug(els, opts) {
       g.textBaseline = 'middle';
       for (let row = 0; row < t.rows; row++) g.fillText(t.text[row % t.text.length], t.x + 9, t.y + 26 + row * 30);
     } else if (t.kind === 'bug') {
-      const y = t.y;
-      const wig = Math.sin(time * 16 + t.ph) * 3;
-      g.strokeStyle = C.leg;
-      g.lineWidth = 3;
-      g.lineCap = 'round';
-      g.beginPath();
-      for (const s of [-1, 1]) {
-        g.moveTo(t.x + s * 9, y - 6);
-        g.lineTo(t.x + s * 20, y - 12 + wig * s);
-        g.moveTo(t.x + s * 11, y + 2);
-        g.lineTo(t.x + s * 23, y + 2 - wig * s);
-        g.moveTo(t.x + s * 9, y + 10);
-        g.lineTo(t.x + s * 20, y + 17 + wig * s);
+      // Glitch-Bug: Pixel-Figur mit zwei Bewegungsbildern, verrutscht ab und zu wie ein Bildfehler
+      const px = 3.2;
+      const rows = BUG[Math.floor(time * 5 + t.ph) % 2];
+      const x0 = t.x - (rows[0].length * px) / 2;
+      const y0 = t.y - (rows.length * px) / 2;
+      if (!reduce && Math.sin(time * 7 + t.ph * 3) > 0.86) {
+        sprite(rows, { x: 'rgba(16,185,129,0.85)', a: C.leg, e: C.white, w: C.white }, x0 - 5, y0, px);
+        sprite(rows, { x: 'rgba(245,130,32,0.85)', a: C.leg, e: C.white, w: C.white }, x0 + 5, y0 + 2, px);
+        g.fillStyle = C.night;
+        g.fillRect(x0 - 10, t.y - 1, rows[0].length * px + 20, px);
+      } else {
+        sprite(rows, { x: C.tang, a: C.leg, e: C.em, w: C.white }, x0, y0, px);
       }
-      g.stroke();
-      g.strokeStyle = C.ink;
-      g.fillStyle = C.tang;
-      g.beginPath();
-      g.ellipse(t.x, y + 2, 12, 15, 0, 0, Math.PI * 2);
-      g.fill();
-      g.beginPath();
-      g.moveTo(t.x - 11, y - 2);
-      g.lineTo(t.x + 11, y - 2);
-      g.moveTo(t.x, y - 10);
-      g.lineTo(t.x, y + 16);
-      g.stroke();
-      g.fillStyle = C.leg;
-      g.beginPath();
-      g.arc(t.x, y - 15, 7, 0, Math.PI * 2);
-      g.fill();
     } else if (t.kind === 'zap') {
       // Merge-Konflikt: zwei Enden, dazwischen knistert es
       const [x1, y1, x2, y2] = zapEnds(t);
@@ -931,7 +982,7 @@ export function initFlug(els, opts) {
             slots = 0;
             safe = 0.6;
             t.gone = true;
-            burst(...centre(t), C.em, 16);
+            popBubble(p.x, p.y - 50);
             jolt(8, 0.2);
           } else {
             crash();

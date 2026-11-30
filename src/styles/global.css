@@ -193,7 +193,7 @@ p { text-wrap: pretty; }
 
 /* Buttons: Mischung aus Schimmer-Rand (01), magnetisch (04) und Licht am Cursor (07).
    Rand: drehender Lichtstreifen. Innen: Lichtfleck an der Maus. Magnet: CtaMagnet setzt --mag-x/--mag-y. */
-@property --cta-ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@property --cta-ang { syntax: '<angle>'; initial-value: 0deg; inherits: true; }
 .cta-fx.cta-fx {
   position: relative;
   isolation: isolate;
@@ -229,6 +229,13 @@ p { text-wrap: pretty; }
   pointer-events: none;
   z-index: 1;
 }
+/* Mit Maus: Streifen dreht nicht mehr, sondern zeigt zum Cursor (CtaMagnet setzt --cta-ang),
+   und wird heller, je näher der Cursor kommt (--cta-near). */
+.cta-aim .cta-fx::before {
+  animation: none;
+  opacity: calc(0.55 + var(--cta-near, 0) * 0.45);
+  filter: brightness(calc(1 + var(--cta-near, 0) * 0.5));
+}
 .cta-tangerine::before {
   background: conic-gradient(from var(--cta-ang), rgba(245,130,32,0.3) 0 62%, var(--tangerine) 78%, var(--paper) 86%, var(--emerald) 93%, rgba(245,130,32,0.3) 100%);
 }
@@ -253,9 +260,21 @@ p { text-wrap: pretty; }
 .cta-tangerine:focus-visible { box-shadow: 0 0 28px -6px rgba(245,130,32,0.6); }
 .cta-fx:disabled,
 .cta-fx[aria-disabled='true'] { cursor: wait; }
+/* Handy (kein Cursor): Streifen dreht weiter, Button glüht dauerhaft wie beim Hover */
+@media (hover: none) {
+  .cta-emerald { box-shadow: 0 0 28px -6px rgba(16,185,129,0.6); }
+  .cta-tangerine { box-shadow: 0 0 28px -6px rgba(245,130,32,0.6); }
+}
 @keyframes cta-spin { to { --cta-ang: 360deg; } }
+/* Spotlight shoots back out of the button: short tangerine pulse */
+.cta-fx.cta-release { animation: cta-release 520ms cubic-bezier(.2,.8,.2,1); }
+@keyframes cta-release {
+  0%   { box-shadow: 0 0 0 0 rgba(245,130,32,0.75), 0 0 26px -4px rgba(245,130,32,0.7); }
+  100% { box-shadow: 0 0 0 16px rgba(245,130,32,0), 0 0 26px -4px rgba(245,130,32,0); }
+}
 @media (prefers-reduced-motion: reduce) {
   .cta-fx::before { animation: none; }
+  .cta-fx.cta-release { animation: none; }
 }
 
 .cta-enter {
