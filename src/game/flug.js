@@ -1,15 +1,17 @@
 // Minispiel "Jannik hebt ab": gedrückt halten zum Fliegen.
 // Figur und Wackelkopf stammen aus der Brain-Food-Präsentation. Kein Framework, ein Canvas.
 // Die Texte und die Übergabe des Highscores kommen von außen, siehe Flug.tsx.
+// Vor der ersten Runde kommt die Figur als Energie aus dem Kabel der Seite (game/stage.js) ins Spielfeld.
 
 /**
- * Startet das Spiel auf den übergebenen Elementen und gibt eine Funktion zum Aufräumen zurück.
+ * Richtet das Spiel auf den übergebenen Elementen ein.
  * @param {import('./flug').FlugElements} els
  * @param {import('./flug').FlugOptions} opts
+ * @returns {import('./flug').FlugGame}
  */
 export function initFlug(els, opts) {
   const { stage, canvas, over, titleEl, textEl, startBtn, goLink, mEl, modEl, bestEl } = els;
-  const g = canvas.getContext('2d');
+  let g = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MONO = opts.font || '"Fira Code", ui-monospace, monospace';
   const ASSETS = opts.assets || '/assets/game/';
@@ -20,6 +22,7 @@ export function initFlug(els, opts) {
   const CEIL = 12;
   const TALL = 104; // Höhe der Figur
   const BOOST = 3.2; // Sekunden Koffein
+  const STAND = Math.PI / 2; // Schrittphase, in der beide Füße am Boden stehen
   const C = {
     night: '#0b0f0e', far: '#0d1917', near: '#12241f', win: '#1a332b', ink: '#0a1512', deep: '#07130f',
     em: '#10b981', emD: '#0f5c45', line: '#1f6b54', box: '#141c19', leg: '#ffd2a6', hud: '#f4f7f5',
@@ -65,7 +68,7 @@ export function initFlug(els, opts) {
   try { best = Number(localStorage.getItem('jh.flug')) || 0; } catch { /* ohne Speicher weiter */ }
   bestEl.textContent = best;
 
-  const p = { x: 120, y: FLOOR, vy: 0, lastVy: 0, run: 0, spin: 0 };
+  const p = { x: 120, y: FLOOR, vy: 0, lastVy: 0, run: STAND, spin: 0 };
   const head = {
     upper: new Image(), jaw: new Image(), open: 0, tilt: 0, tv: 0,
     eyes: [{ x: 0, y: 4, vx: 0, vy: 0 }, { x: 0, y: 4, vx: 0, vy: 0 }],
@@ -121,6 +124,10 @@ export function initFlug(els, opts) {
     scale = canvas.height / H;
     W = canvas.width / scale;
     p.x = clamp(W * 0.2, 74, 190);
+    // Lage der wartenden Figur in CSS-Pixeln: Daran hängt die Sprechblase (Flug.tsx)
+    const css = box.height / H;
+    stage.style.setProperty('--fig-x', `${(p.x * css).toFixed(1)}px`);
+    stage.style.setProperty('--fig-top', `${((FLOOR - 105) * css).toFixed(1)}px`);
     if (state !== 'run' && state !== 'crash') draw();
   }
   const sizeWatch = new ResizeObserver(resize);
@@ -137,8 +144,23 @@ export function initFlug(els, opts) {
   const PUPIL_R = 14;
   const BROWS = [{ x: 132, y: 197, out: -1 }, { x: 268, y: 202, out: 1 }];
 
+  // Sprechrhythmus ohne Ton: Silben unterschiedlicher Länge
+  let syl = 0;
+  let sylLen = 0.17;
+  let sylAmp = 0.7;
+  function mouth(dt) {
+    syl += dt / sylLen;
+    if (syl >= 1) {
+      syl -= 1;
+      sylLen = 0.11 + Math.random() * 0.15;
+      sylAmp = 0.4 + Math.random() * 0.6;
+    }
+    return Math.sin(syl * Math.PI) * sylAmp;
+  }
+
   function updateHead(dt) {
-    const want = state === 'crash' ? 1 : (hold || boost > 0) && state === 'run' ? 0.85 : 0;
+    const talking = state === 'ready' && fig.t >= 1 && !!opts.talking && opts.talking();
+    const want = state === 'crash' ? 1 : (hold || boost > 0) && state === 'run' ? 0.85 : talking ? mouth(dt) * 0.42 : 0;
     head.open += (want - head.open) * (1 - Math.exp(-dt * (want > head.open ? 26 : 12)));
     const ay = (p.vy - p.lastVy) / Math.max(dt, 0.001);
     p.lastVy = p.vy;
@@ -316,7 +338,113 @@ export function initFlug(els, opts) {
     g.globalCompositeOperation = 'source-over';
   }
 
+  // ---------- Auftritt aus dem Kabel ----------
+  // Die Seite führt ein Kabel bis an den linken Rand des Spielfelds (game/stage.js). Kommt dort die Energie an,
+  // setzt sich die Figur aus Pixeln und Code zusammen. Scrollt man zurück, zerfällt sie wieder in den Anschluss.
+  // Die Bühne meldet das über data-figure am Spielfeld: "1" = die Figur ist da, "0" = sie steckt noch im Kabel.
+  const BEAM = 0.85; // Dauer in Sekunden, wie auf der Bühne
+  const PORT = { x: 0, y: FLOOR - 52 }; // Anschluss: linker Rand, Brusthöhe der Figur
+  stage.dataset.portY = (PORT.y / H).toFixed(4);
+  const wired = !reduce && document.documentElement.classList.contains('wst-on');
+  const beamBy = performance.now() + 3500; // meldet sich die Bühne bis dahin nicht, kommt die Figur von allein
+  const fig = { t: wired ? 0 : 1, parts: null, told: null }; // t: 0 = im Kabel, 1 = steht im Spielfeld
+  function figWanted() {
+    if (!wired || state !== 'ready') return true;
+    const v = stage.dataset.figure;
+    return v ? v === '1' : performance.now() > beamBy;
+  }
+
+  // Tastet die stehende Figur in Kästchen ab. Jedes Kästchen wird ein Teilchen (Lage relativ zum Fußpunkt).
+  function sampleFigure() {
+    if (!head.upper.complete || !head.upper.naturalWidth || !head.jaw.complete) return false;
+    const S = 2;
+    const box = { w: 72, h: 118, ox: 36, oy: 110 }; // Bild in Welt-Einheiten, Fußpunkt bei (ox, oy)
+    const off = document.createElement('canvas');
+    off.width = box.w * S;
+    off.height = box.h * S;
+    const main = g;
+    let data = null;
+    g = off.getContext('2d', { willReadFrequently: true });
+    try {
+      g.setTransform(S, 0, 0, S, 0, 0);
+      drawBody(box.ox, box.oy, false);
+      drawHead(box.ox + 1, box.oy - 37, 68);
+      data = g.getImageData(0, 0, off.width, off.height).data;
+    } catch { /* ohne Abtastung blendet die Figur nur ein */ }
+    g = main;
+    if (!data) return false;
+    const parts = [];
+    for (let y = 1; y < box.h; y += 2) {
+      for (let x = 1; x < box.w; x += 2) {
+        const i = (y * S * off.width + x * S) * 4;
+        if (data[i + 3] < 110) continue;
+        const r = Math.random();
+        parts.push({
+          x: x - box.ox, y: y - box.oy, colour: `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`,
+          r, bend: (Math.random() - 0.5) * 2, energy: r < 0.5 ? C.tang : C.em,
+          ch: r > 0.9 ? '01{}</>;'[Math.floor(Math.random() * 8)] : '',
+        });
+      }
+    }
+    fig.parts = parts;
+    return true;
+  }
+
+  // t = 0: Die Figur steht als Mosaik da. t = 1: Alles ist im Anschluss verschwunden.
+  function drawBeam(t) {
+    const reach = Math.hypot(PORT.x - p.x, PORT.y - p.y) + 1;
+    g.font = `600 8px ${MONO}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (const q of fig.parts) {
+      const sx = p.x + q.x;
+      const sy = p.y + q.y;
+      // Teilchen nahe am Anschluss fliegen zuerst los
+      const delay = Math.min(0.5, (Math.hypot(PORT.x - sx, PORT.y - sy) / reach) * 0.34 + q.r * 0.16);
+      const lt = (t - delay) / 0.5;
+      if (lt >= 1) continue;
+      if (lt <= 0) {
+        g.fillStyle = q.colour;
+        g.fillRect(sx - 1, sy - 1, 2.15, 2.15);
+        continue;
+      }
+      const e = lt * lt;
+      const bend = Math.sin(lt * Math.PI) * q.bend * 22;
+      const x = sx + (PORT.x - sx) * e + bend * 0.6;
+      const y = sy + (PORT.y - sy) * e - Math.abs(bend);
+      const size = 2.2 - e;
+      g.fillStyle = lt < 0.34 ? q.colour : q.energy;
+      g.globalAlpha = lt > 0.85 ? (1 - lt) / 0.15 : 1;
+      if (q.ch && lt > 0.3) g.fillText(q.ch, x, y);
+      else g.fillRect(x - size / 2, y - size / 2, size, size);
+    }
+    g.globalAlpha = 1;
+    g.textAlign = 'left';
+  }
+
+  function drawArrival() {
+    if (fig.t <= 0) return;
+    const sampled = !!fig.parts || sampleFigure();
+    // Lichtschein am Anschluss, solange Teilchen fließen
+    g.globalCompositeOperation = 'lighter';
+    glow(PORT.x, PORT.y, 72, '245,130,32', 0.5 * Math.sin(fig.t * Math.PI));
+    g.globalCompositeOperation = 'source-over';
+    // Am Ende des Auftritts wird aus dem Mosaik die fertige Figur
+    const solid = sampled ? clamp((fig.t - 0.86) / 0.14, 0, 1) : fig.t;
+    if (solid > 0) {
+      g.globalAlpha = solid;
+      drawFigure();
+      g.globalAlpha = 1;
+    }
+    if (sampled && solid < 1) drawBeam(1 - fig.t);
+  }
+
   function drawPlayer() {
+    if (state === 'ready' && fig.t < 1) drawArrival();
+    else drawFigure();
+  }
+
+  function drawFigure() {
     const flying = p.y < FLOOR - 1;
     const burning = (hold || boost > 0) && state === 'run';
     // Schatten und Feuerschein am Boden
@@ -859,8 +987,9 @@ export function initFlug(els, opts) {
     const widthFactor = clamp(W / 900, 0.62, 1);
 
     if (state === 'ready') {
-      speed = reduce ? 0 : 120;
-      p.run += dt * 9;
+      // Die Figur steht und wartet auf den Start
+      speed = 0;
+      p.run = STAND;
     } else if (state === 'run') {
       const base = (240 + Math.min(330, time * 4.5)) * widthFactor;
       speed = base * (boost > 0 ? 2.1 : 1);
@@ -1017,12 +1146,29 @@ export function initFlug(els, opts) {
     let dt = Math.min(0.033, (now - last) / 1000 || 0);
     last = now;
     // kurze Zeitlupe direkt nach dem Treffer
+    // Auftritt der Figur: läuft nur, wenn man zusieht. Sonst gilt gleich der Endzustand.
+    const live = shown && !document.hidden;
+    const want = figWanted();
+    fig.t = live ? clamp(fig.t + (want ? dt : -dt) / BEAM, 0, 1) : want ? 1 : 0;
+    const waiting = state === 'ready' && fig.t >= 1;
+    if (waiting !== fig.told) {
+      fig.told = waiting;
+      if (opts.onFigure) opts.onFigure(waiting);
+    }
     if (state === 'crash' && crashT > 0.72 && !reduce) dt *= 0.35;
-    if (shown && !document.hidden) {
+    if (live) {
       if (!(reduce && state !== 'run' && state !== 'crash')) update(dt);
       draw();
     }
     raf = requestAnimationFrame(frame);
+  }
+
+  let result = null; // letzte Runde: { m, record, wrote }
+  function label() {
+    if (!result) return;
+    T = opts.texts();
+    titleEl.textContent = result.record ? T.record : T.crash;
+    textEl.textContent = `${T.verdict(result.m)}${result.wrote ? ` ${T.written}` : ''}`;
   }
 
   function finish() {
@@ -1038,9 +1184,8 @@ export function initFlug(els, opts) {
     T = opts.texts();
     const wrote = record && opts.onRecord(best);
     if (opts.onFinish) opts.onFinish(m);
-    titleEl.textContent = record ? T.record : T.crash;
-    textEl.textContent = `${T.verdict(m)}${wrote ? ` ${T.written}` : ''}`;
-    startBtn.textContent = T.again;
+    result = { m, record, wrote };
+    label();
     goLink.hidden = !wrote;
     over.hidden = false;
     stage.classList.remove('is-running');
@@ -1048,9 +1193,11 @@ export function initFlug(els, opts) {
   }
 
   function start() {
+    if (state === 'run' || state === 'crash') return;
     T = opts.texts();
     goal = best;
     state = 'run';
+    fig.t = 1;
     time = 0;
     dist = 0;
     mods = 0;
@@ -1098,6 +1245,10 @@ export function initFlug(els, opts) {
     if (state === 'run' && e.cancelable) e.preventDefault();
   };
   const block = (e) => e.preventDefault();
+  // Vor der ersten Runde startet auch ein Klick ins Spielfeld, sobald die Figur dasteht
+  const onCanvasClick = () => {
+    if (state === 'ready' && fig.t >= 1) start();
+  };
   const onKeyDown = (e) => {
     if (state !== 'run' || (e.code !== 'Space' && e.code !== 'ArrowUp')) return;
     if (e.target.closest && e.target.closest('input, textarea')) return;
@@ -1109,6 +1260,7 @@ export function initFlug(els, opts) {
   };
   startBtn.addEventListener('click', start);
   canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('click', onCanvasClick);
   canvas.addEventListener('touchstart', onTouchStart, { passive: false });
   canvas.addEventListener('contextmenu', block);
   stage.addEventListener('selectstart', block);
@@ -1126,12 +1278,13 @@ export function initFlug(els, opts) {
   resize();
   raf = requestAnimationFrame(frame);
 
-  return () => {
+  const destroy = () => {
     cancelAnimationFrame(raf);
     sizeWatch.disconnect();
     viewWatch.disconnect();
     startBtn.removeEventListener('click', start);
     canvas.removeEventListener('pointerdown', onPointerDown);
+    canvas.removeEventListener('click', onCanvasClick);
     canvas.removeEventListener('touchstart', onTouchStart);
     canvas.removeEventListener('contextmenu', block);
     stage.removeEventListener('selectstart', block);
@@ -1140,5 +1293,7 @@ export function initFlug(els, opts) {
     removeEventListener('blur', release);
     document.removeEventListener('keydown', onKeyDown);
     document.removeEventListener('keyup', onKeyUp);
+    delete stage.dataset.portY;
   };
+  return { destroy, start, relabel: label };
 }

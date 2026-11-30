@@ -6,6 +6,10 @@
 //   [data-station="skills"]  Skills. Hier hält die Figur nicht: Das Kabel läuft als Stamm durch die Liste, Querleitungen
 //                            zweigen zu jeder Spalte ab. Ein Skill leuchtet auf, sobald die Energie an ihm vorbeiläuft.
 //   [data-station="window"]  Bildfläche der Brain-Food-Karte. Die Figur taucht darin auf, klopft an die Scheibe und winkt.
+//   [data-station="contact"] Kontaktformular. Kein Halt: Die Bahn läuft vorbei, ein Abzweig steckt im Formular.
+//   [data-station="game"]    Spielfeld am Seitenende, die Endstation. Die Bahn steckt links im Spielfeld. Die Figur
+//                            zeichnet das Spiel selbst (game/flug.js): Die Bühne meldet ihm über data-figure am
+//                            Element, ob die Figur gerade dort ist ("1") oder noch im Kabel steckt ("0").
 // Stationen mit Figur bringen ein eigenes <canvas class="wst-canvas"> mit. Es liegt im Layout der Sektion und scrollt mit.
 // canvas.wst-view (große Ansicht der Karte) zeigt dieselbe Figur noch einmal, unabhängig von der Reise.
 //
@@ -15,16 +19,18 @@
 // Kabellänge (Stützpunkte in M.keys), die Energie läuft dieser Länge weich hinterher. Hält die Energie an einem Halt
 // (M.stops), setzt sich die Figur dort aus Pixeln und Code zusammen. Scrollt man weiter, zerfällt sie wieder und reist
 // als Energie weiter. Zurückscrollen = derselbe Weg zurück.
-// Ebenen: Sektionen (1) < Kabel (2) < Laufband und Projekte (3) < Header.
+// Ebenen: Sektionen (1) < Kabel (2) < Laufband, Projekte und Stimmen (3) < Header.
 //
 // Klassen, die das System außerhalb seiner eigenen Elemente setzt:
+//   <html>.wst-on                  Die Bühne läuft. Das Spiel wartet dann mit seiner Figur auf das Kabel.
 //   <html>.wst-wired / .wst-live   Skills sind am Kabel und erscheinen mit der Energie (Regeln in global.css)
 //   .is-on                         an Skill, Spaltentitel oder Knotenpunkt: Die Energie ist vorbeigelaufen
 //   <section>.is-charged           Die Energie ist in den Projekten angekommen (Punkt der Karte in der Wischreihe)
 //
 // Ereignisse auf window:
 //   raus:  'wackel:land' (sitzt am Schreibtisch), 'wackel:leave' (hat ihn verlassen), 'wackel:rx' (kommt am Monitor an)
-//   rein:  'wackel:talk' (detail: true/false, Mund klappt), 'wackel:typing' (tippt), 'wackel:nudge' (Kopf wackelt)
+//   rein:  'wackel:talk' (detail: true/false, Mund klappt), 'wackel:typing' (tippt), 'wackel:nudge' (Kopf wackelt),
+//          'contact:sent' (Nachricht verschickt: Der Abzweig am Formular blitzt auf)
 // Unter den React-Teilen der Szene laufen zusätzlich 'wackel:cue', 'wackel:skip', 'wackel:ask' und 'wackel:say'
 // (Sprechblase und Monitor, siehe sections/About.tsx und components/desktop); die Bühne selbst hört darauf nicht.
 
@@ -108,6 +114,7 @@ export function initStage(opts = {}) {
   // Liste nichts auf. Lässt sich die Liste nicht anschließen, fällt die Klasse nach WIRE_WAIT wieder weg.
   const root = document.documentElement;
   const wireBy = performance.now() + WIRE_WAIT;
+  root.classList.add('wst-on');
   if (!reduce) root.classList.add('wst-wired');
 
   // ---------- Spitze der Energie: leuchtender Punkt mit Schweif, als eigene Elemente über den Kabelstücken ----------
@@ -218,7 +225,7 @@ export function initStage(opts = {}) {
   }
 
   // ---------- Vermessen: nur beim Laden und wenn sich das Layout ändert ----------
-  let M = { A: null, B: null, C: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, hb: 0, top: 0, left: 0, inView: null };
+  let M = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb: 0, top: 0, left: 0, inView: null };
   let dirty = true, deskKey = '';
   const sizeCanvas = (st, w, h) => {
     const d = Math.min(3, window.devicePixelRatio || 1), c = st.canvas;
@@ -247,7 +254,7 @@ export function initStage(opts = {}) {
     const W = L.width, vh = window.innerHeight;
     const nav = document.querySelector('nav');
     const hb = nav ? nav.offsetHeight + 20 : 0;
-    const next = { A: null, B: null, C: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, hb, top: L.top + window.scrollY, left: L.left + window.scrollX, inView: null };
+    const next = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb, top: L.top + window.scrollY, left: L.left + window.scrollX, inView: null };
     const abs = (y) => next.top + y;
     for (const w of wires.values()) w.used = false;
     let nodeN = 0;
@@ -469,16 +476,25 @@ export function initStage(opts = {}) {
     const cEl = document.querySelector('[data-station="window"]');
     const cCanvas = cEl && cEl.querySelector('canvas.wst-canvas');
     const tile = cEl && cEl.closest('.pt');
+    // Weiterweg hinter der Karte: pts = Anfang der Bahn, x = Seite, auf der sie nach unten läuft,
+    // dep = Unterkante, an der die Abfahrt hängt, dot = Abzweig, an dem ein Lötpunkt sitzt
+    let exit = null;
     if (tail && cCanvas && tile && cEl.offsetHeight > 0) {
       const strip = tile.closest('.pg-strip');
       const pts = [[tail.x, tail.y]];
-      let port = { x: 0, y: 0.56 }, pmB = 0;      // Eintritt der Energie in die Bildfläche, als Anteil von Breite und Höhe
+      // Öffnungen in der Bildfläche, als Anteil von Breite und Höhe: port = die Energie kommt von oben an,
+      // out = sie geht nach unten weiter
+      let port = { x: 0, y: 0.56 }, out = port, pmB = 0;
       if (strip) {
-        // Handy: Die Karten liegen in einer Reihe zum Wischen. Das Kabel steckt am linken Rand in der Reihe.
+        // Handy: Die Karten liegen in einer Reihe zum Wischen. Das Kabel steckt am linken Rand in der Reihe,
+        // die Bahn selbst läuft am Abzweig vorbei weiter nach unten.
         const sr = rel(strip), pm = rel(strip.querySelector('.pm') || strip);
         const ty = pm.y + pm.h * 0.56, pad = parseFloat(getComputedStyle(strip).paddingLeft) || 0;
+        const x1 = Math.max(tail.x + 16, sr.x + pad + 3);
         pmB = pm.b;
-        pts.push([tail.x, ty], [Math.max(tail.x + 16, sr.x + pad + 3), ty]);
+        pts.push([tail.x, ty], [x1, ty]);
+        const cj = Math.min(12, (ty - tail.y) / 2, (x1 - tail.x) / 2);
+        exit = { pts: [[tail.x, ty - cj]], x: tail.x, dep: sr.b, dot: [tail.x, ty - cj] };
       } else {
         const tr = flat(tile), pm = flat(cEl);
         pmB = pm.b;
@@ -490,6 +506,7 @@ export function initStage(opts = {}) {
         const edgeX = right ? Math.min(W - 9, gr.r + clamp((W - gr.r) / 2, 12, 30)) : tail.x;
         // Einstieg oben auf der Seite, von der das Kabel kommt. Die Mitte gehört dem Kopf der Figur.
         port = { x: right ? 0.83 : 0.17, y: 0 };
+        out = { x: port.x, y: 1 };
         const ex = pm.x + pm.w * port.x;
         // Querstück auf Höhe der Zeile „Weitere Projekte“. Steht deren Text im Weg, läuft es knapp über den Karten.
         const more = tile.parentElement.previousElementSibling;
@@ -507,19 +524,73 @@ export function initStage(opts = {}) {
           pts.push([tail.x, jy], [edgeX, jy]);
         }
         pts.push([edgeX, runY], [ex, runY], [ex, tr.y + 2]);
+        // Weiter geht es unter der Karte hervor: durch die Lücke zur nächsten Kartenreihe wieder nach außen
+        const gapY = tr.b + (parseFloat(getComputedStyle(tile.parentElement).rowGap) || 24) / 2;
+        exit = { pts: [[ex, tr.b - 2], [ex, gapY], [edgeX, gapY]], x: edgeX, dep: tr.b, dot: null };
       }
       const seg = addSpine('pj', pts, { plug: true, c: 12 });
       // Die Figur kommt, sobald die Bildfläche ganz im Fenster steht, nicht erst auf der Ankerlinie
       anchorKeys(seg, abs(pmB) - 0.86 * vh);
       const w = cEl.offsetWidth, h = cEl.offsetHeight, k = (h * 0.97) / BUST;
-      const C = { el: cEl, canvas: cCanvas, sec: cEl.closest('section'), own: true, k, foot: { x: w / 2, y: h + BUST_CUT * k }, port: { x: clamp(w * port.x, 6, w - 6), y: Math.max(5, h * port.y) }, box: { x: 0, y: 0, w, h }, rect: null, used: false };
+      const hole = (q) => ({ x: clamp(w * q.x, 6, w - 6), y: clamp(h * q.y, 5, h - 5) });
+      const C = { el: cEl, canvas: cCanvas, sec: cEl.closest('section'), own: true, k, foot: { x: w / 2, y: h + BUST_CUT * k }, port: hole(port), out: hole(out), box: { x: 0, y: 0, w, h }, rect: null, used: false };
       sizeCanvas(C, w, h);
       next.C = C;
       // Zurück nach oben geht die Figur erst, wenn die Bildfläche unten aus dem Fenster rutscht
       const yArr = next.keys[next.keys.length - 1][0];
       const up = Math.max(60, yArr - (abs(pmB) - vh + 0.15 * h));
       next.stops.push({ id: 'window', st: C, pose: 'bust', L: next.total, yArr, yDep: Infinity, up, down: 0, slack: 0 });
+      if (exit.dot) next.reveals.push({ el: node(nodeN++, exit.dot[0], exit.dot[1], 'dot'), L: seg.L0 + (exit.dot[1] - tail.y) });
     }
+
+    // Spiel: Endstation. Die Bahn kommt unter der Karte hervor, läuft außen an Stimmen und Kontakt vorbei und
+    // steckt links im Spielfeld, auf Brusthöhe der Spielfigur. Die Figur zeichnet das Spiel selbst.
+    const gEl = document.querySelector('[data-station="game"]');
+    const gCanvas = gEl && gEl.querySelector('canvas');
+    if (exit && gCanvas && gCanvas.offsetHeight > 0) {
+      const gr = flat(gEl), cv = flat(gCanvas), x = exit.x;
+      const portY = cv.y + cv.h * (parseFloat(gEl.dataset.portY) || 0.7727);
+      const win = next.stops[next.stops.length - 1];
+      // Die Figur verlässt die Karte, wenn diese ins obere Drittel des Fensters gerückt ist
+      win.yDep = pushKey(abs(exit.dep) - 0.35 * vh, next.total);
+      let pts = exit.pts;
+      // Kontakt: Ein kurzer Abzweig steckt auf Höhe des Knopfs im Formular
+      const form = document.querySelector('[data-station="contact"]');
+      if (form && form.offsetHeight > 0) {
+        const fr = flat(form), btn = form.querySelector('button[type="submit"]');
+        const by = btn ? flat(btn).y + btn.offsetHeight / 2 : fr.b - 50;
+        const fx = x > fr.r ? fr.r + 2 : x < fr.x ? fr.x - 2 : x;
+        if (Math.abs(fx - x) >= 24 && by > pts[pts.length - 1][1] + 40) {
+          anchorKeys(addSpine('gm1', [...pts, [x, by]], { c: 12 }), Infinity);
+          const w = wire('ct', 'thin');
+          setWire(w, [[x, by], [fx, by]], { plug: true });
+          next.fills.push({ w, L0: next.total, ph: null });
+          next.reveals.push({ el: node(nodeN++, x, by, 'dot'), L: next.total });
+          next.ct = w;
+          pts = [[x, by]];
+        }
+      }
+      // Ins Spielfeld geht es von links. Kommt die Bahn rechts an, wechselt sie auf der Grenze der Sektion die Seite.
+      const leftX = x <= gr.x - 8 ? x : Math.max(8, gr.x - clamp(gr.x * 0.3, 10, 30));
+      if (Math.abs(x - leftX) > 1) {
+        const sec = gEl.closest('section');
+        const jy = Math.max(pts[pts.length - 1][1] + 20, Math.min(sec ? flat(sec).y : gr.y - 60, gr.y - 30));
+        pts = [...pts, [x, jy], [leftX, jy]];
+      }
+      const seg = addSpine('gm2', [...pts, [leftX, portY], [gr.x + 2, portY]], { plug: true, c: 12 });
+      // Ankunft, sobald das Spielfeld ganz im Fenster steht. Am Seitenende ist die Energie in jedem Fall da.
+      next.maxS = Math.max(0, document.documentElement.scrollHeight - vh);
+      anchorKeys(seg, Math.min(abs(portY) - 0.7 * vh, abs(gr.b) - vh + 24, next.maxS - 6));
+      const yArr = Math.min(next.keys[next.keys.length - 1][0], next.maxS - 2);
+      next.G = { el: gEl, ext: true };
+      // Zurück nach oben geht die Figur, solange man sie noch ganz sieht: wenn ihre Füße den unteren Rand erreichen
+      const feetY = portY + cv.h * 0.12;
+      next.stops.push({ id: 'game', st: next.G, pose: 'ext', L: next.total, yArr, yDep: Infinity, up: Math.max(60, yArr - (abs(feetY) - vh + 16)), down: 0, slack: 0 });
+    }
+    // Das Spiel wartet mit seiner Figur nur, solange es am Kabel hängt
+    if (next.G) { if (!next.G.el.dataset.figure) next.G.el.dataset.figure = '0'; }
+    else if (gEl) delete gEl.dataset.figure;
+    if (M.G && M.G.el !== gEl) delete M.G.el.dataset.figure;
 
     for (const w of wires.values()) {
       w.svg.style.display = w.used ? '' : 'none';
@@ -718,7 +789,7 @@ export function initStage(opts = {}) {
     // Ersetzt React Elemente, ohne dass sich das Layout ändert (Sprachwechsel), zeigen die Verweise ins Leere
     if (++tick % 45 === 0) {
       const lost = (el) => el && !el.isConnected;
-      if (lost(M.C && M.C.canvas) || lost(M.B && M.B.canvas) || lost(M.probe)) dirty = true;
+      if (lost(M.C && M.C.canvas) || lost(M.B && M.B.canvas) || lost(M.probe) || lost(M.G && M.G.el)) dirty = true;
     }
     const sy = window.scrollY, vh = window.innerHeight;
     if (dirty) {
@@ -731,7 +802,8 @@ export function initStage(opts = {}) {
     const { A, B, C } = M;
     if (!A) return;
     F.t += dt;
-    const target = lookup(sy);
+    // Am Seitenende ist die Energie am Ziel, auch wenn das Fenster höher ist als der Rest der Seite
+    const target = sy >= M.maxS - 2 ? M.total : lookup(sy);
     const onScreen = (st) => M.top + st.box.y - sy < vh && M.top + st.box.y + st.box.h - sy > 0;
     const visA = onScreen(A), visB = !!B && onScreen(B);
     const stopOf = (id) => M.stops.find((q) => q.id === id);
@@ -750,8 +822,15 @@ export function initStage(opts = {}) {
     const footB = B ? M.top + B.foot.y - sy : 0;
     const landB = visB && footB - RIG.chinY * B.k > M.hb + 10;
     const pastB = !!B && footB < M.hb - 20;
-    const canLand = (s) => (s.id === 'desk' ? landB : s.id === 'window' ? landC : true);
-    const shows = (s) => (s.id === 'desk' ? landB : s.id === 'window' ? landC : visA);
+    // Spielfeld: Die Figur kommt nur, wenn man es gut sieht
+    const gStop = M.G && stopOf('game');
+    let landG = false;
+    if (gStop && (F.at === 'game' || Math.abs(F.len - gStop.L) < 2)) {
+      const r = M.G.el.getBoundingClientRect();
+      landG = r.height > 0 && r.top < vh - r.height * 0.35 && r.bottom > M.hb + r.height * 0.35;
+    }
+    const canLand = (s) => (s.id === 'desk' ? landB : s.id === 'window' ? landC : s.id === 'game' ? landG : true);
+    const shows = (s) => (s.id === 'desk' ? landB : s.id === 'window' ? landC : s.id === 'game' ? landG : visA);
 
     // Wo die Figur an einem Halt steht und durch welche Öffnung sie kommt und geht
     const anchor = (s) => {
@@ -760,7 +839,11 @@ export function initStage(opts = {}) {
         const ty = F.low && !B.stacked ? clamp(sy - M.top + M.hb + 40, B.port.y, B.mr.b - 40) : B.port.y;
         return { st: B, x: B.foot.x, y: B.foot.y, k: B.k, pose: 'sit', tx: B.port.x, ty };
       }
-      if (s.id === 'window') return { st: C, x: C.foot.x, y: C.foot.y, k: C.k, pose: 'bust', tx: C.port.x, ty: C.port.y };
+      if (s.id === 'window') {
+        // nach unten weiter (oder von unten zurück): Öffnung am unteren Rand der Bildfläche
+        const o = F.low ? C.out : C.port;
+        return { st: C, x: C.foot.x, y: C.foot.y, k: C.k, pose: 'bust', tx: o.x, ty: o.y };
+      }
       const x = F.x;
       return { st: A, x, y: A.top(x) + 1, k: A.k, pose: 'stand', tx: A.sender.x + RIG.feed.x * A.sender.ks, ty: A.sender.y + RIG.feed.y * A.sender.ks };
     };
@@ -811,10 +894,10 @@ export function initStage(opts = {}) {
             F.low = gone > 0;
             if (gone) F.dir = gone;
             // Halt nicht im Bild (Sprung, Direktlink, weitergescrollt): gleich ins Kabel
-            if (gone && shows(at)) { F.burst = sample(at.pose, at.st.k); setPhase('out'); if (at.id === 'sender') nudge(1.2); }
+            if (gone && shows(at)) { F.burst = at.st.ext ? null : sample(at.pose, at.st.k); setPhase('out'); if (at.id === 'sender') nudge(1.2); }
             else setPhase('wire');
           } else {
-            figure = anchor(at);
+            if (!at.st.ext) figure = anchor(at);
             if (at.id === 'window') ({ knocking, waving } = windowAct(F.t));
           }
         }
@@ -823,7 +906,8 @@ export function initStage(opts = {}) {
         if (!at) { F.burst = null; F.len = target; setPhase('wire'); }
         else {
           const t = Math.min(1, F.t / DUR), leaving = F.phase === 'out';
-          burst = leaving ? { ...anchor(at), t, fade: 1 - t * 7 } : { ...anchor(at), t: 1 - t, fade: (t - 0.86) / 0.14 };
+          // Im Spielfeld zeichnet das Spiel Zerfall und Auftritt selbst, die Bühne wartet nur die Dauer ab
+          if (!at.st.ext) burst = leaving ? { ...anchor(at), t, fade: 1 - t * 7 } : { ...anchor(at), t: 1 - t, fade: (t - 0.86) / 0.14 };
           F.len = at.L;
           if (at.id === 'sender') senderOn = leaving ? Math.min(1, t * 3) : Math.max(0, 1 - t * 1.2);
           else if (at.id === 'desk') F.glow = 1;
@@ -832,9 +916,8 @@ export function initStage(opts = {}) {
             if (leaving) setPhase('wire');
             else {
               setPhase('here');
-              figure = anchor(at);
+              if (!at.st.ext) { figure = anchor(at); nudge(at.id === 'sender' ? 1 : 1.2); }
               if (at.id === 'desk') seatV = 60;
-              nudge(at.id === 'sender' ? 1 : 1.2);
             }
           }
         }
@@ -857,7 +940,7 @@ export function initStage(opts = {}) {
         if (s) {
           F.at = s.id; F.x = A.rest.x; F.len = s.L;
           F.low = F.dir < 0;
-          F.burst = sample(s.pose, s.st.k);
+          F.burst = s.st.ext ? null : sample(s.pose, s.st.k);
           if (s.id === 'desk') emit('wackel:rx');
           setPhase('in');
           pulse = false;
@@ -992,6 +1075,11 @@ export function initStage(opts = {}) {
       });
     }
     // Die Energie ist in den Projekten angekommen: Die Sektion zeigt, in welcher Karte die Figur steckt
+    // Dem Spiel sagen, ob die Figur gerade im Spielfeld ist
+    if (M.G) {
+      const v = reduce || (F.at === 'game' && (F.phase === 'in' || F.phase === 'here')) ? '1' : '0';
+      if (M.G.el.dataset.figure !== v) M.G.el.dataset.figure = v;
+    }
     const sec = C && F.len >= cStop.L - 2 ? C.sec : null;
     if (sec !== charged) {
       if (charged) charged.classList.remove('is-charged');
@@ -1009,6 +1097,17 @@ export function initStage(opts = {}) {
   const onTalk = (e) => { talking = !!e.detail; };
   const onTyping = (e) => { typing = !!e.detail; };
   const onNudge = () => nudge(1);
+  // Nachricht verschickt: Der Abzweig am Formular blitzt einmal auf
+  let sentTimer = 0;
+  const onSent = () => {
+    const w = M.ct;
+    if (!w || reduce) return;
+    clearTimeout(sentTimer);
+    w.svg.classList.remove('is-sent');
+    void w.svg.getBoundingClientRect();
+    w.svg.classList.add('is-sent');
+    sentTimer = setTimeout(() => w.svg.classList.remove('is-sent'), 1600);
+  };
   const remeasure = () => { dirty = true; };
 
   const ro = new ResizeObserver(remeasure);
@@ -1036,6 +1135,7 @@ export function initStage(opts = {}) {
   window.addEventListener('wackel:talk', onTalk);
   window.addEventListener('wackel:typing', onTyping);
   window.addEventListener('wackel:nudge', onNudge);
+  window.addEventListener('contact:sent', onSent);
 
   return () => {
     cancelAnimationFrame(raf);
@@ -1046,8 +1146,10 @@ export function initStage(opts = {}) {
     window.removeEventListener('wackel:talk', onTalk);
     window.removeEventListener('wackel:typing', onTyping);
     window.removeEventListener('wackel:nudge', onNudge);
-    clearTimeout(wireTimer);
-    root.classList.remove('wst-wired', 'wst-live');
+    window.removeEventListener('contact:sent', onSent);
+    clearTimeout(wireTimer); clearTimeout(sentTimer);
+    root.classList.remove('wst-on', 'wst-wired', 'wst-live');
+    if (M.G) delete M.G.el.dataset.figure;
     if (charged) charged.classList.remove('is-charged');
     for (const w of wires.values()) w.svg.remove();
     for (const el of nodes) el.remove();

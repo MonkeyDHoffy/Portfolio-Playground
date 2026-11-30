@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { initFlug, type FlugTexts } from '../../game/flug';
+import { initFlug, type FlugGame, type FlugTexts } from '../../game/flug';
 import { EMERALD } from '../../styles/palette';
 import { ReactiveHeading } from '../ui/ReactiveHeading';
 import { FLIGHT_GOAL } from '../../data/achievements';
@@ -8,9 +8,13 @@ import { unlock } from '../../achievements/store';
 
 const DIM = 'rgba(255,255,255,0.7)';
 
-/** Minispiel am Ende der Seite. Ein neuer Rekord wandert über das Ereignis `flug:record` ins Kontaktformular. */
+/**
+ * Minispiel am Ende der Seite und Endstation der Wackelkopf-Figur: Das Kabel der Seite (game/stage.js) steckt links
+ * im Spielfeld. Kommt die Energie an, setzt sich die Figur im Spiel zusammen und bittet per Sprechblase um den Start.
+ * Ein neuer Rekord wandert über das Ereignis `flug:record` ins Kontaktformular.
+ */
 export function Flug() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overRef = useRef<HTMLDivElement>(null);
@@ -21,9 +25,18 @@ export function Flug() {
   const metresRef = useRef<HTMLElement>(null);
   const modulesRef = useRef<HTMLElement>(null);
   const bestRef = useRef<HTMLElement>(null);
+  const gameRef = useRef<FlugGame | null>(null);
   // Das Spiel läuft außerhalb von React und fragt die Texte bei Bedarf in der aktuellen Sprache ab.
   const tRef = useRef(t);
   tRef.current = t;
+
+  // Sprechblase: Die Figur steht im Spielfeld und wartet auf den Start
+  const [waiting, setWaiting] = useState(false);
+  const [shown, setShown] = useState('');
+  const [typing, setTyping] = useState(false);
+  const talking = useRef(false);
+  const said = useRef(false);
+  const line = t(typeof matchMedia === 'function' && matchMedia('(hover: none)').matches ? 'flug.sayTap' : 'flug.sayClick');
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -48,7 +61,6 @@ export function Flug() {
     const texts = (): FlugTexts => ({
       record: tRef.current('flug.record'),
       crash: tRef.current('flug.crash'),
-      again: tRef.current('flug.again'),
       written: tRef.current('flug.written'),
       verdict: (m) => fill(verdictKey(m), m),
       hint: tRef.current('flug.hint'),
@@ -65,15 +77,53 @@ export function Flug() {
       return true;
     };
 
-    const stop = initFlug(
+    const game = initFlug(
       { stage, canvas, over, titleEl, textEl, startBtn, goLink, mEl, modEl, bestEl },
-      { texts, onRecord, onFinish: (m) => { if (m >= FLIGHT_GOAL) unlock('flight'); } },
+      {
+        texts, onRecord,
+        onFinish: (m) => { if (m >= FLIGHT_GOAL) unlock('flight'); },
+        onFigure: setWaiting,
+        talking: () => talking.current,
+      },
     );
+    gameRef.current = game;
     return () => {
-      stop();
+      gameRef.current = null;
+      game.destroy();
       document.body.classList.remove('game-hovered');
     };
   }, []);
+
+  // Sprachwechsel: Das Ergebnis der letzten Runde steht im Spielfeld, das Spiel setzt es neu
+  useEffect(() => { gameRef.current?.relabel(); }, [lang]);
+
+  // Der Satz wird beim ersten Auftritt getippt, die Figur bewegt dazu den Mund. Danach steht er sofort da.
+  useEffect(() => {
+    if (!waiting) return;
+    if (said.current || matchMedia('(prefers-reduced-motion: reduce)').matches) { setShown(line); return; }
+    let i = 0;
+    let timer = 0;
+    const step = () => {
+      i += 1;
+      setShown(line.slice(0, i));
+      if (i >= line.length) {
+        said.current = true;
+        talking.current = false;
+        setTyping(false);
+        return;
+      }
+      timer = window.setTimeout(step, /[.,:?!]/.test(line[i - 1]) ? 140 : 26);
+    };
+    setShown('');
+    setTyping(true);
+    talking.current = true;
+    timer = window.setTimeout(step, 260);
+    return () => {
+      window.clearTimeout(timer);
+      talking.current = false;
+      setTyping(false);
+    };
+  }, [waiting, line]);
 
   return (
     <section
@@ -96,21 +146,33 @@ export function Flug() {
           </dl>
         </div>
 
+        {/* Station „game“ des Bühnen-Systems (game/stage.js): Hier endet das Kabel der Seite. */}
         <div
-          ref={stageRef} className="flug-stage"
+          ref={stageRef} className="flug-stage" data-station="game"
           onMouseEnter={() => document.body.classList.add('game-hovered')}
           onMouseLeave={() => document.body.classList.remove('game-hovered')}
         >
           <canvas ref={canvasRef} tabIndex={0} role="img" aria-label={t('flug.canvasLabel')} />
-          <div ref={overRef} className="flug-over">
-            <p ref={titleRef} className="flug-over-title">{t('flug.readyTitle')}</p>
-            <p ref={textRef} className="flug-over-text" aria-live="polite">{t('flug.readyText')}</p>
+          {/* Vor der ersten Runde: Sprechblase der Figur mit dem Startknopf */}
+          <div className={`flug-say${waiting ? '' : ' is-off'}`}>
+            <p className="flug-say-text">
+              <span className="flug-say-full">{line}</span>
+              <span aria-hidden>{shown}{typing && <span className="wstage-cursor">&nbsp;</span>}</span>
+            </p>
+            <button type="button" className="cta-fx cta-tangerine flug-btn" onClick={() => gameRef.current?.start()}>
+              {t('flug.start')}
+            </button>
+          </div>
+          {/* Nach einer Runde: Ergebnis. Titel und Text setzt das Spiel. */}
+          <div ref={overRef} className="flug-over" hidden>
+            <p ref={titleRef} className="flug-over-title" />
+            <p ref={textRef} className="flug-over-text" aria-live="polite" />
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 6 }}>
               <button
                 ref={startRef} type="button"
                 className="cta-fx cta-tangerine flug-btn"
               >
-                {t('flug.start')}
+                {t('flug.again')}
               </button>
               <a
                 ref={goRef} href="#contact" hidden
@@ -122,9 +184,10 @@ export function Flug() {
             </div>
           </div>
         </div>
-        <p style={{ fontFamily: 'var(--ff-mono)', fontSize: 12, color: DIM, margin: '14px 0 0', textAlign: 'right' }}>
-          {t('flug.keys')}
-        </p>
+        <div className="flug-foot">
+          <p>{t('flug.readyText')}</p>
+          <p className="flug-keys">{t('flug.keys')}</p>
+        </div>
       </div>
       <style>{`
         .flug-top {
@@ -142,6 +205,7 @@ export function Flug() {
           border: 2px solid #000; border-radius: 20px; box-shadow: 6px 6px 0 #000;
           -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
           -webkit-user-select: none; user-select: none;
+          --fig-x: 120px; --fig-top: 60%;
         }
         .flug-stage canvas {
           display: block; width: 100%; aspect-ratio: 2 / 1; max-height: 78vh; border-radius: 18px;
@@ -150,6 +214,30 @@ export function Flug() {
         }
         .flug-stage.is-running canvas { touch-action: none; }
         .flug-stage canvas:focus-visible { outline: 2px solid ${EMERALD}; outline-offset: -6px; }
+        /* Sprechblase über dem Kopf der Figur. --fig-x und --fig-top setzt das Spiel (game/flug.js). */
+        .flug-say {
+          --say-x: max(12px, calc(var(--fig-x) - 46px));
+          position: absolute; left: var(--say-x); bottom: calc(100% - var(--fig-top) + 15px);
+          width: max-content; max-width: min(340px, calc(100% - var(--say-x) - 12px));
+          display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+          padding: 13px 15px 14px; border-radius: 14px;
+          background: var(--paper); color: #111; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+          transform-origin: calc(var(--fig-x) - var(--say-x)) 100%;
+          transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0s;
+        }
+        .flug-say.is-off {
+          opacity: 0; visibility: hidden; transform: scale(0.94) translateY(6px); pointer-events: none;
+          transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s 0.16s;
+        }
+        .flug-say::after {
+          content: ''; position: absolute; left: calc(var(--fig-x) - var(--say-x) - 9px); bottom: -9px;
+          border: 9px solid transparent; border-bottom: 0; border-top-color: var(--paper);
+        }
+        /* Der ganze Satz hält die Blase von Anfang an auf ihrer Größe, der getippte liegt darüber */
+        .flug-say-text { display: grid; margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.45; -webkit-user-select: text; user-select: text; }
+        .flug-say-text > span { grid-area: 1 / 1; }
+        .flug-say-full { color: transparent; -webkit-user-select: none; user-select: none; }
+        .flug-say .flug-btn { padding: 10px 18px; font-size: 14.5px; }
         .flug-over {
           position: absolute; inset: 0; border-radius: 18px; padding: 16px;
           display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
@@ -164,6 +252,12 @@ export function Flug() {
           padding: 12px 22px; font-size: 15px;
         }
         .flug-btn[hidden] { display: none; }
+        .flug-foot {
+          display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 28px;
+          margin-top: 14px; font-size: 13.5px; line-height: 1.5; color: ${DIM};
+        }
+        .flug-foot p { margin: 0; }
+        .flug-foot .flug-keys { margin-left: auto; font-family: var(--ff-mono); font-size: 12px; }
         @media (max-width: 860px) {
           .flug-stage canvas { aspect-ratio: 4 / 3; max-height: 72vh; }
         }
@@ -171,6 +265,11 @@ export function Flug() {
           .flug-stage canvas { aspect-ratio: 1 / 1; }
           .flug-hud { gap: 20px; }
           .flug-hud dd { font-size: 20px; }
+          .flug-say { padding: 11px 13px 12px; gap: 10px; }
+          .flug-say-text { font-size: 14.5px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .flug-say, .flug-say.is-off { transition: none; transform: none; }
         }
       `}</style>
     </section>
