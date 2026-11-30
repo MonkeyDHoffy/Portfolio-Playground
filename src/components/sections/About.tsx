@@ -1,79 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { useInView } from '../../hooks/useAnim';
-import { TANGERINE } from '../../styles/palette';
 import { WackelTerminal } from './WackelTerminal';
 
-
+/**
+ * „Über mich“ als Szene: Die Wackelkopf-Figur sitzt am Schreibtisch und tippt, daneben steht ihr Monitor.
+ * Sie stellt sich in der Sprechblase vor; dazu erscheinen die Stationen auf dem Monitor.
+ * Fragen stellt man im Monitor. Überschrift und Text stehen für Screenreader und Suchmaschinen weiter im Dokument.
+ */
 export function About() {
   const { t } = useLang();
-  const sectionRef = useRef<HTMLElement>(null);
-  const sectionVisible = useInView(sectionRef);
   return (
-    <section id="about" ref={sectionRef} style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
+    <section id="about" style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
-        <div
-          className="about-grid"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.25fr)',
-            gap: 48,
-            alignItems: 'start',
-          }}
-        >
-          <div style={{ position: 'relative' }}>
-            <div style={{
-              position: 'absolute', top: -20, right: -20, zIndex: 20,
-              width: 100, height: 100, borderRadius: '50%', background: TANGERINE, color: '#000',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-              fontSize: 12, fontWeight: 700, lineHeight: 1.2,
-              transform: 'rotate(12deg)',
-              animation: 'vc-spin 12s linear infinite',
-              animationPlayState: sectionVisible ? 'running' : 'paused',
-              pointerEvents: 'none',
-            }}>
-              <span style={{ transform: 'rotate(-12deg)', padding: 8 }}>
-                {t('about.stickerA')}<br />{t('about.stickerB')}
-              </span>
-            </div>
-            <WackelStage />
-          </div>
-          <div>
-            <h2 className="sr-only">{t('about.title')}</h2>
-            <p className="sr-only">{t('about.p1')}</p>
+        <h2 className="sr-only">{t('about.title')}</h2>
+        <p className="sr-only">{t('about.p1')}</p>
+        <div className="wscene">
+          <div className="wscene-wall" />
+          <WackelStage />
+          <div className="wscene-mon">
             <WackelTerminal />
-            <WackelQuestions />
+            <div className="wdesk wdesk--mon" />
           </div>
+          <div className="wscene-floor" />
         </div>
       </div>
-      <style>{`
-        .about-intro-hover {
-          transition: color 220ms ease, transform 220ms ease;
-          transform-origin: left center;
-        }
-        .about-intro-hover:hover {
-          color: #fff;
-          transform: scale(1.015);
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .about-intro-hover {
-            transition: none !important;
-          }
-        }
-        @media (max-width: 860px) {
-          .about-grid { grid-template-columns: 1fr !important; gap: 48px !important; }
-        }
-      `}</style>
     </section>
   );
 }
 
-const QUESTIONS = [1, 2, 3, 4, 5] as const;
 const say = (talking: boolean) => window.dispatchEvent(new CustomEvent('wackel:talk', { detail: talking }));
+const cue = (i: number) => window.dispatchEvent(new CustomEvent('wackel:cue', { detail: i }));
 
 /**
- * Bühne der Wackelkopf-Figur. Die Figur selbst zeichnet game/walker.js auf ein festes Canvas über der Seite;
- * sie landet hier, sobald der Header sie vom Laufband stößt. Die Bühne zeigt Sprechblase und Licht.
+ * Platz der Figur. Die Figur selbst, Stuhl und Tastatur zeichnet game/walker.js auf ein festes Canvas über der Seite;
+ * sie landet hier, sobald der Header sie vom Laufband stößt. Hier liegen Sprechblase, Licht und Tischkante.
  */
 function WackelStage() {
   const { t } = useLang();
@@ -81,17 +41,21 @@ function WackelStage() {
   const [shown, setShown] = useState('');
   const [typing, setTyping] = useState(false);
   const job = useRef(0);
-  const full = useRef('');
   const greeted = useRef(false);
   const litRef = useRef(false);
+  // Was gerade läuft: alle Zeilen, aktuelle Zeile, ob der Monitor mitläuft (Vorstellung)
+  const run = useRef<{ lines: string[]; i: number; cues: boolean }>({ lines: [], i: 0, cues: false });
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const play = async (lines: string[]) => {
+    const play = async (lines: string[], cues = false) => {
       const id = ++job.current;
-      for (const line of lines) {
-        full.current = line;
+      run.current = { lines, i: 0, cues };
+      for (let n = 0; n < lines.length; n++) {
+        const line = lines[n];
+        run.current.i = n;
+        if (cues) cue(n);
         if (reduce) { setShown(line); await wait(1400); if (id !== job.current) return; continue; }
         setTyping(true); say(true);
         for (let i = 1; i <= line.length; i++) {
@@ -107,12 +71,19 @@ function WackelStage() {
     const stop = () => { job.current++; setTyping(false); say(false); };
     const onLand = () => {
       setLit(true); litRef.current = true;
-      play(greeted.current ? [t('about.again')] : [t('about.title'), ...t('about.p1').split(/(?<=[.!?])\s+/), t('about.intro2')]);
+      if (greeted.current) play([t('about.again')]);
+      else play([t('about.title'), ...t('about.p1').split(/(?<=[.!?])\s+/), t('about.intro2')], true);
       greeted.current = true;
     };
     const onLeave = () => { stop(); setLit(false); litRef.current = false; setShown(''); };
     const onAsk = (e: Event) => { if (litRef.current) play([(e as CustomEvent<string>).detail]); };
-    const onSkip = () => { stop(); setShown(full.current); };
+    // Überspringen: letzte Zeile zeigen; bei der Vorstellung holt der Monitor die restlichen Stationen sofort nach
+    const onSkip = () => {
+      const { lines, i, cues } = run.current;
+      stop();
+      if (cues) for (let n = i + 1; n < lines.length; n++) cue(n);
+      setShown(lines[lines.length - 1] ?? '');
+    };
     window.addEventListener('wackel:land', onLand);
     window.addEventListener('wackel:leave', onLeave);
     window.addEventListener('wackel:ask', onAsk);
@@ -127,48 +98,21 @@ function WackelStage() {
   }, [t]);
 
   return (
-    <div id="wackel-stage" className={`wstage${lit ? ' is-lit' : ''}`} role="img" aria-label={t('about.stageLabel')}>
-      <div className="wstage-wall" />
+    <div id="wackel-stage" className={`wstage${lit ? ' is-lit' : ''}`} role="group" aria-label={t('about.stageLabel')}>
       <div className="wstage-cone" />
       <div className="wstage-lamp" />
-      <div className="wstage-floor" />
+      <div className="wdesk" />
       <div className="wstage-tag"><i />{t('about.live')}</div>
-      <div className={`wstage-bubble${lit && shown ? '' : ' is-off'}`} aria-hidden>
-        {shown}{typing && <span className="wstage-cursor">&nbsp;</span>}
+      <div className={`wstage-talk${lit && shown ? '' : ' is-off'}`}>
+        <div className="wstage-bubble" aria-hidden>
+          {shown}{typing && <span className="wstage-cursor">&nbsp;</span>}
+        </div>
+        {lit && typing && (
+          <button type="button" className="wstage-skip" onClick={() => window.dispatchEvent(new Event('wackel:skip'))}>
+            {t('about.skip')} <span aria-hidden>»</span>
+          </button>
+        )}
       </div>
-      {lit && typing && (
-        <button type="button" className="wstage-skip" onClick={() => window.dispatchEvent(new Event('wackel:skip'))}>
-          {t('about.skip')}
-        </button>
-      )}
-    </div>
-  );
-}
-
-/** Feste Fragen an die Figur. Die Antwort steht immer auch als Text darunter (Screenreader, Suchmaschinen). */
-function WackelQuestions() {
-  const { t } = useLang();
-  const [active, setActive] = useState<number | null>(null);
-  const ask = (n: number) => {
-    setActive(n);
-    window.dispatchEvent(new Event('wackel:nudge'));
-    window.dispatchEvent(new CustomEvent('wackel:ask', { detail: t(`about.a${n}`) }));
-    window.dispatchEvent(new CustomEvent('wackel:scene', { detail: n }));
-  };
-  return (
-    <div style={{ marginTop: 24 }}>
-      <p className="wq-label">{t('about.ask')}</p>
-      <ul className="wq-list">
-        {QUESTIONS.map((n) => (
-          <li key={n}>
-            <button type="button" className="wq" aria-pressed={active === n} onClick={() => ask(n)}>
-              <span>{t(`about.q${n}`)}</span>
-              <span className="wq-arrow" aria-hidden>→</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className="sr-only" aria-live="polite">{active ? t(`about.a${active}`) : ''}</p>
     </div>
   );
 }

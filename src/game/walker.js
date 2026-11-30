@@ -1,10 +1,10 @@
 // Wackelkopf auf der Startseite: Die Figur läuft nach dem Laden einmal von links auf das Laufband und
 // winkt. Scrollt man weiter, stößt der Header ihr gegen den Kopf, sie kippt vom Band und landet auf der
 // Bühne in „Über mich“. Scrollt man ganz zurück, springt sie wieder aufs Band.
-// Kopf aus Brain Food, Körper als Pixel-Streifen. Ein festes Canvas über der Seite, kein Framework.
+// Kopf aus Brain Food, Körper als glatte Streifen im Overshirt. Ein festes Canvas über der Seite, kein Framework.
 // Mit der Bühne spricht die Figur über Ereignisse auf window:
 //   raus:  'wackel:land' (steht auf der Bühne), 'wackel:leave' (hat die Bühne verlassen)
-//   rein:  'wackel:talk' (detail: true/false, Mund klappt), 'wackel:nudge' (Kopf wackelt)
+//   rein:  'wackel:talk' (detail: true/false, Mund klappt), 'wackel:typing' (tippt), 'wackel:nudge' (Kopf wackelt)
 
 const SEEN_KEY = 'jh.walker';
 
@@ -30,6 +30,20 @@ export function initWalker(els, opts = {}) {
   const BROWS = [{ x: 132, y: 197, out: -1 }, { x: 268, y: 202, out: 1 }];
   const upper = new Image();
   const jaw = new Image();
+  // Geschlossener Mund: beide Teile einmal in Originalgröße zusammensetzen, sonst bleibt beim Skalieren eine Naht.
+  // Darunter liegen dieselben Teile um 2 px versetzt, damit halbtransparente Schnittkanten Haut statt Grund zeigen.
+  let seamless = null;
+  const compose = () => {
+    if (!upper.naturalWidth || !jaw.naturalWidth) return;
+    const c = document.createElement('canvas');
+    c.width = HW; c.height = HH;
+    const x = c.getContext('2d');
+    x.drawImage(jaw, 0, -2, HW, HH); x.drawImage(upper, 0, 2, HW, HH);
+    x.drawImage(jaw, 0, 0, HW, HH); x.drawImage(upper, 0, 0, HW, HH);
+    seamless = c;
+  };
+  upper.addEventListener('load', compose);
+  jaw.addEventListener('load', compose);
   upper.src = `${ASSETS}head_upper.webp`;
   jaw.src = `${ASSETS}head_jaw.webp`;
   const head = {
@@ -83,8 +97,13 @@ export function initWalker(els, opts = {}) {
       return { x: PIVOT.x + dx * c - dy * s, y: PIVOT.y + dx * s + dy * c - lift };
     };
     const tl = lp(ML, CUT - 1), tr = lp(MR, CUT - 1);
-    g.fillStyle = '#3a1416';
-    g.beginPath(); g.moveTo(ML, CUT + 8); g.lineTo(MR, CUT + 8); g.lineTo(tr.x, tr.y); g.lineTo(tl.x, tl.y); g.fill();
+    const shutMouth = head.open < 0.012 && seamless;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    if (shutMouth) g.drawImage(seamless, 0, 0, HW, HH);
+    else {
+      g.fillStyle = '#3a1416';
+      g.beginPath(); g.moveTo(ML, CUT + 8); g.lineTo(MR, CUT + 8); g.lineTo(tr.x, tr.y); g.lineTo(tl.x, tl.y); g.fill();
+    }
     if (head.open > 0.06) {
       g.fillStyle = '#a5464c';
       g.beginPath(); g.ellipse(CHIN.x + 10, CUT + 4, 70, 10 + head.open * 8, 0, Math.PI, 0); g.fill();
@@ -92,10 +111,10 @@ export function initWalker(els, opts = {}) {
       g.fillStyle = '#f3eee4';
       g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.lineTo(p3.x, p3.y); g.lineTo(p4.x, p4.y); g.fill();
     }
-    if (jaw.complete && jaw.naturalWidth) g.drawImage(jaw, 0, 0, HW, HH);
+    if (!shutMouth && jaw.complete && jaw.naturalWidth) g.drawImage(jaw, 0, 0, HW, HH);
     g.save();
     g.translate(PIVOT.x, PIVOT.y - lift); g.rotate(-a); g.translate(-PIVOT.x, -PIVOT.y);
-    g.drawImage(upper, 0, 0, HW, HH);
+    if (!shutMouth) g.drawImage(upper, 0, 0, HW, HH);
     const shut = Math.max(head.blink > 0 ? Math.sin(head.blink * Math.PI) : 0, head.squint);
     head.eyes.forEach((e, i) => {
       const { x, y } = EYES[i];
@@ -145,38 +164,55 @@ export function initWalker(els, opts = {}) {
     g.restore();
   }
 
-  // ---------- Körper: Pixel-Streifen (je Frame 48 × 56, Füße bei y = 52), gezeichnet von Codex ----------
-  // Bomberjacke in den Seitenfarben. Kinn sitzt auf der obersten Halszeile des Frames.
-  const FW = 48, FH = 56, FEET = 52, HEAD_H = 34;
-  const POSES = ['idle', 'walk', 'wave', 'jump', 'fall', 'talk', 'hit', 'land'];
+  // ---------- Körper: glatte Streifen (je Frame 96 × 112, Sohle bei y = 104), gezeichnet von Codex ----------
+  // Overshirt. Das Kinn sitzt auf der obersten deckenden Zeile in der Frame-Mitte (Halsansatz).
+  const FW = 96, FH = 112, FEET = 104, HEAD_PX = 82, FIG_PX = 175;
+  const UNITS = 56;            // Höhe der stehenden Figur in Einheiten (Sohle bis Scheitel), S = Bildschirm-px je Einheit
+  const K = UNITS / FIG_PX;    // Einheiten je Sprite-Pixel
+  const POSES = ['idle', 'walk', 'wave', 'jump', 'fall', 'talk', 'hit', 'land', 'sit', 'type'];
+  // Sitzen am Schreibtisch: Anker in Sprite-Pixeln, relativ zum Fußpunkt der Figur (x nach links, y nach oben)
+  // (Stuhl-Ursprung liegt im Körperframe bei (−7, 0), Tastatur-Ursprung bei (59, 44); Fußpunkt = (48, 104).)
+  const SIT = {
+    chinX: {},
+    chair: { x: 55, y: 104, w: 84, h: 116 },
+    keyboard: { x: -11, y: 60, w: 48, h: 25 },
+    deskY: 42,   // Oberkante der Tischplatte über dem Boden
+    deskX: 12,   // linke Tischkante rechts vom Fußpunkt
+  };
   const strips = {};
   for (const name of POSES) {
     const img = new Image();
     img.src = `${ASSETS}body_${name}.png`;
-    strips[name] = { img, necks: null };
+    strips[name] = { img, necks: null, res: 1 };
     img.addEventListener('load', () => {
-      // oberste deckende Zeile in der Körpermitte je Frame = Halsansatz
+      // Die Streifen dürfen in höherer Auflösung vorliegen (Vielfaches von 96 × 112); gemessen wird im Grundraster.
+      const res = img.naturalHeight / FH, frames = Math.round(img.naturalWidth / (FW * res));
+      strips[name].res = res;
       const c = document.createElement('canvas');
-      c.width = img.naturalWidth; c.height = FH;
-      const x = c.getContext('2d');
-      x.drawImage(img, 0, 0);
+      c.width = frames * FW; c.height = FH;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(img, 0, 0, c.width, FH);
+      const cx0 = (SIT.chinX[name] ?? 48) - 4;
       const necks = [];
-      for (let f = 0; f < img.naturalWidth / FW; f++) {
-        const col = x.getImageData(f * FW + 22, 0, 4, FH).data;
-        let top = 6;
-        for (let y = 0; y < FH; y++) {
-          if (col[y * 16 + 3] || col[y * 16 + 7] || col[y * 16 + 11] || col[y * 16 + 15]) { top = y; break; }
+      for (let f = 0; f < frames; f++) {
+        const d = x.getImageData(f * FW + cx0, 0, 8, FH).data;
+        let top = 8;
+        scan: for (let y = 0; y < FH; y++) {
+          for (let i = 0; i < 8; i++) if (d[(y * 8 + i) * 4 + 3] > 127) { top = y; break scan; }
         }
         necks.push(top);
       }
       strips[name].necks = necks;
     });
   }
+  const prop = (file) => { const img = new Image(); img.src = `${ASSETS}${file}`; return img; };
+  const chairImg = prop('chair.png'), keyboardImg = prop('keyboard.png');
+  const ready = (img) => img.complete && img.naturalWidth > 0;
+  const canSit = () => !!(strips.sit.necks && strips.type.necks);
 
   // ---------- Ablauf ----------
-  const UNITS = 22 + HEAD_H; // Höhe der Figur in Einheiten (Füße bis Scheitel)
   const GRAV = 2600;
-  let vw = 0, vh = 0, raf = 0, last = 0, talking = false;
+  let vw = 0, vh = 0, raf = 0, last = 0, talking = false, typing = false, seatDip = 0, seatV = 0;
   // Cursor-Spotlight direkt auf dem Kopf: Figur kneift die Augen zu und beschwert sich
   const ptr = { x: -9999, y: -9999, fine: matchMedia('(hover: hover) and (pointer: fine)').matches };
   let dazzle = 0, lastHead = null;
@@ -199,29 +235,48 @@ export function initWalker(els, opts = {}) {
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2 + window.scrollY;
     return cy - els.band.offsetHeight / 2 + (x - cx) * Math.tan(ang);
   }
-  // Mitte des Bühnenbodens, in Dokument-Koordinaten
+  // Sitzplatz der Figur: Fußpunkt auf der Bodenlinie der Bühne, in Dokument-Koordinaten.
+  // Die Höhe der Tischplatte hängt am Maßstab der Figur und geht als CSS-Variable an die Bühne zurück.
+  let deskKey = '';
   function stageSpot() {
     const el = els.stage();
     if (!el) return null;
     const r = el.getBoundingClientRect();
     if (!r.height) return null;
-    return { x: r.left + r.width / 2, y: r.top + window.scrollY + r.height * 0.865, S: Math.max(2.4, Math.min(5.5, (r.height * 0.5) / UNITS)) };
+    // stehende Figur = Feldhöhe minus Platz für die Sprechblase
+    const S = Math.max(2.4, Math.min(410, r.height - 170) / UNITS);
+    const k = S * K, fx = r.width * 0.36;
+    const key = `${Math.round(SIT.deskY * k)}|${Math.round(fx + SIT.deskX * k)}`;
+    if (key !== deskKey) {
+      deskKey = key;
+      const scene = el.closest('.wscene') || el;
+      const [h, x] = key.split('|');
+      scene.style.setProperty('--desk-h', `${h}px`);
+      scene.style.setProperty('--desk-x', `${x}px`);
+    }
+    return { x: r.left + fx, y: r.bottom + window.scrollY, S };
+  }
+
+  // Stuhl (hinter der Figur) und Tastatur (vor den Händen), Anker = Fußpunkt der Figur
+  function drawProp(img, a, x, y, S) {
+    if (!a || !ready(img)) return;
+    const k = S * K;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(img, x - a.x * k, y - a.y * k, a.w * k, a.h * k);
   }
 
   function drawFigure(x, y, S, name, f, rot) {
     const s = strips[name];
     if (!s.necks) return;
-    const k = S / 2;
+    const k = S * K, ax = ((SIT.chinX[name] ?? 48) - 48) * k, ay = (s.necks[f] - FEET) * k, hh = HEAD_PX * k;
     g.save();
     g.translate(x, y);
-    if (rot) { g.translate(0, -28 * k); g.rotate(rot); g.translate(0, 28 * k); }
-    g.imageSmoothingEnabled = false;
-    g.drawImage(s.img, f * FW, 0, FW, FH, -24 * k, -FEET * k, FW * k, FH * k);
-    g.imageSmoothingEnabled = true;
-    drawHead(0, (s.necks[f] + 3 - FEET) * k, HEAD_H * S);
+    if (rot) { g.translate(0, -56 * k); g.rotate(rot); g.translate(0, 56 * k); }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(s.img, f * FW * s.res, 0, FW * s.res, FH * s.res, -48 * k, -FEET * k, FW * k, FH * k);
+    drawHead(ax, ay, hh);
     g.restore();
-    const chin = y + (s.necks[f] + 3 - FEET) * k, hh = HEAD_H * S;
-    lastHead = { x: x - hh * 0.4, y: chin - hh, w: hh * 0.8, h: hh };
+    lastHead = { x: x + ax - hh * 0.4, y: y + ay - hh, w: hh * 0.8, h: hh };
   }
 
   // Sprechblase über dem Kopf, auf das Canvas gezeichnet
@@ -301,14 +356,21 @@ export function initWalker(els, opts = {}) {
       S = bS + (spot.S - bS) * (t / F.T);
       F.rot += F.vr * dt; F.vr += (-F.rot * 30 - F.vr * 3) * dt; rot = F.rot * (1 - t / F.T);
       name = vy + GRAV * t < 0 ? 'jump' : 'fall'; f = 0;
-      if (F.t >= F.T) { setPhase('land'); nudge(1.6); }
+      if (F.t >= F.T) { setPhase('land'); nudge(1.6); seatV = 260; }
     }
     if (F.phase === 'land' || F.phase === 'stage') {
       if (!spot) { setPhase('idle'); raf = requestAnimationFrame(frame); return; }
       x = spot.x; y = spot.y; S = spot.S;
-      if (F.phase === 'land') { name = 'land'; f = 0; if (F.t > 0.22) setPhase('stage'); }
-      else {
-        name = talking ? 'talk' : 'idle'; f = talking ? Math.floor(F.t * 3) % 2 : Math.floor(F.t * 1.5) % 2;
+      if (F.phase === 'land') {
+        if (canSit()) { name = 'sit'; f = 0; if (F.t > 0.12) setPhase('stage'); }
+        else { name = 'land'; f = 0; if (F.t > 0.22) setPhase('stage'); }
+      } else {
+        if (canSit()) {
+          name = typing ? 'type' : 'sit';
+          f = typing && !reduce ? Math.floor(F.t / 0.11) % strips.type.necks.length : 0;
+        } else {
+          name = talking ? 'talk' : 'idle'; f = talking ? Math.floor(F.t * 3) % 2 : Math.floor(F.t * 1.5) % 2;
+        }
         // ganz nach oben gescrollt: zurück aufs Band
         if (!reduce && bannerTop(restX()) - sy > hb + UNITS * bS + 140) { F.x0 = x; F.y0 = y; F.S0 = S; setPhase('back'); }
       }
@@ -331,7 +393,14 @@ export function initWalker(els, opts = {}) {
     const top = y - sy - UNITS * S;
     const onScreen = top < vh && y - sy > -20;
     lastHead = null;
-    if (onScreen) drawFigure(x, y - sy, S, name, f, rot);
+    // Stuhl federt beim Hinsetzen nach
+    seatV += (-seatDip * 260 - seatV * 14) * dt; seatDip += seatV * dt;
+    const seated = (F.phase === 'stage' || F.phase === 'land') && canSit();
+    const dip = seated ? Math.max(-2, seatDip) * S * K : 0;
+    const propsOn = spot && spot.y - sy > -40 && spot.y - sy - UNITS * spot.S < vh + 40;
+    if (propsOn) drawProp(chairImg, SIT.chair, spot.x, spot.y - sy + (seated ? dip * 0.5 : 0), spot.S);
+    if (onScreen) drawFigure(x, y - sy + dip, S, name, f, rot);
+    if (propsOn) drawProp(keyboardImg, SIT.keyboard, spot.x, spot.y - sy, spot.S);
     const hovering = ptr.fine && lastHead && !reduce && ptr.x > lastHead.x && ptr.x < lastHead.x + lastHead.w && ptr.y > lastHead.y && ptr.y < lastHead.y + lastHead.h;
     dazzle = hovering ? Math.min(1.6, dazzle + dt) : Math.max(0, dazzle - dt * 2);
     head.squint += ((dazzle > 0.2 ? 1 : 0) - head.squint) * Math.min(1, dt * 14);
@@ -353,6 +422,7 @@ export function initWalker(els, opts = {}) {
     head.look.y = Math.max(-1, Math.min(1, (e.clientY / vh - 0.4) * 2));
   };
   const onTalk = (e) => { talking = !!e.detail; };
+  const onTyping = (e) => { typing = !!e.detail; };
   const onNudge = () => { if (!reduce) nudge(1); };
 
   fit();
@@ -371,6 +441,7 @@ export function initWalker(els, opts = {}) {
   window.addEventListener('resize', fit);
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('wackel:talk', onTalk);
+  window.addEventListener('wackel:typing', onTyping);
   window.addEventListener('wackel:nudge', onNudge);
 
   return () => {
@@ -378,6 +449,7 @@ export function initWalker(els, opts = {}) {
     window.removeEventListener('resize', fit);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('wackel:talk', onTalk);
+    window.removeEventListener('wackel:typing', onTyping);
     window.removeEventListener('wackel:nudge', onNudge);
     if (F.settle) window.removeEventListener('scroll', F.settle);
     canvas.remove();
