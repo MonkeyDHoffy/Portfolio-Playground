@@ -9,16 +9,21 @@ const RADIUS = 120;
  * Laufband unter dem Hero: dunkles Band mit Kante von Emerald zu Tangerine.
  * Wo die Maus ist, glüht das Band orange, die Kante leuchtet weiß auf
  * und die Buchstaben werden orange.
- * Auf dem Band läuft einmal die Wackelkopf-Figur aus Brain Food rein und winkt.
+ * Auf dem Band läuft einmal die Wackelkopf-Figur rein und winkt (siehe game/walker.js).
  */
 export function Ticker() {
   const { t } = useLang();
   const bandRef = useRef<HTMLDivElement | null>(null);
-  const walkerRef = useRef<HTMLCanvasElement | null>(null);
 
+  // Wackelkopf-Figur: steht auf dem Band, wird vom Header heruntergestoßen und landet auf der Bühne in „Über mich“
   useEffect(() => {
-    const canvas = walkerRef.current;
-    return canvas ? initWalker(canvas) : undefined;
+    const band = bandRef.current;
+    if (!band) return;
+    return initWalker({
+      band,
+      header: () => document.querySelector('nav'),
+      stage: () => document.getElementById('wackel-stage'),
+    });
   }, []);
   const items = [t('hero.tickerA'), t('hero.tickerB'), t('hero.tickerC'), t('hero.tickerD')];
   const loop = [...items, ...items, ...items, ...items];
@@ -68,7 +73,6 @@ export function Ticker() {
 
   return (
     <div className="ticker-wrap">
-      <canvas className="ticker-walker" ref={walkerRef} aria-hidden />
     <div className="ticker" ref={bandRef}>
       <span className="ticker-glow" aria-hidden />
       <span className="ticker-edge" aria-hidden />

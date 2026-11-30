@@ -1,27 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { useInView } from '../../hooks/useAnim';
-import { EMERALD, PAPER, TANGERINE } from '../../styles/palette';
+import { TANGERINE } from '../../styles/palette';
 import { ReactiveHeading } from '../ui/ReactiveHeading';
-import { EdgeGlow } from '../ui/EdgeGlow';
 
-const LINE = 'rgba(255,255,255,0.12)';
-const FLIP_DURATION_MS = 700;
-const ICON_PIN = 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z';
-const ICON_BULB = 'M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v1.5H9V19zm1 2.5h4V23h-4v-1.5z';
-const ICON_WRENCH = 'M21.7 6.3 18 10l-4-4 3.7-3.7a6 6 0 0 0-7.6 7.6l-7.5 7.5a2 2 0 0 0 0 2.8l1.2 1.2a2 2 0 0 0 2.8 0l7.5-7.5a6 6 0 0 0 7.6-7.6z';
-
-let aboutAutoFlipDone = false;
 
 export function About() {
   const { t } = useLang();
   const sectionRef = useRef<HTMLElement>(null);
   const sectionVisible = useInView(sectionRef);
-  const items = [
-    { icon: ICON_PIN, color: EMERALD, text: t('about.location') },
-    { icon: ICON_BULB, color: PAPER, text: t('about.cognition') },
-    { icon: ICON_WRENCH, color: TANGERINE, text: t('about.releases') },
-  ];
   return (
     <section id="about" ref={sectionRef} style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
@@ -49,7 +36,7 @@ export function About() {
                 {t('about.stickerA')}<br />{t('about.stickerB')}
               </span>
             </div>
-            <AboutPhotoFlip />
+            <WackelStage />
           </div>
           <div>
             <ReactiveHeading text={t('about.title')} style={{ fontSize: 'clamp(1.8rem, 4.2vw, 3rem)', margin: '0 0 32px' }} />
@@ -59,27 +46,7 @@ export function About() {
             >
               {t('about.p1')}
             </p>
-            <div style={{ display: 'grid', gap: 16, marginTop: 32 }}>
-              {items.map((it, i) => (
-                <div key={i} style={{
-                  display: 'flex', gap: 16, padding: 16,
-                  background: 'rgba(255,255,255,0.03)',
-                  border: `1px solid ${LINE}`, borderRadius: 14,
-                  transform: `rotate(${(i - 1) * 0.5}deg)`,
-                }}>
-                  <div style={{
-                    flexShrink: 0, width: 44, height: 44, borderRadius: 12,
-                    background: it.color, color: '#000',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}>
-                    <svg viewBox="0 0 24 24" aria-hidden style={{ width: 24, height: 24, fill: '#000' }}>
-                      <path d={it.icon} fillRule="evenodd" />
-                    </svg>
-                  </div>
-                  <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'rgba(255,255,255,0.85)' }}>{it.text}</p>
-                </div>
-              ))}
-            </div>
+            <WackelQuestions />
           </div>
         </div>
       </div>
@@ -92,24 +59,8 @@ export function About() {
           color: #fff;
           transform: scale(1.015);
         }
-        .about-photo-trigger {
-          width: 100%;
-          padding: 0;
-          border: 0;
-          background: transparent;
-          text-align: left;
-          perspective: 1200px;
-          cursor: pointer;
-          transition: none;
-          touch-action: manipulation;
-        }
-        .about-photo-trigger:focus-visible {
-          outline: 2px solid ${EMERALD};
-          outline-offset: 8px;
-        }
         @media (prefers-reduced-motion: reduce) {
-          .about-intro-hover,
-          .about-photo-trigger {
+          .about-intro-hover {
             transition: none !important;
           }
         }
@@ -121,169 +72,106 @@ export function About() {
   );
 }
 
-function AboutPhotoFlip() {
+const QUESTIONS = [1, 2, 3, 4, 5] as const;
+const say = (talking: boolean) => window.dispatchEvent(new CustomEvent('wackel:talk', { detail: talking }));
+
+/**
+ * Bühne der Wackelkopf-Figur. Die Figur selbst zeichnet game/walker.js auf ein festes Canvas über der Seite;
+ * sie landet hier, sobald der Header sie vom Laufband stößt. Die Bühne zeigt Sprechblase und Licht.
+ */
+function WackelStage() {
   const { t } = useLang();
-  const cardRef = useRef<HTMLButtonElement | null>(null);
-  const [flipped, setFlipped] = useState(() => aboutAutoFlipDone);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [desktopAuraEnabled, setDesktopAuraEnabled] = useState(false);
+  const [lit, setLit] = useState(false);
+  const [shown, setShown] = useState('');
+  const [typing, setTyping] = useState(false);
+  const job = useRef(0);
+  const full = useRef('');
+  const greeted = useRef(false);
+  const litRef = useRef(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setReducedMotion(media.matches);
-    sync();
-
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-
-    const media = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const sync = () => {
-      const enabled = media.matches;
-      setDesktopAuraEnabled(enabled);
-      if (!enabled) {
-        document.body.classList.remove('about-photo-hovered');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const play = async (lines: string[]) => {
+      const id = ++job.current;
+      for (const line of lines) {
+        full.current = line;
+        if (reduce) { setShown(line); await wait(1400); if (id !== job.current) return; continue; }
+        setTyping(true); say(true);
+        for (let i = 1; i <= line.length; i++) {
+          if (id !== job.current) return;
+          setShown(line.slice(0, i));
+          await wait(/[.,:?!]/.test(line[i - 1]) ? 140 : 26);
+        }
+        setTyping(false); say(false);
+        await wait(900);
+        if (id !== job.current) return;
       }
     };
-    sync();
-
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
-  }, []);
-
-  useEffect(() => {
+    const stop = () => { job.current++; setTyping(false); say(false); };
+    const onLand = () => {
+      setLit(true); litRef.current = true;
+      play(greeted.current ? [t('about.again')] : [t('about.intro1'), t('about.intro2')]);
+      greeted.current = true;
+    };
+    const onLeave = () => { stop(); setLit(false); litRef.current = false; setShown(''); };
+    const onAsk = (e: Event) => { if (litRef.current) play([(e as CustomEvent<string>).detail]); };
+    const onSkip = () => { stop(); setShown(full.current); };
+    window.addEventListener('wackel:land', onLand);
+    window.addEventListener('wackel:leave', onLeave);
+    window.addEventListener('wackel:ask', onAsk);
+    window.addEventListener('wackel:skip', onSkip);
     return () => {
-      document.body.classList.remove('about-photo-hovered');
+      stop();
+      window.removeEventListener('wackel:land', onLand);
+      window.removeEventListener('wackel:leave', onLeave);
+      window.removeEventListener('wackel:ask', onAsk);
+      window.removeEventListener('wackel:skip', onSkip);
     };
-  }, []);
-
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card || aboutAutoFlipDone) return;
-
-    const checkAutoFlip = () => {
-      if (aboutAutoFlipDone) return;
-
-      const rect = card.getBoundingClientRect();
-      const isVisible = rect.bottom > 0 && rect.top < window.innerHeight;
-      if (!isVisible) return;
-
-      const cardCenterY = rect.top + rect.height / 2;
-      const viewportCenterY = window.innerHeight / 2;
-      const centeredEnough = Math.abs(cardCenterY - viewportCenterY) <= 60;
-      if (!centeredEnough) return;
-
-      aboutAutoFlipDone = true;
-      setFlipped(true);
-      window.removeEventListener('scroll', checkAutoFlip);
-      window.removeEventListener('resize', checkAutoFlip);
-    };
-
-    window.addEventListener('scroll', checkAutoFlip, { passive: true });
-    window.addEventListener('resize', checkAutoFlip);
-    checkAutoFlip();
-
-    return () => {
-      window.removeEventListener('scroll', checkAutoFlip);
-      window.removeEventListener('resize', checkAutoFlip);
-    };
-  }, []);
-
-  const toggleFlipped = () => setFlipped((value) => !value);
-
-  const activateAura = () => {
-    if (!desktopAuraEnabled) return;
-    document.body.classList.add('about-photo-hovered');
-  };
-
-  const deactivateAura = () => {
-    document.body.classList.remove('about-photo-hovered');
-  };
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    toggleFlipped();
-  };
+  }, [t]);
 
   return (
-    <div
-      style={{
-        position: 'relative',
-        transform: 'rotate(-2deg)',
-      }}
-    >
-      <EdgeGlow radius={24} />
-      <button
-        ref={cardRef}
-        type="button"
-        className="about-photo-trigger"
-        aria-label={t('about.flipCard')}
-        aria-pressed={flipped}
-        onClick={toggleFlipped}
-        onKeyDown={handleKeyDown}
-        onMouseEnter={activateAura}
-        onMouseLeave={deactivateAura}
-        style={{
-          display: 'block',
-          position: 'relative',
-          zIndex: 2,
-        }}
-      >
-        <div style={{
-          position: 'relative',
-          width: '100%',
-          aspectRatio: '3/4',
-          transformStyle: 'preserve-3d',
-          transition: reducedMotion ? 'none' : `transform ${FLIP_DURATION_MS}ms cubic-bezier(0.3, 0.7, 0.2, 1)`,
-          transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-          borderRadius: 24,
-          boxShadow: `0 20px 60px ${EMERALD}30`,
-        }}>
-          {/* Vorderseite: thedeveloper */}
-          <div style={{
-            position: 'absolute', inset: 0,
-            backfaceVisibility: 'hidden',
-            WebkitBackfaceVisibility: 'hidden',
-            borderRadius: 24, overflow: 'hidden',
-            border: `3px solid ${EMERALD}`,
-          }}>
-            <img
-              src="/assets/aboutme/thedeveloper.jpg"
-              alt="Jannik"
-              loading="lazy"
-              style={{
-                width: '100%', height: '100%', objectFit: 'cover',
-                filter: 'grayscale(30%) contrast(1.05)', display: 'block',
-              }}
-            />
-          </div>
-          {/* Rückseite: Cartoon */}
-          <div style={{
-            position: 'absolute', inset: 0,
-            backfaceVisibility: 'hidden',
-            WebkitBackfaceVisibility: 'hidden',
-            transform: 'rotateY(180deg)',
-            borderRadius: 24, overflow: 'hidden',
-            border: `3px solid ${TANGERINE}`,
-          }}>
-            <img
-              src="/assets/aboutme/avatar.jpg"
-              alt="Jannik Cartoon"
-              loading="lazy"
-              style={{
-                width: '100%', height: '100%', objectFit: 'cover',
-                display: 'block',
-              }}
-            />
-          </div>
-        </div>
-      </button>
+    <div id="wackel-stage" className={`wstage${lit ? ' is-lit' : ''}`} role="img" aria-label={t('about.stageLabel')}>
+      <div className="wstage-wall" />
+      <div className="wstage-cone" />
+      <div className="wstage-lamp" />
+      <div className="wstage-floor" />
+      <div className="wstage-tag"><i />{t('about.live')}</div>
+      <div className={`wstage-bubble${lit && shown ? '' : ' is-off'}`} aria-hidden>
+        {shown}{typing && <span className="wstage-cursor">&nbsp;</span>}
+      </div>
+      {lit && typing && (
+        <button type="button" className="wstage-skip" onClick={() => window.dispatchEvent(new Event('wackel:skip'))}>
+          {t('about.skip')}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Feste Fragen an die Figur. Die Antwort steht immer auch als Text darunter (Screenreader, Suchmaschinen). */
+function WackelQuestions() {
+  const { t } = useLang();
+  const [active, setActive] = useState<number | null>(null);
+  const ask = (n: number) => {
+    setActive(n);
+    window.dispatchEvent(new Event('wackel:nudge'));
+    window.dispatchEvent(new CustomEvent('wackel:ask', { detail: t(`about.a${n}`) }));
+  };
+  return (
+    <div style={{ marginTop: 32 }}>
+      <p className="wq-label">{t('about.ask')}</p>
+      <ul className="wq-list">
+        {QUESTIONS.map((n) => (
+          <li key={n}>
+            <button type="button" className="wq" aria-pressed={active === n} onClick={() => ask(n)}>
+              <span>{t(`about.q${n}`)}</span>
+              <span className="wq-arrow" aria-hidden>→</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="wq-answer" aria-live="polite">{active ? t(`about.a${active}`) : ''}</p>
     </div>
   );
 }
