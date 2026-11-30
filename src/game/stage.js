@@ -389,7 +389,7 @@ export function initStage(opts = {}) {
       tail = { x: spineX, y: endY };
     }
 
-    // Fenster: Das Kabel läuft zwischen den Hauptprojekten nach unten und steckt von oben in der Brain-Food-Karte
+    // Fenster: Das Kabel läuft außen an den Projekten vorbei und steckt von oben in der Brain-Food-Karte
     const cEl = document.querySelector('[data-station="window"]');
     const cCanvas = cEl && cEl.querySelector('canvas.wst-canvas');
     const tile = cEl && cEl.closest('.pt');
@@ -406,10 +406,14 @@ export function initStage(opts = {}) {
       } else {
         const tr = flat(tile), pm = flat(cEl);
         pmB = pm.b;
-        const big = [...document.querySelectorAll('.pg-big > .pt')].map(flat);
-        const bigX = big.length > 1 ? (big[0].r + big[1].x) / 2 : tail.x;
+        // Das Kabel läuft außen an den Karten vorbei: rechts neben dem Raster, auch außerhalb des Inhaltsbereichs,
+        // und knickt erst für die Karte wieder nach innen. Kommt der Stamm schon links vom Raster an, bleibt es links.
+        const pg = tile.closest('.pg');
+        const gr = pg ? flat(pg) : tr;
+        const right = tail.x > gr.x + 4;
+        const edgeX = right ? Math.min(W - 9, gr.r + clamp((W - gr.r) / 2, 12, 30)) : tail.x;
         // Einstieg oben auf der Seite, von der das Kabel kommt. Die Mitte gehört dem Kopf der Figur.
-        port = { x: bigX <= pm.x + pm.w / 2 ? 0.17 : 0.83, y: 0 };
+        port = { x: right ? 0.83 : 0.17, y: 0 };
         const ex = pm.x + pm.w * port.x;
         // Querstück auf Höhe der Zeile „Weitere Projekte“. Steht deren Text im Weg, läuft es knapp über den Karten.
         const more = tile.parentElement.previousElementSibling;
@@ -418,10 +422,15 @@ export function initStage(opts = {}) {
           const m = flat(more), range = document.createRange();
           range.selectNodeContents(more);
           const textR = range.getBoundingClientRect().right - L.left;
-          runY = Math.min(bigX, ex) - 18 < textR ? tr.y - 9 : m.y + m.h / 2;
+          runY = Math.min(edgeX, ex) - 18 < textR ? tr.y - 9 : m.y + m.h / 2;
         }
-        if (big.length && Math.abs(bigX - tail.x) > 1) { const y = Math.min(...big.map((b) => b.y)) - 24; pts.push([tail.x, y], [bigX, y]); }
-        pts.push([bigX, runY], [ex, runY], [ex, tr.y + 2]);
+        if (right) {
+          // Vom Stamm nach außen geht es auf der Grenze zwischen Skills und Projekten, noch über der Überschrift
+          const sec = tile.closest('section');
+          const jy = Math.max(tail.y + 14, Math.min(sec ? flat(sec).y : tail.y + 40, gr.y - 24));
+          pts.push([tail.x, jy], [edgeX, jy]);
+        }
+        pts.push([edgeX, runY], [ex, runY], [ex, tr.y + 2]);
       }
       const seg = addSpine('pj', pts, { plug: true, r: 12 });
       // Die Figur kommt, sobald die Bildfläche ganz im Fenster steht, nicht erst auf der Ankerlinie

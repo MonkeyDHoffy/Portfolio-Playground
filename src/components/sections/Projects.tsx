@@ -107,9 +107,7 @@ export function Projects() {
       <style>{`
         ${projectMediaCss}
         ${projectTileCss}
-        /* schmaler als die halbe Breite: In der Mitte läuft das Kabel durch */
-        .pg-lead { max-width: min(640px, calc(50% - 36px)); }
-        @media (max-width: 860px) { .pg-lead { max-width: 640px; } }
+        .pg-lead { max-width: 640px; }
         .pg-big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
         .pg-rest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
         .pg-more {
