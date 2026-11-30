@@ -26,24 +26,24 @@ export function initWalker(els, opts = {}) {
 
   // ---------- Kopf (Foto in zwei Teilen, der Oberkopf klappt auf) ----------
   const HW = 407, HH = 516, CUT = 397, CHIN = { x: 200.5, y: 500 }, PIVOT = { x: 60, y: 397 };
-  const ML = 75, MR = 326, EYES = [{ x: 136, y: 248 }, { x: 263, y: 254 }], ER = 33, PR = 14;
+  const ML = 75, MR = 326, EYES = [{ x: 136, y: 248 }, { x: 263, y: 254 }], ER = 33, IR = 19, PR = 9;
   const BROWS = [{ x: 132, y: 197, out: -1 }, { x: 268, y: 202, out: 1 }];
   const upper = new Image();
   const jaw = new Image();
   upper.src = `${ASSETS}head_upper.webp`;
   jaw.src = `${ASSETS}head_jaw.webp`;
   const head = {
-    eyes: EYES.map(() => ({ x: 0, y: 4, vx: 0, vy: 0 })), look: { x: 0.4, y: 0 },
+    eyes: EYES.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 })), look: { x: 0.3, y: -0.15 },
     blink: 0, nextBlink: 2.5, tilt: 0, tv: 0, brows: [{ l: 0, v: 0 }, { l: 0, v: 0 }], browT: 0,
     open: 0, target: 0, squint: 0,
   };
 
   function updateHead(dt, bounce) {
     head.open += (head.target - head.open) * (1 - Math.exp(-dt * (head.target > head.open ? 30 : 18)));
-    const max = ER - PR - 4;
+    const max = ER - IR - 5;
     for (const e of head.eyes) {
       e.vx += ((head.look.x * max - e.x) * 70 - e.vx * 7) * dt;
-      e.vy += ((head.look.y * max - e.y) * 70 - e.vy * 7 + 220 + bounce) * dt;
+      e.vy += ((head.look.y * max - e.y) * 70 - e.vy * 7 + 60 + bounce) * dt;
       e.x += e.vx * dt;
       e.y += e.vy * dt;
       const d = Math.hypot(e.x, e.y);
@@ -105,17 +105,30 @@ export function initWalker(els, opts = {}) {
       grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.75, '#f4f2ec'); grad.addColorStop(1, '#d9d5cb');
       g.fillStyle = grad;
       g.beginPath(); g.arc(x, y, ER, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#141414';
-      g.beginPath(); g.arc(x + e.x, y + e.y, PR, 0, Math.PI * 2); g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.9)';
-      g.beginPath(); g.arc(x + e.x - 5, y + e.y - 5, 4, 0, Math.PI * 2); g.fill();
-      if (shut > 0) {
-        g.save();
-        g.beginPath(); g.arc(x, y, ER, 0, Math.PI * 2); g.clip();
+      // Freundliche Augen: braune Iris, große Pupille, zwei Lichtpunkte, entspannte Lider
+      const px = x + e.x, py = y + e.y;
+      const iris = g.createRadialGradient(px, py, 4, px, py, IR);
+      iris.addColorStop(0, '#3b2414'); iris.addColorStop(0.55, '#7a5230'); iris.addColorStop(1, '#4a2f1a');
+      g.fillStyle = iris;
+      g.beginPath(); g.arc(px, py, IR, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#120c08';
+      g.beginPath(); g.arc(px, py, PR, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.95)';
+      g.beginPath(); g.arc(px - 7, py - 7, 6, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(px + 6, py + 6, 2.6, 0, Math.PI * 2); g.fill();
+      g.save();
+      g.beginPath(); g.arc(x, y, ER, 0, Math.PI * 2); g.clip();
+      g.fillStyle = '#dcae8b';
+      const lid = Math.max(0.2, shut);
+      g.fillRect(x - ER, y - ER, ER * 2, ER * 2 * lid);
+      g.strokeStyle = '#5a3a28'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(x - ER, y - ER + ER * 2 * lid); g.lineTo(x + ER, y - ER + ER * 2 * lid); g.stroke();
+      if (shut < 0.95) {
+        // Unterlid als Bogen nach oben: lächelnde Augen
         g.fillStyle = '#dcae8b';
-        g.fillRect(x - ER, y - ER, ER * 2, ER * 2 * shut);
-        g.restore();
+        g.beginPath(); g.arc(x, y + ER * 1.62, ER * 0.95, 0, Math.PI * 2); g.fill();
       }
+      g.restore();
       g.strokeStyle = '#1d1d1b'; g.lineWidth = 4;
       g.beginPath(); g.arc(x, y, ER, 0, Math.PI * 2); g.stroke();
     });
