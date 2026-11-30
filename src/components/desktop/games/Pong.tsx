@@ -4,6 +4,7 @@ import { Board } from './Board';
 import { INK, clamp, fit, hold, keyDir, pick, pill, runLoop, type GameProps, type Phase, type View } from './loop';
 import { PONG, createPong, resizePong, stepPong, type PongState } from './pongCore';
 import { pongLines } from './lines';
+import { unlock } from '../../../achievements/store';
 
 const typing = (on: boolean) => window.dispatchEvent(new CustomEvent('wackel:typing', { detail: on }));
 
@@ -125,7 +126,11 @@ export function Pong({ say, active }: GameProps) {
       setScore({ ...s.score });
       if (ev === 'pointFig') tell(pick(pongLines.pointFig)[L]);
       else if (ev === 'pointYou') tell(pick(pongLines.pointYou)[L]);
-      else { tell((ev === 'winFig' ? pongLines.winFig : pongLines.winYou)[L]); setPhase('over'); }
+      else {
+        tell((ev === 'winFig' ? pongLines.winFig : pongLines.winYou)[L]);
+        setPhase('over');
+        if (ev !== 'winFig') unlock('pong');
+      }
     }, draw);
     return () => { stop(); typing(false); keys.current = 0; };
   }, [phase, draw, tell]);

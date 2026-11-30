@@ -5,6 +5,7 @@ import { projectOrigins, projects, type Project } from '../../data/projects';
 import { skillExtras, skillGroups } from '../../data/skills';
 import { skillIcons, type SkillIconKey } from '../../data/skillIcons';
 import { OsIcon } from './OsIcon';
+import { collect, unlock } from '../../achievements/store';
 
 type Props = {
   root: RootId;
@@ -54,6 +55,9 @@ export function Explorer({ root, path, onNav, onProject, onApp, say }: Props) {
   // geht der Fokus in die neue Ansicht statt verloren, die Tabulatortaste macht dort weiter.
   const where = at.join('/');
   const first = useRef(true);
+  // Projektordner geöffnet, egal auf welchem Weg (Klick, Terminal, Skill-Liste): zählt für den Erfolg „projects“
+  const folder = at[0];
+  useEffect(() => { if (root !== 'about' && folder && projects.some((p) => p.key === folder)) collect('projects', folder); }, [root, folder]);
   useEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
@@ -171,7 +175,7 @@ function Viewer({ doc, base, onNav, onProject, say }: ViewerProps) {
       <div className="wfx-cv">
         <span className="wfx-cv-ico"><OsIcon icon="pdf" size={34} /></span>
         <p>{t('popup.cvMessage')}</p>
-        <a className="wfx-btn is-main" href={CV_HREF} download>{t('popup.cvConfirm')}</a>
+        <a className="wfx-btn is-main" href={CV_HREF} download onClick={() => unlock('cv')}>{t('popup.cvConfirm')}</a>
       </div>
     );
   }

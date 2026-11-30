@@ -4,6 +4,7 @@ import { LangToggle } from './LangToggle';
 import { ConfirmPopup } from '../ui/ConfirmPopup';
 import { useIsPhone } from '../../hooks/useIsPhone';
 import { EdgeGlow } from '../ui/EdgeGlow';
+import { unlock } from '../../achievements/store';
 
 const LINE = 'rgba(255,255,255,0.12)';
 
@@ -469,7 +470,7 @@ export function Header() {
         cancelLabel={t('popup.cancel')}
         confirmHref={cvDownloadHref}
         confirmDownload
-        onConfirm={() => setCvPopupOpen(false)}
+        onConfirm={() => { setCvPopupOpen(false); unlock('cv'); }}
         onCancel={() => setCvPopupOpen(false)}
       />
     </>

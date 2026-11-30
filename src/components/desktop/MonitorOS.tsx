@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import type { Lang } from '../../i18n/translations';
-import { projectPath, resolve, roots, type AppId, type OsIconKey, type RootId } from '../../data/desktop';
+import { FILM, projectPath, resolve, roots, type AppId, type GameId, type OsIconKey, type RootId } from '../../data/desktop';
+import { awards, awardsSay } from '../../data/achievements';
+import { AWARD_EVENT, countDone, unlock, useAwards } from '../../achievements/store';
 import { OsIcon } from './OsIcon';
 import { Explorer } from './Explorer';
 import { TerminalApp, type OpenTarget } from './TerminalApp';
 import { SayHead } from './SayHead';
 import { Pong } from './games/Pong';
 import { Snake } from './games/Snake';
+import { Film } from './Film';
+import { Awards } from './Awards';
 import './desktop.css';
 
 // Monitor der Wackelkopf-Figur als kleiner Desktop: Symbole, Fenster und eine Taskleiste im Stil der Seite.
@@ -16,24 +20,29 @@ import './desktop.css';
 // Was der Besucher öffnet, kommentiert die Figur ('wackel:say', components/sections/About.tsx). Steht sie über dem
 // Monitor (Handy, Tablet), erscheint ihr Satz zusätzlich als Zeile über der Taskleiste; die Fenster rücken dafür zusammen.
 // Spiele (games/) laufen in eigenen Fenstern: Pong hat ein Symbol, Snake liegt versteckt im Papierkorb und im Terminal.
+// Dazu kommen das Video „ultra coole 3d animation“ (Film.tsx) und die Liste der Erfolge (Awards.tsx). Die Liste hat
+// keinen Eintrag unter den offenen Fenstern: Ihr Knopf mit dem Zähler steht fest in der Taskleiste. Von außen öffnet
+// das Ereignis 'desktop:open' ein Fenster, so kommt die Einblendung eines Erfolgs zur Liste.
 
 type WinId = 'terminal' | RootId | AppId;
 type Win = { open: boolean; min: boolean; z: number; dx: number; dy: number; path: string[] };
 type State = { wins: Record<WinId, Win>; top: number };
 type Action =
-  | { type: 'open'; id: WinId; path?: string[] }
+  | { type: 'open'; id: WinId; path?: string[]; back?: boolean }
   | { type: 'close' | 'min' | 'focus'; id: WinId }
   | { type: 'nav'; id: WinId; path: string[] }
   | { type: 'move'; id: WinId; dx: number; dy: number }
   | { type: 'home' }
   | { type: 'rest' };
 
-const ORDER: WinId[] = ['terminal', 'projects', 'about', 'trash', 'pong', 'snake'];
+const ORDER: WinId[] = ['terminal', 'projects', 'about', 'trash', 'pong', 'snake', 'film', 'awards'];
 const FOLDERS: RootId[] = ['projects', 'about', 'trash'];
-const GAMES: AppId[] = ['pong', 'snake'];
+const GAMES: GameId[] = ['pong', 'snake'];
 const isFolder = (id: WinId): id is RootId => id in roots;
+const isGame = (id: WinId): id is GameId => id === 'pong' || id === 'snake';
+const isWin = (id: unknown): id is WinId => ORDER.includes(id as WinId);
 const blank = (): Win => ({ open: false, min: false, z: 0, dx: 0, dy: 0, path: [] });
-const START: State = { wins: { terminal: blank(), projects: blank(), about: blank(), trash: blank(), pong: blank(), snake: blank() }, top: 0 };
+const START: State = { wins: Object.fromEntries(ORDER.map((id) => [id, blank()])) as Record<WinId, Win>, top: 0 };
 
 function reduce(s: State, a: Action): State {
   if (a.type === 'home') {
@@ -49,7 +58,10 @@ function reduce(s: State, a: Action): State {
   const w = s.wins[a.id];
   const put = (next: Win, top = s.top): State => ({ wins: { ...s.wins, [a.id]: next }, top });
   switch (a.type) {
-    case 'open': return put({ ...w, open: true, min: false, z: s.top + 1, path: a.path ?? (w.open ? w.path : []) }, s.top + 1);
+    case 'open':
+      // back: hinter allem öffnen, was schon da ist (das Terminal der Vorstellung, wenn der Besucher gerade etwas anderes ansieht)
+      if (a.back) return put({ ...w, open: true, min: false, z: w.open && !w.min ? w.z : 0 });
+      return put({ ...w, open: true, min: false, z: s.top + 1, path: a.path ?? (w.open ? w.path : []) }, s.top + 1);
     case 'focus': return w.z === s.top && !w.min ? s : put({ ...w, min: false, z: s.top + 1 }, s.top + 1);
     case 'close': return put({ ...blank() });
     case 'min': return put({ ...w, min: true });
@@ -66,6 +78,7 @@ const SHORTCUTS: { id: string; win: WinId; path?: string[]; icon: OsIconKey; nam
   { id: 'terminal', win: 'terminal', icon: 'terminal', name: { de: 'Terminal', en: 'Terminal' } },
   { id: 'cv', win: 'about', path: ['cv'], icon: 'pdf', name: { de: 'Lebenslauf', en: 'CV' } },
   { id: 'pong', win: 'pong', icon: 'game', name: { de: 'Pong', en: 'Pong' } },
+  { id: 'film', win: 'film', icon: 'video', name: FILM.name },
   { id: 'trash', win: 'trash', icon: 'trash', name: roots.trash.name },
 ];
 const WIDE = 600;       // ab dieser Breite des Desktops liegen die Fenster frei
@@ -81,14 +94,22 @@ export function MonitorOS() {
   const [said, setSaid] = useState('');
   const [toast, setToast] = useState(false);
   const [clock, setClock] = useState('');
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const [fresh, setFresh] = useState(false);     // gerade kam ein Erfolg dazu: Der Zähler in der Taskleiste leuchtet kurz
+  const got = countDone(useAwards());
   const screenRef = useRef<HTMLDivElement>(null);
   const deskRef = useRef<HTMLDivElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const winRefs = useRef<Partial<Record<WinId, HTMLElement | null>>>({});
   const iconRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const tasksRef = useRef<HTMLUListElement>(null);
   const opener = useRef<Partial<Record<WinId, string>>>({});
   const powerRef = useRef(power);
   powerRef.current = power;
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const guest = useRef<WinId | null>(null);      // Fenster, das von außerhalb des Monitors geöffnet wurde ('desktop:open')
 
   // ---------- Einschalten ----------
   const boot = useCallback((now = false) => {
@@ -107,8 +128,16 @@ export function MonitorOS() {
     // Figur kommt durchs Kabel an: Bildschirm leuchtet kurz auf und fährt hoch
     const onRx = () => { boot(); setRx(true); window.clearTimeout(rxTimer); rxTimer = window.setTimeout(() => setRx(false), 900); };
     const onLand = () => boot();
-    // Die Vorstellung beginnt: Das Terminal gehört nach vorn, der Desktop ist dann sofort da
-    const onCue = (e: Event) => { if ((e as CustomEvent<number>).detail === 0) { boot(true); dispatch({ type: 'open', id: 'terminal' }); } };
+    // Die Vorstellung beginnt: Das Terminal gehört nach vorn, der Desktop ist dann sofort da. Ausnahme: Der Besucher
+    // hat gerade von außen ein Fenster geholt (Klick auf die Einblendung eines Erfolgs) und die Figur kommt erst
+    // dabei an. Dann bleibt sein Fenster vorn und das Terminal geht dahinter auf.
+    const onCue = (e: Event) => {
+      if ((e as CustomEvent<number>).detail !== 0) return;
+      const front = guest.current, win = front ? stateRef.current.wins[front] : null;
+      guest.current = null;
+      boot(true);
+      dispatch({ type: 'open', id: 'terminal', back: !!win && win.open && !win.min });
+    };
     window.addEventListener('wackel:rx', onRx);
     window.addEventListener('wackel:land', onLand);
     window.addEventListener('wackel:cue', onCue);
@@ -180,6 +209,7 @@ export function MonitorOS() {
     if (from) opener.current[id] = from;
     dispatch({ type: 'open', id, path });
     focusWin(id);
+    if (id === 'snake') unlock('snake');     // gefunden, egal ob im Papierkorb oder im Terminal
   }, [focusWin]);
   // Schließen gibt den Fokus an das Symbol zurück, von dem das Fenster kam. Gibt es keins (Snake aus dem
   // Papierkorb oder dem Terminal), geht er an das Fenster, das danach vorn liegt.
@@ -193,8 +223,44 @@ export function MonitorOS() {
     const { root, path } = projectPath(key);
     openWin(root as RootId, path);
   }, [openWin]);
-  const openFromTerminal = useCallback((to: OpenTarget) => ('app' in to ? openWin(to.app) : openWin(to.root, to.path ?? [])), [openWin]);
-  const openApp = useCallback((app: AppId) => openWin(app), [openWin]);
+  // Programm starten. Geht die Liste der Erfolge auf, sagt die Figur, wie viele es gibt.
+  const gotRef = useRef(got);
+  gotRef.current = got;
+  const openApp = useCallback((app: AppId, from?: string) => {
+    openWin(app, undefined, from);
+    if (app === 'awards') say((gotRef.current === awards.length ? awardsSay.all : awardsSay.open)[langRef.current]);
+  }, [openWin, say]);
+  const openFromTerminal = useCallback((to: OpenTarget) => ('app' in to ? openApp(to.app) : openWin(to.root, to.path ?? [])), [openApp, openWin]);
+
+  // Von außerhalb des Monitors: Fenster öffnen und den Monitor ins Bild holen (Klick auf die Einblendung eines Erfolgs)
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<unknown>).detail;
+      if (!isWin(id)) return;
+      guest.current = id;
+      boot(true);
+      deskRef.current?.removeAttribute('inert');      // sofort, damit der Fokus gleich ins Fenster kann
+      const el = screenRef.current;
+      if (el) {
+        // Monitor in die Bildmitte, aber nie unter den Header: Auf kleinen Handys ist er fast so hoch wie das Bild
+        const r = el.getBoundingClientRect(), free = (document.querySelector('nav')?.getBoundingClientRect().bottom ?? 0) + 12;
+        const top = Math.max(free, (window.innerHeight - r.height) / 2);
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (r.top < free || r.bottom > window.innerHeight - 8) window.scrollBy({ top: r.top - top, behavior: calm ? 'auto' : 'smooth' });
+      }
+      if (id === 'terminal' || isFolder(id)) openWin(id); else openApp(id);
+    };
+    window.addEventListener('desktop:open', onOpen);
+    return () => window.removeEventListener('desktop:open', onOpen);
+  }, [boot, openWin, openApp]);
+
+  // Neuer Erfolg: Der Zähler in der Taskleiste leuchtet kurz auf
+  useEffect(() => {
+    let timer = 0;
+    const onNew = () => { setFresh(true); window.clearTimeout(timer); timer = window.setTimeout(() => setFresh(false), 2400); };
+    window.addEventListener(AWARD_EVENT, onNew);
+    return () => { window.clearTimeout(timer); window.removeEventListener(AWARD_EVENT, onNew); };
+  }, []);
 
   const launch = (sc: (typeof SHORTCUTS)[number]) => {
     openWin(sc.win, sc.path ?? (isFolder(sc.win) ? [] : undefined), sc.id);
@@ -231,8 +297,15 @@ export function MonitorOS() {
     head.addEventListener('pointercancel', end);
   };
 
-  const titleOf = (id: WinId) => (id === 'terminal' ? file : isFolder(id) ? roots[id].name[lang] : `${id}.exe`);
-  const iconOf = (id: WinId): OsIconKey => (id === 'terminal' ? 'terminal' : isFolder(id) ? roots[id].icon : 'game');
+  const kindOf = (id: WinId) => (id === 'terminal' ? 'term' : isFolder(id) ? 'files' : isGame(id) ? 'game' : id);
+  const titleOf = (id: WinId) => {
+    if (id === 'terminal') return file;
+    if (isFolder(id)) return roots[id].name[lang];
+    return id === 'film' ? FILM.file[lang] : id === 'awards' ? t('awards.title') : `${id}.exe`;
+  };
+  const iconOf = (id: WinId): OsIconKey => (
+    id === 'terminal' ? 'terminal' : isFolder(id) ? roots[id].icon : id === 'film' ? 'video' : id === 'awards' ? 'trophy' : 'game'
+  );
 
   const frame = (id: WinId, n: number, body: ReactNode) => {
     const w = state.wins[id], shown = w.open && !w.min;
@@ -240,7 +313,7 @@ export function MonitorOS() {
       <section
         key={id}
         ref={(el) => { winRefs.current[id] = el; }}
-        className={`wos-win wos-win--${id === 'terminal' ? 'term' : isFolder(id) ? 'files' : 'game'}${id === active ? ' is-active' : ''}`}
+        className={`wos-win wos-win--${kindOf(id)}${id === active ? ' is-active' : ''}`}
         style={{ zIndex: 10 + w.z, '--dx': `${w.dx}px`, '--dy': `${w.dy}px`, '--n': n } as React.CSSProperties}
         hidden={!shown}
         tabIndex={-1}
@@ -267,7 +340,31 @@ export function MonitorOS() {
     );
   };
 
-  const tasks = ORDER.filter((id) => state.wins[id].open);
+  // Die Liste der Erfolge hat ihren festen Knopf in der Taskleiste und steht deshalb nicht bei den offenen Fenstern
+  const tasks = ORDER.filter((id) => id !== 'awards' && state.wins[id].open);
+  const taskKey = tasks.join(' ');
+
+  // Viele offene Fenster auf schmalem Bildschirm: Die Reihe lässt sich schieben. Das aktive Fenster bleibt im Blick,
+  // und an den Rändern zeigt ein Verlauf, dass dort noch etwas liegt.
+  useEffect(() => {
+    const list = tasksRef.current;
+    if (!list) return;
+    const mark = () => {
+      const more = list.scrollWidth - list.clientWidth;
+      list.classList.toggle('is-more-l', list.scrollLeft > 2);
+      list.classList.toggle('is-more-r', list.scrollLeft < more - 2);
+    };
+    const el = list.querySelector<HTMLElement>('.wos-task.is-active');
+    if (el) {
+      const l = list.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (r.left < l.left) list.scrollLeft -= l.left - r.left + 6; else if (r.right > l.right) list.scrollLeft += r.right - l.right + 6;
+    }
+    mark();
+    list.addEventListener('scroll', mark, { passive: true });
+    const ro = 'ResizeObserver' in window ? new ResizeObserver(mark) : null;
+    ro?.observe(list);
+    return () => { list.removeEventListener('scroll', mark); ro?.disconnect(); };
+  }, [taskKey, active]);
 
   return (
     <div className="wterm">
@@ -292,6 +389,8 @@ export function MonitorOS() {
               const Game = id === 'pong' ? Pong : Snake;
               return frame(id, i + 1, state.wins[id].open && <Game say={sayInGame} active={id === active && power === 'on'} />);
             })}
+            {frame('film', 2, state.wins.film.open && <Film say={sayInGame} active={active === 'film' && power === 'on'} />)}
+            {frame('awards', 3, state.wins.awards.open && <Awards />)}
           </div>
           <div className={`wos-say${toast && said ? ' is-on' : ''}`} aria-hidden>
             <div className="wos-say-in">
@@ -303,7 +402,7 @@ export function MonitorOS() {
           <button type="button" className="wos-home" disabled={power !== 'on'} aria-label={t('os.showDesktop')} onClick={() => dispatch({ type: 'home' })}>
             <OsIcon icon="home" size={16} />
           </button>
-          <ul className="wos-tasks">
+          <ul className="wos-tasks" ref={tasksRef}>
             {tasks.map((id) => (
               <li key={id}>
                 <button type="button" className={`wos-task${id === active ? ' is-active' : ''}`} aria-pressed={id === active} onClick={() => task(id)}>
@@ -312,6 +411,15 @@ export function MonitorOS() {
               </li>
             ))}
           </ul>
+          <button
+            type="button" ref={(el) => { iconRefs.current.awards = el; }}
+            className={`wos-tray${active === 'awards' ? ' is-active' : ''}${fresh ? ' is-new' : ''}`}
+            disabled={power !== 'on'} aria-pressed={active === 'awards'}
+            aria-label={t('awards.count').replace('{n}', String(got)).replace('{m}', String(awards.length))}
+            onClick={() => (active === 'awards' ? dispatch({ type: 'min', id: 'awards' }) : openApp('awards'))}
+          >
+            <OsIcon icon="trophy" size={15} /><span aria-hidden>{got}/{awards.length}</span>
+          </button>
           <a className="wos-hello" href="#contact"><OsIcon icon="mail" size={15} /><span>{t('os.hello')}</span></a>
           <span className="wos-clock" aria-hidden>{clock}</span>
         </div>

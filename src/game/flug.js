@@ -1037,6 +1037,7 @@ export function initFlug(els, opts) {
     }
     T = opts.texts();
     const wrote = record && opts.onRecord(best);
+    if (opts.onFinish) opts.onFinish(m);
     titleEl.textContent = record ? T.record : T.crash;
     textEl.textContent = `${T.verdict(m)}${wrote ? ` ${T.written}` : ''}`;
     startBtn.textContent = T.again;
