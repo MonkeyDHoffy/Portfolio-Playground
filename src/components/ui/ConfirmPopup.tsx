@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { EMERALD } from '../../styles/palette';
+import { EdgeGlow } from './EdgeGlow';
 
 const POPUP_WIDTH = 296;
 const POPUP_GAP = 10;
@@ -45,7 +46,6 @@ export function ConfirmPopup({
   onCancel,
 }: ConfirmPopupProps) {
   const popupRef = useRef<HTMLDivElement>(null);
-  const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -127,8 +127,8 @@ export function ConfirmPopup({
           aria-modal="true"
           aria-labelledby="cpop-title"
           tabIndex={-1}
-          onMouseEnter={() => { setHovered(true); document.body.classList.add('popup-hovered'); }}
-          onMouseLeave={() => { setHovered(false); document.body.classList.remove('popup-hovered'); }}
+          onMouseEnter={() => { document.body.classList.add('popup-hovered'); }}
+          onMouseLeave={() => { document.body.classList.remove('popup-hovered'); }}
           style={{
             position: 'relative',
             background: '#16161A',
@@ -140,18 +140,7 @@ export function ConfirmPopup({
             animation: 'cpop-in 170ms cubic-bezier(0.22, 0.9, 0.3, 1) both',
           }}
         >
-          {/* Element aura on hover */}
-          <div aria-hidden style={{
-            position: 'absolute',
-            inset: -6,
-            borderRadius: 24,
-            pointerEvents: 'none',
-            zIndex: 0,
-            opacity: hovered ? 1 : 0,
-            transition: 'opacity 0.4s ease',
-            boxShadow: '0 0 0 1px rgba(245,130,32,0.25), 0 0 32px 8px rgba(245,130,32,0.3), 0 0 80px 20px rgba(245,130,32,0.14)',
-            animation: hovered ? 'element-aura-breathe 3.2s ease-in-out infinite' : 'none',
-          }} />
+          <EdgeGlow radius={18} />
 
           {/* Decorative tape strip */}
           <div aria-hidden style={{

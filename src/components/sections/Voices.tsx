@@ -3,6 +3,7 @@ import { useLang } from '../../i18n/LanguageContext';
 import { voices } from '../../data/voices';
 import { ConfirmPopup } from '../ui/ConfirmPopup';
 import { ReactiveHeading } from '../ui/ReactiveHeading';
+import { EdgeGlow } from '../ui/EdgeGlow';
 
 const AUTOPLAY_SPEED = 42;
 const DRAG_THRESHOLD_PX = 16;
@@ -174,18 +175,6 @@ export function Voices() {
     inertiaVelocityRef.current = 0;
   };
 
-  /** Leuchtender Rand: Cursorposition an jede Karte geben (wie die Aura auf second). */
-  const setAura = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch') return;
-    const cards = trackRef.current?.children;
-    if (!cards) return;
-    for (const c of Array.from(cards) as HTMLElement[]) {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      c.style.setProperty('--my', `${e.clientY - r.top}px`);
-    }
-  };
-
   const pauseAutoplayOnHover = () => {
     if (isHoveringRef.current) return;
     isHoveringRef.current = true;
@@ -209,9 +198,9 @@ export function Voices() {
 
         <div
           className={`voices-marquee-viewport${isDragging ? ' is-dragging' : ''}`}
-          style={{ marginTop: 40 }}
+          style={{ marginTop: 16 }}
           onPointerDown={startDrag}
-          onPointerMove={(e) => { moveDrag(e); setAura(e); }}
+          onPointerMove={moveDrag}
           onPointerUp={endDrag}
           onPointerCancel={cancelDrag}
           onMouseEnter={pauseAutoplayOnHover}
@@ -234,6 +223,7 @@ export function Voices() {
                   openLiPopup(v.profileUrl, v.sender, e.currentTarget as HTMLElement);
                 }}
               >
+                <EdgeGlow />
                 <blockquote className="voice-quote">{v.text[lang]}</blockquote>
                 <figcaption className="voice-who">
                   <span className="voice-avatar" style={{ background: v.avatar.color }}>
@@ -264,6 +254,7 @@ export function Voices() {
           margin-left: 50%;
           transform: translateX(-50%);
           overflow: hidden;
+          padding: 24px 0;
           mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
           touch-action: pan-y;
           cursor: grab;
@@ -290,19 +281,6 @@ export function Voices() {
           display: grid;
           grid-template-rows: 1fr auto;
           gap: 18px;
-        }
-        .voice-card::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          border-radius: inherit;
-          padding: 1.5px;
-          background: radial-gradient(240px circle at var(--mx, -400px) var(--my, -400px), var(--tangerine), rgba(16,185,129,0.35) 45%, rgba(244,247,245,0.08) 75%);
-          -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-          -webkit-mask-composite: xor;
-          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-          z-index: -1;
-          pointer-events: none;
         }
         .voice-card-link { cursor: pointer; }
         .voice-quote {

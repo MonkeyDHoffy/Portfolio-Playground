@@ -107,9 +107,6 @@ export function Projects() {
         .pg .pt.is-hot { transform: scale(1.08); z-index: 5; }
         .pg .pt-big.is-hot { transform: scale(1.035); }
         .pg-has-hot .pt:not(.is-hot) { opacity: 0.5; filter: saturate(0.6); }
-        @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-          .pg .pt.is-hot .pt-aura { opacity: 1; animation: element-aura-breathe 3.2s ease-in-out infinite; }
-        }
         .pg-strip {
           display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
           margin: 0 calc(clamp(16px, 5vw, 40px) * -1); padding: 6px 9vw 14px;

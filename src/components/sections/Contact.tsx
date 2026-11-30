@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEv
 import { useLang } from '../../i18n/LanguageContext';
 import { ReactiveHeading } from '../ui/ReactiveHeading';
 import { EMERALD, MINT, TANGERINE } from '../../styles/palette';
+import { EdgeGlow } from '../ui/EdgeGlow';
 
 const LINE  = 'rgba(255,255,255,0.12)';
 const DIM   = 'rgba(255,255,255,0.6)';
@@ -74,7 +75,6 @@ export function Contact() {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [errors, setErrors] = useState<FormErrors>({});
   const [sending, setSending] = useState(false);
-  const [formGlow, setFormGlow] = useState(false);
 
   useEffect(() => {
     return () => { document.body.classList.remove('contact-form-hovered'); };
@@ -281,23 +281,10 @@ export function Contact() {
 
           <div
             style={{ position: 'relative', alignSelf: 'stretch' }}
-            onMouseEnter={() => { setFormGlow(true); document.body.classList.add('contact-form-hovered'); }}
-            onMouseLeave={() => { setFormGlow(false); document.body.classList.remove('contact-form-hovered'); }}
+            onMouseEnter={() => { document.body.classList.add('contact-form-hovered'); }}
+            onMouseLeave={() => { document.body.classList.remove('contact-form-hovered'); }}
           >
-            <div
-              aria-hidden
-              style={{
-                position: 'absolute',
-                inset: -6,
-                borderRadius: 26,
-                pointerEvents: 'none',
-                zIndex: 10,
-                opacity: formGlow ? 1 : 0,
-                transition: 'opacity 0.4s ease',
-                boxShadow: '0 0 0 1px rgba(245,130,32,0.25), 0 0 32px 8px rgba(245,130,32,0.3), 0 0 80px 20px rgba(245,130,32,0.14)',
-                animation: formGlow ? 'element-aura-breathe 3.2s ease-in-out infinite' : 'none',
-              }}
-            />
+            <EdgeGlow radius={20} />
           <form onSubmit={onSubmit} noValidate className="contact-form" style={{
             display: 'flex', flexDirection: 'column', gap: 18,
             padding: 28,

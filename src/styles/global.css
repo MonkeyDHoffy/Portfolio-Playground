@@ -292,21 +292,6 @@ p { text-wrap: pretty; }
   to   { transform: rotate(18deg) translateX(520%); }
 }
 
-@keyframes element-aura-breathe {
-  0%, 100% {
-    box-shadow:
-      0 0 0 1px rgba(245,130,32,0.18),
-      0 0 24px 4px rgba(245,130,32,0.22),
-      0 0 60px 12px rgba(245,130,32,0.1);
-  }
-  50% {
-    box-shadow:
-      0 0 0 1px rgba(245,130,32,0.38),
-      0 0 44px 12px rgba(245,130,32,0.4),
-      0 0 100px 28px rgba(245,130,32,0.18);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html.is-scrolling ::-webkit-scrollbar-thumb {
     animation: none;
@@ -353,7 +338,30 @@ p { text-wrap: pretty; }
 }
 .ticker::before { top: 0; }
 .ticker::after { bottom: 0; opacity: 0.5; }
+.ticker-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(220px 120px at var(--mx, -999px) 50%, rgba(245, 130, 32, 0.18), transparent 70%);
+  pointer-events: none;
+}
+.ticker-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  z-index: 2;
+  background: radial-gradient(160px 6px at var(--mx, -999px) 50%, #fff, transparent 70%);
+  pointer-events: none;
+}
+.ticker .ch { transition: color 0.35s ease, text-shadow 0.35s ease; }
+.ticker .ch.is-near {
+  color: var(--tangerine);
+  text-shadow: 0 0 18px rgba(245, 130, 32, 0.5);
+  transition-duration: 0.08s;
+}
 .ticker-run {
+  position: relative;
   display: flex;
   width: max-content;
   white-space: nowrap;
@@ -383,4 +391,42 @@ p { text-wrap: pretty; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ticker-run { animation: none; }
+}
+
+/* Leuchtender Rand am Cursor, überall gleich (Referenzkarten, Fenster, Kacheln).
+   ::before = feiner Rand, .edge-glow-halo = weicher Schein nach außen wie die alte Aura. */
+.edge-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 10;
+}
+.edge-glow::before,
+.edge-glow-halo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.edge-glow::before {
+  padding: 1.5px;
+  background: radial-gradient(240px circle at var(--gx, -999px) var(--gy, -999px), var(--tangerine), rgba(16, 185, 129, 0.4) 45%, rgba(244, 247, 245, 0.07) 75%);
+}
+.edge-glow-halo {
+  position: absolute;
+  inset: -10px;
+  border-radius: inherit;
+  filter: blur(16px);
+  opacity: 1;
+}
+.edge-glow-halo::before {
+  padding: 14px;
+  background: radial-gradient(280px circle at calc(var(--gx, -999px) + 10px) calc(var(--gy, -999px) + 10px), rgba(245, 130, 32, 1), rgba(245, 130, 32, 0.45) 35%, rgba(16, 185, 129, 0.3) 55%, transparent 75%);
+}
+@media (hover: none) {
+  .edge-glow { display: none; }
 }

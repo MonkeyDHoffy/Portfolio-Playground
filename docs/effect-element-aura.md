@@ -1,5 +1,7 @@
 # Element Aura
 
+> Ersetzt (30.11.2026): Der Aura-Effekt ist durch `EdgeGlow` (`src/components/ui/EdgeGlow.tsx`) ersetzt: Rand leuchtet dort, wo der Cursor ist, mit weichem Schein nach außen. Der Text unten beschreibt die alte Umsetzung.
+
 Ein sanft pulsierender orangener Leuchtring, der ein Element beim Hovern umrahmt. Gleichzeitig blendet der globale Spotlight-Cursor aus, sodass die volle Aufmerksamkeit auf dem Element liegt. Beim Verlassen kehrt beides sanft zurück.
 
 ---
