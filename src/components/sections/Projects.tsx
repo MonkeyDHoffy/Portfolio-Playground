@@ -120,7 +120,9 @@ export function Projects() {
         }
         .pg .pt.is-hot { transform: scale(1.08); z-index: 5; }
         .pg .pt-big.is-hot { transform: scale(1.035); }
-        .pg-has-hot .pt:not(.is-hot) { opacity: 0.5; filter: saturate(0.6); }
+        /* abgedunkelt statt durchsichtig: Hinter den Karten liegen Kabel und Platine */
+        .pg-has-hot .pt:not(.is-hot) { filter: brightness(0.5) saturate(0.6); }
+        .pg-has-hot .pt-window[data-power="on"]:not(.is-hot) { filter: none; }
         .pg-strip {
           display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
           margin: 0 calc(clamp(16px, 5vw, 40px) * -1); padding: 6px 9vw 14px;
@@ -130,6 +132,7 @@ export function Projects() {
         .pg-strip .pt { flex: 0 0 82vw; max-width: 420px; scroll-snap-align: center; -webkit-tap-highlight-color: transparent; }
         /* abgedunkelt statt durchsichtig: Hinter der Reihe liegt das Kabel */
         .pg-strip .pt:not(.is-hot) { filter: brightness(0.6); }
+        .pg-strip .pt-window[data-power="on"]:not(.is-hot) { filter: none; }
         .pg-dots { display: flex; justify-content: center; gap: 5px; margin-top: 10px; }
         .pg-dots span { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.25); transition: width 250ms ease, background 250ms ease; }
         .pg-dots .is-on { width: 18px; background: ${EMERALD}; }

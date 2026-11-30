@@ -6,6 +6,11 @@
 //   [data-station="skills"]  Skills. Hier hält die Figur nicht: Das Kabel läuft als Stamm durch die Liste, Querleitungen
 //                            zweigen zu jeder Spalte ab. Ein Skill leuchtet auf, sobald die Energie an ihm vorbeiläuft.
 //   [data-station="window"]  Bildfläche der Brain-Food-Karte. Die Figur taucht darin auf, klopft an die Scheibe und winkt.
+//                            Alle Projektkarten (.pt) sind Monitore am Kabel: Sie sind dunkel, bis die Energie bei
+//                            ihnen ankommt. Große Karten hängen je Reihe an einem Abzweig des Kabels und folgen dem
+//                            Scrollen. Die kleinen versorgt Brain Food über eine Sammelschiene in den Lücken des
+//                            Rasters, eine nach der anderen. Die Schiene läuft mit der Zeit, weil die Figur dann in
+//                            der Karte sitzt und die Energie steht. Reihen weiter unten warten, bis man sie sieht.
 //   [data-station="contact"] Kontaktformular. Kein Halt: Die Bahn läuft vorbei, ein Abzweig steckt im Formular.
 //   [data-station="game"]    Spielfeld am Seitenende, die Endstation. Die Bahn steckt links im Spielfeld. Die Figur
 //                            zeichnet das Spiel selbst (game/flug.js): Die Bühne meldet ihm über data-figure am
@@ -26,6 +31,10 @@
 //   <html>.wst-wired / .wst-live   Skills sind am Kabel und erscheinen mit der Energie (Regeln in global.css)
 //   .is-on                         an Skill, Spaltentitel oder Knotenpunkt: Die Energie ist vorbeigelaufen
 //   <section>.is-charged           Die Energie ist in den Projekten angekommen (Punkt der Karte in der Wischreihe)
+//   .pt[data-power]                "on" = Monitor hat Strom, "off" = hatte Strom und ist wieder aus. Ohne Angabe
+//                                  ist er aus, solange .wst-wired steht. data-boot = springt sichtbar an (Runde um
+//                                  den Rahmen, Bildröhre), --tap = Stelle am Rahmen, an der die Energie ankommt.
+//                                  Aussehen: components/projects/ProjectTile.tsx
 //
 // Ereignisse auf window:
 //   raus:  'wackel:land' (sitzt am Schreibtisch), 'wackel:leave' (hat ihn verlassen), 'wackel:rx' (kommt am Monitor an)
@@ -50,6 +59,15 @@ const BUST_CUT = 56;     // Fenster: so weit über dem Fußpunkt schneidet die U
 const WIRE_WAIT = 3000;  // So lange (ms) warten die Skills gedimmt darauf, dass ihre Nachbarsektionen geladen sind
 const BUS_UP = 18;       // Skills: so weit über den Spaltentiteln läuft die Querleitung
 const AUX = 8;           // Abstand der Begleitbahnen vom Stamm, zugleich Raster der Steckerleisten
+const TILE_ANCHOR = 0.7; // Große Fenster springen an, wenn ihr Abzweig auf 70 % der Fensterhöhe steht
+const TAP_UP = 14;       // So weit über einer Reihe großer Fenster läuft ihr Abzweig
+const BUS_LEAD = 0.35;   // Sekunden, die Brain Food allein leuchtet, bevor die Sammelschiene losläuft
+const BUS_SPEED = 820;   // Tempo der Energie auf der Sammelschiene (px/s)
+const BUS_ARM = 0.8;     // Eine Reihe kleiner Fenster ist dran, sobald ihre Oberkante auf 80 % der Fensterhöhe steht.
+const BUS_ARM_FAR = 1;   // Hängt sie an einer Steigleitung, schon am unteren Fensterrand: Die Energie hat noch Weg vor sich
+const STRIP_LEAD = 0.2;  // Handy: Vorlauf und Abstand in Sekunden von Karte zu Karte in der Wischreihe
+const STRIP_STEP = 0.08;
+const LAP_R = 17;        // Eckenradius des Rahmens, um den der Lichtpunkt eines Fensters läuft
 const SIGS = 7;          // Signale: so viele kurze Striche laufen auf der leuchtenden Bahn zur Spitze
 const SIG_GAP = 210;     // Abstand zwischen zwei Signalen (px)
 const SIG_SPEED = 170;   // Tempo der Signale (px/s)
@@ -202,7 +220,8 @@ export function initStage(opts = {}) {
 
   // Lötpunkte. kind: 'pad' = Lötauge am Skill mit Steg zum Bauteil · 'tap' = Lötpunkt mit Steg zum Chip des
   // Spaltentitels · 'via' = Lötauge an einem Abzweig des Stamms · 'dot' = Lötpunkt an einer Verbindung ·
-  // 'tp' = Prüfpunkt am Ende einer Begleitbahn, mit Bezeichnung. stub = Länge des Stegs bis zum Bauteil.
+  // 'tp' = Prüfpunkt am Ende einer Begleitbahn, mit Bezeichnung · 'tapd' / 'tapu' = Lötpunkt auf einer Schiene
+  // mit Steg nach unten / oben zum Fenster. stub = Länge des Stegs bis zum Bauteil.
   const nodes = [];
   function node(i, x, y, kind, stub = 0, ref = '') {
     let el = nodes[i];
@@ -224,8 +243,36 @@ export function initStage(opts = {}) {
     return el;
   }
 
+  // Punktraster hinter den Projektkarten, wie die Bohrungen einer Lochrasterplatine. Liegt unter allen Bahnen.
+  const dotEls = [];
+  function dots(i, x0, y0, x1, y1) {
+    let el = dotEls[i];
+    if (!el) {
+      el = document.createElement('i');
+      el.className = 'wst-dots';
+      el.setAttribute('aria-hidden', 'true');
+      const first = wires.values().next().value;
+      layer.insertBefore(el, first ? first.svg : nodeMark);
+      dotEls[i] = el;
+    }
+    el.style.display = '';
+    el.style.left = `${n1(x0)}px`; el.style.top = `${n1(y0)}px`; el.style.width = `${n1(x1 - x0)}px`; el.style.height = `${n1(y1 - y0)}px`;
+  }
+
+  // Monitor an- und ausschalten. booted = false: Der Zustand wird nur gesetzt, ohne dass der Monitor sichtbar anspringt.
+  let booted = false;
+  const busC = [];        // Uhren der Sammelschiene je Gruppe (Sekunden), [0] = Reihe der Brain-Food-Karte
+  const setPower = (el, on) => {
+    const was = el.dataset.power;
+    if (on) {
+      if (was === 'on') return;
+      if (booted) el.dataset.boot = '1'; else delete el.dataset.boot;
+      el.dataset.power = 'on';
+    } else if (was === 'on') el.dataset.power = 'off';
+  };
+
   // ---------- Vermessen: nur beim Laden und wenn sich das Layout ändert ----------
-  let M = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb: 0, top: 0, left: 0, inView: null };
+  let M = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb: 0, top: 0, left: 0, inView: null, bus: null, tiles: new Set() };
   let dirty = true, deskKey = '';
   const sizeCanvas = (st, w, h) => {
     const d = Math.min(3, window.devicePixelRatio || 1), c = st.canvas;
@@ -254,10 +301,10 @@ export function initStage(opts = {}) {
     const W = L.width, vh = window.innerHeight;
     const nav = document.querySelector('nav');
     const hb = nav ? nav.offsetHeight + 20 : 0;
-    const next = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb, top: L.top + window.scrollY, left: L.left + window.scrollX, inView: null };
+    const next = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb, top: L.top + window.scrollY, left: L.left + window.scrollX, inView: null, bus: null, tiles: new Set() };
     const abs = (y) => next.top + y;
     for (const w of wires.values()) w.used = false;
-    let nodeN = 0;
+    let nodeN = 0, dotN = 0, over = null;
 
     // Stützpunkt „Scrollposition → Kabellänge“. Beide Werte wachsen streng, die Energie läuft höchstens
     // zehnmal so schnell wie die Seite.
@@ -276,14 +323,177 @@ export function initStage(opts = {}) {
       next.total += len;
       return seg;
     };
-    // Jede Ecke des Stücks erreicht die Energie, wenn die Ecke auf der Ankerlinie steht, spätestens bei „cap“
-    const anchorKeys = (seg, cap) => {
+    // Jede Ecke des Stücks erreicht die Energie, wenn die Ecke auf der Ankerlinie steht, spätestens bei „cap“.
+    // marks = weitere Stellen auf dem Stück mit eigener Ankerlinie: { run: Weg ab Anfang, y, a: Anteil der Fensterhöhe }
+    const anchorKeys = (seg, cap, marks = []) => {
       let all = 0, run = 0;
       for (let i = 1; i < seg.pts.length; i++) all += dist(seg.pts[i - 1], seg.pts[i]);
+      const list = [...marks];
       for (let i = 1; i < seg.pts.length; i++) {
         run += dist(seg.pts[i - 1], seg.pts[i]);
-        pushKey(Math.min(abs(seg.pts[i][1]) - ANCHOR * vh, cap), seg.L0 + (run / (all || 1)) * seg.len);
+        list.push({ run, y: seg.pts[i][1], a: ANCHOR });
       }
+      list.sort((p, q) => p.run - q.run);
+      for (const m of list) pushKey(Math.min(abs(m.y) - m.a * vh, cap), seg.L0 + (m.run / (all || 1)) * seg.len);
+    };
+
+    // ---------- Projektkarten als Monitore am Kabel ----------
+    // Karten nach Reihen ordnen, jede Reihe von links nach rechts
+    const rowsOf = (els) => {
+      const rows = [];
+      for (const el of els) {
+        const t = { el, r: flat(el) };
+        const row = rows.find((q) => Math.abs(q.y - t.r.y) < 8);
+        if (row) row.list.push(t); else rows.push({ y: t.r.y, b: t.r.b, list: [t] });
+      }
+      rows.sort((a, b) => a.y - b.y);
+      for (const row of rows) { row.list.sort((a, b) => a.r.x - b.r.x); row.b = Math.max(...row.list.map((t) => t.r.b)); }
+      return rows;
+    };
+    // Stelle am Rahmen, an der die Energie eine Karte erreicht: side = Kante, f = Anteil entlang der Kante.
+    // Gemessen als Weg auf dem Rahmen in Tausendsteln: Er beginnt oben links hinter der Ecke und läuft im Uhrzeigersinn.
+    const setTap = (t, side, f) => {
+      const w = t.r.w - 2, h = t.r.h - 2, q = (Math.PI * LAP_R) / 2, a = w - 2 * LAP_R, b = h - 2 * LAP_R;
+      const u = clamp(w * f, LAP_R, w - LAP_R) - LAP_R, v = clamp(h * f, LAP_R, h - LAP_R) - LAP_R;
+      const way = side === 'top' ? u : side === 'right' ? a + q + v : side === 'bottom' ? 2 * a + 2 * q + b - u : 2 * a + 3 * q + 2 * b - v;
+      const val = `${n1((way / (2 * (a + b) + 4 * q)) * 1000)}px`;
+      if (t.el.style.getPropertyValue('--tap') !== val) t.el.style.setProperty('--tap', val);
+      next.tiles.add(t.el);
+    };
+    // Große Karten: Je Reihe zweigt eine Leiterbahn vom Kabel ab und tippt jede Karte von oben an. Die äußerste
+    // Karte hängt am Ende der Leitung, die anderen an einem Lötpunkt. Liefert die Stellen der Abzweige am Kabel.
+    const wireBig = (seg, g) => {
+      const marks = [], pts = seg.pts;
+      let all = 0;
+      for (let i = 1; i < pts.length; i++) all += dist(pts[i - 1], pts[i]);
+      // Weg auf dem Kabel bis zur Höhe y auf seinem senkrechten Stück außen an den Karten
+      const along = (y) => {
+        let run = 0;
+        for (let i = 1; i < pts.length; i++) {
+          const a = pts[i - 1], b = pts[i];
+          if (Math.abs(a[0] - g.edgeX) < 0.5 && Math.abs(b[0] - g.edgeX) < 0.5 && y > a[1] + 8 && y < b[1] - 8) return run + (y - a[1]);
+          run += dist(a, b);
+        }
+        return -1;
+      };
+      const els = [...g.pg.querySelectorAll('.pt')].filter((el) => el.parentElement !== g.rest);
+      rowsOf(els).forEach((row, ri) => {
+        const by = row.y - TAP_UP, run = along(by);
+        const list = row.list.map((t) => ({ ...t, tx: t.r.x + t.r.w * (g.right ? 0.75 : 0.25) })).sort((a, b) => Math.abs(a.tx - g.edgeX) - Math.abs(b.tx - g.edgeX));
+        for (const t of list) setTap(t, 'top', (t.tx - t.r.x) / t.r.w);
+        // Reihe liegt nicht am senkrechten Stück: Sie ist an, sobald die Energie in die Projekte läuft
+        if (run < 0) { for (const t of list) next.reveals.push({ el: t.el, L: seg.L0, power: true }); return; }
+        const LJ = seg.L0 + (run / (all || 1)) * seg.len;
+        marks.push({ run, y: by, a: TILE_ANCHOR });
+        next.reveals.push({ el: node(nodeN++, g.edgeX, by, 'via'), L: LJ });
+        const far = list[list.length - 1];
+        const w = wire(`pa${ri}`, 'thin');
+        setWire(w, [[g.edgeX, by], [far.tx, by], [far.tx, far.r.y + 2]], { c: 9 });
+        next.fills.push({ w, L0: LJ, ph: [[Math.abs(far.tx - g.edgeX), TRUNK_RATE]] });
+        for (const t of list) {
+          const Lt = LJ + Math.abs(t.tx - g.edgeX) / TRUNK_RATE;
+          if (t === far) next.reveals.push({ el: t.el, L: Lt + TAP_UP, power: true });
+          else next.reveals.push({ el: t.el, L: Lt + 4, power: true, node: node(nodeN++, t.tx, by, 'tapd', t.r.y + 2 - by) });
+        }
+      });
+      return marks;
+    };
+    // Kleine Karten: Brain Food (src) ist die Quelle. Unter ihrer Reihe läuft eine Sammelschiene durch die Lücke,
+    // Stege gehen nach oben in ihre Reihe und nach unten in die nächste. Weitere Reihen hängen an einer Steigleitung
+    // in der Lücke neben ihrer Spalte. Zeiten in Sekunden ab Ankunft der Energie in der Karte.
+    // Gruppen: Jede Reihe hat ihre eigene Uhr. Sie läuft erst, wenn die Reihe ins Bild kommt (arm), und nie vor
+    // der Uhr der Brain-Food-Reihe. So springen auch die unteren Reihen vor den Augen des Besuchers an.
+    const wireRest = (g, src) => {
+      const rows = rowsOf([...g.rest.querySelectorAll('.pt')]);
+      const rb = rows.findIndex((row) => row.list.some((t) => t.el === src));
+      const bus = { y0: abs(rows[0].y), y1: abs(rows[rows.length - 1].b), max: 0, src, on: null, groups: [{ arm: -Infinity, off: -Infinity, t0: 0, on: true }], fills: [], revs: [] };
+      const at = (t) => { bus.max = Math.max(bus.max, t); return t; };
+      const group = (row, t0, a = BUS_ARM) => bus.groups.push({ arm: abs(row.y) - a * vh, off: abs(row.y) - (a + 0.2) * vh - 20, t0, on: null }) - 1;
+      const dir = g.right ? -1 : 1;       // Richtung weg vom Kabel
+      const half = g.gapY - g.tr.b;       // halbe Lücke zwischen zwei Reihen
+      // Abgriffe einer Schiene auf Höhe y: jede Karte der Reihen up (darüber) und down (darunter), in der Mitte der Karte
+      const tapsOf = (y, x0, t0, up, gUp, down, gDown) => {
+        const out = [];
+        for (const [row, isUp, gi] of [[up, true, gUp], [down, false, gDown]]) {
+          if (!row) continue;
+          for (const t of row.list) {
+            if (t.el === src) continue;
+            const x = t.r.x + t.r.w / 2, time = t0 + Math.abs(x - x0) / BUS_SPEED;
+            const stub = isUp ? y - t.r.b + 1 : t.r.y + 2 - y;
+            setTap(t, isUp ? 'bottom' : 'top', 0.5);
+            bus.groups[gi].t0 = Math.min(bus.groups[gi].t0, time);
+            bus.revs.push({ el: node(nodeN++, x, y, isUp ? 'tapu' : 'tapd', stub), t: at(time), g: gi });
+            bus.revs.push({ el: t.el, t: at(time + stub / BUS_SPEED), g: gi, tile: true });
+            out.push(x);
+          }
+        }
+        return out;
+      };
+      // Dünne Schiene von x0 nach einer Seite, bis zum äußersten Abgriff
+      const rail = (id, y, x0, side, xs, t0, gi) => {
+        const mine = xs.filter((x) => (x - x0) * side > 0.5);
+        if (!mine.length) return;
+        const w = wire(id, 'thin');
+        setWire(w, [[x0, y], [side < 0 ? Math.min(...mine) : Math.max(...mine), y]]);
+        bus.fills.push({ w, t0, g: gi });
+      };
+      setTap({ el: src, r: g.tr }, 'top', (g.ex - g.tr.x) / g.tr.w);
+
+      // Schiene unter der Brain-Food-Reihe. Zur Seite des Kabels liegt sie auf dem Weiterweg der Hauptbahn.
+      const y0 = g.gapY, x0 = g.ex, tJ = BUS_LEAD + (y0 - (g.tr.b - 2)) / BUS_SPEED;
+      const below = rows[rb + 1] || null;
+      const xs = tapsOf(y0, x0, tJ, rows[rb], 0, below, below ? group(below, Infinity) : 0);
+      // Steigleitung zu den Reihen darunter: in der Lücke neben der Spalte der Karte, auf der Seite weg vom Kabel
+      let xr = null;
+      if (rows.length > rb + 2) {
+        const list = rows[rb].list, cb = list.findIndex((t) => t.el === src), K = list.length;
+        const gi = dir < 0 ? (cb >= 1 ? cb - 1 : cb) : (cb < K - 1 ? cb : cb - 1);
+        xr = K > 1 ? (list[gi].r.r + list[gi + 1].r.x) / 2 + 2.5 : dir < 0 ? list[0].r.x - 14 : list[0].r.r + 19;
+        xs.push(xr);
+      }
+      const mainSide = xs.filter((x) => (x - x0) * dir < -0.5);
+      over = wire('bus0m');
+      setWire(over, mainSide.length ? [[x0, g.tr.b - 2], [x0, y0], [dir < 0 ? Math.max(...mainSide) : Math.min(...mainSide), y0]] : [[x0, g.tr.b - 2], [x0, y0]], { c: 12 });
+      bus.fills.push({ w: over, t0: BUS_LEAD, g: 0 });
+      bus.revs.push({ el: node(nodeN++, x0, y0, 'via'), t: at(tJ), g: 0 });
+      rail('bus0', y0, x0, dir, xs, tJ, 0);
+      if (xr !== null) {
+        let yPrev = y0, tPrev = tJ + Math.abs(xr - x0) / BUS_SPEED, gPrev = 0;
+        for (let r = rb + 2, j = 1; r < rows.length; r += 2, j++) {
+          // Zwei Reihen teilen sich die Schiene in ihrer Lücke. Bleibt eine Reihe übrig, läuft die Schiene über ihr.
+          const two = r + 1 < rows.length;
+          const y = two ? rows[r].b + half : rows[r].y - half;
+          const gOwn = group(rows[r], tPrev, BUS_ARM_FAR);
+          const rw = wire(`busV${j}`, 'thin');
+          setWire(rw, [[xr, yPrev], [xr, y]]);
+          bus.fills.push({ w: rw, t0: tPrev, g: gOwn });
+          bus.revs.push({ el: node(nodeN++, xr, yPrev, 'dot'), t: at(tPrev), g: gPrev });
+          const tY = tPrev + (y - yPrev) / BUS_SPEED;
+          bus.revs.push({ el: node(nodeN++, xr, y, 'dot'), t: at(tY), g: gOwn });
+          const xj = two ? tapsOf(y, xr, tY, rows[r], gOwn, rows[r + 1], group(rows[r + 1], Infinity)) : tapsOf(y, xr, tY, null, 0, rows[r], gOwn);
+          rail(`bus${j}a`, y, xr, -1, xj, tY, gOwn);
+          rail(`bus${j}b`, y, xr, 1, xj, tY, gOwn);
+          yPrev = y; tPrev = tY; gPrev = gOwn;
+        }
+      }
+      // Reihen über der Karte hängen an keiner Schiene: Sie springen mit der Brain-Food-Reihe an
+      for (let r = 0; r < rb; r++) for (const t of rows[r].list) { setTap(t, 'bottom', 0.5); bus.revs.push({ el: t.el, t: at(BUS_LEAD + (rb - r) * 0.2), g: 0, tile: true }); }
+      bus.max += 0.05;
+      return bus;
+    };
+    // Handy: Die Karten liegen in einer Reihe zum Wischen. Brain Food zuerst, dann Karte für Karte nach außen.
+    const wireStrip = (strip, src) => {
+      const list = [...strip.querySelectorAll('.pt')].map((el) => ({ el, r: flat(el) }));
+      const ib = list.findIndex((t) => t.el === src), sr = flat(strip);
+      const bus = { y0: abs(sr.y), y1: abs(sr.b), max: 0, src, on: null, groups: [{ arm: -Infinity, off: -Infinity, t0: 0, on: true }], fills: [], revs: [] };
+      list.forEach((t, i) => {
+        setTap(t, i < ib ? 'right' : 'left', 0.5);
+        if (i === ib) return;
+        const time = STRIP_LEAD + Math.abs(i - ib) * STRIP_STEP;
+        bus.max = Math.max(bus.max, time + 0.05);
+        bus.revs.push({ el: t.el, t: time, g: 0, tile: true });
+      });
+      return bus;
     };
 
     // Station A: Laufband mit Sender
@@ -481,6 +691,7 @@ export function initStage(opts = {}) {
     let exit = null;
     if (tail && cCanvas && tile && cEl.offsetHeight > 0) {
       const strip = tile.closest('.pg-strip');
+      let grid = null;      // Raster am Monitor: { pg, rest, right, edgeX, ex, gapY, tr }
       const pts = [[tail.x, tail.y]];
       // Öffnungen in der Bildfläche, als Anteil von Breite und Höhe: port = die Energie kommt von oben an,
       // out = sie geht nach unten weiter
@@ -527,10 +738,21 @@ export function initStage(opts = {}) {
         // Weiter geht es unter der Karte hervor: durch die Lücke zur nächsten Kartenreihe wieder nach außen
         const gapY = tr.b + (parseFloat(getComputedStyle(tile.parentElement).rowGap) || 24) / 2;
         exit = { pts: [[ex, tr.b - 2], [ex, gapY], [edgeX, gapY]], x: edgeX, dep: tr.b, dot: null };
+        if (pg) grid = { pg, rest: tile.parentElement, right, edgeX, ex, gapY, tr };
       }
       const seg = addSpine('pj', pts, { plug: true, c: 12 });
       // Die Figur kommt, sobald die Bildfläche ganz im Fenster steht, nicht erst auf der Ankerlinie
-      anchorKeys(seg, abs(pmB) - 0.86 * vh);
+      anchorKeys(seg, abs(pmB) - 0.86 * vh, grid ? wireBig(seg, grid) : []);
+      next.bus = grid ? wireRest(grid, tile) : strip ? wireStrip(strip, tile) : null;
+      if (grid) {
+        // Platine: Punktraster hinter den beiden Rastern, zu sehen nur in den Lücken und am Rand
+        const xa = Math.max(0, Math.min(flat(grid.pg).x, grid.edgeX) - 16), xb = Math.min(W, Math.max(flat(grid.pg).r, grid.edgeX) + 16);
+        for (const el of [grid.pg.querySelector('.pg-big'), grid.rest]) {
+          if (!el || !el.offsetHeight) continue;
+          const r = flat(el);
+          dots(dotN++, xa, r.y - 30, xb, r.b + 30);
+        }
+      }
       const w = cEl.offsetWidth, h = cEl.offsetHeight, k = (h * 0.97) / BUST;
       const hole = (q) => ({ x: clamp(w * q.x, 6, w - 6), y: clamp(h * q.y, 5, h - 5) });
       const C = { el: cEl, canvas: cCanvas, sec: cEl.closest('section'), own: true, k, foot: { x: w / 2, y: h + BUST_CUT * k }, port: hole(port), out: hole(out), box: { x: 0, y: 0, w, h }, rect: null, used: false };
@@ -597,6 +819,19 @@ export function initStage(opts = {}) {
       if (!w.used) w.d = '';
     }
     for (let i = nodeN; i < nodes.length; i++) { nodes[i].style.display = 'none'; nodes[i].classList.remove('is-on'); }
+    for (let i = dotN; i < dotEls.length; i++) dotEls[i].style.display = 'none';
+    // Das Stück der Sammelschiene auf der Hauptbahn liegt über allen anderen Bahnen
+    if (over && over.used && over.svg.nextSibling !== nodeMark) layer.insertBefore(over.svg, nodeMark);
+    // Karten, die an keinem Kabel hängen, sind an. Karten, die es nicht mehr gibt oder die neu sind, springen nicht
+    // sichtbar an: Ihr Zustand wird beim nächsten Bild nur gesetzt.
+    // Ohne Kabel (tail fehlt, Sektionen laden noch) bleibt alles, wie es ist: dunkel, solange .wst-wired steht.
+    for (const el of tail ? document.querySelectorAll('.pt') : []) {
+      if (next.tiles.has(el)) continue;
+      next.tiles.add(el);
+      next.reveals.push({ el, L: -Infinity, power: true });
+    }
+    for (const el of M.tiles) if (!next.tiles.has(el)) { delete el.dataset.power; delete el.dataset.boot; el.style.removeProperty('--tap'); }
+    for (const el of next.tiles) if (!M.tiles.has(el)) booted = false;
     // Skills bleiben nur versteckt, wenn das Kabel sie auch einblenden kann
     root.classList.toggle('wst-wired', !reduce && (!!next.wired || performance.now() < wireBy));
     const keep = new Set(next.reveals.map((r) => r.el));
@@ -1051,9 +1286,39 @@ export function initStage(opts = {}) {
       const on = F.len >= r.L;
       if (on === r.on) continue;
       r.on = on;
-      r.el.classList.toggle('is-on', on);
+      if (r.power) setPower(r.el, on); else r.el.classList.toggle('is-on', on);
       if (r.node) r.node.classList.toggle('is-on', on);
     }
+    // Sammelschiene der kleinen Karten: läuft mit der Zeit, sobald die Energie in der Brain-Food-Karte ist
+    const bus = M.bus;
+    if (bus) {
+      const want = reduce || (!!cStop && F.len >= cStop.L - 1.5);
+      const seen = bus.y0 - sy < vh && bus.y1 - sy > 0;
+      let c0 = busC[0] || 0;
+      if (reduce) c0 = bus.max;
+      else if (!seen) c0 = want ? bus.max : 0;         // außer Sicht: gleich am Ziel
+      else c0 = clamp(c0 + (want ? dt : -3 * dt), 0, bus.max);
+      busC[0] = c0;
+      for (let i = 1; i < bus.groups.length; i++) {
+        const g = bus.groups[i];
+        g.on = g.on ? sy > g.off : sy >= g.arm;
+        let c = busC[i] || 0;
+        if (reduce) c = bus.max;
+        else if (want && g.on) c = seen ? Math.min(c0, Math.max(c, g.t0) + dt) : c0;
+        else c = Math.max(0, Math.min(c0, c) - 3 * dt);
+        busC[i] = c;
+      }
+      for (const f of bus.fills) fillWire(f.w, (busC[f.g] - f.t0) * BUS_SPEED);
+      for (const r of bus.revs) {
+        const on = busC[r.g] >= r.t;
+        if (on === r.on) continue;
+        r.on = on;
+        if (r.tile) setPower(r.el, on); else r.el.classList.toggle('is-on', on);
+      }
+      const on = want || c0 > 0;
+      if (on !== bus.on) { bus.on = on; setPower(bus.src, on); }
+    }
+    if (M.tiles.size) booted = true;
     // Weiche Übergänge erst, nachdem der Anfangszustand einmal gezeichnet ist
     if (M.wired && !live) {
       live = true;
@@ -1153,6 +1418,8 @@ export function initStage(opts = {}) {
     if (charged) charged.classList.remove('is-charged');
     for (const w of wires.values()) w.svg.remove();
     for (const el of nodes) el.remove();
+    for (const el of dotEls) el.remove();
+    for (const el of M.tiles) { delete el.dataset.power; delete el.dataset.boot; el.style.removeProperty('--tap'); }
     sigEl.remove(); nodeMark.remove();
     pulseEl.remove();
   };
