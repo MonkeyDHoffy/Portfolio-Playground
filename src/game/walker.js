@@ -299,8 +299,9 @@ export function initWalker(els, opts = {}) {
     const sr = doc(scene), mr = doc(mon), st = doc(stage);
     if (!mr.height) return null;
     const H = UNITS * bannerS();                 // Höhe der Figur auf dem Band
-    const bw = H * 0.24, bh = H * 0.11;          // Sockel des Senders
-    const xs = restX() + H * 0.5, ys = bannerTop(xs);
+    const Hs = Math.max(H, 150) * 1.25;          // Maß des Senders; auf dem Handy nicht kleiner als erkennbar
+    const bw = Hs * 0.24, bh = Hs * 0.1;         // Sockel des Senders
+    const xs = restX() + H * 0.42 + bw / 2, ys = bannerTop(xs);
     const sx = xs + bw / 2 + Math.max(8, H * 0.06), y0 = ys - bh * 0.5;
     const ymid = (bannerTop(sx) + els.band.offsetHeight + sr.top) / 2;
     const stacked = mr.top > st.bottom - 10;     // Handy: Monitor steht unter der Figur
@@ -331,7 +332,7 @@ export function initWalker(els, opts = {}) {
     pts.push({ x: raw[raw.length - 1][0], y: raw[raw.length - 1][1] });
     const len = [0];
     for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
-    return { pts, len, total: len[len.length - 1], port, sceneTop: sr.top, sender: { x: xs, y: ys, bw, bh, H } };
+    return { pts, len, total: len[len.length - 1], port, sceneTop: sr.top, sender: { x: xs, y: ys, bw, bh, H: Hs } };
   }
   function pointAt(R, f) {
     const d = Math.max(0, Math.min(1, f)) * R.total;
@@ -351,10 +352,21 @@ export function initWalker(els, opts = {}) {
     g.stroke();
   }
   // fill: Anteil des Kabels, der orange leuchtet. pulse: Position des Energiepakets (oder −1).
+  // Das Kabel läuft hinter dem Laufband durch: Die Fläche des schrägen Bands wird vom Zeichnen ausgenommen
+  function clipBand(sy) {
+    const h = els.band.offsetHeight + 1, x0 = -40, x1 = vw + 40;
+    const y0 = bannerTop(x0) - sy, y1 = bannerTop(x1) - sy;
+    g.beginPath();
+    g.rect(0, 0, vw, vh);
+    g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineTo(x1, y1 + h); g.lineTo(x0, y0 + h); g.closePath();
+    g.clip('evenodd');
+  }
+
   function drawCable(R, sy, fill, pulse, now) {
     const top = R.pts[0].y - sy, bottom = R.pts[R.pts.length - 1].y - sy;
     if (Math.max(top, bottom) < -60 || Math.min(top, bottom) > vh + 60) return;
     g.save();
+    clipBand(sy);
     g.lineCap = 'round'; g.lineJoin = 'round';
     g.strokeStyle = 'rgba(0, 0, 0, 0.45)'; g.lineWidth = 9; strokePath(R, sy + -2, 1);
     g.strokeStyle = '#232c28'; g.lineWidth = 5.5; strokePath(R, sy, 1);
@@ -374,6 +386,7 @@ export function initWalker(els, opts = {}) {
     g.restore();
     if (pulse >= 0) {
       g.save();
+      clipBand(sy);
       // Schweif aus Pixeln und Zeichen hinter dem Energiepaket
       const dir = F.at === 'A' ? -1 : 1;
       g.font = '600 10px "Fira Code", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -397,7 +410,7 @@ export function initWalker(els, opts = {}) {
   function drawSender(R, sy, on, now) {
     const { x, y, bw, bh, H } = R.sender, yy = y - sy;
     if (yy < -H || yy - H > vh) return;
-    const u = (H / 224) * 1.3;
+    const u = (H / 224) * 1.45;
     g.save();
     g.translate(x, yy);
     g.fillStyle = 'rgba(0, 0, 0, 0.35)'; g.beginPath(); g.ellipse(0, 1, bw * 0.62, 3 * u, 0, 0, Math.PI * 2); g.fill();
@@ -411,7 +424,7 @@ export function initWalker(els, opts = {}) {
     g.beginPath(); g.arc(bw / 2 - 7 * u, -bh / 2, 2.4 * u, 0, Math.PI * 2); g.fill();
     g.shadowBlur = 0;
     // Mast
-    const mh = H * 0.22;
+    const mh = H * 0.19;
     g.fillStyle = '#2c3833'; g.fillRect(-1.5 * u, -bh - mh, 3 * u, mh);
     // Schüssel, zur Figur (nach links) geneigt
     g.translate(0, -bh - mh);
@@ -599,7 +612,7 @@ export function initWalker(els, opts = {}) {
     const station = (at) => {
       if (at === 'A') {
         const fx = F.phase === 'out' ? F.x : restX();
-        return { x: fx, y: bannerTop(fx) + 1, S: bS, tx: R.sender.x - 9 * (R.sender.H / 224), ty: R.sender.y - R.sender.bh - R.sender.H * 0.22 };
+        return { x: fx, y: bannerTop(fx) + 1, S: bS, tx: R.sender.x - 10 * (R.sender.H / 224), ty: R.sender.y - R.sender.bh - R.sender.H * 0.19 };
       }
       return { x: spot.x, y: spot.y, S: spot.S, tx: R.port.x, ty: R.port.y };
     };
