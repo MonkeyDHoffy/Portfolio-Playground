@@ -322,81 +322,135 @@ p { text-wrap: pretty; }
 .wst-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
 .wst--band .wst-canvas { z-index: 2; }
 .wst-cable { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
+/* Das Kabel ist eine Leiterbahn: flach, mit 45°-Knicken. Ohne Strom dunkles Emerald mit dunklem Rand gegen den
+   Hintergrund. Mit Strom: heller Kern, Tangerine und vier weiche Lichtsäume, die wie eine Leuchtröhre strahlen. */
 .wst-c { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.wst-c-shadow { stroke: rgba(0, 0, 0, 0.45); stroke-width: 9; }
-.wst-c-jacket { stroke: #232c28; stroke-width: 5.5; }
-.wst-c-shine { stroke: rgba(244, 247, 245, 0.13); stroke-width: 1; }
-.wst-c-glow { stroke: rgba(245, 130, 32, 0.3); stroke-width: 8; }
-.wst-c-energy { stroke: var(--tangerine); stroke-width: 2.6; }
-.wst-c-core { stroke: rgba(255, 226, 190, 0.75); stroke-width: 0.9; }
-.wst-c-plug rect:first-child { fill: #2c3833; stroke: rgba(244, 247, 245, 0.26); stroke-width: 1; }
-.wst-c-pin { fill: #3a4741; }
-.wst-c-socket rect { fill: #2c3833; stroke: #101714; stroke-width: 1.2; }
+.wst-c-edge { stroke: rgba(7, 11, 9, 0.72); stroke-width: 6.4; stroke-linejoin: miter; }
+.wst-c-base { stroke: #11573f; stroke-width: 3; stroke-linejoin: miter; }
+/* Lichtsaum: acht Striche von schmal und kräftig (h1) bis breit und kaum sichtbar (h8) */
+.wst-c-h { stroke: rgb(245, 130, 32); }
+.wst-c-h1 { stroke-width: 7; stroke-opacity: 0.42; }
+.wst-c-h2 { stroke-width: 11; stroke-opacity: 0.2; }
+.wst-c-h3 { stroke-width: 16; stroke-opacity: 0.12; }
+.wst-c-h4 { stroke-width: 22; stroke-opacity: 0.08; }
+.wst-c-h5 { stroke-width: 29; stroke-opacity: 0.055; }
+.wst-c-h6 { stroke-width: 37; stroke-opacity: 0.038; }
+.wst-c-h7 { stroke-width: 46; stroke-opacity: 0.026; }
+.wst-c-h8 { stroke-width: 56; stroke-opacity: 0.018; }
+.wst-c-energy { stroke: var(--tangerine); stroke-width: 3; stroke-linejoin: miter; }
+.wst-c-core { stroke: rgba(255, 238, 218, 0.95); stroke-width: 1.1; stroke-linejoin: miter; }
+/* Steckerleiste an Monitor, Szene und Karte: blanke Kontakte, der mittlere führt die Energie */
+.wst-c-plug rect, .wst-c-socket rect { fill: #59625d; transition: fill 0.2s ease; }
+.wst-c-pin.is-on { fill: var(--tangerine); filter: drop-shadow(0 0 4px rgba(245, 130, 32, 0.95)); }
 /* Querleitungen zu den Skills */
-.wst-cable--thin .wst-c-shadow { stroke-width: 6; }
-.wst-cable--thin .wst-c-jacket { stroke-width: 3.4; }
-.wst-cable--thin .wst-c-shine { display: none; }
-.wst-cable--thin .wst-c-glow { stroke-width: 6; }
-.wst-cable--thin .wst-c-energy { stroke-width: 1.8; }
-.wst-cable--thin .wst-c-core { stroke-width: 0.6; }
-/* Knotenpunkt je Skill: leuchtet, sobald die Energie vorbeigelaufen ist */
-.wst-node {
-  position: absolute;
-  z-index: 2;
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
-  border-radius: 50%;
-  background: #2c3833;
-  box-shadow: 0 0 0 1.5px #101714;
-  pointer-events: none;
-  transition: background 0.25s ease, box-shadow 0.25s ease;
+.wst-cable--thin .wst-c-edge { stroke-width: 5; }
+.wst-cable--thin .wst-c-base { stroke-width: 2.2; }
+.wst-cable--thin .wst-c-h1 { stroke-width: 5.4; }
+.wst-cable--thin .wst-c-h2 { stroke-width: 8.5; }
+.wst-cable--thin .wst-c-h3 { stroke-width: 12; }
+.wst-cable--thin .wst-c-h4 { stroke-width: 16; }
+.wst-cable--thin .wst-c-h5 { stroke-width: 21; }
+.wst-cable--thin .wst-c-h6 { stroke-width: 27; }
+.wst-cable--thin .wst-c-h7, .wst-cable--thin .wst-c-h8 { display: none; }
+.wst-cable--thin .wst-c-energy { stroke-width: 2.2; }
+.wst-cable--thin .wst-c-core { stroke-width: 0.8; }
+/* Begleitbahnen neben dem Stamm: dünn, leuchten in Emerald */
+.wst-cable--aux .wst-c-edge { stroke-width: 4; }
+.wst-cable--aux .wst-c-base { stroke-width: 1.6; stroke: #0e4a37; }
+.wst-cable--aux .wst-c-h { stroke: rgb(16, 185, 129); }
+.wst-cable--aux .wst-c-h1 { stroke-width: 4.2; stroke-opacity: 0.4; }
+.wst-cable--aux .wst-c-h2 { stroke-width: 7; stroke-opacity: 0.16; }
+.wst-cable--aux .wst-c-h3 { stroke-width: 10.5; stroke-opacity: 0.09; }
+.wst-cable--aux .wst-c-h4 { stroke-width: 15; stroke-opacity: 0.05; }
+.wst-cable--aux .wst-c-h5, .wst-cable--aux .wst-c-h6, .wst-cable--aux .wst-c-h7, .wst-cable--aux .wst-c-h8 { display: none; }
+.wst-cable--aux .wst-c-energy { stroke-width: 1.6; stroke: var(--emerald); }
+.wst-cable--aux .wst-c-core { stroke-width: 0.6; stroke: rgba(214, 255, 240, 0.85); }
+/* Lötpunkte. ::before = Lötauge oder Lötpunkt, ::after = Steg zum Bauteil (Länge --stub, ab Mitte des Punkts) */
+.wst-node { position: absolute; z-index: 2; width: 0; height: 0; pointer-events: none; --stub: 0px; --cu: #17694f; --hot: var(--tangerine); --hot-rgb: 245, 130, 32; }
+.wst-node::before, .wst-node::after { content: ''; position: absolute; box-sizing: border-box; transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+.wst-node::before {
+  left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
+  border: 2.2px solid var(--cu);
+  background: radial-gradient(circle, rgba(244, 247, 245, 0.22) 0 1.1px, #0b0f0d 1.6px);
 }
-.wst-node::after {
-  content: '';
-  position: absolute;
-  left: 100%;
-  top: 50%;
-  width: 7px;
-  height: 2px;
-  margin-top: -1px;
-  background: #2c3833;
-  transition: background 0.25s ease;
+.wst-node::after { left: 4px; top: -1px; width: max(0px, calc(var(--stub) - 4px)); height: 2px; background-color: var(--cu); }
+.wst-node.is-on::before {
+  border-color: var(--hot);
+  background: radial-gradient(circle, #fff1de 0 1.3px, #0b0f0d 1.9px);
+  box-shadow: 0 0 5px 1px rgba(var(--hot-rgb), 0.95), 0 0 16px 4px rgba(var(--hot-rgb), 0.45);
 }
-.wst-node.is-on { background: var(--tangerine); box-shadow: 0 0 0 1.5px #101714, 0 0 10px 1px rgba(245, 130, 32, 0.7); }
-.wst-node.is-on::after { background: var(--tangerine); }
-/* Spitze der Energie */
+.wst-node.is-on::after { background-color: var(--hot); box-shadow: 0 0 6px rgba(var(--hot-rgb), 0.75); }
+.wst-node--tap::before, .wst-node--dot::before { left: -3px; top: -3px; width: 6px; height: 6px; border: 0; background: var(--cu); }
+.wst-node--tap.is-on::before, .wst-node--dot.is-on::before { background: var(--hot); }
+.wst-node--tap::after { left: 2px; width: max(0px, calc(var(--stub) - 2px)); }
+.wst-node--via::before { left: -6.5px; top: -6.5px; width: 13px; height: 13px; border-width: 2.8px; }
+.wst-node--via.is-on::before { box-shadow: 0 0 7px 2px rgba(var(--hot-rgb), 0.95), 0 0 26px 8px rgba(var(--hot-rgb), 0.5); }
+.wst-node--dot::after, .wst-node--via::after { display: none; }
+/* Prüfpunkt am Ende einer Begleitbahn, mit Aufdruck */
+.wst-node--tp { --hot: var(--emerald); --hot-rgb: 16, 185, 129; --cu: #0e4a37; }
+.wst-node--tp::before { left: -4.5px; top: -4.5px; width: 9px; height: 9px; border-width: 2px; }
+.wst-node--tp::after {
+  content: attr(data-ref); left: 9px; top: -6px; width: auto; height: auto; background: none; box-shadow: none;
+  font: 500 8.5px/12px var(--ff-mono); letter-spacing: 0.04em; color: rgba(244, 247, 245, 0.32);
+}
+.wst-node--tp.is-on::after { background: none; box-shadow: none; }
+/* Signale: kurze helle Striche auf der leuchtenden Bahn */
+.wst-sigs { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; pointer-events: none; display: none; }
+.wst-sigs.is-on { display: block; }
+.wst-sigs i {
+  position: absolute; left: -6px; top: -0.9px; width: 12px; height: 1.8px; border-radius: 1px; opacity: 0;
+  background: #fff3e2; box-shadow: 0 0 5px 1px rgba(255, 196, 132, 0.85); will-change: transform, opacity;
+}
+/* Spitze der Energie: heller Rhombus mit Lichthof, dahinter ein Schweif aus Pixeln */
 .wst-pulse { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; pointer-events: none; display: none; }
 .wst-pulse.is-on { display: block; }
 .wst-pulse b, .wst-pulse i { position: absolute; will-change: transform; }
 .wst-pulse b {
-  left: -22px;
-  top: -22px;
-  width: 44px;
-  height: 44px;
+  left: -48px;
+  top: -48px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff0dc 0, rgba(245, 130, 32, 0.95) 24%, rgba(245, 130, 32, 0) 70%);
+  background: radial-gradient(circle, rgba(245, 130, 32, 0.62) 0, rgba(245, 130, 32, 0.24) 30%, rgba(245, 130, 32, 0) 70%);
+}
+.wst-pulse b::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  transform: rotate(45deg);
+  background: #fff6ea;
+  box-shadow: 0 0 8px 2px rgba(245, 130, 32, 0.95), 0 0 24px 7px rgba(245, 130, 32, 0.55);
 }
 .wst-pulse i { left: -2px; top: -2px; width: 4px; height: 4px; background: var(--tangerine); }
 .wst-pulse i:nth-of-type(even) { background: var(--emerald); }
 .wst-pulse i:nth-of-type(n + 4) { opacity: 0.6; }
 .wst-pulse i:nth-of-type(n + 6) { opacity: 0.35; }
-/* Skills hängen am Kabel: unsichtbar, bis die Energie vorbeiläuft. game/stage.js setzt .wst-wired am <html>, schon
-   bevor die Sektion nachgeladen ist, damit beim Laden mitten in der Liste nichts aufblitzt. Ohne das Skript oder
-   mit „Bewegung reduzieren“ fehlt die Klasse und alles ist sofort da. Weich geblendet wird erst ab .wst-live. */
-.wst-wired .skills-head, .wst-wired .skills-list li, .wst-wired .skills-extras { opacity: 0; }
-.wst-live .skills-head, .wst-live .skills-list li, .wst-live .skills-extras {
-  transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 0.9, 0.3, 1);
-}
-.wst-wired .skills-head { transform: translateY(5px); }
-.wst-wired .skills-list li { transform: translateX(-10px); }
-.wst-wired .skills-extras { transform: translateY(8px); }
-.wst-wired .skills-head.is-on, .wst-wired .skills-list li.is-on, .wst-wired .skills-extras.is-on { opacity: 1; transform: none; }
+/* Skills hängen an der Bahn: Chips und Bauteile sind ohne Strom gedimmt und leuchten auf, sobald die Energie
+   vorbeiläuft. game/stage.js setzt .wst-wired am <html>, schon bevor die Sektion nachgeladen ist, damit beim Laden
+   mitten in der Liste nichts aufblitzt. Ohne das Skript oder mit „Bewegung reduzieren“ fehlt die Klasse und alles
+   leuchtet sofort. Weich geblendet wird erst ab .wst-live. Das Aussehen von Chip und Bauteil steht in Skills.tsx. */
+.wst-wired .skills-head:not(.is-on), .wst-wired .skills-list li:not(.is-on) { opacity: 0.24; }
+.wst-wired .skills-extras:not(.is-on) { opacity: 0; transform: translateY(8px); }
+.wst-wired .skills-head:not(.is-on) .skills-chip { border-color: #2c3a34; box-shadow: none; }
+.wst-wired .skills-head:not(.is-on) .skills-chip::before, .wst-wired .skills-head:not(.is-on) .skills-chip::after { color: #56605b; }
+.wst-wired .skills-list li:not(.is-on) .skills-pad { border-color: #26332d; box-shadow: none; }
+.wst-live .skills-head, .wst-live .skills-list li { transition: opacity 0.32s ease; }
+.wst-live .skills-extras { transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 0.9, 0.3, 1); }
+.wst-live .skills-chip, .wst-live .skills-pad { transition: border-color 0.3s ease, box-shadow 0.3s ease; }
 .wst-wired .skills-list li.is-on svg { animation: wst-spark 0.55s ease-out; }
+.wst-wired .skills-list li.is-on .skills-pad { animation: wst-pad 0.6s ease-out; }
 @keyframes wst-spark {
   0% { transform: scale(0.6); filter: drop-shadow(0 0 0 rgba(245, 130, 32, 0)); }
   40% { transform: scale(1.28); filter: drop-shadow(0 0 7px rgba(245, 130, 32, 0.95)); }
   100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(245, 130, 32, 0)); }
+}
+@keyframes wst-pad {
+  0% { outline: 1px solid rgba(255, 241, 222, 0.95); outline-offset: 0; }
+  100% { outline: 1px solid rgba(255, 241, 222, 0); outline-offset: 9px; }
 }
 .ticker {
   position: relative;

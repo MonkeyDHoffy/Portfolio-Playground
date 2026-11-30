@@ -4,13 +4,14 @@
 //   [data-station="sender"]  Laufband unter dem Hero. Die Figur läuft herein, winkt und steht neben dem Sender.
 //   [data-station="desk"]    Schreibtisch in „Über mich“. Die Figur sitzt und tippt. [data-station-port] ist ihr Monitor.
 //   [data-station="skills"]  Skills. Hier hält die Figur nicht: Das Kabel läuft als Stamm durch die Liste, Querleitungen
-//                            zweigen zu jeder Spalte ab. Ein Skill erscheint, sobald die Energie an ihm vorbeiläuft.
+//                            zweigen zu jeder Spalte ab. Ein Skill leuchtet auf, sobald die Energie an ihm vorbeiläuft.
 //   [data-station="window"]  Bildfläche der Brain-Food-Karte. Die Figur taucht darin auf, klopft an die Scheibe und winkt.
 // Stationen mit Figur bringen ein eigenes <canvas class="wst-canvas"> mit. Es liegt im Layout der Sektion und scrollt mit.
 // canvas.wst-view (große Ansicht der Karte) zeigt dieselbe Figur noch einmal, unabhängig von der Reise.
 //
-// Das Kabel besteht aus festen SVG-Stücken im Seitenlayout. Vermessen wird nur beim Laden und wenn sich das Layout
-// ändert, nie beim Scrollen. Beim Scrollen bewegt sich nur die Energie: Jede Scrollposition gehört zu einer
+// Das Kabel ist als Leiterbahn einer Platine gezeichnet: flache Bahnen mit 45°-Knicken, Lötaugen an Abzweigen und
+// Skills, Steckerleisten an Monitor und Karte. Es besteht aus festen SVG-Stücken im Seitenlayout. Vermessen wird nur
+// beim Laden und wenn sich das Layout ändert, nie beim Scrollen. Beim Scrollen bewegt sich nur die Energie: Jede Scrollposition gehört zu einer
 // Kabellänge (Stützpunkte in M.keys), die Energie läuft dieser Länge weich hinterher. Hält die Energie an einem Halt
 // (M.stops), setzt sich die Figur dort aus Pixeln und Code zusammen. Scrollt man weiter, zerfällt sie wieder und reist
 // als Energie weiter. Zurückscrollen = derselbe Weg zurück.
@@ -40,23 +41,47 @@ const TRUNK_RATE = 8;    // Querleitungen füllen sich achtmal so schnell wie de
 const ZONE_SPEED = 620;  // Höchsttempo der Energie in den Skills (px/s), damit man die Reihe aufleuchten sieht
 const BUST = 116;        // Fenster: so viele Figur-Einheiten sind zu sehen (Scheitel bis Brust)
 const BUST_CUT = 56;     // Fenster: so weit über dem Fußpunkt schneidet die Unterkante die Figur ab
-const WIRE_WAIT = 3000;  // So lange (ms) warten die Skills versteckt darauf, dass ihre Nachbarsektionen geladen sind
+const WIRE_WAIT = 3000;  // So lange (ms) warten die Skills gedimmt darauf, dass ihre Nachbarsektionen geladen sind
+const BUS_UP = 18;       // Skills: so weit über den Spaltentiteln läuft die Querleitung
+const AUX = 8;           // Abstand der Begleitbahnen vom Stamm, zugleich Raster der Steckerleisten
+const SIGS = 7;          // Signale: so viele kurze Striche laufen auf der leuchtenden Bahn zur Spitze
+const SIG_GAP = 210;     // Abstand zwischen zwei Signalen (px)
+const SIG_SPEED = 170;   // Tempo der Signale (px/s)
 const DAZZLE_TEXT = { de: 'Bitte hör auf, mich zu blenden!', en: 'Please stop blinding me!' };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const n1 = (v) => v.toFixed(1);
 
-// Linienzug mit runden Ecken
-function roundPath(pts, rMax) {
+// Linienzug als Leiterbahn: Jede Ecke wird mit einem 45°-Stück abgeschrägt
+function tracePath(pts, cMax) {
   let d = `M${n1(pts[0][0])} ${n1(pts[0][1])}`;
   for (let i = 1; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i - 1], [bx, by] = pts[i], [cx, cy] = pts[i + 1];
-    const l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(cx - bx, cy - by), r = Math.min(rMax, l1 / 2, l2 / 2);
-    d += ` L${n1(bx - ((bx - ax) / l1) * r)} ${n1(by - ((by - ay) / l1) * r)} Q${n1(bx)} ${n1(by)} ${n1(bx + ((cx - bx) / l2) * r)} ${n1(by + ((cy - by) / l2) * r)}`;
+    const l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(cx - bx, cy - by), c = Math.min(cMax, l1 / 2, l2 / 2);
+    if (c < 0.5) { d += ` L${n1(bx)} ${n1(by)}`; continue; }
+    d += ` L${n1(bx - ((bx - ax) / l1) * c)} ${n1(by - ((by - ay) / l1) * c)} L${n1(bx + ((cx - bx) / l2) * c)} ${n1(by + ((cy - by) / l2) * c)}`;
   }
   const e = pts[pts.length - 1];
   return `${d} L${n1(e[0])} ${n1(e[1])}`;
 }
+// Gefüllte Länge eines Stücks, wenn die Energie e weit über seinen Anfang hinaus ist. Abschnitte in ph
+// ([Länge, Tempo]) füllen sich mit eigenem Tempo, alles danach 1:1.
+function phased(e, ph) {
+  if (e <= 0) return 0;
+  let out = 0;
+  if (ph) for (const [len, rate] of ph) {
+    const need = len / rate;
+    if (e <= need) return out + e * rate;
+    out += len; e -= need;
+  }
+  return out + e;
+}
+// Lichtsaum einer leuchtenden Bahn: acht breite, fast durchsichtige Striche übereinander, von außen nach innen.
+// Zusammen ergeben sie einen weichen Schein, ohne Filter, die beim Scrollen teuer wären.
+const HALO = [8, 7, 6, 5, 4, 3, 2, 1].map((i) => `<path class="wst-c wst-c-h wst-c-h${i}"/>`).join('');
+// Steckerleiste: fünf Kontakte quer zur Bahn, der mittlere führt die Energie. x0 = Anfang der Kontakte, gemessen
+// am Ende der Bahn in Laufrichtung.
+const fingers = (x0) => [-2, -1, 0, 1, 2].map((i) => `<rect${i ? '' : ' class="wst-c-pin"'} x="${x0}" y="${n1(i * AUX - 1.8)}" width="10" height="3.6"/>`).join('');
 
 // Im Fenster: erst klopfen, dann winken, dann kurz Ruhe
 const windowAct = (t) => { const c = t % 7.2; return { knocking: c > 0.5 && c < 1.75, waving: c > 2.4 && c < 4.2 }; };
@@ -93,28 +118,39 @@ export function initStage(opts = {}) {
   layer.appendChild(pulseEl);
   const pHead = pulseEl.querySelector('b'), pBits = [...pulseEl.querySelectorAll('i')];
   let pulseOn = false;
+  // Signale auf der leuchtenden Bahn. Reihenfolge im Layout: Bahnen < Lötpunkte < Signale < Spitze.
+  const sigEl = document.createElement('div');
+  sigEl.className = 'wst-sigs';
+  sigEl.setAttribute('aria-hidden', 'true');
+  sigEl.innerHTML = '<i></i>'.repeat(SIGS);
+  layer.insertBefore(sigEl, pulseEl);
+  const sigBits = [...sigEl.querySelectorAll('i')];
+  let sigOn = false;
+  const nodeMark = document.createComment('wst');
+  layer.insertBefore(nodeMark, sigEl);
 
-  // ---------- Kabelstücke: je ein kleines SVG, wiederverwendet über Vermessungen hinweg ----------
+  // ---------- Bahnstücke: je ein kleines SVG, wiederverwendet über Vermessungen hinweg ----------
+  // kind: '' = Hauptbahn, 'thin' = Querleitung in den Skills, 'aux' = Begleitbahn neben dem Stamm
   const wires = new Map();
-  function wire(id, thin) {
+  function wire(id, kind = '') {
     let w = wires.get(id);
     if (!w) {
       const svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('class', `wst-cable${thin ? ' wst-cable--thin' : ''}`);
+      svg.setAttribute('class', `wst-cable${kind ? ` wst-cable--${kind}` : ''}`);
       svg.setAttribute('aria-hidden', 'true');
       svg.innerHTML = `
-        <path class="wst-c wst-c-shadow" transform="translate(0 2)"/>
-        <path class="wst-c wst-c-jacket"/>
-        <path class="wst-c wst-c-shine" transform="translate(0 -1.6)"/>
-        <g class="wst-c-lit" style="visibility:hidden"><path class="wst-c wst-c-glow"/><path class="wst-c wst-c-energy"/><path class="wst-c wst-c-core"/></g>
-        <g class="wst-c-socket" style="display:none"><rect x="-4" y="-10" width="8" height="20" rx="2"/></g>
-        <g class="wst-c-plug" style="display:none"><rect x="-15" y="-6" width="16" height="12" rx="2.5"/><rect class="wst-c-pin" x="-10.5" y="-5" width="3" height="10" rx="1"/></g>`;
-      layer.insertBefore(svg, pulseEl);
+        <path class="wst-c wst-c-edge"/>
+        <path class="wst-c wst-c-base"/>
+        <g class="wst-c-lit" style="visibility:hidden">${HALO}<path class="wst-c wst-c-energy"/><path class="wst-c wst-c-core"/></g>
+        <g class="wst-c-socket" style="display:none">${fingers(-3)}</g>
+        <g class="wst-c-plug" style="display:none">${fingers(-9)}</g>`;
+      layer.insertBefore(svg, nodeMark);
       w = {
         svg, paths: [...svg.querySelectorAll('path')], lit: svg.querySelector('.wst-c-lit'),
-        litPaths: [...svg.querySelectorAll('.wst-c-lit path')], jacket: svg.querySelector('.wst-c-jacket'),
-        plug: svg.querySelector('.wst-c-plug'), pin: svg.querySelector('.wst-c-pin'), socket: svg.querySelector('.wst-c-socket'),
-        d: '', len: 0, fill: -1, on: null, used: false,
+        litPaths: [...svg.querySelectorAll('.wst-c-lit path')], jacket: svg.querySelector('.wst-c-base'),
+        plug: svg.querySelector('.wst-c-plug'), pin: svg.querySelector('.wst-c-plug .wst-c-pin'),
+        socket: svg.querySelector('.wst-c-socket'), pin0: svg.querySelector('.wst-c-socket .wst-c-pin'),
+        d: '', len: 0, fill: -1, on: null, on0: null, used: false,
       };
       wires.set(id, w);
     }
@@ -122,20 +158,20 @@ export function initStage(opts = {}) {
     return w;
   }
   // Verlauf setzen. Geschrieben wird nur, wenn er sich geändert hat. Liefert die Länge.
-  function setWire(w, raw, { plug = false, socket = false, r = 18 } = {}) {
+  function setWire(w, raw, { plug = false, socket = false, c = 14 } = {}) {
     const pts = raw.filter((p, i) => i === 0 || dist(raw[i - 1], p) > 0.5);
     if (pts.length < 2) { w.used = false; return 0; }
-    const d = roundPath(pts, r) + (plug ? 'p' : '') + (socket ? 's' : '');
+    const d = tracePath(pts, c) + (plug ? 'p' : '') + (socket ? 's' : '');
     if (d !== w.d) {
       w.d = d;
-      const path = roundPath(pts, r), xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), pad = 34;
+      const path = tracePath(pts, c), xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), pad = 34;
       const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, bw = Math.max(...xs) - Math.min(...xs) + pad * 2, bh = Math.max(...ys) - Math.min(...ys) + pad * 2;
       w.svg.style.left = `${n1(x0)}px`; w.svg.style.top = `${n1(y0)}px`; w.svg.style.width = `${n1(bw)}px`; w.svg.style.height = `${n1(bh)}px`;
       w.svg.setAttribute('viewBox', `${n1(x0)} ${n1(y0)} ${n1(bw)} ${n1(bh)}`);
       for (const el of w.paths) el.setAttribute('d', path);
       w.len = w.jacket.getTotalLength();
       for (const el of w.litPaths) el.setAttribute('stroke-dasharray', `${n1(w.len)} ${n1(w.len + 4)}`);
-      w.fill = -1; w.on = null;
+      w.fill = -1; w.on = null; w.on0 = null;
       const turn = (a, b) => n1((Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI);
       const e = pts[pts.length - 1], p = pts[pts.length - 2];
       w.plug.style.display = plug ? '' : 'none';
@@ -152,20 +188,29 @@ export function initStage(opts = {}) {
     w.fill = v;
     for (const el of w.litPaths) el.setAttribute('stroke-dashoffset', n1(w.len - v));
     w.lit.style.visibility = v > 0.4 ? 'visible' : 'hidden';
-    const on = v >= w.len - 0.6;
-    if (on !== w.on) { w.on = on; w.pin.style.fill = on ? '#F58220' : ''; }
+    const on = v >= w.len - 0.6, on0 = v > 0.4;
+    if (on !== w.on) { w.on = on; w.pin.classList.toggle('is-on', on); }
+    if (on0 !== w.on0) { w.on0 = on0; w.pin0.classList.toggle('is-on', on0); }
   }
 
-  // Knotenpunkte an den Skills
+  // Lötpunkte. kind: 'pad' = Lötauge am Skill mit Steg zum Bauteil · 'tap' = Lötpunkt mit Steg zum Chip des
+  // Spaltentitels · 'via' = Lötauge an einem Abzweig des Stamms · 'dot' = Lötpunkt an einer Verbindung ·
+  // 'tp' = Prüfpunkt am Ende einer Begleitbahn, mit Bezeichnung. stub = Länge des Stegs bis zum Bauteil.
   const nodes = [];
-  function node(i, x, y) {
+  function node(i, x, y, kind, stub = 0, ref = '') {
     let el = nodes[i];
     if (!el) {
       el = document.createElement('i');
-      el.className = 'wst-node';
       el.setAttribute('aria-hidden', 'true');
-      layer.insertBefore(el, pulseEl);
+      layer.insertBefore(el, sigEl);
       nodes[i] = el;
+    }
+    const key = `${kind}|${n1(stub)}|${ref}`;
+    if (el.dataset.key !== key) {
+      el.dataset.key = key;
+      el.className = `wst-node wst-node--${kind}`;
+      el.style.setProperty('--stub', `${n1(stub)}px`);
+      if (ref) el.dataset.ref = ref; else delete el.dataset.ref;
     }
     el.style.display = '';
     el.style.left = `${n1(x)}px`; el.style.top = `${n1(y)}px`;
@@ -173,7 +218,7 @@ export function initStage(opts = {}) {
   }
 
   // ---------- Vermessen: nur beim Laden und wenn sich das Layout ändert ----------
-  let M = { A: null, B: null, C: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, total: 0, hb: 0, top: 0, left: 0, inView: null };
+  let M = { A: null, B: null, C: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, hb: 0, top: 0, left: 0, inView: null };
   let dirty = true, deskKey = '';
   const sizeCanvas = (st, w, h) => {
     const d = Math.min(3, window.devicePixelRatio || 1), c = st.canvas;
@@ -202,7 +247,7 @@ export function initStage(opts = {}) {
     const W = L.width, vh = window.innerHeight;
     const nav = document.querySelector('nav');
     const hb = nav ? nav.offsetHeight + 20 : 0;
-    const next = { A: null, B: null, C: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, total: 0, hb, top: L.top + window.scrollY, left: L.left + window.scrollX, inView: null };
+    const next = { A: null, B: null, C: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, hb, top: L.top + window.scrollY, left: L.left + window.scrollX, inView: null };
     const abs = (y) => next.top + y;
     for (const w of wires.values()) w.used = false;
     let nodeN = 0;
@@ -220,7 +265,7 @@ export function initStage(opts = {}) {
       const w = wire(id), len = setWire(w, pts, opt);
       const seg = { w, L0: next.total, len, pts };
       next.spine.push(seg);
-      next.fills.push({ w, L0: next.total, rate: 1, fast: 0 });
+      next.fills.push({ w, L0: next.total, ph: null });
       next.total += len;
       return seg;
     };
@@ -310,15 +355,15 @@ export function initStage(opts = {}) {
     }
     if (next.A && !desk) next.stops.push({ id: 'sender', st: next.A, pose: 'stand', L: 0, yArr: -Infinity, yDep: Infinity, up: 0, down: 0, slack: 0 });
 
-    // Skills: Das Kabel verlässt die Szene und läuft als Stamm durch die Liste. Kein Halt für die Figur.
+    // Skills: Die Bahn verlässt die Szene und läuft als Stamm durch die Liste. Kein Halt für die Figur.
     const sk = document.querySelector('[data-station="skills"]');
     const colEls = sk ? [...sk.querySelectorAll('.skills-cols > div')] : [];
-    let tail = null;        // Ende des Hauptkabels: { x, y }
+    let tail = null;        // Ende der Hauptbahn: { x, y }
     if (desk && colEls.length) {
       const B = next.B, sr = B.sr;
       const rows = [];
       for (const el of colEls) {
-        const c = { el, r: rel(el), head: el.querySelector('.skills-head'), lis: [...el.querySelectorAll('.skills-list li')] };
+        const c = { el, r: rel(el), head: el.querySelector('.skills-head'), chip: el.querySelector('.skills-chip'), lis: [...el.querySelectorAll('.skills-list li')] };
         const row = rows.find((q) => Math.abs(q.y - c.r.y) < 8);
         if (row) row.cols.push(c); else rows.push({ y: c.r.y, cols: [c] });
       }
@@ -336,13 +381,16 @@ export function initStage(opts = {}) {
           if (dd < best) { best = dd; own = i; }
         }
       }
-      const spineX = Math.max(7, first[own].r.x - off);
+      const spineX = Math.max(8, first[own].r.x - off);
       const ex = clamp(spineX, sr.x + 30, sr.r - 30);
       let prev = B.stacked ? [[sr.x + 1, sr.b - 44], [spineX, sr.b - 44]] : [[ex, sr.b - 1], [ex, sr.b + 14]];
+      if (!B.stacked && Math.abs(ex - spineX) > 1) prev.push([spineX, sr.b + 14]);
+      const straight = !B.stacked && Math.abs(ex - spineX) <= 1;      // Stamm fällt senkrecht aus der Szene
+      const L00 = next.total, y00 = prev[0][1];
       desk.yDep = pushKey(abs(prev[0][1]) - ANCHOR * vh, next.total);
       let need = 0, firstL = -1, lastL = 0, lastTy = 0;
       rows.forEach((row, ri) => {
-        const ty = Math.min(...row.cols.map((c) => (c.head ? rel(c.head).y : c.r.y))) - 13;
+        const ty = Math.min(...row.cols.map((c) => (c.head ? rel(c.head).y : c.r.y))) - BUS_UP;
         addSpine(`sk${ri}`, [...prev, [spineX, ty]], ri === 0 ? { socket: true } : undefined);
         const LJ = next.total;
         if (firstL < 0) firstL = LJ;
@@ -353,24 +401,52 @@ export function initStage(opts = {}) {
           const ys = c.lis.map((el) => { const r = rel(el); return r.y + r.h / 2; });
           c.bottom = ys.length ? ys[ys.length - 1] : ty + 20;
           need = Math.max(need, c.bottom);
-          if (c.head) next.reveals.push({ el: c.head, L: LJ + c.delay + 6 });
-          c.lis.forEach((el, i) => next.reveals.push({ el, L: LJ + c.delay + (ys[i] - ty), node: node(nodeN++, c.tx, ys[i]) }));
+          const stub = c.r.x - c.tx;
+          if (c.head) {
+            // Der Chip des Spaltentitels hängt mit einem Steg an der Bahn seiner Spalte
+            const hr = rel(c.chip || c.head), hy = hr.y + hr.h / 2;
+            if (!next.probe) next.probe = c.head;
+            next.reveals.push({ el: c.head, L: LJ + c.delay + (hy - ty), node: node(nodeN++, c.tx, hy, 'tap', stub) });
+          }
+          c.lis.forEach((el, i) => next.reveals.push({ el, L: LJ + c.delay + (ys[i] - ty), node: node(nodeN++, c.tx, ys[i], 'pad', stub) }));
         });
+        next.reveals.push({ el: node(nodeN++, spineX, ty, 'via'), L: LJ });
         // Querleitungen: die äußerste Spalte hängt am Ende der Leitung, die Spalten dazwischen zweigen ab
         const branch = (list, tag) => {
           if (!list.length) return;
           const far = list[list.length - 1];
-          const w = wire(`arm${tag}${ri}`, true);
-          setWire(w, [[spineX, ty], [far.tx, ty], [far.tx, far.bottom]], { r: 10 });
-          next.fills.push({ w, L0: LJ, rate: TRUNK_RATE, fast: Math.abs(far.tx - spineX) });
+          const w = wire(`arm${tag}${ri}`, 'thin');
+          setWire(w, [[spineX, ty], [far.tx, ty], [far.tx, far.bottom]], { c: 9 });
+          next.fills.push({ w, L0: LJ, ph: [[Math.abs(far.tx - spineX), TRUNK_RATE]] });
           list.slice(0, -1).forEach((c, i) => {
-            const t = wire(`tooth${tag}${ri}-${i}`, true);
+            const t = wire(`tooth${tag}${ri}-${i}`, 'thin');
             setWire(t, [[c.tx, ty], [c.tx, c.bottom]]);
-            next.fills.push({ w: t, L0: LJ + c.delay, rate: 1, fast: 0 });
+            next.fills.push({ w: t, L0: LJ + c.delay, ph: null });
+            next.reveals.push({ el: node(nodeN++, c.tx, ty, 'dot'), L: LJ + c.delay });
           });
         };
-        branch(row.cols.slice(0, own).reverse(), 'L');
+        const left = row.cols.slice(0, own).reverse();
+        branch(left, 'L');
         branch(row.cols.slice(own + 1), 'R');
+        // Begleitbahnen neben dem Stamm, wie auf einer Platine. Die linke läuft außen um die linke Spalte herum zu
+        // einem Prüfpunkt, die rechte endet vor der Querleitung an einem zweiten.
+        if (ri === 0 && straight) {
+          const farL = left[left.length - 1];
+          if (farL && farL.tx - AUX >= 8 && ty - AUX - y00 > 30) {
+            const x1 = farL.tx - AUX, yEnd = farL.bottom + 20, v1 = ty - AUX - y00, h = spineX - AUX - x1;
+            const w = wire('auxL', 'aux');
+            setWire(w, [[spineX - AUX, y00], [spineX - AUX, ty - AUX], [x1, ty - AUX], [x1, yEnd]], { c: 9 + AUX * 0.414 });
+            next.fills.push({ w, L0: L00, ph: [[v1, 1], [h, TRUNK_RATE]] });
+            next.reveals.push({ el: node(nodeN++, x1, yEnd, 'tp', 0, 'TP1'), L: L00 + v1 + h / TRUNK_RATE + (yEnd - ty + AUX) });
+          }
+          const yk = ty - 70;
+          if (yk - y00 > 50) {
+            const w = wire('auxR', 'aux');
+            setWire(w, [[spineX + AUX, y00], [spineX + AUX, yk], [spineX + AUX + 22, yk + 22]], { c: 0 });
+            next.fills.push({ w, L0: L00, ph: null });
+            next.reveals.push({ el: node(nodeN++, spineX + AUX + 22, yk + 22, 'tp', 0, 'TP2'), L: L00 + (yk - y00) + 31 });
+          }
+        }
         prev = [[spineX, ty]];
         lastL = LJ; lastTy = ty;
       });
@@ -432,7 +508,7 @@ export function initStage(opts = {}) {
         }
         pts.push([edgeX, runY], [ex, runY], [ex, tr.y + 2]);
       }
-      const seg = addSpine('pj', pts, { plug: true, r: 12 });
+      const seg = addSpine('pj', pts, { plug: true, c: 12 });
       // Die Figur kommt, sobald die Bildfläche ganz im Fenster steht, nicht erst auf der Ankerlinie
       anchorKeys(seg, abs(pmB) - 0.86 * vh);
       const w = cEl.offsetWidth, h = cEl.offsetHeight, k = (h * 0.97) / BUST;
@@ -642,7 +718,7 @@ export function initStage(opts = {}) {
     // Ersetzt React Elemente, ohne dass sich das Layout ändert (Sprachwechsel), zeigen die Verweise ins Leere
     if (++tick % 45 === 0) {
       const lost = (el) => el && !el.isConnected;
-      if (lost(M.C && M.C.canvas) || lost(M.B && M.B.canvas) || lost(M.reveals[0] && M.reveals[0].el)) dirty = true;
+      if (lost(M.C && M.C.canvas) || lost(M.B && M.B.canvas) || lost(M.probe)) dirty = true;
     }
     const sy = window.scrollY, vh = window.innerHeight;
     if (dirty) {
@@ -887,10 +963,7 @@ export function initStage(opts = {}) {
     }
 
     // Kabel, Skills und Spitze der Energie
-    for (const f of M.fills) {
-      const e = F.len - f.L0;
-      fillWire(f.w, Math.min(e * f.rate, f.fast) + Math.max(0, e - f.fast / f.rate));
-    }
+    for (const f of M.fills) fillWire(f.w, phased(F.len - f.L0, f.ph));
     for (const r of M.reveals) {
       const on = F.len >= r.L;
       if (on === r.on) continue;
@@ -905,6 +978,19 @@ export function initStage(opts = {}) {
     }
     if (!pulse) F.run = 0;
     setPulse(pulse && !reduce, F.len, F.dir, now, F.run);
+    // Signale: kurze helle Striche laufen auf dem leuchtenden Teil der Hauptbahn zur Spitze
+    const sig = !reduce && F.len > 30 && M.spine.length > 0;
+    if (sig !== sigOn) { sigOn = sig; sigEl.classList.toggle('is-on', sig); }
+    if (sig) {
+      const range = SIGS * SIG_GAP, base = (now / 1000) * SIG_SPEED;
+      sigBits.forEach((el, i) => {
+        const back = range - ((base + i * SIG_GAP) % range), sAt = F.len - back;      // back = Abstand hinter der Spitze
+        if (sAt < 2) { el.style.opacity = '0'; return; }
+        const p = pointAt(sAt, 1), q = pointAt(sAt + 2, 1);
+        el.style.opacity = Math.min(1, back / 50, (range - back) / 140).toFixed(2);
+        el.style.transform = `translate(${n1(p.x)}px, ${n1(p.y)}px) rotate(${n1((Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI)}deg)`;
+      });
+    }
     // Die Energie ist in den Projekten angekommen: Die Sektion zeigt, in welcher Karte die Figur steckt
     const sec = C && F.len >= cStop.L - 2 ? C.sec : null;
     if (sec !== charged) {
@@ -965,6 +1051,7 @@ export function initStage(opts = {}) {
     if (charged) charged.classList.remove('is-charged');
     for (const w of wires.values()) w.svg.remove();
     for (const el of nodes) el.remove();
+    sigEl.remove(); nodeMark.remove();
     pulseEl.remove();
   };
 }
