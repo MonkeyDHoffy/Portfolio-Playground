@@ -1,381 +1,118 @@
-import { useEffect, useState } from 'react';
-import { useIsPhone } from '../../hooks/useIsPhone';
-import { createPortal } from 'react-dom';
 import { useLang } from '../../i18n/LanguageContext';
-import { skillGroups, skills as allSkills } from '../../data/skills';
+import { skillExtras, skillGroups } from '../../data/skills';
 import { skillIcons } from '../../data/skillIcons';
+import type { SkillIconKey } from '../../data/skillIcons';
 import { SpotlightReactiveText } from '../ui/SpotlightReactiveText';
-import { EMERALD, MINT } from '../../styles/palette';
 
-
+/** Skills als Liste wie im Lebenslauf: vier Spalten, darunter in kleinen Zeilen, was sonst dazugehört. */
 export function Skills() {
   const { t, lang } = useLang();
-  const isPhone = useIsPhone();
 
   return (
-    <section id="skills" style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
+    <section id="skills" style={{ padding: 'clamp(40px, 6vw, 56px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
         <h2 style={{
-          fontSize: 'clamp(40px, 6vw, 88px)', fontWeight: 800, lineHeight: 1,
-          letterSpacing: '-0.03em', margin: '0 0 20px',
+          fontSize: 'clamp(30px, 3.8vw, 52px)', fontWeight: 800, lineHeight: 1.05,
+          letterSpacing: '-0.03em', margin: '0 0 14px',
         }}>
           {t('skills.titleA')}{' '}
-          <SpotlightReactiveText text={t('skills.titleB')} radius={260} />.
+          <SpotlightReactiveText text={t('skills.titleB')} radius={220} />.
         </h2>
-        <p style={{ maxWidth: 560, fontSize: 17, color: 'rgba(255,255,255,0.7)', lineHeight: 1.55, margin: '0 0 60px' }}>
-          {t('skills.intro')} <span style={{ color: EMERALD }}>{t('skills.hoverTip')}</span>
+        <p style={{ maxWidth: 620, fontSize: 16, color: 'rgba(255,255,255,0.7)', lineHeight: 1.55, margin: '0 0 36px' }}>
+          {t('skills.intro')}
         </p>
-        <div
-          className="skills-grid"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(4, 1fr)',
-            gridAutoRows: '180px',
-            gridAutoFlow: 'dense',
-            gap: 16,
-          }}
-        >
-          {allSkills.map((s, i) => (
-            <SkillTile key={s.label} skill={s} index={i} lang={lang} isPhone={isPhone} />
+        <div className="skills-cols">
+          {skillGroups.map((group) => (
+            <div key={group.key}>
+              <h3 className="skills-head" style={{ color: group.color }}>{group.label[lang]}</h3>
+              <ul className="skills-list">
+                {group.skills.map((skill) => (
+                  <li key={skill.label}>
+                    <SkillIcon icon={skill.icon} color={group.color} />
+                    {skill.labelI18n?.[lang] ?? skill.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-          <GrowthTile label={t('skills.learningLabel')} sub={t('skills.learningSub')} backText={t('skills.learningBack')} />
         </div>
+        <dl className="skills-extras">
+          {skillExtras.map((extra) => (
+            <div key={extra.label.de}>
+              <dt>{extra.label[lang]}</dt>
+              <dd>{extra.items}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
       <style>{`
-        .skills-back-note-clamp {
-          display: -webkit-box;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 4;
-          overflow: hidden;
+        .skills-cols {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 8px 40px;
         }
-        .skills-sheet-overlay {
-          position: fixed;
-          inset: 0;
-          background: rgba(0,0,0,0.62);
-          backdrop-filter: blur(3px);
-          z-index: 80;
-          display: block;
+        .skills-head {
+          margin: 0 0 12px;
+          padding-bottom: 10px;
+          border-bottom: 1px solid rgba(255,255,255,0.14);
+          font-family: var(--ff-mono);
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
         }
-        .skills-sheet {
-          position: absolute;
-          left: 10px;
-          right: 10px;
-          bottom: 0;
-          width: min(720px, calc(100% - 20px));
-          margin-inline: auto;
-          border-radius: 18px 18px 12px 12px;
-          background: #16161A;
-          border: 2px solid #000;
-          box-shadow: 0 -4px 18px rgba(0,0,0,0.32);
-          padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
-          transform: translateY(18px);
-          animation: skills-sheet-in 220ms cubic-bezier(0.22, 0.9, 0.3, 1) forwards;
+        .skills-list {
+          list-style: none;
+          margin: 0;
+          padding: 0;
         }
-        .skills-sheet-handle {
-          width: 44px;
-          height: 5px;
-          border-radius: 999px;
-          margin: 0 auto 10px;
-          background: rgba(255,255,255,0.25);
+        .skills-list li {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 6px 0;
+          font-size: 17px;
+          font-weight: 600;
+          line-height: 1.3;
         }
-        @keyframes skills-sheet-in {
-          from { transform: translateY(18px); opacity: 0; }
-          to { transform: translateY(0); opacity: 1; }
+        .skills-extras {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 16px 40px;
+          margin: 32px 0 0;
+          padding-top: 20px;
+          border-top: 1px solid rgba(255,255,255,0.14);
+        }
+        .skills-extras dt {
+          margin-bottom: 4px;
+          font-family: var(--ff-mono);
+          font-size: 11px;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: rgba(255,255,255,0.55);
+        }
+        .skills-extras dd {
+          margin: 0;
+          font-size: 14px;
+          line-height: 1.5;
+          color: rgba(255,255,255,0.8);
         }
         @media (max-width: 860px) {
-          .skills-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          .skills-back-note-clamp {
-            -webkit-line-clamp: 3;
-          }
+          .skills-cols { grid-template-columns: repeat(2, 1fr); gap: 28px 24px; }
+          .skills-extras { grid-template-columns: repeat(2, 1fr); gap: 16px 24px; }
+          .skills-list li { font-size: 16px; }
+          .skills-head { font-size: 11px; letter-spacing: 0.04em; }
         }
       `}</style>
     </section>
   );
 }
 
-type Skill = typeof allSkills[number];
-
-function SkillIcon({ skill }: { skill: Skill }) {
-  const icon = skillIcons[skill.icon];
+function SkillIcon({ icon, color }: { icon: SkillIconKey; color: string }) {
+  const shape = skillIcons[icon];
   return (
-    <svg viewBox="0 0 24 24" aria-hidden style={{ width: 28, height: 28, display: 'block', fill: '#000' }}>
-      <path d={icon.path} fillRule={'evenOdd' in icon && icon.evenOdd ? 'evenodd' : undefined} />
+    <svg viewBox="0 0 24 24" aria-hidden style={{ width: 18, height: 18, flexShrink: 0, fill: color }}>
+      <path d={shape.path} fillRule={'evenOdd' in shape && shape.evenOdd ? 'evenodd' : undefined} />
     </svg>
-  );
-}
-
-function SkillTile({
-  skill,
-  index,
-  lang,
-  isPhone,
-}: {
-  skill: Skill;
-  index: number;
-  lang: 'de' | 'en';
-  isPhone: boolean;
-}) {
-  const [hover, setHover] = useState(false);
-  const [flipped, setFlipped] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const group = skillGroups[skill.group];
-  const color = group.color;
-  const span = skill.span;
-  const rot = (index % 2 ? 1 : -1) * 0.8;
-  const showBack = isPhone ? flipped : hover;
-  const shortNote = skill.noteShort[lang];
-  const displayLabel = skill.labelI18n?.[lang] ?? skill.label;
-
-  useEffect(() => {
-    if (!isPhone) {
-      setFlipped(false);
-      setSheetOpen(false);
-    }
-  }, [isPhone]);
-
-  useEffect(() => {
-    if (!sheetOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [sheetOpen]);
-
-  return (
-    <>
-      <div
-        onMouseEnter={() => {
-          if (!isPhone) setHover(true);
-        }}
-        onMouseLeave={() => {
-          if (!isPhone) setHover(false);
-        }}
-        onClick={() => {
-          if (isPhone) setFlipped((v) => !v);
-        }}
-        style={{
-          gridColumn: `span ${span}`,
-          perspective: 1000,
-          transition: 'transform 300ms ease',
-          transform: `rotate(${rot}deg) ${(hover && !isPhone) ? 'translateY(-6px)' : ''}`,
-          cursor: isPhone ? 'pointer' : 'default',
-        }}
-      >
-        <div style={{
-          position: 'relative', width: '100%', height: '100%',
-          transformStyle: 'preserve-3d',
-          transition: 'transform 500ms cubic-bezier(0.3, 0.7, 0.2, 1)',
-          transform: showBack ? 'rotateY(180deg)' : 'rotateY(0deg)',
-        }}>
-        {/* Front */}
-        <div style={{
-          position: 'absolute', inset: 0, backfaceVisibility: 'hidden',
-          borderRadius: 18, padding: 20,
-          background: '#16161A',
-          border: '2px solid #000',
-          boxShadow: '5px 5px 0 #000',
-          display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-          overflow: 'hidden',
-        }}>
-          {showBack && (
-            <div style={{
-              position: 'absolute', top: -8, left: '50%', transform: 'translateX(-50%) rotate(-4deg)',
-              width: 60, height: 18,
-              background: 'rgba(245,130,32,0.7)',
-              border: '1px dashed rgba(0,0,0,0.3)',
-              pointerEvents: 'none', zIndex: 2,
-            }} />
-          )}
-          <div style={{
-            width: 48, height: 48, borderRadius: 12,
-            background: color,
-            border: '2px solid #000',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 22, fontWeight: 800, color: '#000',
-          }}>
-            <SkillIcon skill={skill} />
-          </div>
-          <div>
-            <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.01em' }}>{displayLabel}</div>
-            <div style={{
-              marginTop: 8, fontFamily: 'var(--ff-mono)', fontSize: 11,
-              letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)',
-            }}>
-              {group.label[lang]}
-            </div>
-          </div>
-        </div>
-        {/* Back */}
-        <div style={{
-          position: 'absolute', inset: 0, backfaceVisibility: 'hidden',
-          transform: 'rotateY(180deg)',
-          borderRadius: 18, padding: isPhone ? 18 : 22,
-          background: color,
-          border: '2px solid #000',
-          boxShadow: '5px 5px 0 #000',
-          display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-          gap: 10,
-        }}>
-          <div style={{
-            fontFamily: 'var(--ff-mono)', fontSize: 11, color: '#000', opacity: 0.7,
-            display: 'flex', justifyContent: 'space-between',
-          }}>
-            <span>/ {displayLabel.toLowerCase()}</span>
-          </div>
-          <div
-            className={isPhone ? 'skills-back-note-clamp' : undefined}
-            style={{ fontSize: isPhone ? 14 : 15, fontWeight: 600, color: '#000', lineHeight: 1.35 }}
-          >
-            {isPhone ? shortNote : skill.note[lang]}
-          </div>
-          {isPhone && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setSheetOpen(true);
-              }}
-              style={{
-                alignSelf: 'flex-start',
-                padding: '6px 12px',
-                borderRadius: 999,
-                border: '1px solid rgba(0,0,0,0.4)',
-                background: 'rgba(0,0,0,0.12)',
-                color: '#000',
-                fontWeight: 700,
-                fontSize: 12,
-                cursor: 'pointer',
-              }}
-            >
-              {lang === 'de' ? 'Mehr' : 'More'}
-            </button>
-          )}
-        </div>
-      </div>
-      </div>
-
-      {isPhone && sheetOpen && typeof document !== 'undefined' && createPortal(
-        <div
-          className="skills-sheet-overlay"
-          onClick={() => setSheetOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={lang === 'de' ? `${displayLabel} Details` : `${displayLabel} details`}
-        >
-          <div className="skills-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="skills-sheet-handle" />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <strong style={{ fontSize: 18 }}>{displayLabel}</strong>
-              <button
-                onClick={() => setSheetOpen(false)}
-                style={{
-                  border: '1px solid rgba(255,255,255,0.18)',
-                  background: 'rgba(255,255,255,0.06)',
-                  color: '#fff',
-                  padding: '4px 10px',
-                  borderRadius: 999,
-                  fontSize: 12,
-                  cursor: 'pointer',
-                }}
-              >
-                {lang === 'de' ? 'Schließen' : 'Close'}
-              </button>
-            </div>
-            <div style={{ fontSize: 15, lineHeight: 1.55, color: 'rgba(255,255,255,0.86)' }}>
-              {skill.note[lang]}
-            </div>
-          </div>
-        </div>,
-        document.body,
-      )}
-    </>
-  );
-}
-
-function GrowthTile({ label, sub, backText }: { label: string; sub: string; backText: string }) {
-  const [hover, setHover] = useState(false);
-  return (
-    <div
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      style={{
-        gridColumn: 'span 2',
-        gridRow: 'span 1',
-        perspective: 1000,
-        transition: 'transform 300ms ease',
-        transform: `rotate(-1deg) ${hover ? 'translateY(-6px)' : ''}`,
-        cursor: 'default',
-      }}
-    >
-      <div style={{
-        position: 'relative', width: '100%', height: '100%',
-        transformStyle: 'preserve-3d',
-        transition: 'transform 500ms cubic-bezier(0.3, 0.7, 0.2, 1)',
-        transform: hover ? 'rotateY(180deg)' : 'rotateY(0deg)',
-      }}>
-        <div style={{
-          position: 'absolute', inset: 0, backfaceVisibility: 'hidden',
-          borderRadius: 18, padding: 24,
-          background: `linear-gradient(135deg, ${EMERALD}, ${MINT})`,
-          border: '2px solid #000',
-          boxShadow: '6px 6px 0 #000',
-          display: 'flex', alignItems: 'center', gap: 20,
-          overflow: 'hidden',
-        }}>
-          <div style={{ position: 'absolute', top: 20, right: 20, width: 14, height: 14 }}>
-            <div style={{
-              position: 'absolute', inset: 0, borderRadius: '50%',
-              background: '#fff', opacity: 0.8,
-              animation: 'vc-pulse-ring 1.6s ease-out infinite',
-            }} />
-            <div style={{ position: 'absolute', inset: 3, borderRadius: '50%', background: '#fff' }} />
-          </div>
-          <div style={{
-            flexShrink: 0, width: 72, height: 72, borderRadius: 16,
-            background: '#000', color: '#fff',
-            border: '2px solid #000',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 40, fontWeight: 800,
-          }}>∞</div>
-          <div style={{ color: '#000' }}>
-            <div style={{
-              display: 'inline-block',
-              padding: '3px 10px', marginBottom: 8,
-              background: '#000', color: '#fff',
-              fontFamily: 'var(--ff-mono)', fontSize: 10, fontWeight: 700,
-              letterSpacing: '0.15em', borderRadius: 999,
-            }}>
-              {label}
-            </div>
-            <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.01em', lineHeight: 1.1 }}>
-              Python · Django
-            </div>
-            <div style={{ fontSize: 14, marginTop: 6, color: 'rgba(0,0,0,0.7)', fontWeight: 500 }}>
-              {sub}
-            </div>
-          </div>
-        </div>
-        <div style={{
-          position: 'absolute', inset: 0, backfaceVisibility: 'hidden',
-          transform: 'rotateY(180deg)',
-          borderRadius: 18, padding: 22,
-          background: `linear-gradient(135deg, ${MINT}, ${EMERALD})`,
-          border: '2px solid #000',
-          boxShadow: '6px 6px 0 #000',
-          display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-        }}>
-          <div style={{
-            fontFamily: 'var(--ff-mono)', fontSize: 11, color: '#000', opacity: 0.72,
-            display: 'flex', justifyContent: 'space-between',
-          }}>
-            <span>/ growth-mode</span>
-            <span>open</span>
-          </div>
-          <div style={{ fontSize: 16, fontWeight: 700, color: '#000', lineHeight: 1.4 }}>
-            {backText}
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }
