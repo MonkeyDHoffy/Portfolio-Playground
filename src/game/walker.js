@@ -1,15 +1,23 @@
-// Wackelkopf auf dem Laufband: Die Figur aus der Brain-Food-Präsentation läuft nach dem Laden einmal
-// von links auf das Band, bleibt stehen und winkt. Kopf aus Brain Food, Körper als Pixel-Streifen.
-// Kein Framework, ein Canvas. Später soll die Figur von hier auf die Bühne in „Über mich“ hüpfen.
+// Wackelkopf auf der Startseite: Die Figur läuft nach dem Laden einmal von links auf das Laufband und
+// winkt. Scrollt man weiter, stößt der Header ihr gegen den Kopf, sie kippt vom Band und landet auf der
+// Bühne in „Über mich“. Scrollt man ganz zurück, springt sie wieder aufs Band.
+// Kopf aus Brain Food, Körper als Pixel-Streifen. Ein festes Canvas über der Seite, kein Framework.
+// Mit der Bühne spricht die Figur über Ereignisse auf window:
+//   raus:  'wackel:land' (steht auf der Bühne), 'wackel:leave' (hat die Bühne verlassen)
+//   rein:  'wackel:talk' (detail: true/false, Mund klappt), 'wackel:nudge' (Kopf wackelt)
 
 const SEEN_KEY = 'jh.walker';
 
 /**
- * Startet die Figur auf dem Canvas und gibt eine Funktion zum Aufräumen zurück.
- * @param {HTMLCanvasElement} canvas
+ * @param {{ band: HTMLElement, header: () => Element | null, stage: () => Element | null }} els
  * @param {{ assets?: string }} [opts]
+ * @returns {() => void} Aufräumen
  */
-export function initWalker(canvas, opts = {}) {
+export function initWalker(els, opts = {}) {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'wackel-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
   const g = canvas.getContext('2d');
   const ASSETS = opts.assets || '/assets/game/';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -27,9 +35,11 @@ export function initWalker(canvas, opts = {}) {
   const head = {
     eyes: EYES.map(() => ({ x: 0, y: 4, vx: 0, vy: 0 })), look: { x: 0.4, y: 0 },
     blink: 0, nextBlink: 2.5, tilt: 0, tv: 0, brows: [{ l: 0, v: 0 }, { l: 0, v: 0 }], browT: 0,
+    open: 0, target: 0,
   };
 
   function updateHead(dt, bounce) {
+    head.open += (head.target - head.open) * (1 - Math.exp(-dt * (head.target > head.open ? 30 : 18)));
     const max = ER - PR - 4;
     for (const e of head.eyes) {
       e.vx += ((head.look.x * max - e.x) * 70 - e.vx * 7) * dt;
@@ -43,7 +53,7 @@ export function initWalker(canvas, opts = {}) {
     head.tilt += head.tv * dt;
     head.browT = Math.max(0, head.browT - dt);
     for (const b of head.brows) {
-      const goal = head.browT > 0 ? -30 : 0;
+      const goal = head.browT > 0 ? -30 : -head.open * 9;
       b.v += ((goal - b.l) * 320 - b.v * 17) * dt;
       b.l += b.v * dt;
     }
@@ -58,18 +68,33 @@ export function initWalker(canvas, opts = {}) {
     head.browT = 0.5;
   }
 
-  function drawHead(cx, chinY, height) {
+  function drawHead(cx, chinY, height, facing = 1) {
     if (!upper.complete || !upper.naturalWidth) return;
     const k = height / HH;
     g.save();
     g.translate(cx, chinY);
     g.rotate(head.tilt * 0.12);
-    g.scale(k, k);
+    g.scale(k * facing, k);
     g.translate(-CHIN.x, -CHIN.y);
-    // geschlossener Mund: nur der dunkle Spalt
+    // Mund: Der Oberkopf klappt um den Hinterkopf auf (South-Park-Stil)
+    const a = head.open * 0.34, lift = head.open * 10;
+    const lp = (px, py) => {
+      const dx = px - PIVOT.x, dy = py - PIVOT.y, c = Math.cos(-a), s = Math.sin(-a);
+      return { x: PIVOT.x + dx * c - dy * s, y: PIVOT.y + dx * s + dy * c - lift };
+    };
+    const tl = lp(ML, CUT - 1), tr = lp(MR, CUT - 1);
     g.fillStyle = '#3a1416';
-    g.fillRect(ML, CUT - 1, MR - ML, 9);
+    g.beginPath(); g.moveTo(ML, CUT + 8); g.lineTo(MR, CUT + 8); g.lineTo(tr.x, tr.y); g.lineTo(tl.x, tl.y); g.fill();
+    if (head.open > 0.06) {
+      g.fillStyle = '#a5464c';
+      g.beginPath(); g.ellipse(CHIN.x + 10, CUT + 4, 70, 10 + head.open * 8, 0, Math.PI, 0); g.fill();
+      const p1 = lp(ML + 34, CUT), p2 = lp(MR - 34, CUT), p3 = lp(MR - 34, CUT + 13), p4 = lp(ML + 34, CUT + 13);
+      g.fillStyle = '#f3eee4';
+      g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.lineTo(p3.x, p3.y); g.lineTo(p4.x, p4.y); g.fill();
+    }
     if (jaw.complete && jaw.naturalWidth) g.drawImage(jaw, 0, 0, HW, HH);
+    g.save();
+    g.translate(PIVOT.x, PIVOT.y - lift); g.rotate(-a); g.translate(-PIVOT.x, -PIVOT.y);
     g.drawImage(upper, 0, 0, HW, HH);
     const shut = head.blink > 0 ? Math.sin(head.blink * Math.PI) : 0;
     head.eyes.forEach((e, i) => {
@@ -104,6 +129,7 @@ export function initWalker(canvas, opts = {}) {
       }
     });
     g.restore();
+    g.restore();
   }
 
   // ---------- Körper: Pixel-Streifen (je Frame 48 × 56, Füße bei y = 52), gezeichnet von Codex ----------
@@ -135,96 +161,179 @@ export function initWalker(canvas, opts = {}) {
   }
 
   // ---------- Ablauf ----------
-  let w = 0, h = 0, S = 1.2, raf = 0, last = 0, visible = false;
-  let phase = seen || reduce ? 'idle' : 'wait';
-  let t = 0, x = -60, walkF = 0;
-  const restX = () => Math.max(70, Math.min(w * 0.26, w / 2 - 160));
+  const UNITS = 22 + HEAD_H; // Höhe der Figur in Einheiten (Füße bis Scheitel)
+  const GRAV = 2600;
+  let vw = 0, vh = 0, raf = 0, last = 0, talking = false;
+  const F = { phase: 'wait', t: 0, x: -60, wf: 0, x0: 0, y0: 0, T: 0.85, rot: 0, vr: 0, lastY: 0, vy: 0, lastPhase: '' };
+  const restX = () => Math.max(60, Math.min(vw * 0.26, vw / 2 - 160));
+  const bannerS = () => Math.max(1.1, Math.min(1.9, vw / 760));
 
   function fit() {
-    const r = canvas.getBoundingClientRect();
     const d = Math.min(2, devicePixelRatio || 1);
-    w = r.width; h = r.height;
-    canvas.width = Math.round(w * d);
-    canvas.height = Math.round(h * d);
+    vw = window.innerWidth; vh = window.innerHeight;
+    canvas.width = Math.round(vw * d); canvas.height = Math.round(vh * d);
     g.setTransform(d, 0, 0, d, 0, 0);
-    S = Math.max(1.1, Math.min(1.9, w / 760));
-    if (phase === 'idle') x = restX();
   }
 
-  // S = Bildschirmpixel pro Einheit; ein Sprite-Pixel ist eine halbe Einheit
-  function draw(name, f) {
-    g.clearRect(0, 0, w, h);
+  // Oberkante des schrägen Bands an Position x, in Dokument-Koordinaten
+  function bannerTop(x) {
+    const r = els.band.getBoundingClientRect();
+    const ang = (-1 * Math.PI) / 180;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2 + window.scrollY;
+    return cy - els.band.offsetHeight / 2 + (x - cx) * Math.tan(ang);
+  }
+  // Mitte des Bühnenbodens, in Dokument-Koordinaten
+  function stageSpot() {
+    const el = els.stage();
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    if (!r.height) return null;
+    return { x: r.left + r.width / 2, y: r.top + window.scrollY + r.height * 0.865, S: Math.max(2.2, Math.min(4.2, (r.height * 0.46) / UNITS)) };
+  }
+
+  function drawFigure(x, y, S, name, f, rot) {
     const s = strips[name];
     if (!s.necks) return;
     const k = S / 2;
-    const feet = h - 1;
+    g.save();
+    g.translate(x, y);
+    if (rot) { g.translate(0, -28 * k); g.rotate(rot); g.translate(0, 28 * k); }
     g.imageSmoothingEnabled = false;
-    g.drawImage(s.img, f * FW, 0, FW, FH, x - 24 * k, feet - FEET * k, FW * k, FH * k);
+    g.drawImage(s.img, f * FW, 0, FW, FH, -24 * k, -FEET * k, FW * k, FH * k);
     g.imageSmoothingEnabled = true;
-    drawHead(x, feet + (s.necks[f] + 3 - FEET) * k, HEAD_H * S);
+    drawHead(0, (s.necks[f] + 3 - FEET) * k, HEAD_H * S);
+    g.restore();
+  }
+
+  const emit = (name) => window.dispatchEvent(new Event(name));
+  function setPhase(p) {
+    if (F.phase === 'stage' && p !== 'stage') emit('wackel:leave');
+    F.phase = p; F.t = 0;
+    if (p === 'stage') emit('wackel:land');
   }
 
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
-    t += dt;
-    let name = 'idle', f = Math.floor(t * 1.5) % 2, bounce = 0;
-    if (phase === 'wait') {
-      g.clearRect(0, 0, w, h);
-      if (t > 1) { phase = 'walk'; t = 0; }
+    F.t += dt;
+    g.clearRect(0, 0, vw, vh);
+    const sy = window.scrollY;
+    const hdr = els.header();
+    const hb = hdr ? hdr.getBoundingClientRect().bottom : 0;
+    const spot = stageSpot();
+    const bS = bannerS();
+    let x = F.x, y = 0, S = bS, name = 'idle', f = Math.floor(F.t * 1.5) % 2, rot = 0, bounce = 0;
+
+    if (F.phase === 'wait') {
+      if (F.t > 1) setPhase('walk');
       raf = requestAnimationFrame(frame);
       return;
     }
-    if (phase === 'walk') {
-      x += 95 * dt;
-      walkF += dt * 9;
-      name = 'walk';
-      f = Math.floor(walkF) % 4;
-      bounce = f % 2 ? -900 : 300;
-      if (x >= restX()) {
-        x = restX(); phase = 'wave'; t = 0; nudge(0.6);
-        try { sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* egal */ }
+    if (F.phase === 'walk' || F.phase === 'wave' || F.phase === 'idle') {
+      if (F.phase === 'walk') {
+        F.x += 95 * dt; F.wf += dt * 9; name = 'walk'; f = Math.floor(F.wf) % 4; bounce = f % 2 ? -900 : 300;
+        if (F.x >= restX()) {
+          F.x = restX(); setPhase('wave'); nudge(0.6);
+          try { sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* egal */ }
+        }
+      } else if (F.phase === 'wave') {
+        name = 'wave'; f = Math.floor(F.t * 5) % 2;
+        if (F.t > 1.6) setPhase('idle');
+      } else {
+        F.x = restX();
       }
-    } else if (phase === 'wave') {
-      name = 'wave';
-      f = Math.floor(t * 5) % 2;
-      if (t > 1.6) { phase = 'idle'; t = 0; }
+      x = F.x; y = bannerTop(x) + 1;
+      // Kopf stößt an den Header: Stoß, dann vom Band kippen (nur wenn es eine Bühne gibt)
+      if (spot && hdr && y - sy - UNITS * bS <= hb + 2) {
+        setPhase('hit'); F.x0 = x; nudge(2.2);
+        hdr.animate?.([{ transform: 'translateY(0)' }, { transform: 'translateY(5px) rotate(0.5deg)' }, { transform: 'translateY(-2px) rotate(-0.3deg)' }, { transform: 'translateY(0)' }], { duration: 320, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+      }
     }
-    updateHead(dt, bounce);
-    draw(name, f);
-    raf = visible ? requestAnimationFrame(frame) : 0;
+    if (F.phase === 'hit') {
+      name = 'hit'; f = F.t < 0.16 ? 0 : 1; x = F.x0; y = bannerTop(x) + 1;
+      rot = F.t < 0.16 ? 0 : (-0.25 * (F.t - 0.16)) / 0.2;
+      if (F.t > 0.36) { F.y0 = y; F.rot = rot; F.vr = -2.4; setPhase('fall'); }
+    }
+    if (F.phase === 'fall') {
+      if (!spot) { setPhase('idle'); raf = requestAnimationFrame(frame); return; }
+      const t = Math.min(F.t, F.T);
+      const vx = (spot.x - F.x0) / F.T, vy = (spot.y - F.y0 - 0.5 * GRAV * F.T * F.T) / F.T;
+      x = F.x0 + vx * t; y = F.y0 + vy * t + 0.5 * GRAV * t * t;
+      S = bS + (spot.S - bS) * (t / F.T);
+      F.rot += F.vr * dt; F.vr += (-F.rot * 30 - F.vr * 3) * dt; rot = F.rot * (1 - t / F.T);
+      name = vy + GRAV * t < 0 ? 'jump' : 'fall'; f = 0;
+      if (F.t >= F.T) { setPhase('land'); nudge(1.6); }
+    }
+    if (F.phase === 'land' || F.phase === 'stage') {
+      if (!spot) { setPhase('idle'); raf = requestAnimationFrame(frame); return; }
+      x = spot.x; y = spot.y; S = spot.S;
+      if (F.phase === 'land') { name = 'land'; f = 0; if (F.t > 0.22) setPhase('stage'); }
+      else {
+        name = talking ? 'talk' : 'idle'; f = talking ? Math.floor(F.t * 3) % 2 : Math.floor(F.t * 1.5) % 2;
+        // ganz nach oben gescrollt: zurück aufs Band
+        if (!reduce && bannerTop(restX()) - sy > hb + UNITS * bS + 140) { F.x0 = x; F.y0 = y; F.S0 = S; setPhase('back'); }
+      }
+    }
+    if (F.phase === 'back') {
+      const t = Math.min(1, F.t / 0.7), tx = restX(), ty = bannerTop(tx) + 1;
+      x = F.x0 + (tx - F.x0) * t; y = F.y0 + (ty - F.y0) * t - Math.sin(Math.PI * t) * 160;
+      S = F.S0 + (bS - F.S0) * t; name = t < 0.5 ? 'jump' : 'fall'; f = 0;
+      if (t >= 1) { F.x = tx; setPhase('idle'); nudge(1); }
+    }
+
+    // Mund und Trägheit der Augen
+    head.target = talking && !reduce ? mouth(dt) : 0;
+    const vyNow = (y - F.lastY) / Math.max(dt, 1e-3);
+    const ay = (vyNow - F.vy) / Math.max(dt, 1e-3);
+    F.vy = vyNow; F.lastY = y;
+    if (!reduce) updateHead(dt, bounce + Math.max(-3000, Math.min(3000, ay * 0.15)));
+
+    // nur zeichnen, wenn die Figur im Fenster ist
+    const top = y - sy - UNITS * S;
+    if (top < vh && y - sy > -20) drawFigure(x, y - sy, S, name, f, rot);
+    raf = requestAnimationFrame(frame);
   }
 
-  const start = () => { if (!raf && visible) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  // Sprechrhythmus ohne Ton: Silben unterschiedlicher Länge
+  let syl = 0, sylLen = 0.17, amp = 0.7;
+  function mouth(dt) {
+    syl += dt / sylLen;
+    if (syl >= 1) { syl -= 1; sylLen = 0.11 + Math.random() * 0.15; amp = 0.4 + Math.random() * 0.6; }
+    return Math.sin(syl * Math.PI) * amp;
+  }
+
   const onMove = (e) => {
-    const r = canvas.getBoundingClientRect();
-    head.look.x = Math.max(-1, Math.min(1, (e.clientX - r.left - x) / 300));
-    head.look.y = Math.max(-1, Math.min(1, (e.clientY - r.bottom + 60) / 300));
+    head.look.x = Math.max(-1, Math.min(1, (e.clientX / vw - 0.3) * 2));
+    head.look.y = Math.max(-1, Math.min(1, (e.clientY / vh - 0.4) * 2));
   };
-  const io = new IntersectionObserver(([en]) => {
-    visible = en.isIntersecting;
-    if (visible && !reduce) start();
-  });
+  const onTalk = (e) => { talking = !!e.detail; };
+  const onNudge = () => { if (!reduce) nudge(1); };
 
   fit();
   if (reduce) {
-    // Ohne Bewegung: Figur steht einfach auf dem Band
-    const still = () => { fit(); draw('idle', 0); };
-    upper.addEventListener('load', still);
-    jaw.addEventListener('load', still);
-    strips.idle.img.addEventListener('load', () => setTimeout(still));
-    still();
-  } else {
-    io.observe(canvas);
-    window.addEventListener('pointermove', onMove, { passive: true });
+    // Ohne Bewegung: Figur steht gleich auf der Bühne, sonst still auf dem Band
+    F.phase = 'idle'; F.x = restX();
+    const settle = () => { if (stageSpot() && F.phase !== 'stage') setPhase('stage'); };
+    settle();
+    window.addEventListener('scroll', settle, { passive: true });
+    F.settle = settle;
+  } else if (seen) {
+    F.phase = 'idle'; F.x = restX();
   }
-  const ro = new ResizeObserver(() => { fit(); if (reduce) draw('idle', 0); });
-  ro.observe(canvas);
+  last = performance.now();
+  raf = requestAnimationFrame(frame);
+  window.addEventListener('resize', fit);
+  window.addEventListener('pointermove', onMove, { passive: true });
+  window.addEventListener('wackel:talk', onTalk);
+  window.addEventListener('wackel:nudge', onNudge);
 
   return () => {
     cancelAnimationFrame(raf);
-    io.disconnect();
-    ro.disconnect();
+    window.removeEventListener('resize', fit);
     window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('wackel:talk', onTalk);
+    window.removeEventListener('wackel:nudge', onNudge);
+    if (F.settle) window.removeEventListener('scroll', F.settle);
+    canvas.remove();
   };
 }
