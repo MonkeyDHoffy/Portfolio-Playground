@@ -190,7 +190,8 @@ export function Voices() {
   };
 
   return (
-    <section className="voices-section" ref={sectionRef} style={{ padding: '40px 40px', position: 'relative', zIndex: 1 }}>
+    // Ebene 3: Die Bahn der Wackelkopf-Figur (game/stage.js, Ebene 2) läuft hinter den Karten durch
+    <section className="voices-section" ref={sectionRef} style={{ padding: '40px 40px', position: 'relative', zIndex: 3 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, color: 'rgba(255,255,255,0.5)' }}>
           <ReactiveHeading text={t('voices.title')} style={{ fontSize: 'clamp(1.8rem, 4.2vw, 3rem)', margin: '0' }} />

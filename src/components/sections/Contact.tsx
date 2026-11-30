@@ -240,6 +240,8 @@ export function Contact() {
     try {
       await submit(payload);
       showToast('success', t('contact.form.success'));
+      // Die Bahn der Wackelkopf-Figur (game/stage.js) quittiert das am Abzweig zum Formular
+      window.dispatchEvent(new Event('contact:sent'));
       setForm(emptyForm());
     } catch (err) {
       console.error('Contact form failed', err);
@@ -285,7 +287,7 @@ export function Contact() {
             onMouseLeave={() => { document.body.classList.remove('contact-form-hovered'); }}
           >
             <EdgeGlow radius={20} />
-          <form onSubmit={onSubmit} noValidate className="contact-form" style={{
+          <form onSubmit={onSubmit} noValidate className="contact-form" data-station="contact" style={{
             display: 'flex', flexDirection: 'column', gap: 18,
             padding: 28,
             background: 'rgba(255,255,255,0.03)',
