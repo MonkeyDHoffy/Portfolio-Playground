@@ -2,7 +2,10 @@
 //
 // Sektionen melden Stationen an, das System verbindet sie mit einem Kabel:
 //   [data-station="sender"]  Laufband unter dem Hero. Die Figur läuft herein, winkt und steht neben dem Sender.
-//   [data-station="desk"]    Schreibtisch in „Über mich“. Die Figur sitzt und tippt. [data-station-port] ist ihr Monitor.
+//   [data-station="desk"]    Schreibtisch in „Über mich“. Die Figur sitzt und tippt. Das Kabel steckt im Rechner
+//                            unter dem Tisch ([data-station-pc]) und läuft von dort weiter. Vom Rechner geht es
+//                            zum Monitor ([data-station-port]) und zur Antenne neben der Tastatur: Aus ihr setzt
+//                            sich die Figur zusammen, in sie zerfällt sie wieder.
 //   [data-station="skills"]  Skills. Hier hält die Figur nicht: Das Kabel läuft als Stamm durch die Liste, Querleitungen
 //                            zweigen zu jeder Spalte ab. Ein Skill leuchtet auf, sobald die Energie an ihm vorbeiläuft.
 //   [data-station="window"]  Bildfläche der Brain-Food-Karte. Die Figur taucht darin auf, klopft an die Scheibe und winkt.
@@ -37,7 +40,8 @@
 //                                  Aussehen: components/projects/ProjectTile.tsx
 //
 // Ereignisse auf window:
-//   raus:  'wackel:land' (sitzt am Schreibtisch), 'wackel:leave' (hat ihn verlassen), 'wackel:rx' (kommt am Monitor an)
+//   raus:  'wackel:land' (sitzt am Schreibtisch), 'wackel:leave' (hat ihn verlassen), 'wackel:rx' (kommt am Monitor an),
+//          'wackel:quip' (detail: Satz oder '', die Figur am Schreibtisch beschwert sich über den Cursor)
 //   rein:  'wackel:talk' (detail: true/false, Mund klappt), 'wackel:typing' (tippt), 'wackel:nudge' (Kopf wackelt),
 //          'contact:sent' (Nachricht verschickt: Der Abzweig am Formular blitzt auf)
 // Unter den React-Teilen der Szene laufen zusätzlich 'wackel:cue', 'wackel:skip', 'wackel:ask' und 'wackel:say'
@@ -67,6 +71,7 @@ const BUS_ARM = 0.8;     // Eine Reihe kleiner Fenster ist dran, sobald ihre Obe
 const BUS_ARM_FAR = 1;   // Hängt sie an einer Steigleitung, schon am unteren Fensterrand: Die Energie hat noch Weg vor sich
 const STRIP_LEAD = 0.2;  // Handy: Vorlauf und Abstand in Sekunden von Karte zu Karte in der Wischreihe
 const STRIP_STEP = 0.08;
+const CHAIN_SPEED = 560; // Tempo der Energie vom Rechner zu Monitor und Antenne (px/s)
 const LAP_R = 17;        // Eckenradius des Rahmens, um den der Lichtpunkt eines Fensters läuft
 const SIGS = 7;          // Signale: so viele kurze Striche laufen auf der leuchtenden Bahn zur Spitze
 const SIG_GAP = 210;     // Abstand zwischen zwei Signalen (px)
@@ -184,10 +189,11 @@ export function initStage(opts = {}) {
     return w;
   }
   // Verlauf setzen. Geschrieben wird nur, wenn er sich geändert hat. Liefert die Länge.
-  function setWire(w, raw, { plug = false, socket = false, c = 14 } = {}) {
+  // ps = Größe der Steckerleiste am Ende (1 = volle Größe), für kleine Geräte
+  function setWire(w, raw, { plug = false, socket = false, c = 14, ps = 1 } = {}) {
     const pts = raw.filter((p, i) => i === 0 || dist(raw[i - 1], p) > 0.5);
     if (pts.length < 2) { w.used = false; return 0; }
-    const d = tracePath(pts, c) + (plug ? 'p' : '') + (socket ? 's' : '');
+    const d = tracePath(pts, c) + (plug ? `p${ps.toFixed(2)}` : '') + (socket ? 's' : '');
     if (d !== w.d) {
       w.d = d;
       const path = tracePath(pts, c), xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), pad = 34;
@@ -201,7 +207,7 @@ export function initStage(opts = {}) {
       const turn = (a, b) => n1((Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI);
       const e = pts[pts.length - 1], p = pts[pts.length - 2];
       w.plug.style.display = plug ? '' : 'none';
-      if (plug) w.plug.setAttribute('transform', `translate(${n1(e[0])} ${n1(e[1])}) rotate(${turn(p, e)})`);
+      if (plug) w.plug.setAttribute('transform', `translate(${n1(e[0])} ${n1(e[1])}) rotate(${turn(p, e)}) scale(${ps.toFixed(2)})`);
       w.socket.style.display = socket ? '' : 'none';
       if (socket) w.socket.setAttribute('transform', `translate(${n1(pts[0][0])} ${n1(pts[0][1])}) rotate(${turn(pts[0], pts[1])})`);
     }
@@ -273,7 +279,7 @@ export function initStage(opts = {}) {
   };
 
   // ---------- Vermessen: nur beim Laden und wenn sich das Layout ändert ----------
-  let M = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb: 0, top: 0, left: 0, inView: null, bus: null, tiles: new Set() };
+  let M = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb: 0, top: 0, left: 0, inView: null, bus: null, chain: null, tiles: new Set() };
   let dirty = true, deskKey = '';
   const sizeCanvas = (st, w, h) => {
     const d = Math.min(3, window.devicePixelRatio || 1), c = st.canvas;
@@ -303,7 +309,7 @@ export function initStage(opts = {}) {
     const nav = document.querySelector('nav');
     // Zone oben im Fenster, die als verdeckt gilt: Header plus 20 px Luft (die Schwellen der Reise sind darauf abgestimmt)
     const hb = nav ? nav.offsetHeight + 20 : 0;
-    const next = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb, top: L.top + window.scrollY, left: L.left + window.scrollX, inView: null, bus: null, tiles: new Set() };
+    const next = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb, top: L.top + window.scrollY, left: L.left + window.scrollX, inView: null, bus: null, chain: null, tiles: new Set() };
     const abs = (y) => next.top + y;
     for (const w of wires.values()) w.used = false;
     let nodeN = 0, dotN = 0, over = null;
@@ -538,49 +544,127 @@ export function initStage(opts = {}) {
       next.A = A;
     }
 
-    // Station B: Schreibtisch mit Monitor
+    // Skills: Spalten nach Reihen. Schon hier, weil der Rechner unter dem Schreibtisch dort steht, wo der Stamm in
+    // die Liste fällt.
+    const sk = document.querySelector('[data-station="skills"]');
+    const skRows = [];
+    for (const el of sk ? sk.querySelectorAll('.skills-cols > div') : []) {
+      const c = { el, r: rel(el), head: el.querySelector('.skills-head'), chip: el.querySelector('.skills-chip'), lis: [...el.querySelectorAll('.skills-list li')] };
+      const row = skRows.find((q) => Math.abs(q.y - c.r.y) < 8);
+      if (row) row.cols.push(c); else skRows.push({ y: c.r.y, cols: [c] });
+    }
+    skRows.sort((a, b) => a.y - b.y);
+    for (const row of skRows) row.cols.sort((a, b) => a.r.x - b.r.x);
+    // Stamm: am Monitor in der Lücke nächst der Seitenmitte, sonst am linken Rand
+    const spineAt = (stacked) => {
+      if (!skRows.length) return null;
+      const first = skRows[0].cols;
+      const gapW = first.length > 1 ? first[1].r.x - first[0].r.r : 40;
+      const off = clamp(gapW / 2, 8, 20);
+      let own = 0;
+      if (!stacked && first.length >= 3) {
+        let best = Infinity;
+        for (let i = 1; i < first.length; i++) {
+          const dd = Math.abs(first[i].r.x - off - W / 2);
+          if (dd < best) { best = dd; own = i; }
+        }
+      }
+      return { own, off, x: Math.max(8, first[own].r.x - off) };
+    };
+
+    // Station B: Schreibtisch mit Rechner, Monitor und Antenne
     const bEl = document.querySelector('[data-station="desk"]');
     const scene = bEl && bEl.closest('.wscene');
     const mon = scene && scene.querySelector('[data-station-port]');
+    const pcEl = scene && scene.querySelector('[data-station-pc]');
     const bCanvas = bEl && bEl.querySelector('canvas.wst-canvas');
     let desk = null;
-    if (next.A && mon && bCanvas) {
+    if (next.A && mon && pcEl && bCanvas) {
       const st = rel(bEl), sr = rel(scene), mr = rel(mon);
       if (st.h > 0 && mr.h > 0) {
-        // stehende Figur = Feldhöhe minus Platz für die Sprechblase
-        const S = Math.max(2.4, Math.min(410, st.h - 170, vh * 0.5) / UNITS), k = (UNITS * S) / RIG.height;
-        const foot = { x: st.x + st.w * 0.36, y: st.b };
-        const key = `${Math.round(RIG.deskY * k)}|${Math.round(foot.x - st.x + RIG.deskX * k)}`;
+        const stacked = mr.y > st.b - 10;                        // Handy: Monitor steht unter der Figur
+        // Stehende Figur = Feldhöhe minus Platz für die Sprechblase. Der Arbeitsplatz von der Stuhllehne bis zur
+        // Antenne muss ins Feld passen: Links darf er ein Stück in den Rand der Szene ragen, rechts endet er vor
+        // dem Rahmen des Monitors (am Handy erst am Rand der Szene).
+        const padL = stacked ? 8 : 14, padR = stacked ? -8 : 13;
+        const S = Math.max(2.4, Math.min(410, st.h - 170, vh * 0.5) / UNITS);
+        const k = Math.min((UNITS * S) / RIG.height, (st.w + padL - padR) / (RIG.set.l + RIG.set.r));
+        const foot = { x: clamp(st.x + st.w * 0.36, st.x - padL + RIG.set.l * k, st.r - padR - RIG.set.r * k), y: st.b };
+        const deskY = st.b - RIG.deskY * k;                      // Oberkante der Tischplatte
+        // Werkbank: von der linken Tischkante bis kurz vor den Rand der Szene. Der Rechner steht dort, wo der Stamm
+        // zu den Skills hinunterfällt, aber frei zwischen den Beinen und unter dem Monitor. Am Handy steht er rechts.
+        const benchL = foot.x + RIG.deskX * k, benchR = stacked ? sr.r : sr.r - 12;
+        const sp = spineAt(false);
+        const pcLo = Math.max(benchL + 79 * k, stacked ? 0 : mr.x + 30), pcHi = benchR - 56 * k;
+        const pcx = stacked ? pcHi : clamp(sp ? sp.x : sr.x + sr.w / 2, pcLo, Math.max(pcLo, pcHi));
+        // Sprechblase: mittig über dem Kopf, so breit, wie links und rechts von ihm gleich viel Platz ist. Längere
+        // Sätze wachsen nach rechts darüber hinaus bis an den Monitor (am Handy bis an den Rand der Szene).
+        const headX = foot.x - st.x + k, tL = stacked ? 8 : 12, tR = stacked ? -8 : 14;
+        const talkM = Math.max(40, Math.min(headX + tL, st.w - tR - headX));
+        const vars = {
+          '--u': `${k.toFixed(3)}px`, '--desk-h': `${n1(RIG.deskY * k)}px`, '--desk-x': `${n1(benchL - st.x)}px`, '--pc-x': `${n1(pcx - benchL)}px`,
+          '--talk-x': `${n1(headX)}px`, '--talk-m': `${n1(talkM)}px`, '--talk-max': `${n1(Math.min(400, st.w - tR - headX + talkM))}px`, '--talk-b': `${n1(166 * k + 15)}px`,
+        };
+        const key = Object.values(vars).join('|');
         if (key !== deskKey) {
           deskKey = key;
-          const [h, x] = key.split('|');
-          scene.style.setProperty('--desk-h', `${h}px`);
-          scene.style.setProperty('--desk-x', `${x}px`);
+          for (const name in vars) scene.style.setProperty(name, vars[name]);
         }
-        const stacked = mr.y > st.b - 10;                        // Handy: Monitor steht unter der Figur
-        // Öffnung, aus der die Figur kommt: am Desktop der Monitor, am Handy die Lampe über ihr
-        const lamp = bEl.querySelector('.wstage-lamp');
-        const lr = lamp ? rel(lamp) : { x: st.x + st.w * 0.36 - 27, y: sr.y, w: 54, h: 12, b: sr.y + 12 };
-        const port = stacked ? { x: lr.x + lr.w / 2, y: lr.b + 2 } : { x: mr.x + 10, y: mr.y + mr.h * 0.36 };
+        const pr = rel(pcEl);
+        const bz = parseFloat(getComputedStyle(scene).getPropertyValue('--bz')) || 0;      // Rahmen des Monitors
+        // Antenne neben der Tastatur: Aus ihrer Schüssel setzt sich die Figur zusammen
+        const ant = { x: foot.x + RIG.ant.x * k, y: deskY, ks: RIG.ant.k * k };
+        const port = { x: ant.x + RIG.feed.x * ant.ks, y: ant.y + RIG.feed.y * ant.ks };
         const x0 = Math.max(sr.x, st.x - 30), y0 = Math.max(sr.y, st.y - 26);
-        const x1 = Math.min(sr.r, Math.max(st.r, port.x + 40)), y1 = Math.min(sr.b, Math.max(st.b + 16 * k, port.y + 40));
-        const B = { el: bEl, canvas: bCanvas, k, foot, port, stacked, box: { x: Math.floor(x0), y: Math.floor(y0), w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0) }, st, sr, mr };
+        const x1 = Math.min(sr.r, Math.max(st.r, port.x + 110)), y1 = Math.min(sr.b, st.b + 16 * k);
+        const B = { el: bEl, canvas: bCanvas, pc: pcEl, k, foot, port, ant, stacked, box: { x: Math.floor(x0), y: Math.floor(y0), w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0) }, st, sr, mr, pr };
         fitCanvas(B, bEl);
         next.B = B;
 
-        // Kabelweg: aus dem Sender, hinter dem Band nach unten, in den Monitor
+        // Kabelweg: aus dem Sender, hinter dem Band nach unten, rechts außen an der Szene hinunter und auf Höhe
+        // der Traverse unter den Tisch. Dort steckt es rechts im Rechner.
         const A = next.A, s = A.sender;
         const jack = [s.x + RIG.jack.x * s.ks, s.y + RIG.jack.y * s.ks];
         const out = jack[0] + Math.max(10, A.H * 0.07);
         const ymid = (A.top(out) + A.bh + sr.y) / 2;
-        const px = stacked ? lr.x + lr.w / 2 : mr.x + mr.w * 0.16;
-        const seg = addSpine('w1', [jack, [out, jack[1]], [out, ymid], [px, ymid], [px, stacked ? sr.y - 4 : mr.y - 5]], { plug: true });
+        const gx = sr.r + Math.min(20, (W - sr.r) / 2), yin = deskY + 30 * k;
+        const ps = clamp(k / 2.47, 0.45, 1);                     // Steckerleisten am Rechner in seiner Größe
+        const seg = addSpine('w1', [jack, [out, jack[1]], [out, ymid], [gx, ymid], [gx, yin], [pr.r + 0.7 * k + ps + 0.5, yin]], { plug: true, ps });
 
-        // Scroll-Strecke der Reise: Abfahrt spätestens, wenn der Kopf den Header erreicht; Ankunft, sobald der
-        // Kopf der sitzenden Figur im Bild ist oder die Szene am Header anliegt.
-        // Bewusst früh: Wer bei halb sichtbarer Szene anhält, soll keine leere Bühne sehen.
+        // Vom Rechner zum Monitor und zur Antenne. Diese Stücke laufen mit der Zeit, sobald die Energie im Rechner
+        // steckt (M.chain): t0 = Start eines Stücks in Sekunden, tMon / tAnt = Ankunft an Monitor und Antenne.
+        const chain = { fills: [], tMon: 0, tAnt: 0, max: 0 };
+        const slab = 6.4 * k, ax = (pr.x + pr.r) / 2;
+        const jx = ant.x + RIG.jack.x * ant.ks + 1, jy = ant.y + RIG.jack.y * ant.ks;
+        const up = wire('dk1', 'thin'), lUp = setWire(up, [[ax, pr.y - 1], [ax, deskY + slab + 1.5]]);
+        const t1 = (lUp + slab) / CHAIN_SPEED;                   // hinter der Tischplatte läuft die Energie weiter
+        chain.fills.push({ w: up, t0: 0 });
+        if (!stacked) {
+          // hinauf in den Monitor, von dessen unterer Ecke hinüber zur Antenne
+          const mb = mr.b + bz;
+          const w2 = wire('dk2', 'thin'), l2 = setWire(w2, [[ax, deskY - 1.5], [ax, mb + 1 + ps]], { plug: true, ps });
+          chain.fills.push({ w: w2, t0: t1 });
+          chain.tMon = t1 + l2 / CHAIN_SPEED;
+          const bx = Math.max(mr.x + 14, jx + 20);
+          const w3 = wire('dk3', 'thin'), l3 = setWire(w3, [[bx, mb + 1], [bx, jy], [jx, jy]], { c: 7 });
+          chain.fills.push({ w: w3, t0: chain.tMon + 0.04 });
+          chain.tAnt = chain.tMon + 0.04 + l3 / CHAIN_SPEED;
+        } else {
+          // Der Monitor steht unter der Figur: aus dem Rechner hinunter in ihn, über den Tisch hinüber zur Antenne
+          const w2 = wire('dk2', 'thin'), l2 = setWire(w2, [[ax, st.b + 1.5], [ax, mr.y - bz - 1]], { plug: true });
+          chain.fills.push({ w: w2, t0: 0 });
+          chain.tMon = l2 / CHAIN_SPEED;
+          const w3 = wire('dk3', 'thin'), l3 = setWire(w3, [[ax, deskY - 1.5], [ax, jy], [jx, jy]], { c: 4 });
+          chain.fills.push({ w: w3, t0: t1 });
+          chain.tAnt = t1 + l3 / CHAIN_SPEED;
+        }
+        chain.max = Math.max(chain.tMon, chain.tAnt) + 0.05;
+        next.chain = chain;
+
+        // Scroll-Strecke der Reise: Abfahrt spätestens, wenn der Kopf den Header erreicht; Ankunft, sobald man
+        // den Rechner unter dem Tisch sieht oder die Szene am Header anliegt. So sieht man die Energie ankommen.
         const headerRule = abs(A.rest.y) - A.H - hb - 40;
-        const arrive = Math.min(abs(st.b) - RIG.chinY * k - vh + 20, abs(sr.y) - hb - 30);
+        const arrive = Math.min(abs(st.b) - vh + 24, abs(sr.y) - hb - 30);
         const ya = Math.max(30, Math.min(headerRule, arrive - 240)), yb = Math.max(arrive, ya + 240), R = yb - ya;
         pushKey(ya, 0);
         next.stops.push({ id: 'sender', st: A, pose: 'stand', L: 0, yArr: -Infinity, yDep: ya, up: 0, down: 0.12 * R, slack: 0.02 * R });
@@ -591,37 +675,17 @@ export function initStage(opts = {}) {
     }
     if (next.A && !desk) next.stops.push({ id: 'sender', st: next.A, pose: 'stand', L: 0, yArr: -Infinity, yDep: Infinity, up: 0, down: 0, slack: 0 });
 
-    // Skills: Die Bahn verlässt die Szene und läuft als Stamm durch die Liste. Kein Halt für die Figur.
-    const sk = document.querySelector('[data-station="skills"]');
-    const colEls = sk ? [...sk.querySelectorAll('.skills-cols > div')] : [];
+    // Skills: Die Bahn fällt aus dem Rechner unter dem Tisch durch den Boden der Szene und läuft als Stamm durch
+    // die Liste. Kein Halt für die Figur.
     let tail = null;        // Ende der Hauptbahn: { x, y }
-    if (desk && colEls.length) {
-      const B = next.B, sr = B.sr;
-      const rows = [];
-      for (const el of colEls) {
-        const c = { el, r: rel(el), head: el.querySelector('.skills-head'), chip: el.querySelector('.skills-chip'), lis: [...el.querySelectorAll('.skills-list li')] };
-        const row = rows.find((q) => Math.abs(q.y - c.r.y) < 8);
-        if (row) row.cols.push(c); else rows.push({ y: c.r.y, cols: [c] });
-      }
-      rows.sort((a, b) => a.y - b.y);
-      for (const row of rows) row.cols.sort((a, b) => a.r.x - b.r.x);
-      const first = rows[0].cols;
-      const gapW = first.length > 1 ? first[1].r.x - first[0].r.r : 40;
-      const off = clamp(gapW / 2, 8, 20);
-      // Stamm: am Monitor in der Lücke nächst der Seitenmitte, sonst am linken Rand
-      let own = 0;
-      if (!B.stacked && first.length >= 3) {
-        let best = Infinity;
-        for (let i = 1; i < first.length; i++) {
-          const dd = Math.abs(first[i].r.x - off - W / 2);
-          if (dd < best) { best = dd; own = i; }
-        }
-      }
-      const spineX = Math.max(8, first[own].r.x - off);
-      const ex = clamp(spineX, sr.x + 30, sr.r - 30);
-      let prev = B.stacked ? [[sr.x + 1, sr.b - 44], [spineX, sr.b - 44]] : [[ex, sr.b - 1], [ex, sr.b + 14]];
-      if (!B.stacked && Math.abs(ex - spineX) > 1) prev.push([spineX, sr.b + 14]);
-      const straight = !B.stacked && Math.abs(ex - spineX) <= 1;      // Stamm fällt senkrecht aus der Szene
+    if (desk && skRows.length) {
+      const B = next.B, sr = B.sr, rows = skRows;
+      const { own, off, x: spineX } = spineAt(B.stacked);
+      // Am Handy steht der Monitor unter dem Schreibtisch: Dort tritt der Stamm links aus der Szene
+      const pcx = (B.pr.x + B.pr.r) / 2, straight = !B.stacked && Math.abs(pcx - spineX) <= 1;      // Stamm fällt senkrecht aus dem Rechner
+      const ex = straight ? spineX : pcx, ey = B.st.b + 3;
+      let prev = B.stacked ? [[sr.x + 1, sr.b - 44], [spineX, sr.b - 44]] : [[ex, ey], [ex, sr.b + 14]];
+      if (!B.stacked && !straight) prev.push([spineX, sr.b + 14]);
       const L00 = next.total, y00 = prev[0][1];
       desk.yDep = pushKey(abs(prev[0][1]) - ANCHOR * vh, next.total);
       let need = 0, firstL = -1, lastL = 0, lastTy = 0;
@@ -957,19 +1021,33 @@ export function initStage(opts = {}) {
   }
 
   // Sprechblase über dem Kopf (Cursor blendet die Figur), bleibt innerhalb des Canvas der Station
+  // Zwischenruf über dem Kopf, überall außer am Schreibtisch (dort steht er in der Sprechblase der Szene).
+  // Gleiches Papier wie dort: feine Lichtkante von Emerald nach Tangerine, weicher Zipfel.
   function drawQuip(g, box, hb, text, alpha) {
     g.save();
     g.globalAlpha = alpha;
-    g.font = '600 15px Karla, system-ui, sans-serif';
-    const w = g.measureText(text).width + 24, h = 36;
+    g.font = '500 15.5px Karla, system-ui, sans-serif';
+    const w = Math.ceil(g.measureText(text).width) + 33, h = 44;
     const bx = clamp(hb.x + hb.w / 2 - w / 2, box.x + 6, box.x + box.w - w - 6);
     const by = Math.max(box.y + 6, hb.y - h - 14);
-    g.fillStyle = '#F4F7F5';
-    g.beginPath(); g.roundRect(bx, by, w, h, 12); g.fill();
-    const tx = clamp(hb.x + hb.w / 2, bx + 14, bx + w - 14);
-    g.beginPath(); g.moveTo(tx - 8, by + h); g.lineTo(tx + 8, by + h); g.lineTo(tx, by + h + 9); g.fill();
-    g.fillStyle = '#111'; g.textBaseline = 'middle';
-    g.fillText(text, bx + 12, by + h / 2 + 1);
+    const tx = clamp(hb.x + hb.w / 2, bx + 22, bx + w - 22), ty = by + h;
+    const paper = g.createLinearGradient(0, by, 0, ty);
+    paper.addColorStop(0, '#fff'); paper.addColorStop(1, '#F4F7F5');
+    g.fillStyle = paper;
+    g.shadowColor = 'rgba(0, 0, 0, 0.5)'; g.shadowBlur = 16; g.shadowOffsetY = 10;
+    g.beginPath();
+    g.roundRect(bx, by, w, h, 16);
+    // gleiche Umlaufrichtung wie das Rechteck, sonst bleibt am Ansatz des Zipfels ein Strich frei
+    g.moveTo(tx + 9, ty - 1); g.lineTo(tx + 2.2, ty + 6.4); g.quadraticCurveTo(tx, ty + 8.8, tx - 2.2, ty + 6.4); g.lineTo(tx - 9, ty - 1);
+    g.closePath(); g.fill();
+    g.shadowColor = 'transparent';
+    const edge = g.createLinearGradient(bx, by, bx + w, ty);
+    edge.addColorStop(0, '#10B981'); edge.addColorStop(0.34, 'rgba(16, 185, 129, 0)');
+    edge.addColorStop(0.66, 'rgba(245, 130, 32, 0)'); edge.addColorStop(1, '#F58220');
+    g.strokeStyle = edge; g.lineWidth = 1.5;
+    g.beginPath(); g.roundRect(bx + 0.75, by + 0.75, w - 1.5, h - 1.5, 15.25); g.stroke();
+    g.fillStyle = '#101714'; g.textBaseline = 'middle';
+    g.fillText(text, bx + 16.5, by + h / 2 + 1);
     g.restore();
   }
 
@@ -1021,6 +1099,9 @@ export function initStage(opts = {}) {
   //        wire (als Energie im Kabel) · in (setzt sich zusammen)
   const F = { phase: reduce || seen ? 'here' : 'wait', at: 'sender', t: 0, x: -50, speed: 95, len: 0, dir: 1, run: 0, low: false, burst: null, glow: 0 };
   let raf = 0, last = 0, talking = false, typing = false, seatDip = 0, seatV = 0, dazzle = 0, landed = false, tick = 0, charged = null, live = false;
+  // Schreibtisch: Uhr der Stücke vom Rechner zu Monitor und Antenne (Sekunden), Monitor wartet auf die Energie,
+  // Seite des Rechners, auf der die Energie steht, Rest seines Aufleuchtens, Zwischenruf in der Sprechblase
+  let deskC = 0, rxDue = false, pcSide = null, pcFlash = 0, pcLit = false, quipOn = false;
   const rings = [];
   const ptr = { x: -9999, y: -9999, fine: matchMedia('(hover: hover) and (pointer: fine)').matches };
   const emit = (name) => window.dispatchEvent(new Event(name));
@@ -1046,7 +1127,7 @@ export function initStage(opts = {}) {
     // Ersetzt React Elemente, ohne dass sich das Layout ändert (Sprachwechsel), zeigen die Verweise ins Leere
     if (++tick % 45 === 0) {
       const lost = (el) => el && !el.isConnected;
-      if (lost(M.C && M.C.canvas) || lost(M.B && M.B.canvas) || lost(M.probe) || lost(M.G && M.G.el)) dirty = true;
+      if (lost(M.C && M.C.canvas) || lost(M.B && M.B.canvas) || lost(M.B && M.B.pc) || lost(M.probe) || lost(M.G && M.G.el)) dirty = true;
     }
     const sy = window.scrollY, vh = window.innerHeight;
     if (dirty) {
@@ -1091,11 +1172,8 @@ export function initStage(opts = {}) {
 
     // Wo die Figur an einem Halt steht und durch welche Öffnung sie kommt und geht
     const anchor = (s) => {
-      if (s.id === 'desk') {
-        // nach unten weiter: Öffnung am sichtbaren Teil des Monitors
-        const ty = F.low && !B.stacked ? clamp(sy - M.top + M.hb + 40, B.port.y, B.mr.b - 40) : B.port.y;
-        return { st: B, x: B.foot.x, y: B.foot.y, k: B.k, pose: 'sit', tx: B.port.x, ty };
-      }
+      // Am Schreibtisch kommt und geht die Figur durch die Schüssel der Antenne
+      if (s.id === 'desk') return { st: B, x: B.foot.x, y: B.foot.y, k: B.k, pose: 'sit', tx: B.port.x, ty: B.port.y };
       if (s.id === 'window') {
         // nach unten weiter (oder von unten zurück): Öffnung am unteren Rand der Bildfläche
         const o = F.low ? C.out : C.port;
@@ -1108,7 +1186,7 @@ export function initStage(opts = {}) {
     let walking = false, waving = false, knocking = false;
     let figure = null;      // { st, x, y, k, pose }
     let burst = null;       // { st, x, y, tx, ty, t, fade, k, pose }
-    let senderOn = 0, pulse = false;
+    let senderOn = 0, antOn = 0, pulse = false;
 
     if (reduce) {
       // Ohne Bewegung: Die Figur sitzt am Schreibtisch und schaut aus dem Fenster der Karte, das Kabel leuchtet fest.
@@ -1162,12 +1240,16 @@ export function initStage(opts = {}) {
       if (F.phase === 'out' || F.phase === 'in') {
         if (!at) { F.burst = null; F.len = target; setPhase('wire'); }
         else {
-          const t = Math.min(1, F.t / DUR), leaving = F.phase === 'out';
+          const leaving = F.phase === 'out';
+          // Am Schreibtisch läuft die Energie erst vom Rechner über den Monitor zur Antenne. So lange bleibt der Stuhl leer.
+          const held = !leaving && at.id === 'desk' && !!M.chain && deskC < M.chain.tAnt;
+          if (held) F.t = 0;
+          const t = Math.min(1, F.t / DUR);
           // Im Spielfeld zeichnet das Spiel Zerfall und Auftritt selbst, die Bühne wartet nur die Dauer ab
-          if (!at.st.ext) burst = leaving ? { ...anchor(at), t, fade: 1 - t * 7 } : { ...anchor(at), t: 1 - t, fade: (t - 0.86) / 0.14 };
+          if (!at.st.ext && !held) burst = leaving ? { ...anchor(at), t, fade: 1 - t * 7 } : { ...anchor(at), t: 1 - t, fade: (t - 0.86) / 0.14 };
           F.len = at.L;
           if (at.id === 'sender') senderOn = leaving ? Math.min(1, t * 3) : Math.max(0, 1 - t * 1.2);
-          else if (at.id === 'desk') F.glow = 1;
+          else if (at.id === 'desk' && !held) { F.glow = 1; antOn = leaving ? Math.min(1, t * 3) : Math.max(0, 1 - t * 1.2); }
           if (t >= 1) {
             F.burst = null; burst = null;
             if (leaving) setPhase('wire');
@@ -1198,7 +1280,7 @@ export function initStage(opts = {}) {
           F.at = s.id; F.x = A.rest.x; F.len = s.L;
           F.low = F.dir < 0;
           F.burst = s.st.ext ? null : sample(s.pose, s.st.k);
-          if (s.id === 'desk') emit('wackel:rx');
+          if (s.id === 'desk') rxDue = true;
           setPhase('in');
           pulse = false;
         }
@@ -1246,10 +1328,11 @@ export function initStage(opts = {}) {
     if (visB) {
       paint(B, (g) => {
         g.save(); g.translate(B.foot.x, B.foot.y); g.scale(B.k, B.k); rig.chair(g, dip * 0.6); rig.keyboard(g); g.restore();
+        g.save(); g.translate(B.ant.x, B.ant.y); g.scale(B.ant.ks, B.ant.ks); rig.sender(g, antOn, now); g.restore();
         paintWho(g, B);
-        // Monitor leuchtet kurz auf, wenn die Figur hinein- oder herausfließt
+        // Die Schüssel der Antenne leuchtet kurz auf, wenn die Figur hinein- oder herausfließt
         if (F.glow > 0) {
-          const p = B.port, rr = 60 + (1 - F.glow) * 40;
+          const p = B.port, rr = (22 + (1 - F.glow) * 16) * B.k;
           const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr);
           gr.addColorStop(0, `rgba(245, 130, 32, ${0.45 * F.glow})`); gr.addColorStop(1, 'rgba(245, 130, 32, 0)');
           g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, rr, 0, Math.PI * 2); g.fill();
@@ -1296,7 +1379,13 @@ export function initStage(opts = {}) {
     const hovering = ptr.fine && headBox && !reduce && px > headBox.x && px < headBox.x + headBox.w && py > headBox.y && py < headBox.y + headBox.h;
     dazzle = hovering ? Math.min(1.6, dazzle + dt) : Math.max(0, dazzle - dt * 2);
     hs.squint += ((dazzle > 0.2 ? 1 : 0) - hs.squint) * Math.min(1, dt * 14);
-    if (headBox && headIn && !headIn.own && dazzle > 0.3) {
+    // Am Schreibtisch sagt sie das in ihrer Sprechblase (sections/About.tsx), sonst steht es über ihrem Kopf im Canvas
+    const quip = !!headBox && headIn === B && dazzle > 0.3;
+    if (quip !== quipOn) {
+      quipOn = quip;
+      window.dispatchEvent(new CustomEvent('wackel:quip', { detail: quip ? DAZZLE_TEXT[document.documentElement.lang === 'en' ? 'en' : 'de'] : '' }));
+    }
+    if (headBox && headIn && headIn !== B && !headIn.own && dazzle > 0.3) {
       const g = headIn.ctx;
       g.setTransform(headIn.d, 0, 0, headIn.d, 0, 0); g.translate(-headIn.box.x, -headIn.box.y);
       drawQuip(g, headIn.box, headBox, DAZZLE_TEXT[document.documentElement.lang === 'en' ? 'en' : 'de'], Math.min(1, (dazzle - 0.3) * 4));
@@ -1310,6 +1399,21 @@ export function initStage(opts = {}) {
       r.on = on;
       if (r.power) setPower(r.el, on); else r.el.classList.toggle('is-on', on);
       if (r.node) r.node.classList.toggle('is-on', on);
+    }
+    // Schreibtisch: Vom Rechner läuft die Energie mit der Zeit zu Monitor und Antenne, sobald sie in ihm steckt.
+    // Der Monitor leuchtet auf, wenn sie bei ihm ankommt. Der Rechner blitzt, wenn die Spitze durch ihn läuft.
+    const ch = M.chain, dStop = ch && stopOf('desk');
+    if (dStop) {
+      const want = reduce || F.len >= dStop.L - 1.5;
+      if (reduce || !visB) deskC = want ? ch.max : 0;           // außer Sicht: gleich am Ziel
+      else deskC = clamp(deskC + (want ? dt : -3 * dt), 0, ch.max);
+      for (const f of ch.fills) fillWire(f.w, (deskC - f.t0) * CHAIN_SPEED);
+      if (rxDue && deskC >= ch.tMon) { rxDue = false; emit('wackel:rx'); }
+      const side = Math.abs(F.len - dStop.L) < 1.5 ? 0 : F.len < dStop.L ? -1 : 1;
+      if (pcSide !== null && side !== pcSide && visB && !reduce) pcFlash = 0.9;
+      pcSide = side;
+      pcFlash = Math.max(0, pcFlash - dt);
+      if (pcFlash > 0 !== pcLit) { pcLit = pcFlash > 0; B.pc.classList.toggle('is-rx', pcLit); }
     }
     // Sammelschiene der kleinen Karten: läuft mit der Zeit, sobald die Energie in der Brain-Food-Karte ist
     const bus = M.bus;
