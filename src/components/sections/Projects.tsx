@@ -96,7 +96,7 @@ export function Projects() {
             </div>
           </>
         ) : (
-          <div className={`pg${hot ? ' pg-has-hot' : ''}`}>
+          <div className="pg">
             <div className="pg-big">{featured.map((e) => tile(e, true))}</div>
             <p className="pg-more"><span />{t('projects.more')}</p>
             <div className="pg-rest">{others.map((e) => tile(e, false))}</div>
@@ -120,9 +120,6 @@ export function Projects() {
         }
         .pg .pt.is-hot { transform: scale(1.08); z-index: 5; }
         .pg .pt-big.is-hot { transform: scale(1.035); }
-        /* abgedunkelt statt durchsichtig: Hinter den Karten liegen Kabel und Platine */
-        .pg-has-hot .pt:not(.is-hot) { filter: brightness(0.5) saturate(0.6); }
-        .pg-has-hot .pt-window[data-power="on"]:not(.is-hot) { filter: none; }
         .pg-strip {
           display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
           margin: 0 calc(clamp(16px, 5vw, 40px) * -1); padding: 6px 9vw 14px;
