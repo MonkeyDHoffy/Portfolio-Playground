@@ -139,9 +139,9 @@ export const projects: Project[] = [
   },
   {
     key: 'brain-food',
-    title: 'Brain Food',
+    title: 'Playable Presentation',
     origin: 'job',
-    tag: { de: 'Ein Vortrag, den man spielen kann', en: 'A talk you can play' },
+    tag: { de: 'about Reverse Engineering', en: 'about Reverse Engineering' },
     description: {
       de: 'Für einen Vortrag über KI-gestütztes Reverse Engineering wollte ich keine normalen Folien. Also habe ich ein kleines Pixel-Jump’n’Run gebaut. Eine Figur führt in drei Räumen durch das Thema. Was sie auslöst, erscheint auf der Präsentationsfläche. Dieselbe Figur fliegt ganz unten auf dieser Seite.',
       en: 'For a talk about AI-assisted reverse engineering I did not want ordinary slides. So I built a small pixel jump and run. A character leads through the topic in three rooms. Whatever it triggers appears on the presentation area. The same character flies at the very bottom of this page.',

@@ -9,6 +9,8 @@ const AUTOPLAY_SPEED = 42;
 const DRAG_THRESHOLD_PX = 16;
 const INERTIA_FALLOFF = 3.2;
 const SWIPE_DIRECTION_MIN_VELOCITY = 40;
+/** So oft steht die Kartenreihe hintereinander, damit das Laufband auch sehr breite Fenster lückenlos füllt. */
+const COPIES = 4;
 
 export function Voices() {
   const { t, lang } = useLang();
@@ -32,7 +34,7 @@ export function Voices() {
   const sectionRef = useRef<HTMLElement>(null);
   const isVisibleRef = useRef(true);
   const [isDragging, setIsDragging] = useState(false);
-  const marqueeVoices = [...voices, ...voices];
+  const marqueeVoices = Array.from({ length: COPIES }, () => voices).flat();
 
   const [liPopup, setLiPopup] = useState<{
     open: boolean; url: string; name: string; anchorEl: HTMLElement | null;
@@ -55,7 +57,10 @@ export function Voices() {
       lastFrameRef.current = time;
 
       if (isVisibleRef.current) {
-        const loopWidth = track.scrollWidth / 2;
+        // Länge eines Durchlaufs: vom Anfang der ersten Reihe bis zum Anfang ihrer ersten Wiederholung
+        const first = track.children[0] as HTMLElement | undefined;
+        const again = track.children[voices.length] as HTMLElement | undefined;
+        const loopWidth = first && again ? again.offsetLeft - first.offsetLeft : 0;
         if (loopWidth > 0 && !isDraggingRef.current) {
           offsetRef.current += (autoplaySpeedRef.current + inertiaVelocityRef.current) * dt;
           inertiaVelocityRef.current *= Math.exp(-INERTIA_FALLOFF * dt);
