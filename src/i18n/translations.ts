@@ -86,8 +86,8 @@ export const translations = {
     titleA: { de: 'Mein', en: 'My' },
     titleB: { de: 'Werkzeugkasten', en: 'toolkit' },
     intro: {
-      de: 'Den Umgang mit vielen dieser Werkzeuge habe ich bei der Developer Akademie gelernt, viele andere habe ich mir selbst beigebracht. Es macht mir Spaß, mich in neue Technologien einzuarbeiten.',
-      en: 'I learned to work with many of these tools at Developer Akademie and taught myself many others. I enjoy getting into new technologies.',
+      de: 'Das Handwerk habe ich bei der Developer Akademie gelernt, vieles darüber hinaus habe ich mir selbst angeeignet. Verlangt ein Projekt etwas Neues, arbeite ich mich gern ein.',
+      en: 'I learned the craft at Developer Akademie and taught myself a lot beyond that. When a project calls for something new, I am happy to learn it.',
     },
   },
 
