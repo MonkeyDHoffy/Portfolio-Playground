@@ -180,4 +180,24 @@ export const projectTileCss = `
     .pt[data-boot] .pt-text, .pt[data-power="off"] .pt-text { transition: none; }
     .pt[data-power="on"][data-boot] .pm { animation: none; }
   }
+
+  /* ---------- Lichtkante ---------- */
+  /* Der Textteil hängt unter einer leuchtenden Linie statt unter einem schwarzen Strich: Smaragd läuft in Orange,
+     darunter ein schwacher Schein. Ist die Karte dran, wird die Linie hell. Ohne Strom dunkelt sie mit dem Text ab.
+     Der ganze Abschnitt steht für sich: Wer ihn löscht, hat wieder den Fuß mit dem schwarzen Strich. */
+  .pt-text {
+    position: relative; border-top: 0; padding-top: 16px;
+    background:
+      radial-gradient(53% 26px at 50% 2px, rgba(16, 185, 129, 0.2), transparent 72%) no-repeat,
+      linear-gradient(180deg, #121816 0%, #0c0f0e 100%);
+  }
+  .pt-big .pt-text { padding-top: 20px; }
+  .pt-text::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none; opacity: 0.8;
+    background: linear-gradient(90deg, transparent, #10B981 25%, #F58220 75%, transparent);
+    transition: opacity 200ms ease, box-shadow 200ms ease;
+  }
+  .pt.is-hot .pt-text::before, .pt:focus-visible .pt-text::before { opacity: 1; box-shadow: 0 0 14px 1px rgba(245, 130, 32, 0.55); }
+  /* Der Fortschritt des Clips läuft direkt auf der Lichtkante: Seine graue Spur würde als zweiter Strich darüberliegen. */
+  .pt .pm-bar { background: transparent; }
 `;
