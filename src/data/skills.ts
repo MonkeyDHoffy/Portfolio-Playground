@@ -12,7 +12,7 @@ export const skillGroups: { key: string; label: Str; color: string; skills: Skil
     key: 'ai', label: { de: 'KI & Automatisierung', en: 'AI & Automation' }, color: TANGERINE,
     skills: [
       { label: 'Claude Code', icon: 'claude' },
-      { label: 'Codex', icon: 'terminal' },
+      { label: 'Codex', icon: 'openai' },
       { label: 'KI-Agenten', labelI18n: { de: 'KI-Agenten', en: 'AI agents' }, icon: 'agent' },
       { label: 'MCP', icon: 'mcp' },
       { label: 'Prompt Engineering', icon: 'prompt' },
