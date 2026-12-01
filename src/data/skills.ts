@@ -62,7 +62,7 @@ export const skillGroups: { key: string; label: Str; color: string; skills: Skil
 
 /** Was sonst noch dazugehört, als kurze Textzeilen unter den Spalten. */
 export const skillExtras: { label: Str; items: string }[] = [
-  { label: { de: 'Mobile & Spiele', en: 'Mobile & Games' }, items: 'React Native / Expo, Godot 4, Unreal Engine 5' },
+  { label: { de: 'Mobile & Spiele', en: 'Mobile & Games' }, items: 'React Native / Expo, Godot 4' },
   { label: { de: 'Tools & Methoden', en: 'Tools & Methods' }, items: 'Scrum, Jira, Confluence, Figma, Microsoft 365' },
   { label: { de: 'Auch im Einsatz', en: 'Also in use' }, items: 'Bootstrap, Vite, SQLite, GitHub Copilot' },
   { label: { de: 'Lerne gerade', en: 'Currently learning' }, items: 'Django' },
