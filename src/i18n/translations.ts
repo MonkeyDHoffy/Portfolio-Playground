@@ -86,8 +86,8 @@ export const translations = {
     titleA: { de: 'Mein', en: 'My' },
     titleB: { de: 'Werkzeugkasten', en: 'toolkit' },
     intro: {
-      de: 'Von KI-Agenten über Web-Apps bis zum Betrieb auf dem eigenen Server. Das Handwerk dahinter habe ich in der Developer Akademie gelernt.',
-      en: 'From AI agents to web apps to running them on my own server. I learned the craft behind it at Developer Akademie.',
+      de: 'Den Umgang mit vielen dieser Werkzeuge habe ich bei der Developer Akademie gelernt, viele andere habe ich mir selbst beigebracht. Es macht mir Spaß, mich in neue Technologien einzuarbeiten.',
+      en: 'I learned to work with many of these tools at Developer Akademie and taught myself many others. I enjoy getting into new technologies.',
     },
   },
 
