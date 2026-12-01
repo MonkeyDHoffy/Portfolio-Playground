@@ -65,6 +65,16 @@ export function ProjectIcon({ icon, color }: { icon: ProjectIconKey; color: stri
           <path d="M24 3v8M24 37v8M3 24h8M37 24h8" />
         </>
       )}
+      {icon === 'lab' && (
+        <>
+          <path d="M12 30h24l3.6 6.6A4.3 4.3 0 0 1 35.8 43H12.2a4.3 4.3 0 0 1-3.8-6.4z" {...soft} />
+          <path d="M19 5v12L8.4 36.6A4.3 4.3 0 0 0 12.2 43h23.6a4.3 4.3 0 0 0 3.8-6.4L29 17V5M15.5 5h17" />
+          <circle cx="20.5" cy="36.5" r="1.4" fill={color} />
+          <circle cx="28" cy="35" r="0.9" fill={color} />
+          <circle cx="37.5" cy="12" r="2.4" />
+          <circle cx="41.5" cy="4.5" r="1.1" fill={color} />
+        </>
+      )}
     </svg>
   );
 }
