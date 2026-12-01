@@ -84,7 +84,7 @@ export const translations = {
 
   skills: {
     titleA: { de: 'Mein', en: 'My' },
-    titleB: { de: 'Werkzeugkasten', en: 'toolkit' },
+    titleB: { de: 'Tech-Stack', en: 'tech stack' },
     intro: {
       de: 'Das Handwerk habe ich bei der Developer Akademie gelernt, vieles darüber hinaus habe ich mir selbst angeeignet. Verlangt ein Projekt etwas Neues, arbeite ich mich gern ein.',
       en: 'I learned the craft at Developer Akademie and taught myself a lot beyond that. When a project calls for something new, I am happy to learn it.',
