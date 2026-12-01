@@ -80,7 +80,7 @@ export const projects: Project[] = [
     featured: true,
     clip: '/assets/clips/gastro-websites.mp4',
     poster: '/assets/clips/gastro-websites.jpg',
-    title: 'Gastro-Websites',
+    title: 'Websites',
     origin: 'client',
     tag: { de: 'Kundenaufträge in Saarlouis', en: 'Client work in Saarlouis' },
     description: {
