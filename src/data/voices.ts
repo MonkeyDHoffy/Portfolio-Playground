@@ -20,19 +20,6 @@ export type Voice = {
 
 export const voices: Voice[] = [
   {
-    id: 'copilot',
-    avatar: { initials: 'GC', color: '#F4F7F5', image: '/assets/voices/copilot.png' },
-    sender: 'GitHub Copilot',
-    handle: '@copilot',
-    wink: true,
-    when: { de: 'vor 2h', en: '2h' },
-    text: {
-      de: 'Klarer Code, gute Tests und sinnvolle Komponenten. Jannik Hoffs Frontend-Workflows sind effizient und professionell.',
-      en: "Clear code, solid tests, and well-structured components. Jannik's frontend workflows are efficient and professional.",
-    },
-    likes: 142, reposts: 28, replies: 7,
-  },
-  {
     id: 'alex',
     sender: 'Alexander Schulz',
     handle: '@alex_s',
