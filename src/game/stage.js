@@ -64,6 +64,7 @@ const WIRE_WAIT = 3000;  // So lange (ms) warten die Skills gedimmt darauf, dass
 const BUS_UP = 18;       // Skills: so weit über den Spaltentiteln läuft die Querleitung
 const AUX = 8;           // Abstand der Begleitbahnen vom Stamm, zugleich Raster der Steckerleisten
 const TILE_ANCHOR = 0.7; // Große Fenster springen an, wenn ihr Abzweig auf 70 % der Fensterhöhe steht
+const FORM_ANCHOR = 1;   // Kontakt: Die Energie ist am Abzweig ins Formular, sobald der Knopf unten ins Bild kommt
 const TAP_UP = 14;       // So weit über einer Reihe großer Fenster läuft ihr Abzweig
 const BUS_LEAD = 0.35;   // Sekunden, die Brain Food allein leuchtet, bevor die Sammelschiene losläuft
 const BUS_SPEED = 820;   // Tempo der Energie auf der Sammelschiene (px/s)
@@ -333,13 +334,14 @@ export function initStage(opts = {}) {
     };
     // Jede Ecke des Stücks erreicht die Energie, wenn die Ecke auf der Ankerlinie steht, spätestens bei „cap“.
     // marks = weitere Stellen auf dem Stück mit eigener Ankerlinie: { run: Weg ab Anfang, y, a: Anteil der Fensterhöhe }
-    const anchorKeys = (seg, cap, marks = []) => {
+    // endA = Ankerlinie für das Ende des Stücks
+    const anchorKeys = (seg, cap, marks = [], endA = ANCHOR) => {
       let all = 0, run = 0;
       for (let i = 1; i < seg.pts.length; i++) all += dist(seg.pts[i - 1], seg.pts[i]);
       const list = [...marks];
       for (let i = 1; i < seg.pts.length; i++) {
         run += dist(seg.pts[i - 1], seg.pts[i]);
-        list.push({ run, y: seg.pts[i][1], a: ANCHOR });
+        list.push({ run, y: seg.pts[i][1], a: i === seg.pts.length - 1 ? endA : ANCHOR });
       }
       list.sort((p, q) => p.run - q.run);
       for (const m of list) pushKey(Math.min(abs(m.y) - m.a * vh, cap), seg.L0 + (m.run / (all || 1)) * seg.len);
@@ -861,18 +863,21 @@ export function initStage(opts = {}) {
       const win = next.stops[next.stops.length - 1];
       // Die Figur verlässt die Karte, wenn diese ins obere Drittel des Fensters gerückt ist
       win.yDep = pushKey(abs(exit.dep) - 0.35 * vh, next.total);
-      let pts = exit.pts;
+      let pts = exit.pts, formY = null;
       // Kontakt: Ein kurzer Abzweig steckt auf Höhe des Knopfs im Formular
       const form = document.querySelector('[data-station="contact"]');
       if (form && form.offsetHeight > 0) {
         const fr = flat(form), btn = form.querySelector('button[type="submit"]');
         const by = btn ? flat(btn).y + btn.offsetHeight / 2 : fr.b - 50;
         const fx = x > fr.r ? fr.r + 2 : x < fr.x ? fr.x - 2 : x;
-        if (Math.abs(fx - x) >= 24 && by > pts[pts.length - 1][1] + 40) {
-          anchorKeys(addSpine('gm1', [...pts, [x, by]], { c: 12 }), Infinity);
+        // Läuft die Bahn direkt am Formular entlang, gibt es keinen Abzweig. Die Energie ist trotzdem genauso früh da.
+        if (Math.abs(fx - x) < 24) formY = by;
+        else if (by > pts[pts.length - 1][1] + 40) {
+          // Die Energie läuft dem Formular voraus: Der Abzweig ist dran, sobald der Knopf im Bild steht
+          anchorKeys(addSpine('gm1', [...pts, [x, by]], { c: 12 }), Infinity, [], FORM_ANCHOR);
           const w = wire('ct', 'thin');
-          setWire(w, [[x, by], [fx, by]], { plug: true });
-          next.fills.push({ w, L0: next.total, ph: null });
+          const cl = setWire(w, [[x, by], [fx, by]], { plug: true });
+          next.fills.push({ w, L0: next.total, ph: [[cl, TRUNK_RATE]] });
           next.reveals.push({ el: node(nodeN++, x, by, 'dot'), L: next.total });
           next.ct = w;
           pts = [[x, by]];
@@ -888,7 +893,13 @@ export function initStage(opts = {}) {
       const seg = addSpine('gm2', [...pts, [leftX, portY], [gr.x + 2, portY]], { plug: true, c: 12 });
       // Ankunft, sobald das Spielfeld ganz im Fenster steht. Am Seitenende ist die Energie in jedem Fall da.
       next.maxS = Math.max(0, document.documentElement.scrollHeight - vh);
-      anchorKeys(seg, Math.min(abs(portY) - 0.7 * vh, abs(gr.b) - vh + 24, next.maxS - 6));
+      const marks = [];
+      for (let i = 1, run = 0; formY !== null && i < seg.pts.length; i++) {
+        const a = seg.pts[i - 1], b = seg.pts[i];
+        if (Math.abs(a[0] - b[0]) < 1 && formY > a[1] && formY < b[1]) { marks.push({ run: run + formY - a[1], y: formY, a: FORM_ANCHOR }); break; }
+        run += dist(a, b);
+      }
+      anchorKeys(seg, Math.min(abs(portY) - 0.7 * vh, abs(gr.b) - vh + 24, next.maxS - 6), marks);
       const yArr = Math.min(next.keys[next.keys.length - 1][0], next.maxS - 2);
       next.G = { el: gEl, ext: true };
       // Zurück nach oben geht die Figur, solange man sie noch ganz sieht: wenn ihre Füße den unteren Rand erreichen
