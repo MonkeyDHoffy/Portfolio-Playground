@@ -15,7 +15,7 @@ export const projectOrigins: Record<ProjectOrigin, Str> = {
 };
 
 export type ProjectIconKey =
-  | 'checks' | 'workflows' | 'skills' | 'gastro' | 'acorns' | 'bluff' | 'brainfood' | 'leads';
+  | 'checks' | 'workflows' | 'skills' | 'gastro' | 'acorns' | 'bluff' | 'brainfood' | 'leads' | 'lab';
 
 export type Project = {
   key: string;
@@ -288,7 +288,7 @@ export const projects: Project[] = [
       en: 'I often tinker with private projects and I am currently building React Native apps, including a habit tracker game and a job application app. I also built the backend for my own server using Docker containers to manage and host my websites. New projects often start here before they officially go live. If you want to see what I am currently working on, the best place to check is my GitHub repository.',
     },
     stack: ['React Native', 'TypeScript', 'Docker', 'Backend'],
-    image: '/assets/aboutme/thedeveloper.jpg',
+    icon: 'lab',
     github: 'https://github.com/MonkeyDHoffy',
   },
 ];
