@@ -49,7 +49,7 @@ function intro(i: number, lang: Lang): Step[] {
     case 2:
       return [{ s: 'card', card: { tag: de ? '6 Monate' : '6 months', title: de ? 'Digitalagentur' : 'Digital agency', sub: de ? 'AI & Automation, eigene Projekte verantwortet' : 'AI & automation, responsible for my own projects' } }];
     case 3:
-      return [{ s: 'card', card: { tag: de ? 'Heute' : 'Today', title: de ? 'KI-Agenten, Automatisierungen, Web-Apps' : 'AI agents, automations, web apps', sub: de ? 'viel mit Coding-Agenten wie Claude Code' : 'a lot of it with coding agents such as Claude Code', tone: 't' } }];
+      return [{ s: 'card', card: { tag: de ? 'Heute' : 'Today', title: de ? 'Web-Apps, Automatisierungen, KI-Agenten' : 'Web apps, automations, AI agents', sub: de ? 'viel mit Coding-Agenten wie Claude Code' : 'a lot of it with coding agents such as Claude Code', tone: 't' } }];
     default:
       return [{ s: 'status', text: de ? 'Festanstellung · remote oder hybrid · Saarland und Luxemburg · ab sofort verfügbar' : 'Permanent role · remote or hybrid · Saarland and Luxembourg · available now' }];
   }

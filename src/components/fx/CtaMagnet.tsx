@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 
 /** Wie weit der Button der Maus folgt (Anteil des Abstands zur Mitte). */
-const PULL_X = 0.25;
-const PULL_Y = 0.35;
+const PULL_X = 0.15;
+const PULL_Y = 0.2;
 
 /** Lichtstreifen am Rand: Mitte des hellen Abschnitts im conic-gradient (86 % von 360°). */
 const STREAK_DEG = 310;

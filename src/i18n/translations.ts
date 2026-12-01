@@ -12,12 +12,12 @@ export const translations = {
 
   hero: {
     status:      { de: 'Offen für Arbeit · Neue Seite im Aufbau', en: 'Open to work · New version of this site in progress' },
-    title1:      { de: 'Ich baue KI-Agenten, Automatisierungen und', en: 'I build AI agents, automations and' },
-    titleAccent: { de: 'Web-Apps', en: 'web apps' },
+    title1:      { de: 'Ich baue Web-Apps und', en: 'I build web apps and' },
+    titleAccent: { de: 'KI-Automatisierungen', en: 'AI automations' },
     titleEnd:    { de: '.', en: '.' },
     blurb: {
-      de: 'Jannik Hoff, Software Developer aus Saarlouis. Ich automatisiere Abläufe mit KI-Agenten und baue Web-Apps mit TypeScript, React und Next.js.',
-      en: 'Jannik Hoff, software developer based in Saarlouis, Germany. I automate processes with AI agents and build web apps with TypeScript, React and Next.js.',
+      de: 'Jannik Hoff, Software Developer aus Saarlouis. Web-Apps baue ich vom Frontend bis zum Betrieb auf dem eigenen Server. In einer Digitalagentur habe ich KI-Workflows geplant, gebaut und betreut.',
+      en: 'Jannik Hoff, software developer based in Saarlouis, Germany. I build web apps from the frontend to running them on my own server. At a digital agency I planned, built and maintained AI workflows.',
     },
     workCta:    { de: 'Meine Projekte', en: 'Check my work' },
     contactCta: { de: 'Kontaktier mich', en: 'Contact Me' },
@@ -30,8 +30,8 @@ export const translations = {
   about: {
     title: { de: 'Hey, ich bin Jannik.', en: "Hey, I'm Jannik." },
     p1: {
-      de: 'Programmieren habe ich bei der Developer Akademie gelernt, von Hand und von Grund auf. Danach war ich sechs Monate bei einer Digitalagentur im Bereich AI & Automation und habe dort eigene Projekte verantwortet. Heute baue ich KI-Agenten, Automatisierungen und Web-Apps und arbeite dabei viel mit Coding-Agenten wie Claude Code.',
-      en: 'I learned programming at Developer Akademie, by hand and from the ground up. After that I spent six months in AI & automation at a digital agency, where I was responsible for my own projects. Today I build AI agents, automations and web apps, and I work a lot with coding agents such as Claude Code.',
+      de: 'Programmieren habe ich bei der Developer Akademie gelernt, von Hand und von Grund auf. Danach war ich sechs Monate bei einer Digitalagentur im Bereich AI & Automation und habe dort eigene Projekte verantwortet. Heute baue ich Web-Apps, Automatisierungen und KI-Agenten und arbeite dabei viel mit Coding-Agenten wie Claude Code.',
+      en: 'I learned programming at Developer Akademie, by hand and from the ground up. After that I spent six months in AI & automation at a digital agency, where I was responsible for my own projects. Today I build web apps, automations and AI agents, and I work a lot with coding agents such as Claude Code.',
     },
     location: {
       de: 'Ansässig in Saarlouis. Ich suche eine Festanstellung, remote oder hybrid im Saarland und in Luxemburg.',

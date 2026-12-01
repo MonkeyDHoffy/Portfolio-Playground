@@ -35,7 +35,8 @@ export function Hero() {
         <ReactiveHeading
           as="h1"
           text={`${t('hero.title1')} ${t('hero.titleAccent')}${t('hero.titleEnd')}`}
-          style={{ fontSize: 'clamp(2.6rem, 5.6vw, 4.9rem)', margin: '0 0 28px' }}
+          // Unter 450 px Breite skaliert die Schrift mit, damit das längste Wort der Überschrift in die Zeile passt.
+          style={{ fontSize: 'clamp(1.8rem, max(5.6vw, min(9.3vw, 2.6rem)), 4.9rem)', margin: '0 0 28px' }}
         />
 
         <p style={{
