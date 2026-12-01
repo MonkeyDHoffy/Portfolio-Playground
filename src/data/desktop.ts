@@ -282,7 +282,7 @@ export const pathSteps: PathStep[] = [
   {
     tone: 't',
     tag: { de: 'Heute', en: 'Today' },
-    title: { de: 'KI-Agenten, Automatisierungen, Web-Apps', en: 'AI agents, automations, web apps' },
+    title: { de: 'Web-Apps, Automatisierungen, KI-Agenten', en: 'Web apps, automations, AI agents' },
     text: {
       de: 'Viel davon mit Coding-Agenten wie Claude Code. Privat entwickle ich laufend Websites, Web-Apps und Videospiele.',
       en: 'A lot of it with coding agents such as Claude Code. In my own time I keep building websites, web apps and video games.',
