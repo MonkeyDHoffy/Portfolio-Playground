@@ -49,6 +49,7 @@
 
 import { createHead } from './head';
 import { createRig, RIG } from './rig';
+import { snapK } from './body';
 
 const SEEN_KEY = 'jh.walker';
 const NS = 'http://www.w3.org/2000/svg';
@@ -282,6 +283,13 @@ export function initStage(opts = {}) {
   // ---------- Vermessen: nur beim Laden und wenn sich das Layout ändert ----------
   let M = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb: 0, top: 0, left: 0, inView: null, bus: null, chain: null, tiles: new Set() };
   let dirty = true, deskKey = '';
+  // Größe der Figur so runden, dass die Pixel ihres Körpers auf ganze Canvas-Pixel fallen: Dann ist er gestochen
+  // scharf. Nur, wenn die Figur dadurch höchstens ein Achtel größer oder kleiner wird (und nie größer als max).
+  // Sonst bleibt die Größe, und der Körper wird mit leicht weichen Pixelkanten gezeichnet.
+  const crisp = (k, max = Infinity) => {
+    const s = snapK(k, Math.min(3, window.devicePixelRatio || 1), max);
+    return Math.abs(s / k - 1) <= 0.125 ? s : k;
+  };
   const sizeCanvas = (st, w, h) => {
     const d = Math.min(3, window.devicePixelRatio || 1), c = st.canvas;
     const cw = Math.round(w * d), ch = Math.round(h * d);
@@ -530,7 +538,7 @@ export function initStage(opts = {}) {
     if (band && aCanvas) {
       const br = rel(band), bh = band.offsetHeight, cx = br.x + br.w / 2, cy = br.y + br.h / 2, tan = Math.tan(-Math.PI / 180);
       const top = (x) => cy - bh / 2 + (x - cx) * tan;          // Oberkante des schrägen Bands
-      const S = clamp(W / 360, 1.8, 4), H = UNITS * S, k = H / RIG.height;
+      const S = clamp(W / 360, 1.8, 4), k = crisp((UNITS * S) / RIG.height), H = k * RIG.height;
       const restX = Math.max(60, Math.min(W * 0.26, W / 2 - 160));
       const ks = Math.max(H, 150) * 0.0094;                      // Sender: auf dem Handy nicht kleiner als erkennbar
       const sx = restX + H * 0.42 + 16 * ks;
@@ -590,7 +598,8 @@ export function initStage(opts = {}) {
         // dem Rahmen des Monitors (am Handy erst am Rand der Szene).
         const padL = stacked ? 8 : 14, padR = stacked ? -8 : 13;
         const S = Math.max(2.4, Math.min(410, st.h - 170, vh * 0.5) / UNITS);
-        const k = Math.min((UNITS * S) / RIG.height, (st.w + padL - padR) / (RIG.set.l + RIG.set.r));
+        const kMax = (st.w + padL - padR) / (RIG.set.l + RIG.set.r);
+        const k = crisp(Math.min((UNITS * S) / RIG.height, kMax), kMax);
         const foot = { x: clamp(st.x + st.w * 0.36, st.x - padL + RIG.set.l * k, st.r - padR - RIG.set.r * k), y: st.b };
         const deskY = st.b - RIG.deskY * k;                      // Oberkante der Tischplatte
         // Werkbank: von der linken Tischkante bis kurz vor den Rand der Szene. Der Rechner steht dort, wo der Stamm
@@ -841,7 +850,7 @@ export function initStage(opts = {}) {
           dots(dotN++, xa, r.y - 30, xb, r.b + 30);
         }
       }
-      const w = cEl.offsetWidth, h = cEl.offsetHeight, k = (h * 0.97) / BUST;
+      const w = cEl.offsetWidth, h = cEl.offsetHeight, kFit = (h * 0.97) / BUST, k = crisp(kFit, kFit * 1.04);
       const hole = (q) => ({ x: clamp(w * q.x, 6, w - 6), y: clamp(h * q.y, 5, h - 5) });
       const C = { el: cEl, canvas: cCanvas, sec: cEl.closest('section'), own: true, k, foot: { x: w / 2, y: h + BUST_CUT * k }, port: hole(port), out: hole(out), box: { x: 0, y: 0, w, h }, rect: null, used: false };
       sizeCanvas(C, w, h);
@@ -1091,7 +1100,7 @@ export function initStage(opts = {}) {
     const c = view.canvas, w = c.clientWidth, h = c.clientHeight;
     if (!w || !h) return;
     sizeCanvas(view, w, h);
-    const { body, face } = viewKit, g = view.ctx, k = (h * 0.97) / BUST, fx = w / 2, fy = h + BUST_CUT * k;
+    const { body, face } = viewKit, g = view.ctx, kFit = (h * 0.97) / BUST, k = crisp(kFit, kFit * 1.04), fx = w / 2, fy = h + BUST_CUT * k;
     view.t += dt;
     body.update(dt, reduce ? { waving: true, still: true } : windowAct(view.t));
     if (!reduce) {
