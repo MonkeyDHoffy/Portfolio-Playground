@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n/translations';
+import { CV_DOWNLOAD } from './cv';
 import { TERMINAL } from './desktop';
 
 // Erfolge der Seite. Freigeschaltet werden sie dort, wo etwas passiert (achievements/store.ts: unlock, collect),
@@ -83,7 +84,7 @@ export const allAwards: Award[] = [
 ];
 
 /** Die Erfolge, die es gerade gibt: Liste, Zähler und Einblendung rechnen nur mit ihnen. */
-export const awards: Award[] = allAwards.filter((a) => !a.needs || TERMINAL);
+export const awards: Award[] = allAwards.filter((a) => (!a.needs || TERMINAL) && (CV_DOWNLOAD || a.id !== 'cv'));
 
 const NUMBER: Record<Lang, string[]> = {
   de: ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'],

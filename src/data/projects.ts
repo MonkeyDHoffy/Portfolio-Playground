@@ -58,10 +58,10 @@ export const projects: Project[] = [
     poster: '/assets/clips/website-checks.jpg',
     title: 'UATchdog',
     origin: 'own',
-    tag: { de: 'Prüfplattform für den Go-live', en: 'Testing platform for go-live' },
+    tag: { de: 'Prüft und überwacht Websites: Links, SEO, Barrierefreiheit, Datenschutz', en: 'Checks and monitors websites: links, SEO, accessibility, privacy' },
     description: {
-      de: 'Eine Plattform, die Websites automatisch prüft, bevor sie live gehen: Erreichbarkeit, SEO, Barrierefreiheit, Cookie-Banner und Tracking. 23 Prüfmodule, über 11.000 automatisierte Tests und eine REST-API mit 20 Endpunkten. Ich baue sie gerade als eigenes Projekt neu auf.',
-      en: 'A platform that checks websites automatically before they go live: availability, SEO, accessibility, cookie banners and tracking. 23 check modules, more than 11,000 automated tests and a REST API with 20 endpoints. I am currently rebuilding it as my own project.',
+      de: 'Eine Plattform, die Websites automatisch prüft und überwacht, immer nach denselben festen Regeln: Erreichbarkeit, Links, SEO, Barrierefreiheit, Cookie-Banner und Tracking. 23 Prüfmodule, über 11.000 automatisierte Tests und eine REST-API mit 20 Endpunkten. Ich baue sie gerade als eigenes Projekt neu auf.',
+      en: 'A platform that checks and monitors websites automatically, always by the same fixed rules: availability, links, SEO, accessibility, cookie banners and tracking. 23 check modules, more than 11,000 automated tests and a REST API with 20 endpoints. I am currently rebuilding it as my own project.',
     },
     stack: ['TypeScript', 'React', 'Node.js', 'Playwright', 'Vitest', 'Docker'],
     icon: 'checks',

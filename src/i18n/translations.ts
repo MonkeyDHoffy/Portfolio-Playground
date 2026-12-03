@@ -12,6 +12,7 @@ export const translations = {
 
   hero: {
     status:      { de: 'Offen für Arbeit', en: 'Open to work' },
+    note:        { de: 'Neue Seite, wird laufend optimiert', en: 'New site, still being fine-tuned' },
     title1:      { de: 'Ich baue Web-Apps und', en: 'I build web apps and' },
     titleAccent: { de: 'KI-Automatisierungen', en: 'AI automations' },
     titleEnd:    { de: '.', en: '.' },

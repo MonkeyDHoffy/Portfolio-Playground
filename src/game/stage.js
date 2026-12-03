@@ -56,6 +56,7 @@
 
 import { createHead } from './head';
 import { createRig, RIG } from './rig';
+import { createAntenna, ANT } from './antenna';
 import { snapK, PX, STEP, STEP_MAX } from './body';
 import { isLite, goLite } from '../lib/lite';
 
@@ -147,6 +148,7 @@ export function initStage(opts = {}) {
   const head = createHead(ASSETS);
   const hs = head.state;
   const rig = createRig();
+  const antenna = createAntenna();      // Peilradar auf dem Schreibtisch, zeichnet sich selbst (game/antenna.js)
 
   // Skills hängen am Kabel und sind versteckt, bis die Energie vorbeiläuft (.wst-wired am <html>, Regeln in
   // global.css). Die Klasse steht schon, bevor die Sektion nachgeladen ist: So blitzt beim Laden mitten in der
@@ -649,14 +651,16 @@ export function initStage(opts = {}) {
         }
         const pr = rel(pcEl);
         const bz = parseFloat(getComputedStyle(scene).getPropertyValue('--bz')) || 0;      // Rahmen des Monitors
-        // Antenne neben der Tastatur: Aus ihrer Schüssel setzt sich die Figur zusammen
+        // Antenne neben der Tastatur (Peilradar): Aus ihrem Speisehorn setzt sich die Figur zusammen
         const ant = { x: foot.x + RIG.ant.x * k, y: deskY, ks: RIG.ant.k * k };
-        const port = { x: ant.x + RIG.feed.x * ant.ks, y: ant.y + RIG.feed.y * ant.ks };
+        const port = { x: ant.x + ANT.feed.x * ant.ks, y: ant.y + ANT.feed.y * ant.ks };
         const x0 = Math.max(sr.x, st.x - 30), y0 = Math.max(sr.y, st.y - 26);
         const x1 = Math.min(sr.r, Math.max(st.r, port.x + 110)), y1 = Math.min(sr.b, st.b + 16 * k);
         const B = { el: bEl, scene, canvas: bCanvas, pc: pcEl, k, foot, port, ant, box: { x: Math.floor(x0), y: Math.floor(y0), w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0) }, st, sr, mr, pr };
         fitCanvas(B, bEl);
         next.B = B;
+        const antEl = bEl.querySelector('canvas.wst-ant');
+        if (antEl) antenna.place(antEl, ant.x - st.x, ant.y - st.y, ant.ks);
 
         // Kabelweg: aus dem Sender, hinter dem Band nach unten, rechts außen an der Szene hinunter und auf Höhe
         // der Traverse unter den Tisch. Dort steckt es rechts im Rechner.
@@ -672,7 +676,7 @@ export function initStage(opts = {}) {
         // steckt (M.chain): t0 = Start eines Stücks in Sekunden, tMon / tAnt = Ankunft an Monitor und Antenne.
         const chain = { fills: [], tMon: 0, tAnt: 0, max: 0 };
         const slab = 6.4 * k, ax = (pr.x + pr.r) / 2;
-        const jx = ant.x + RIG.jack.x * ant.ks + 1, jy = ant.y + RIG.jack.y * ant.ks;
+        const jx = ant.x + ANT.jack.x * ant.ks + 1, jy = ant.y + ANT.jack.y * ant.ks;
         const up = wire('dk1', 'thin'), lUp = setWire(up, [[ax, pr.y - 1], [ax, deskY + slab + 1.5]]);
         const t1 = (lUp + slab) / CHAIN_SPEED;                   // hinter der Tischplatte läuft die Energie weiter
         chain.fills.push({ w: up, t0: 0 });
@@ -1289,7 +1293,7 @@ export function initStage(opts = {}) {
 
     // Wo die Figur an einem Halt steht und durch welche Öffnung sie kommt und geht
     const anchor = (s) => {
-      // Am Schreibtisch kommt und geht die Figur durch die Schüssel der Antenne
+      // Am Schreibtisch kommt und geht die Figur durch das Speisehorn der Antenne
       if (s.id === 'desk') return { st: B, x: B.foot.x, y: B.foot.y, k: B.k, pose: 'sit', tx: B.port.x, ty: B.port.y };
       if (s.id === 'window') {
         // nach unten weiter (oder von unten zurück): Öffnung am unteren Rand der Bildfläche
@@ -1370,8 +1374,9 @@ export function initStage(opts = {}) {
         const leaving = F.phase === 'out';
         // Am Sender zerfällt und entsteht sie mitten im Schritt
         if (at.id === 'sender' && band) walking = true;
-        // Am Schreibtisch läuft die Energie erst vom Rechner über den Monitor zur Antenne. So lange bleibt der Stuhl leer.
-        const held = !leaving && at.id === 'desk' && !!M.chain && deskC < M.chain.tAnt;
+        // Am Schreibtisch läuft die Energie erst vom Rechner über den Monitor zur Antenne, und die Antenne muss auf
+        // den Stuhl zeigen. So lange bleibt der Stuhl leer.
+        const held = !leaving && at.id === 'desk' && ((!!M.chain && deskC < M.chain.tAnt) || !antenna.locked());
         if (held) F.t = 0;
         const t = Math.min(1, F.t / DUR);
         // Im Spielfeld zeichnet das Spiel Zerfall und Auftritt selbst, die Bühne wartet nur die Dauer ab
@@ -1415,6 +1420,19 @@ export function initStage(opts = {}) {
         setPhase('in');
         pulse = false;
       }
+    }
+
+    // Peilradar am Schreibtisch: Es schwenkt auf den Stuhl, sobald sich die Energie ankündigt (sie läuft auf den
+    // Rechner zu und wird dort halten), und bleibt eingerastet, solange die Figur kommt oder geht. Sitzt sie oder
+    // ist sie fort, dreht es sich wieder.
+    if (B) {
+      const dS = stopOf('desk');
+      const coming = F.at === 'desk' && F.phase === 'in', going = F.at === 'desk' && F.phase === 'out';
+      const far = dS ? Math.abs(dS.L - F.len) : Infinity;
+      const near = F.phase === 'wire' && far < 520 && sy >= dS.yArr - 0.5 && sy <= dS.yDep + dS.slack && canLand(dS);
+      const rest = M.chain ? Math.max(0, M.chain.tAnt - deskC) : 0;
+      antenna.aim(coming || going || near, near ? far / 560 + rest : rest, going);
+      antenna.send(antOn);
     }
 
     // Körper, Mund und Trägheit der Augen
@@ -1484,9 +1502,8 @@ export function initStage(opts = {}) {
     if (B) {
       paint(B, visB, (g) => {
         g.save(); g.translate(B.foot.x, B.foot.y); g.scale(B.k, B.k); rig.chair(g, dip * 0.6); rig.keyboard(g); g.restore();
-        g.save(); g.translate(B.ant.x, B.ant.y); g.scale(B.ant.ks, B.ant.ks); rig.sender(g, antOn, now); g.restore();
         paintWho(g, B);
-        // Die Schüssel der Antenne leuchtet kurz auf, wenn die Figur hinein- oder herausfließt
+        // Das Speisehorn der Antenne leuchtet kurz auf, wenn die Figur hinein- oder herausfließt
         if (F.glow > 0) {
           const p = B.port, rr = (22 + (1 - F.glow) * 16) * B.k;
           const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr);
@@ -1731,6 +1748,7 @@ export function initStage(opts = {}) {
 
   return () => {
     cancelAnimationFrame(raf);
+    antenna.destroy();
     clearTimeout(calmTimer); clearInterval(beatTimer);
     for (const t of powerTimers.values()) clearTimeout(t);
     ro.disconnect(); mo.disconnect();

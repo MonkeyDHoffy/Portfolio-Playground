@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
+import { CV_DOWNLOAD } from '../../data/cv';
 import { FILM, type AppId, type RootId } from '../../data/desktop';
 import { awards } from '../../data/achievements';
 import { collect, countDone, resetAwards, unlock } from '../../achievements/store';
@@ -125,7 +126,7 @@ const TARGETS: [RegExp, Target][] = [
   [/^proje[ck]t/, { root: 'projects', name: { de: 'Projekte', en: 'Projects' } }],
   [/^(ueber|über|about)/, { root: 'about', name: { de: 'Über mich', en: 'About me' } }],
   [/^(papierkorb|trash)/, { root: 'trash', name: { de: 'Papierkorb', en: 'Trash' } }],
-  [/^(lebenslauf|cv)/, { root: 'about', path: ['cv'], name: { de: 'Lebenslauf', en: 'CV' } }],
+  ...(CV_DOWNLOAD ? [[/^(lebenslauf|cv)/, { root: 'about', path: ['cv'], name: { de: 'Lebenslauf', en: 'CV' } }] as [RegExp, Target]] : []),
   [/^skills/, { root: 'about', path: ['skills'], name: { de: 'Skills', en: 'Skills' } }],
   [/^pong/, { app: 'pong', name: { de: 'pong.exe', en: 'pong.exe' } }],
   [/^(ultra|video|film|3d|animation)/, { app: 'film', name: FILM.file }],
@@ -152,7 +153,7 @@ function command(raw: string, lang: Lang): { steps: Step[]; open?: Target; clear
     return { steps: [echo, { s: 'out', segs: [
       ...(all ? [['d', '.snake\n'] as Seg] : []),
       ['s', de ? 'projekte/  ueber-mich/  papierkorb/\n' : 'projects/  about-me/  trash/\n'],
-      ['', de ? 'lebenslauf.pdf  pong.exe\n' : 'cv.pdf  pong.exe\n'],
+      ['', `${CV_DOWNLOAD ? (de ? 'lebenslauf.pdf  ' : 'cv.pdf  ') : ''}pong.exe\n`],
       ['', `${FILM.file[lang].replace(/ /g, '-')}\n`],
     ] }] };
   }
