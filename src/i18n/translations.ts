@@ -48,10 +48,13 @@ export const translations = {
     ask:    { de: 'Frag mich was', en: 'Ask me something' },
     intro1: { de: 'Hey, ich bin Jannik.', en: "Hey, I'm Jannik." },
     intro2: { de: 'Ich erzähl dir gern, was ich mache. Such dir eine Frage aus oder stöber auf meinem Desktop.', en: 'Happy to tell you what I do. Pick a question or have a look around my desktop.' },
+    // ohne Terminal gibt es keine Fragen (data/desktop.ts: TERMINAL)
+    intro2Desk: { de: 'Ich erzähl dir gern, was ich mache. Stöber einfach auf meinem Desktop.', en: 'Happy to tell you what I do. Just have a look around my desktop.' },
     again:  { de: 'Da bin ich wieder.', en: "I'm back." },
     skip:   { de: 'Text sofort zeigen', en: 'Show text now' },
     live:   { de: 'Live', en: 'Live' },
     stageLabel: { de: 'Bühne: Jannik als Wackelkopf-Figur beantwortet Fragen', en: 'Stage: Jannik as a bobblehead figure answers questions' },
+    stageLabelDesk: { de: 'Bühne: Jannik als Wackelkopf-Figur an seinem Schreibtisch', en: 'Stage: Jannik as a bobblehead figure at his desk' },
     q1: { de: 'Wie hast du programmieren gelernt?', en: 'How did you learn to code?' },
     a1: {
       de: 'Bei der Developer Akademie, von Hand und von Grund auf. Danach war ich sechs Monate bei einer Digitalagentur im Bereich AI & Automation und habe dort eigene Projekte verantwortet.',

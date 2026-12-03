@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n/translations';
+import { TERMINAL } from './desktop';
 
 // Erfolge der Seite. Freigeschaltet werden sie dort, wo etwas passiert (achievements/store.ts: unlock, collect),
 // die Liste steht im Monitor-Desktop (components/desktop/Awards.tsx), die Einblendung kommt über die ganze Seite
@@ -19,20 +20,23 @@ export type Award = {
   secret?: boolean;
   /** so viele verschiedene Dinge braucht es (store.collect); ohne Angabe reicht einmal */
   goal?: number;
+  /** nur zu schaffen, solange es das Terminal auf dem Desktop gibt (data/desktop.ts: TERMINAL) */
+  needs?: 'terminal';
 };
 
 /** Ab so vielen Metern im Spiel am Ende der Seite gibt es den Erfolg „flight“. */
 export const FLIGHT_GOAL = 200;
 
-export const awards: Award[] = [
+/** Alle Erfolge, auch die, die gerade ruhen. Ihr Stand im Browser bleibt erhalten (achievements/store.ts). */
+export const allAwards: Award[] = [
   {
-    id: 'questions', goal: 5,
+    id: 'questions', goal: 5, needs: 'terminal',
     title: { de: 'Fünf von fünf', en: 'Five out of five' },
     text: { de: 'Mir alle fünf Fragen gestellt.', en: 'Asked me all five questions.' },
     hint: { de: 'Stell mir alle fünf Fragen.', en: 'Ask me all five questions.' },
   },
   {
-    id: 'terminal',
+    id: 'terminal', needs: 'terminal',
     title: { de: 'Tippen statt klicken', en: 'Typing, not clicking' },
     text: { de: 'Einen Befehl ins Terminal getippt.', en: 'Typed a command into the terminal.' },
     hint: { de: 'Tipp einen Befehl ins Terminal.', en: 'Type a command into the terminal.' },
@@ -78,8 +82,18 @@ export const awards: Award[] = [
   },
 ];
 
+/** Die Erfolge, die es gerade gibt: Liste, Zähler und Einblendung rechnen nur mit ihnen. */
+export const awards: Award[] = allAwards.filter((a) => !a.needs || TERMINAL);
+
+const NUMBER: Record<Lang, string[]> = {
+  de: ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'],
+  en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
+};
+const count = (lang: Lang) => NUMBER[lang][awards.length] ?? String(awards.length);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 /** Sätze der Figur, wenn die Liste aufgeht. */
 export const awardsSay = {
-  open: { de: 'Acht Erfolge gibt es auf dieser Seite. Einer ist versteckt.', en: 'There are eight achievements on this site. One is hidden.' } as Str,
-  all: { de: 'Du hast alle acht. Mehr habe ich nicht versteckt.', en: 'You have all eight. I did not hide anything else.' } as Str,
+  open: { de: `${cap(count('de'))} Erfolge gibt es auf dieser Seite. Einer ist versteckt.`, en: `There are ${count('en')} achievements on this site. One is hidden.` } as Str,
+  all: { de: `Du hast alle ${count('de')}. Mehr habe ich nicht versteckt.`, en: `You have all ${count('en')}. I did not hide anything else.` } as Str,
 };
