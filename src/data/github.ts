@@ -20,7 +20,7 @@ export const LIVE_URL = '/daten/github.json';
  */
 export type Picked = { repo: string; project?: string; title?: string; tag?: Str; stack?: string[]; private?: boolean };
 export const PICKED: Picked[] = [
-  { repo: 'uatwatchdog', project: 'website-checks', title: 'UATchdog', private: true },
+  { repo: 'uatwatchdog', project: 'website-checks', private: true },
   { repo: 'demolishion-acorns', project: 'demolishion-acorns', private: true },
   { repo: 'PollApp', project: 'pollapp' },
   {
