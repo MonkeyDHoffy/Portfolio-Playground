@@ -8,15 +8,22 @@
 //   github.com/users/<Name>/contributions       Beitragsraster der Profilseite
 // Ein Token ist nicht nötig. Private Repos sieht der Abruf nicht und nennt sie deshalb auch nicht.
 //
+// Geschrieben werden zwei Dateien: OUT ist öffentlich abrufbar und enthält nur, was das Fenster zeigt. CACHE merkt
+// sich die Sprachen je Repo für den nächsten Lauf und wird nicht ausgeliefert.
+//
 // Aufruf: node github-abruf.mjs            läuft dauerhaft, holt sofort und dann alle EVERY_HOURS Stunden
 //         node github-abruf.mjs --einmal   holt einmal und endet (zum Prüfen)
-// Umgebung: GITHUB_USER (Standard MonkeyDHoffy), OUT (Standard /daten/github.json), EVERY_HOURS (Standard 6)
+// Umgebung: GITHUB_USER (Standard MonkeyDHoffy), OUT (Standard /daten/github.json), EVERY_HOURS (Standard 6),
+//           LIST (Repo-Namen mit Komma: nur für sie steht das Datum der letzten Änderung in OUT, Standard keine),
+//           CACHE (Standard github-gedaechtnis.json im Ordner von OUT)
 
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 const USER = process.env.GITHUB_USER || 'MonkeyDHoffy';
 const OUT = process.env.OUT || '/daten/github.json';
+const CACHE = process.env.CACHE || `${dirname(OUT)}/github-gedaechtnis.json`;
+const LIST = new Set((process.env.LIST || '').split(',').map((name) => name.trim().toLowerCase()).filter(Boolean));
 const EVERY_MS = Math.max(1, Number(process.env.EVERY_HOURS) || 6) * 3600_000;
 const RETRY_MS = 30 * 60_000;
 const ONCE = process.argv.includes('--einmal');
@@ -31,9 +38,16 @@ async function get(url, accept) {
 }
 const api = async (path) => (await get(`https://api.github.com${path}`, 'application/vnd.github+json')).json();
 
-/** Letzter geschriebener Stand. Er dient als Gedächtnis für die Sprachen und als Rückfall, wenn ein Teil scheitert. */
-async function previous() {
-  try { return JSON.parse(await readFile(OUT, 'utf8')); } catch { return {}; }
+/** Liest eine der beiden Dateien vom letzten Lauf. Fehlt sie oder ist sie unlesbar, gibt es ein leeres Objekt. */
+async function read(file) {
+  try { return JSON.parse(await readFile(file, 'utf8')); } catch { return {}; }
+}
+
+/** Schreibt erst daneben und benennt dann um, damit nie eine halbe Datei ausgeliefert wird. */
+async function save(file, data) {
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(`${file}.neu`, JSON.stringify(data));
+  await rename(`${file}.neu`, file);
 }
 
 /** Sprachen nach Bytes über alle eigenen Repos. Je Repo nur dann eine Abfrage, wenn es sich geändert hat. */
@@ -88,11 +102,12 @@ async function calendar() {
 }
 
 async function run() {
-  const old = await previous();
+  const old = await read(OUT);
+  const memory = await read(CACHE);
   const user = await api(`/users/${USER}`);
   const all = await api(`/users/${USER}/repos?per_page=100&type=owner&sort=pushed`);
   const repos = all.filter((r) => !r.fork && !r.private);
-  const lang = await languages(repos, old);
+  const lang = await languages(repos, memory);
   let cal = null;
   try { cal = await calendar(); } catch (err) { log('Beitragsraster fehlt:', String(err.message)); cal = old.calendar ?? null; }
   const data = {
@@ -101,13 +116,10 @@ async function run() {
     repos: user.public_repos,
     languages: lang.shares,
     calendar: cal,
-    list: repos.map((r) => ({ name: r.name, language: r.language, pushed: r.pushed_at, stars: r.stargazers_count, description: r.description })),
-    // Gedächtnis für den nächsten Lauf, das Fenster liest es nicht
-    bytes: lang.bytes,
+    list: repos.filter((r) => LIST.has(r.name.toLowerCase())).map((r) => ({ name: r.name, language: r.language, pushed: r.pushed_at })),
   };
-  await mkdir(dirname(OUT), { recursive: true });
-  await writeFile(`${OUT}.neu`, JSON.stringify(data));
-  await rename(`${OUT}.neu`, OUT);
+  await save(CACHE, { bytes: lang.bytes });
+  await save(OUT, data);
   log(`geschrieben: ${data.repos} öffentliche Repos, ${data.languages.length} Sprachen, Raster ${cal ? `${cal.weeks.length} Wochen, ${cal.total} Beiträge` : 'fehlt'}`);
 }
 
