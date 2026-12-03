@@ -3,6 +3,7 @@ import { useLang } from '../../i18n/LanguageContext';
 import { FILM, type AppId, type RootId } from '../../data/desktop';
 import { awards } from '../../data/achievements';
 import { collect, countDone, resetAwards, unlock } from '../../achievements/store';
+import { calmMotion } from '../../lib/motion';
 
 // Terminal auf dem Desktop der Wackelkopf-Figur (MonitorOS). Drei Dinge laufen hier:
 //  1. Vorstellung: Während die Figur ihren Startsatz spricht, erscheinen die Stationen als Karten ('wackel:cue').
@@ -214,12 +215,11 @@ export function TerminalApp({ onFile, onOpen }: Props) {
   const fast = useRef(false);
   const pending = useRef(0);
   const chain = useRef<Promise<void>>(Promise.resolve());
-  const reduce = useRef(false);
   const outRef = useRef<HTMLDivElement>(null);
   const cmds = useRef<string[]>([]);    // getippte Befehle seit der letzten Frage oder Vorstellung
   const asking = useRef(-1);             // Auftrag, der gerade eine Frage in die Eingabezeile tippt
 
-  const pause = (ms: number) => (fast.current || reduce.current ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, ms)));
+  const pause = (ms: number) => (fast.current ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, ms)));
   const push = (it: Item) => setItems((prev) => [...prev, it]);
   const grow = (text: string) => setItems((prev) => {
     const c = prev.slice();
@@ -230,7 +230,7 @@ export function TerminalApp({ onFile, onOpen }: Props) {
   /** Tippt einen Textabschnitt in die Ausgabe. */
   const typeSeg = async (cls: Cls, text: string, ms: number, id: number) => {
     push({ k: 'seg', cls, text: '' });
-    if (fast.current || reduce.current) { grow(text); return; }
+    if (fast.current) { grow(text); return; }
     for (let i = 1; i <= text.length; i++) {
       if (id !== job.current) return;
       if (fast.current) { grow(text); return; }
@@ -270,7 +270,6 @@ export function TerminalApp({ onFile, onOpen }: Props) {
   };
 
   useEffect(() => {
-    reduce.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const onCue = (e: Event) => {
       const i = (e as CustomEvent<number>).detail;
       if (i === 0) { job.current++; fast.current = false; cmds.current = []; setItems([]); setPrompt(''); setActive(null); activeRef.current = null; setFile(0); }
@@ -325,7 +324,7 @@ export function TerminalApp({ onFile, onOpen }: Props) {
     if (talk) {
       // Handy: so weit oben wie möglich, damit unter der Figur noch Fragen und Ausgabe ins Bild passen
       const top = talk.getBoundingClientRect().top, min = (nav?.getBoundingClientRect().bottom ?? 0) + (window.innerWidth <= 560 ? 12 : 40);
-      if (top < min) window.scrollBy({ top: top - min, behavior: reduce.current ? 'auto' : 'smooth' });
+      if (top < min) window.scrollBy({ top: top - min, behavior: calmMotion() ? 'auto' : 'smooth' });
     }
     enqueue(async (id) => {
       for (let i = 1; i <= q.length; i++) {

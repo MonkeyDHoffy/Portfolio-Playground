@@ -99,7 +99,7 @@ export function Flug() {
   // Der Satz wird beim ersten Auftritt getippt, die Figur bewegt dazu den Mund. Danach steht er sofort da.
   useEffect(() => {
     if (!waiting) return;
-    if (said.current || matchMedia('(prefers-reduced-motion: reduce)').matches) { setShown(line); return; }
+    if (said.current) { setShown(line); return; }
     let i = 0;
     let timer = 0;
     const step = () => {
@@ -272,10 +272,6 @@ export function Flug() {
         /* Sehr schmale Handys: Sprechblase und Ergebnis füllen das Spielfeld bis oben, die Anzeige macht ihnen Platz */
         @media (max-width: 350px) {
           .flug-say:not(.is-off) ~ .flug-hud, .flug-over:not([hidden]) ~ .flug-hud { opacity: 0; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .flug-say, .flug-say.is-off { transition: none; transform: none; }
-          .flug-hud, .flug-hud dd { transition: none; }
         }
       `}</style>
     </section>

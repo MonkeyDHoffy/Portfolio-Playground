@@ -24,16 +24,14 @@ export function SayHead({ on, text }: { on: boolean; text: string }) {
     // Auf breiten Bildschirmen ist die Zeile ausgeblendet: Dann wird auch nichts geladen oder gezeichnet
     if (!on || !c || !g || !c.offsetParent) return;
     const head = (kit.current ??= createHead(ASSETS));
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     head.state.look = { x: 0.35, y: -0.1 };
-    let raf = 0, last = 0, drawn = false, syl = 0, sylLen = 0.16, amp = 0.7;
+    let raf = 0, last = 0, syl = 0, sylLen = 0.16, amp = 0.7;
     const paint = () => { g.clearRect(0, 0, W, H); head.draw(g, W / 2 - 3, H - 3, H - 22); };
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
       if (!head.ready()) return;
-      if (reduce) { if (!drawn) { head.state.target = 0; head.state.open = 0; paint(); drawn = true; } return; }
       let open = 0;
       if (now < talkUntil.current) {
         syl += dt / sylLen;

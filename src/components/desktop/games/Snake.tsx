@@ -44,7 +44,6 @@ export function Snake({ say, active }: GameProps) {
   langRef.current = lang;
   const bestRef = useRef(best);
   bestRef.current = best;
-  const reduce = useRef(false);
 
   const tell = useCallback((text: string) => { setLine(text); say(text); }, [say]);
 
@@ -74,7 +73,7 @@ export function Snake({ say, active }: GameProps) {
     }
     // Modul
     if (s.food >= 0) {
-      const [fx, fy] = mid(s.food), pulse = reduce.current ? 0 : Math.sin(clock.current.t * 5) * 1.2;
+      const [fx, fy] = mid(s.food), pulse = Math.sin(clock.current.t * 5) * 1.2;
       g.fillStyle = INK.emerald;
       g.shadowColor = INK.emerald; g.shadowBlur = 10;
       g.beginPath(); g.arc(fx, fy, cell * 0.24, 0, Math.PI * 2); g.fill();
@@ -84,7 +83,7 @@ export function Snake({ say, active }: GameProps) {
       g.beginPath(); g.arc(fx, fy, cell * 0.36 + pulse, 0, Math.PI * 2); g.stroke();
     }
     // Kabel: gleitet zwischen zwei Schritten weiter, statt von Feld zu Feld zu springen
-    const a = s.dead || reduce.current ? 1 : Math.min(1, clock.current.acc / pace(s.eaten));
+    const a = s.dead ? 1 : Math.min(1, clock.current.acc / pace(s.eaten));
     const lerp = (p: [number, number], q: [number, number]): [number, number] => [p[0] + (q[0] - p[0]) * a, p[1] + (q[1] - p[1]) * a];
     const n = s.cells.length, head = lerp(mid(s.cells[1]), mid(s.cells[0]));
     const pts: [number, number][] = [head, ...s.cells.slice(1).map(mid)];
@@ -112,7 +111,6 @@ export function Snake({ say, active }: GameProps) {
   }, []);
 
   useEffect(() => {
-    reduce.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const field = fieldRef.current, canvas = canvasRef.current;
     if (!field || !canvas) return;
     const measure = () => {

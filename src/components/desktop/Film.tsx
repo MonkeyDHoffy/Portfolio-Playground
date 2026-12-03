@@ -12,8 +12,8 @@ type Props = {
 };
 
 /**
- * Fenster für das Video „ultra coole 3d animation“ (Quelle: film/, Remotion). Es läuft beim Öffnen los, außer der
- * Besucher möchte weniger Bewegung. Wer es bis zum Ende sieht, bekommt den Erfolg „film“. Wie bei den Spielen steht
+ * Fenster für das Video „ultra coole 3d animation“ (Quelle: film/, Remotion). Es läuft beim Öffnen los.
+ * Wer es bis zum Ende sieht, bekommt den Erfolg „film“. Wie bei den Spielen steht
  * der Satz der Figur auf Handy und Tablet in einer festen Zeile unter dem Bild, damit das Bild nicht springt.
  */
 export function Film({ say, active }: Props) {
@@ -30,7 +30,7 @@ export function Film({ say, active }: Props) {
   useEffect(() => {
     tell('open');
     const v = ref.current;
-    if (!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!v) return;
     v.play().catch(() => { /* Autoplay gesperrt: Das Standbild bleibt stehen, die Bedienleiste ist da */ });
     // nur beim Öffnen
     // eslint-disable-next-line react-hooks/exhaustive-deps

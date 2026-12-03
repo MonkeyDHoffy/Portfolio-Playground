@@ -57,7 +57,6 @@ export function Spotlight() {
     let lastNodeRefresh = 0;
     let lastRectRefresh = 0;
     let lastProxRefresh = 0;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Button the light is flowing into (or just left, while it shoots back out)
     let absorbEl: HTMLElement | null = null;
     let lastEl: HTMLElement | null = null;
@@ -285,20 +284,16 @@ export function Spotlight() {
 
       // Size as a spring: smooth pull in, small overshoot when shooting back out
       const ts = absorbing ? ABSORB_SCALE : 1;
-      if (reduceMotion) {
-        p.scale = 1; p.vs = 0;
-      } else {
-        p.vs += (ts - p.scale) * (absorbing ? 0.09 : 0.16);
-        p.vs *= absorbing ? 0.62 : 0.76;
-        p.scale += p.vs;
-      }
+      p.vs += (ts - p.scale) * (absorbing ? 0.09 : 0.16);
+      p.vs *= absorbing ? 0.62 : 0.76;
+      p.scale += p.vs;
 
       // Position: drawn towards the button centre while absorbing, for a bar towards its centre line under the cursor.
       // A screen takes the light in right where the cursor is.
       let x = p.x;
       let y = p.y;
       const el = absorbing ? absorbEl : lastEl;
-      if (el && p.a > 0 && !reduceMotion && el.dataset.spot !== 'screen') {
+      if (el && p.a > 0 && el.dataset.spot !== 'screen') {
         const r = el.getBoundingClientRect();
         const k = p.a * p.a * (3 - 2 * p.a);
         let cx = r.left + r.width / 2;

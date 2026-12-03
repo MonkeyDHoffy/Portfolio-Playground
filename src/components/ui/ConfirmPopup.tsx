@@ -231,9 +231,6 @@ export function ConfirmPopup({
           transition: transform 150ms ease, box-shadow 150ms ease;
           font-family: inherit;
         }
-        @media (prefers-reduced-motion: reduce) {
-          .cpop-in { animation: none !important; }
-        }
       `}</style>
     </>,
     document.body,

@@ -432,16 +432,6 @@ export function Header() {
           gap: 14px;
           padding-top: 2px;
         }
-        @media (prefers-reduced-motion: reduce) {
-          .nav-link,
-          .nav-link::after,
-          .social-link,
-          .cv-download,
-          .mobile-nav-panel,
-          .menu-toggle-bars span {
-            transition: none;
-          }
-        }
         @keyframes cv-shimmer {
           0% {
             transform: rotate(18deg) translateX(-320%);

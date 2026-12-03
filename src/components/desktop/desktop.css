@@ -787,11 +787,6 @@ button.wterm-enter { background: none; font: inherit; font-size: 12px; cursor: p
 @keyframes wos-cur-out { from { transform: scale(0.14); opacity: 1; } 30% { opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
 @keyframes wos-cur-fade { from { opacity: 0.95; } 35% { opacity: 0.8; } to { opacity: 0; transform: scale(0.5); filter: blur(1.5px); } }
 
-@media (prefers-reduced-motion: reduce) {
-  .wos-win, .wos-boot-bar i, .wos-power svg, .wos-power--wait i, .wos.is-on .wos-icons { animation: none; }
-  .wos-icon, .wos-icon-pic, .wos-say, .wos-tray, .waw-meter i, .wfx-grid .wfx-item, .wfx-btn, .wfx-skills li button { transition: none; }
-  .wos-tray.is-new { animation: none; border-color: var(--tangerine); }
-}
 
 /* ---------- Präsentation (Slides.tsx) ----------
    Das Fenster füllt den Desktop aus: Er kommt erst zum Vorschein, wenn man die Präsentation schließt. Deshalb hat
@@ -1106,8 +1101,6 @@ button.wterm-enter { background: none; font: inherit; font-size: 12px; cursor: p
 .wsl-seg.is-past i::after { transform: none; }
 .wsl-seg.is-now i { background: rgba(244, 247, 245, 0.34); }
 .wsl-seg.is-now i::after { background: var(--tangerine); transform: scaleX(var(--p)); transition: transform 120ms linear; }
-/* Wer selbst blättert (weniger Bewegung), sieht die Leiste der Folie ganz gefüllt */
-.wsl.is-calm.is-paused .wsl-seg.is-now i::after { transform: none; }
 .wsl-nav:focus-visible, .wsl-seg:focus-visible, .wsl-way a:focus-visible { outline: 2px solid var(--tangerine); outline-offset: -2px; }
 .wsl-way a:focus-visible { outline-offset: 2px; }
 
@@ -1127,9 +1120,6 @@ button.wterm-enter { background: none; font: inherit; font-size: 12px; cursor: p
   .wsl-slide--build { grid-template-rows: auto auto; align-content: center; gap: 14px; }
   .wsl-slide--build .wsl-art { order: 0; }
   .wsl-slide--build .wsl-text { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wsl *, .wsl *::before, .wsl *::after { animation: none !important; }
 }
 
 /* ---------- GitHub (GitHubApp.tsx) ----------
@@ -1221,7 +1211,6 @@ a.wgh-row:hover .wgh-go { color: var(--emerald); translate: 1px -1px; }
   .wgh-open { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .wgh-row.is-locked { flex-direction: column; align-items: flex-start; gap: 6px; }
 }
-@media (prefers-reduced-motion: reduce) { .wgh-row, .wgh-go { transition: none; } }
 
 /* ---------- Handy: hoffjaOS auf einem Smartphone (sections/About.tsx: .wphone, MonitorOS phone) ----------
    Kein Schreibtisch, keine Figur daneben. Die Präsentation läuft als Stories (.wsl--story, .wsy-*), dahinter liegt
@@ -1266,7 +1255,6 @@ a.wgh-row:hover .wgh-go { color: var(--emerald); translate: 1px -1px; }
 .wsy-bars i { display: block; height: 100%; background: var(--emerald); transform: scaleX(0); transform-origin: left; }
 .wsy-bars .is-past i { transform: none; }
 .wsy-bars .is-now i { background: var(--tangerine); transform: scaleX(var(--p)); transition: transform 120ms linear; }
-.wsl--story.is-calm.is-paused .wsy-bars .is-now i { transform: none; }
 .wsy-who { display: flex; align-items: center; gap: 2px; margin-top: 8px; }
 .wsy-head { flex: none; width: 32px; height: 32px; margin-right: 7px; border: 1px solid var(--emerald); border-radius: 50%; background: #111816; }
 .wsy-who p { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 7px; margin: 0; font-size: 13.5px; }
@@ -1279,5 +1267,4 @@ a.wgh-row:hover .wgh-go { color: var(--emerald); translate: 1px -1px; }
 .wsl--story .wsl-slide:not(.wsl-slide--hello) .wsl-text { font-size: 14.5px; }
 .wsl--story .wsl-tools { --tile: 58px; gap: 12px; }
 .wsl--story .wsl-flow { --node: 58px; }
-@media (prefers-reduced-motion: reduce) { .wos--phone.is-on .whs { animation: none; } }
 

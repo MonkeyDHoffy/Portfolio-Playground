@@ -7,7 +7,7 @@ import { useOnScreen } from './useOnScreen';
 /**
  * Bildfläche der Karte „Whisper-Diktat“: Die Tastenkombination wird gehalten, neben dem Mauszeiger schlägt die
  * Sprachwelle aus, nach dem Loslassen tippt sich der Text ins Feld. So arbeitet das Programm (README des Repos).
- * Gezeichnet als SVG, bewegt über CSS. Bei reduzierter Bewegung steht das Endbild mit dem fertigen Text.
+ * Gezeichnet als SVG, bewegt über CSS.
  */
 
 // Der diktierte Satz und die Standard-Tastenkombination stammen aus dem README des Repos.
@@ -148,18 +148,13 @@ export const dictationCss = `
   @keyframes dk-blink { 0% { opacity: 1; } ${blinkFrames} }
   ${typing('de')}
   ${typing('en')}
-  @media (prefers-reduced-motion: no-preference) {
-    .dk-key { animation: dk-keys ${TOTAL}s ease-out infinite; }
-    .dk-key-lit { animation: dk-keys-lit ${TOTAL}s ease-out infinite; }
-    .dk-wave { animation: dk-wave ${TOTAL}s ease-out infinite; }
-    .dk-text { animation: dk-text ${TOTAL}s linear infinite; }
-    .dk-cover, .dk-mark { animation-duration: ${TOTAL}s; animation-timing-function: linear; animation-iteration-count: infinite; }
-    .dk-bar { animation: dk-bar 0.6s ease-in-out infinite alternate; }
-    .dk-blink { animation: dk-blink ${TOTAL}s linear infinite; }
-    /* Außer Sicht läuft nichts: Die Szene zeigt ihr Endbild und belegt keine eigenen Ebenen im Browser */
-    .dk:not(.is-run) * { animation: none !important; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .dk-cover, .dk-mark { animation: none !important; }
-  }
+  .dk-key { animation: dk-keys ${TOTAL}s ease-out infinite; }
+  .dk-key-lit { animation: dk-keys-lit ${TOTAL}s ease-out infinite; }
+  .dk-wave { animation: dk-wave ${TOTAL}s ease-out infinite; }
+  .dk-text { animation: dk-text ${TOTAL}s linear infinite; }
+  .dk-cover, .dk-mark { animation-duration: ${TOTAL}s; animation-timing-function: linear; animation-iteration-count: infinite; }
+  .dk-bar { animation: dk-bar 0.6s ease-in-out infinite alternate; }
+  .dk-blink { animation: dk-blink ${TOTAL}s linear infinite; }
+  /* Außer Sicht läuft nichts: Die Szene zeigt ihr Endbild und belegt keine eigenen Ebenen im Browser */
+  .dk:not(.is-run) * { animation: none !important; }
 `;

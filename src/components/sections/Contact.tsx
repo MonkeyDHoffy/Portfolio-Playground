@@ -3,6 +3,7 @@ import { useLang } from '../../i18n/LanguageContext';
 import { ReactiveHeading } from '../ui/ReactiveHeading';
 import { EMERALD, MINT, TANGERINE } from '../../styles/palette';
 import { EdgeGlow } from '../ui/EdgeGlow';
+import { calmMotion } from '../../lib/motion';
 
 const LINE  = 'rgba(255,255,255,0.12)';
 const DIM   = 'rgba(255,255,255,0.6)';
@@ -106,8 +107,8 @@ export function Contact() {
 
     clearViewportTimers();
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const initialBehavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+    const calm = calmMotion();
+    const initialBehavior: ScrollBehavior = calm ? 'auto' : 'smooth';
     const snapToField = (behavior: ScrollBehavior) => {
       textarea.scrollIntoView({ behavior, block: 'center', inline: 'nearest' });
     };
@@ -124,12 +125,12 @@ export function Contact() {
         const len = textarea.value.length;
         textarea.setSelectionRange(len, len);
         snapToField('auto');
-      }, prefersReducedMotion ? 0 : 140);
+      }, calm ? 0 : 140);
       viewportTimerRef.current.push(focusTimer);
     }
 
     [220, 420].forEach((delay) => {
-      const timer = window.setTimeout(() => snapToField('auto'), prefersReducedMotion ? 0 : delay);
+      const timer = window.setTimeout(() => snapToField('auto'), calm ? 0 : delay);
       viewportTimerRef.current.push(timer);
     });
   }, [clearViewportTimers]);

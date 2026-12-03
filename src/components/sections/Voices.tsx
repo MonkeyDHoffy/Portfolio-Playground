@@ -4,6 +4,7 @@ import { voices } from '../../data/voices';
 import { ConfirmPopup } from '../ui/ConfirmPopup';
 import { ReactiveHeading } from '../ui/ReactiveHeading';
 import { EdgeGlow } from '../ui/EdgeGlow';
+import { calmMotion } from '../../lib/motion';
 
 const AUTOPLAY_SPEED = 42;
 const DRAG_THRESHOLD_PX = 16;
@@ -60,6 +61,9 @@ export function Voices() {
     // ein Durchlauf (loopWidth) dauert `dur`. Sie startet in der Mitte von LAPS Durchläufen, damit sie in beide
     // Richtungen laufen kann, ohne ans Ende zu kommen.
     let anim: Animation | null = null;
+    // „Weniger Bewegung“: Das Band läuft nicht von allein (lib/motion.ts). Ziehen und der Nachlauf danach bleiben.
+    const own = () => (calmMotion() ? 0 : autoplaySpeedRef.current);
+    let aligned = false;      // das stehende Band ist einmal ausgerichtet
     // Länge eines Durchlaufs: vom Anfang der ersten Reihe bis zum Anfang ihrer ersten Wiederholung
     let loopWidth = 0;
     let dur = 0;
@@ -85,7 +89,7 @@ export function Voices() {
       if (!lastFrameRef.current) lastFrameRef.current = time;
       const dt = Math.min((time - lastFrameRef.current) / 1000, 0.032);
       lastFrameRef.current = time;
-      offsetRef.current += (autoplaySpeedRef.current + inertiaVelocityRef.current) * dt;
+      offsetRef.current += (own() + inertiaVelocityRef.current) * dt;
       inertiaVelocityRef.current *= Math.exp(-INERTIA_FALLOFF * dt);
       if (Math.abs(inertiaVelocityRef.current) < 4) inertiaVelocityRef.current = 0;
       place();
@@ -96,7 +100,7 @@ export function Voices() {
     /** Stellt ein, wer das Laufband gerade bewegt: niemand, der Nachlauf oder die Animation. */
     const sync = () => {
       if (!anim) return;
-      const speed = autoplaySpeedRef.current;
+      const speed = own();
       const swing = inertiaVelocityRef.current;
       // Es steht: außer Sicht, beim Ziehen und unter dem Cursor
       if (!isVisibleRef.current || isDraggingRef.current || (speed === 0 && swing === 0)) {
@@ -137,6 +141,14 @@ export function Voices() {
       anim.pause();
       anim.onfinish = () => { place(); sync(); };
       place();
+      // Steht das Band, beginnt die erste Karte bündig mit der Überschrift statt halb im Verlauf am Rand
+      if (calmMotion() && !aligned && again) {
+        aligned = true;
+        const edge = track.parentElement?.parentElement?.getBoundingClientRect().left ?? 0;
+        const now = Math.min(...[first, again].map((el) => el!.getBoundingClientRect().left).filter((x) => x >= edge - width / 2));
+        offsetRef.current += now - edge;
+        place();
+      }
       sync();
     };
 

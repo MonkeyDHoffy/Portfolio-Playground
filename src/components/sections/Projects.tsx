@@ -126,10 +126,6 @@ export function Projects() {
         .pg--phone .pg-rest .pt-tag { font-size: 12.5px; line-height: 1.35; }
         .pg--phone .pg-rest .pm-wip { top: 8px; padding: 4px 8px 4px 9px; font-size: 9.5px; }
         .pg--phone .pg-rest .pm-play { right: 8px; bottom: 8px; width: 26px; height: 26px; font-size: 10px; }
-        @media (prefers-reduced-motion: reduce) {
-          .pt { transition: none; }
-          .pg .pt.is-hot, .pg .pt-big.is-hot { transform: none; }
-        }
       `}</style>
     </section>
   );

@@ -5,7 +5,6 @@ import { useOnScreen } from './useOnScreen';
 /**
  * Bildfläche der Karte „Lead-Finder“: Deutschland als Punkteraster, ein Fadenkreuz fährt von Region zu Region und
  * an jedem Halt tauchen Leads auf. Alles ist gezeichnet (SVG) und läuft über CSS, es gibt keine Namen und keine Daten.
- * Bei reduzierter Bewegung steht das Endbild: alle Leads sichtbar, Fadenkreuz am letzten Halt.
  */
 
 // Umriss von Deutschland (Festland und Rügen) aus Natural Earth 1:50 Mio., gemeinfrei. Flach projiziert, vereinfacht,
@@ -119,14 +118,9 @@ export const leadMapCss = `
   @keyframes lm-cross { ${crossFrames} }
   @keyframes lm-ping { ${pingFrames} 100% { opacity: 0; transform: scale(0.55); } }
   ${leadFrames}
-  @media (prefers-reduced-motion: no-preference) {
-    .lm-cross { animation: lm-cross ${TOTAL}s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
-    .lm-ping { animation: lm-ping ${TOTAL}s ease-out infinite; }
-    .lm-lead { animation-duration: ${TOTAL}s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
-    /* Außer Sicht läuft nichts: Die Szene zeigt ihr Endbild und belegt keine eigenen Ebenen im Browser */
-    .lm:not(.is-run) .lm-cross, .lm:not(.is-run) .lm-ping, .lm:not(.is-run) .lm-lead { animation: none !important; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .lm-lead { animation: none !important; }
-  }
+  .lm-cross { animation: lm-cross ${TOTAL}s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .lm-ping { animation: lm-ping ${TOTAL}s ease-out infinite; }
+  .lm-lead { animation-duration: ${TOTAL}s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
+  /* Außer Sicht läuft nichts: Die Szene zeigt ihr Endbild und belegt keine eigenen Ebenen im Browser */
+  .lm:not(.is-run) .lm-cross, .lm:not(.is-run) .lm-ping, .lm:not(.is-run) .lm-lead { animation: none !important; }
 `;

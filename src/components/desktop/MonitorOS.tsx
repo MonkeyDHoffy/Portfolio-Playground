@@ -17,6 +17,7 @@ import { Awards } from './Awards';
 import { Slides } from './Slides';
 import { GitHubApp } from './GitHubApp';
 import { CursorFx } from './CursorFx';
+import { calmMotion } from '../../lib/motion';
 import './desktop.css';
 
 // Monitor der Wackelkopf-Figur als kleiner Desktop: Symbole, Fenster und eine Taskleiste im Stil der Seite.
@@ -116,8 +117,7 @@ const BOOT_MS = 1100;
 export function MonitorOS({ phone = false }: { phone?: boolean }) {
   const { t, lang } = useLang();
   const [state, dispatch] = useReducer(reduce, START);
-  // Wer weniger Bewegung möchte, bekommt kein Hochfahren: Der Desktop ist von Anfang an da
-  const [power, setPower] = useState<'off' | 'boot' | 'on'>(() => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'on' : 'off'));
+  const [power, setPower] = useState<'off' | 'boot' | 'on'>('off');
   const [rx, setRx] = useState(false);
   // Die Szene hängt am Kabel der Bühne (data-signal): Dann schaltet nur die Figur den Monitor. null = noch offen
   const [cabled, setCabled] = useState<boolean | null>(null);
@@ -148,8 +148,7 @@ export function MonitorOS({ phone = false }: { phone?: boolean }) {
   const boot = useCallback((now = false) => {
     if (signal() === 'off') return;                // am Kabel ohne Signal: Die Figur sitzt nicht am Platz
     if (powerRef.current !== 'off') { if (now) setPower('on'); return; }
-    const quick = now || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setPower(quick ? 'on' : 'boot');
+    setPower(now ? 'on' : 'boot');
   }, [signal]);
   useEffect(() => {
     if (power !== 'boot') return;
@@ -295,8 +294,7 @@ export function MonitorOS({ phone = false }: { phone?: boolean }) {
         // Monitor in die Bildmitte, aber nie unter den Header: Auf kleinen Handys ist er fast so hoch wie das Bild
         const r = el.getBoundingClientRect(), free = (document.querySelector('nav')?.getBoundingClientRect().bottom ?? 0) + 12;
         const top = Math.max(free, (window.innerHeight - r.height) / 2);
-        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (r.top < free || r.bottom > window.innerHeight - 8) window.scrollBy({ top: r.top - top, behavior: calm ? 'auto' : 'smooth' });
+        if (r.top < free || r.bottom > window.innerHeight - 8) window.scrollBy({ top: r.top - top, behavior: calmMotion() ? 'auto' : 'smooth' });
       }
       if (id === 'terminal' || isFolder(id)) openWin(id); else openApp(id);
     };

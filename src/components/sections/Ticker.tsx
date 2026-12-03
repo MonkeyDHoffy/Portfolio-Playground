@@ -22,7 +22,6 @@ export function Ticker() {
   useEffect(() => {
     const band = bandRef.current;
     if (!band) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let x = -9999;
     let y = -9999;
