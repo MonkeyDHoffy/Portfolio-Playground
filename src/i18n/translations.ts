@@ -226,6 +226,16 @@ export const translations = {
       lost:      { de: 'Verloren', en: 'You lost' },
       again:     { de: 'Revanche', en: 'Rematch' },
     },
+    // Präsentation im Monitor (components/desktop/Slides.tsx), Texte der Folien: data/slides.ts
+    slides: {
+      slide:  { de: 'Folie', en: 'slide' },
+      count:  { de: 'Folie {n} von {m}', en: 'Slide {n} of {m}' },
+      prev:   { de: 'Vorherige Folie', en: 'Previous slide' },
+      next:   { de: 'Nächste Folie', en: 'Next slide' },
+      pause:  { de: 'Präsentation anhalten', en: 'Pause the presentation' },
+      play:   { de: 'Präsentation abspielen', en: 'Play the presentation' },
+      replay: { de: 'Von vorn beginnen', en: 'Start over' },
+    },
     film: {
       label: { de: 'Video: ultra coole 3D-Animation', en: 'Video: ultra cool 3D animation' },
       again: { de: 'Nochmal ansehen', en: 'Watch again' },

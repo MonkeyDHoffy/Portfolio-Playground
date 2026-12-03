@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { MonitorOS } from '../desktop/MonitorOS';
-import { TERMINAL } from '../../data/desktop';
+import { SLIDES, TERMINAL } from '../../data/desktop';
 
 /**
  * „Über mich“ als Szene: Die Wackelkopf-Figur sitzt am Schreibtisch und tippt, daneben steht ihr Monitor.
- * Sie stellt sich in der Sprechblase vor. Der Monitor ist ein kleiner Desktop (components/desktop): In den Ordnern
- * liegen Projekte, Werdegang und Skills. Was man öffnet, kommentiert die Figur.
- * Mit Terminal (data/desktop.ts: TERMINAL, ruht gerade) erscheinen zur Vorstellung die Stationen im Terminal, und
- * dort stellt man der Figur Fragen.
+ * Auf dem Monitor läuft zuerst eine Präsentation, in der Jannik sich vorstellt (components/desktop/Slides.tsx):
+ * Die Figur sagt zu jeder Folie einen Satz in ihrer Sprechblase. Hinter der Präsentation liegt ein kleiner Desktop
+ * (components/desktop): In den Ordnern liegen Projekte, Werdegang und Skills. Was man öffnet, kommentiert die Figur.
+ * Ohne Präsentation (data/desktop.ts: SLIDES) stellt sich die Figur selbst in der Sprechblase vor. Mit Terminal
+ * (TERMINAL, ruht gerade) erscheinen dazu die Stationen im Terminal, und dort stellt man der Figur Fragen.
  * Überschrift und Text stehen für Screenreader und Suchmaschinen weiter im Dokument.
  */
 export function About() {
@@ -37,6 +38,12 @@ const say = (talking: boolean) => window.dispatchEvent(new CustomEvent('wackel:t
 /** Schlusssatz der Vorstellung: Ohne Terminal gibt es keine Fragen, dann lädt er nur auf den Desktop ein. */
 const OUTRO = TERMINAL ? 'about.intro2' : 'about.intro2Desk';
 const cue = (i: number) => window.dispatchEvent(new CustomEvent('wackel:cue', { detail: i }));
+/**
+ * Fragt die Präsentation im Monitor, ob sie die Vorstellung übernimmt (Slides.tsx hört auf 'wackel:intro' und sagt
+ * dann per 'wackel:slide' den Satz zur Folie an, die gerade zu sehen ist). `landed`: Die Figur ist gerade
+ * angekommen, sonst hat nur die Sprache gewechselt. true: Sie übernimmt, die Figur wartet auf ihren Satz.
+ */
+const handOver = (landed: boolean) => SLIDES && !window.dispatchEvent(new CustomEvent('wackel:intro', { cancelable: true, detail: landed }));
 
 /**
  * Station „Schreibtisch“ der Figur (data-station="desk"). Figur, Stuhl, Tastatur und Antenne zeichnet game/stage.js
@@ -66,10 +73,11 @@ function WackelStage() {
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const play = async (lines: string[], cues = false) => {
+    // skip: Der Knopf „Text sofort zeigen“ ist dabei. Für den kurzen Satz zu einer Folie entfällt er.
+    const play = async (lines: string[], cues = false, skip = true) => {
       const id = ++job.current;
       run.current = { lines, i: 0, cues };
-      setRunning(true);
+      setRunning(skip);
       for (let n = 0; n < lines.length; n++) {
         const line = lines[n];
         run.current.i = n;
@@ -91,21 +99,20 @@ function WackelStage() {
       if (cues) greeted.current = true;
     };
     const stop = () => { job.current++; setTyping(false); setRunning(false); say(false); };
-    // Vorstellung zählt erst als gehört, wenn sie durchgelaufen oder übersprungen ist; sonst beginnt sie neu
-    const introduce = () => play([t('about.title'), ...t('about.p1').split(/(?<=[.!?])\s+/), t(OUTRO)], true);
+    // Vorstellung zählt erst als gehört, wenn sie durchgelaufen oder übersprungen ist; sonst beginnt sie neu.
+    // Mit Präsentation ist die Vorstellung kurz: Die liegt dann schon nicht mehr vorn, der Desktop ist offen.
+    const introduce = () => {
+      if (SLIDES) { greeted.current = true; return play([t('about.title'), t(OUTRO)]); }
+      return play([t('about.title'), ...t('about.p1').split(/(?<=[.!?])\s+/), t(OUTRO)], true);
+    };
     const onLand = () => {
       setLit(true); litRef.current = true;
-      if (greeted.current) play([t('about.again')]);
+      if (handOver(true)) greeted.current = true;
+      else if (greeted.current) play([t('about.again')]);
       else introduce();
     };
-    // Sprache gewechselt, während die Figur am Schreibtisch sitzt: Szene in der neuen Sprache in den Ruhezustand.
-    // Erst im nächsten Takt, damit der Monitor schon wieder zuhört.
-    let relang = 0;
-    if (mounted.current && litRef.current) {
-      if (greeted.current) { setShown(t(OUTRO)); setFull(t(OUTRO)); }
-      else { setShown(''); setFull(''); relang = window.setTimeout(introduce, 0); }
-    }
-    mounted.current = true;
+    // Satz der Präsentation zur Folie, die gerade zu sehen ist
+    const onSlide = (e: Event) => { if (litRef.current) { greeted.current = true; play([(e as CustomEvent<string>).detail], false, false); } };
     const onLeave = () => { stop(); setLit(false); litRef.current = false; setShown(''); setFull(''); };
     const onAsk = (e: Event) => { if (litRef.current) { greeted.current = true; play([(e as CustomEvent<string>).detail]); } };
     // Kommentar zu etwas, das der Besucher auf dem Desktop geöffnet hat. Läuft die Vorstellung noch, kommt sie
@@ -127,7 +134,17 @@ function WackelStage() {
     window.addEventListener('wackel:leave', onLeave);
     window.addEventListener('wackel:ask', onAsk);
     window.addEventListener('wackel:say', onSay);
+    window.addEventListener('wackel:slide', onSlide);
     window.addEventListener('wackel:skip', onSkip);
+    // Sprache gewechselt, während die Figur am Schreibtisch sitzt: Liegt die Präsentation vorn, sagt sie ihren Satz
+    // neu an (dafür hört die Bühne hier schon wieder zu). Sonst geht die Szene in der neuen Sprache in den
+    // Ruhezustand, erst im nächsten Takt, damit der Monitor schon wieder zuhört.
+    let relang = 0;
+    if (mounted.current && litRef.current && !handOver(false)) {
+      if (greeted.current) { setShown(t(OUTRO)); setFull(t(OUTRO)); }
+      else { setShown(''); setFull(''); relang = window.setTimeout(introduce, 0); }
+    }
+    mounted.current = true;
     return () => {
       window.clearTimeout(relang);
       stop();
@@ -135,6 +152,7 @@ function WackelStage() {
       window.removeEventListener('wackel:leave', onLeave);
       window.removeEventListener('wackel:ask', onAsk);
       window.removeEventListener('wackel:say', onSay);
+      window.removeEventListener('wackel:slide', onSlide);
       window.removeEventListener('wackel:skip', onSkip);
     };
   }, [t]);

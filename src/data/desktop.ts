@@ -9,18 +9,27 @@ import { skillGroups } from './skills';
 type Str = Record<Lang, string>;
 const same = (s: string): Str => ({ de: s, en: s });
 
-export type OsIconKey = 'folder' | 'text' | 'video' | 'image' | 'link' | 'json' | 'pdf' | 'terminal' | 'trash' | 'card' | 'mail' | 'home' | 'game' | 'trophy' | 'lock' | 'check';
+export type OsIconKey = 'folder' | 'text' | 'video' | 'image' | 'link' | 'json' | 'pdf' | 'terminal' | 'trash' | 'card' | 'mail' | 'home' | 'game' | 'trophy' | 'lock' | 'check' | 'slides';
 
 /** Spiele, die als eigenes Fenster laufen (components/desktop/games). */
 export type GameId = 'pong' | 'snake';
-/** Programme mit eigenem Fenster: die Spiele, das Video „ultra coole 3d animation“ und die Liste der Erfolge. */
-export type AppId = GameId | 'film' | 'awards';
+/** Programme mit eigenem Fenster: die Spiele, das Video „ultra coole 3d animation“, die Liste der Erfolge und die Präsentation. */
+export type AppId = GameId | 'film' | 'awards' | 'slides';
+
+/**
+ * Schalter für die Präsentation (data/slides.ts, components/desktop/Slides.tsx). Sie ist die Vorstellung der Seite:
+ * Beim ersten Blick auf den Monitor liegt sie über dem ganzen Desktop, die Figur spricht jede Folie an, und der
+ * Desktop kommt erst zum Vorschein, wenn man sie schließt. false nimmt sie heraus: Dann ist der Desktop sofort da
+ * und die Figur stellt sich wie früher in der Sprechblase vor.
+ */
+export const SLIDES: boolean = true;
 
 /**
  * Schalter für das Terminal auf dem Desktop. Jannik hat es am 3.12.2026 vorerst herausgenommen, es kommt
- * vielleicht wieder. true bringt alles zurück, was daran hängt: das Symbol, das Fenster mit den Stationen der
- * Vorstellung, die fünf Fragen an die Figur, die Befehle und die beiden Erfolge dazu (data/achievements.ts).
- * Der Code des Terminals (components/desktop/TerminalApp.tsx) bleibt unverändert liegen.
+ * vielleicht wieder. true bringt alles zurück, was daran hängt: das Symbol, das Fenster, die fünf Fragen an die
+ * Figur, die Befehle und die beiden Erfolge dazu (data/achievements.ts).
+ * Der Code des Terminals (components/desktop/TerminalApp.tsx) bleibt unverändert liegen. Die Stationen der alten
+ * Vorstellung zeigt es nur, solange die Präsentation aus ist (SLIDES): Sonst hält sie die Vorstellung.
  */
 export const TERMINAL: boolean = false;
 
