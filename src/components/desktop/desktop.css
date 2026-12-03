@@ -1130,6 +1130,7 @@ button.wterm-enter { background: none; font: inherit; font-size: 12px; cursor: p
   scrollbar-width: thin; scrollbar-color: rgba(244, 247, 245, 0.25) transparent;
 }
 .wgh-body > * { flex: none; }
+.wgh-lead { margin: 0; font-size: 13px; line-height: 1.45; color: rgba(244, 247, 245, 0.8); text-wrap: pretty; }
 .wgh-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .wgh-stats div { display: flex; flex-direction: column; gap: 1px; padding: 9px 12px 10px; border: 1px solid rgba(244, 247, 245, 0.1); border-radius: 9px; background: rgba(244, 247, 245, 0.03); }
 .wgh-stats dd { margin: 0; font-family: var(--ff-head); font-size: 24px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; color: var(--paper); font-variant-numeric: tabular-nums; }

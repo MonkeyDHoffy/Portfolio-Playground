@@ -15,7 +15,7 @@ export const projectOrigins: Record<ProjectOrigin, Str> = {
 };
 
 export type ProjectIconKey =
-  | 'checks' | 'workflows' | 'gastro' | 'acorns' | 'bluff' | 'brainfood' | 'lab';
+  | 'checks' | 'workflows' | 'gastro' | 'acorns' | 'bluff' | 'brainfood';
 
 export type Project = {
   key: string;
@@ -27,8 +27,8 @@ export type Project = {
   /** Screenshot. Projekte ohne Bild zeigen stattdessen ihr Symbol. */
   image?: string;
   icon?: ProjectIconKey;
-  /** Statt des Symbols eine kleine gezeichnete Animation (components/projects/LeadMap.tsx, DictationScene.tsx). */
-  scene?: 'leads' | 'dictation';
+  /** Statt des Symbols eine kleine gezeichnete Animation (components/projects: LeadMap, DictationScene, ServerScene). */
+  scene?: 'leads' | 'dictation' | 'server';
   live?: string;
   github?: string;
   /** Hinweis für Karten ohne Link und ohne Clip, zum Beispiel wenn ein Clip noch folgt. */
@@ -47,6 +47,9 @@ export type Project = {
 
 const clipNote: Str = { de: 'Clip folgt', en: 'Clip coming soon' };
 
+// Die Reihenfolge hier ist die Reihenfolge auf der Seite. Die vier großen Karten (featured) stehen oben, die kleinen
+// folgen in Reihen zu vier: erst Job, Team und eigene Projekte, dann die der Developer Akademie, dann der Rest.
+// Die Farbe einer Karte hängt an ihrem Platz in dieser Liste (sections/Projects.tsx).
 export const projects: Project[] = [
   {
     key: 'website-checks',
@@ -94,18 +97,17 @@ export const projects: Project[] = [
     icon: 'gastro',
   },
   {
-    // Angaben aus dem README des Repos
-    key: 'whisper-diktat',
-    title: 'Whisper-Diktat',
-    origin: 'own',
-    tag: { de: 'Lokales Diktieren für Windows', en: 'Local dictation for Windows' },
+    key: 'brain-food',
+    title: 'Playable Presentation',
+    origin: 'job',
+    tag: { de: 'about Reverse Engineering', en: 'about Reverse Engineering' },
     description: {
-      de: 'Taste halten, sprechen, loslassen: Der Text landet dort, wo der Cursor steht. Die Erkennung läuft mit faster-whisper komplett auf dem eigenen Rechner, ohne Cloud und ohne Abo. Neben dem Mauszeiger zeigt eine Sprachwelle schon beim Sprechen, was erkannt wurde. Dazu kommen Sprachbefehle für Enter, Löschen, Kopieren und Einfügen und ein Bedienfenster für Taste, Mikrofon und Modell.',
-      en: 'Hold a key, speak, release: the text lands wherever the cursor is. Recognition runs entirely on your own machine with faster-whisper, with no cloud and no subscription. Next to the mouse pointer a voice wave shows what has been recognised while you are still speaking. There are also voice commands for Enter, delete, copy and paste, and a control window for key, microphone and model.',
+      de: 'Für einen Vortrag über KI-gestütztes Reverse Engineering wollte ich keine normalen Folien. Also habe ich ein kleines Pixel-Jump’n’Run gebaut. Eine Figur führt in drei Räumen durch das Thema. Was sie auslöst, erscheint auf der Präsentationsfläche.',
+      en: 'For a talk about AI-assisted reverse engineering I did not want ordinary slides. So I built a small pixel jump and run. A character leads through the topic in three rooms. Whatever it triggers appears on the presentation area.',
     },
-    stack: ['Python', 'faster-whisper', 'Tkinter'],
-    github: 'https://github.com/MonkeyDHoffy/whisper-diktat',
-    scene: 'dictation',
+    stack: ['JavaScript', 'Vite', 'Playwright'],
+    icon: 'brainfood',
+    window: true,
   },
   {
     key: 'demolishion-acorns',
@@ -125,35 +127,6 @@ export const projects: Project[] = [
     note: clipNote,
   },
   {
-    key: 'directors-bluff',
-    wip: true,
-    title: "Director's Bluff",
-    origin: 'jam',
-    tag: { de: 'Epic MegaJam', en: 'Epic MegaJam' },
-    description: {
-      de: 'Ein Strategiespiel, entstanden für den Epic MegaJam. Die Regisseure machen eine Filmszene abwechselnd gefährlicher und wetten darauf, wer sie noch schafft. Technisch stecken Unreal Engine mit C++ und ein Online-Modus über einen eigenen Relay-Server drin.',
-      en: 'A strategy game made for the Epic MegaJam. The directors take turns making a film scene more dangerous and bet on who can still pull it off. Under the hood: Unreal Engine with C++ and an online mode running on a dedicated relay server.',
-    },
-    stack: ['Unreal Engine 5', 'C++', 'Python', 'Docker'],
-    icon: 'bluff',
-    clip: '/assets/clips/directors-bluff.mp4',
-    poster: '/assets/clips/directors-bluff.jpg',
-    note: clipNote,
-  },
-  {
-    key: 'brain-food',
-    title: 'Playable Presentation',
-    origin: 'job',
-    tag: { de: 'about Reverse Engineering', en: 'about Reverse Engineering' },
-    description: {
-      de: 'Für einen Vortrag über KI-gestütztes Reverse Engineering wollte ich keine normalen Folien. Also habe ich ein kleines Pixel-Jump’n’Run gebaut. Eine Figur führt in drei Räumen durch das Thema. Was sie auslöst, erscheint auf der Präsentationsfläche. Dieselbe Figur fliegt ganz unten auf dieser Seite.',
-      en: 'For a talk about AI-assisted reverse engineering I did not want ordinary slides. So I built a small pixel jump and run. A character leads through the topic in three rooms. Whatever it triggers appears on the presentation area. The same character flies at the very bottom of this page.',
-    },
-    stack: ['JavaScript', 'Vite', 'Playwright'],
-    icon: 'brainfood',
-    window: true,
-  },
-  {
     key: 'lead-finder',
     title: 'Lead-Finder',
     origin: 'team',
@@ -164,6 +137,33 @@ export const projects: Project[] = [
     },
     stack: ['Vue 3', 'FastAPI'],
     scene: 'leads',
+  },
+  {
+    // Angaben aus betrieb/ (Compose-Datei und Ausspiel-Skripte) und aus Janniks früherem Text der Karte „Specials“
+    key: 'eigener-server',
+    title: 'Eigener Server',
+    origin: 'own',
+    tag: { de: 'Hosting mit Docker und nginx', en: 'Hosting with Docker and nginx' },
+    description: {
+      de: 'Meine Websites betreibe ich auf einem eigenen Server, den ich selbst eingerichtet habe. Sie laufen in Docker-Containern, ein nginx-Proxy davor verteilt die Anfragen und holt die Zertifikate automatisch. Neue Stände spiele ich per Skript zuerst auf eine Vorschau aus und prüfe sie dort, bevor sie live gehen. Der vorherige Stand bleibt als Rückweg liegen. Außerdem läuft dort ein kleiner Dienst, der die GitHub-Zahlen für diese Seite abruft.',
+      en: 'I run my websites on my own server, which I set up myself. They run in Docker containers, and an nginx proxy in front of them routes the requests and fetches the certificates automatically. I deploy new versions by script to a preview first and check them there before they go live. The previous version stays in place as a way back. A small service also runs there that fetches the GitHub numbers for this site.',
+    },
+    stack: ['Docker', 'nginx', 'Linux', "Let's Encrypt"],
+    scene: 'server',
+  },
+  {
+    // Angaben aus dem README des Repos
+    key: 'whisper-diktat',
+    title: 'Whisper-Diktat',
+    origin: 'own',
+    tag: { de: 'Lokales Diktieren für Windows', en: 'Local dictation for Windows' },
+    description: {
+      de: 'Taste halten, sprechen, loslassen: Der Text landet dort, wo der Cursor steht. Die Erkennung läuft mit faster-whisper komplett auf dem eigenen Rechner, ohne Cloud und ohne Abo. Neben dem Mauszeiger zeigt eine Sprachwelle schon beim Sprechen, was erkannt wurde. Dazu kommen Sprachbefehle für Enter, Löschen, Kopieren und Einfügen und ein Bedienfenster für Taste, Mikrofon und Modell.',
+      en: 'Hold a key, speak, release: the text lands wherever the cursor is. Recognition runs entirely on your own machine with faster-whisper, with no cloud and no subscription. Next to the mouse pointer a voice wave shows what has been recognised while you are still speaking. There are also voice commands for Enter, delete, copy and paste, and a control window for key, microphone and model.',
+    },
+    stack: ['Python', 'faster-whisper', 'Tkinter'],
+    github: 'https://github.com/MonkeyDHoffy/whisper-diktat',
+    scene: 'dictation',
   },
   {
     key: 'pollapp',
@@ -193,7 +193,7 @@ export const projects: Project[] = [
       de: 'Task-Manager, inspiriert vom Kanban-System. Erstelle und organisiere Aufgaben per Drag-and-Drop und weise Benutzer sowie Kategorien zu.',
       en: 'Task manager inspired by Kanban. Create and organize tasks via drag-and-drop, assign users and categories.',
     },
-    stack: ['Angular', 'TypeScript', 'HTML', 'CSS', 'Firebase'],
+    stack: ['JavaScript', 'HTML', 'CSS', 'Firebase'],
     image: '/assets/projects/join.jpg',
     live: 'https://join.hoffja.de',
     github: 'https://github.com/MonkeyDHoffy/Join-a-project-management-tool',
@@ -218,12 +218,12 @@ export const projects: Project[] = [
     clip: '/assets/clips/bubble.mp4',
     title: 'Pokédex',
     origin: 'academy',
-    tag: { de: 'React SPA mit PokéAPI', en: 'React SPA with PokéAPI' },
+    tag: { de: 'JavaScript-App mit PokéAPI', en: 'JavaScript app using the PokéAPI' },
     description: {
-      de: 'Single-Page-App mit React, React Router und Tailwind. Lädt PokéAPI-Daten dynamisch, cached sie und stellt gefilterte Views bereit.',
-      en: 'Single-page app built with React, React Router, and Tailwind. Consumes PokéAPI, caches responses, renders filterable data views.',
+      de: 'Ein Pokédex im Browser: Die Daten kommen aus der PokéAPI, jedes Pokémon steht als Karte mit Nummer, Bild und Typ da, dazu gibt es eine Suche. Gebaut mit JavaScript, HTML und CSS, ohne Framework.',
+      en: 'A Pokédex in the browser: the data comes from the PokéAPI, every Pokémon is shown as a card with number, image and type, and there is a search. Built with JavaScript, HTML and CSS, without a framework.',
     },
-    stack: ['React', 'TypeScript', 'Tailwind', 'React Router'],
+    stack: ['JavaScript', 'HTML', 'CSS', 'PokéAPI'],
     image: '/assets/projects/bubble.jpg',
     live: 'https://pokedex.hoffja.de',
     github: 'https://github.com/MonkeyDHoffy/Pok-dex',
@@ -245,6 +245,22 @@ export const projects: Project[] = [
     image: '/assets/projects/memory.jpg',
     live: 'https://memory.hoffja.de',
     github: 'https://github.com/MonkeyDHoffy/Memory-with-angular',
+  },
+  {
+    key: 'directors-bluff',
+    wip: true,
+    title: "Director's Bluff",
+    origin: 'jam',
+    tag: { de: 'Epic MegaJam', en: 'Epic MegaJam' },
+    description: {
+      de: 'Ein Strategiespiel, entstanden für den Epic MegaJam. Die Regisseure machen eine Filmszene abwechselnd gefährlicher und wetten darauf, wer sie noch schafft. Technisch stecken Unreal Engine mit C++ und ein Online-Modus über einen eigenen Relay-Server drin.',
+      en: 'A strategy game made for the Epic MegaJam. The directors take turns making a film scene more dangerous and bet on who can still pull it off. Under the hood: Unreal Engine with C++ and an online mode running on a dedicated relay server.',
+    },
+    stack: ['Unreal Engine 5', 'C++', 'Python', 'Docker'],
+    icon: 'bluff',
+    clip: '/assets/clips/directors-bluff.mp4',
+    poster: '/assets/clips/directors-bluff.jpg',
+    note: clipNote,
   },
   {
     key: 'github-profile',
@@ -274,24 +290,9 @@ export const projects: Project[] = [
       de: 'Ein früheres Portfolio-Projekt, das ich in zwei Varianten umgesetzt habe: einmal mit Angular und einmal mit React. Die Live-Demo zeigt die Angular-Version.',
       en: 'An earlier portfolio project that I built in two versions: one with Angular and one with React. The live demo currently shows the Angular version.',
     },
-    stack: ['Angular', 'React', 'TypeScript', 'SCSS'],
+    stack: ['Angular', 'React', 'TypeScript', 'JavaScript', 'Tailwind', 'SCSS'],
     image: '/assets/projects/oldportfolio.jpg',
     live: 'https://angular.hoffja.de',
-    github: 'https://github.com/MonkeyDHoffy',
-  },
-  {
-    key: 'misc-lab',
-    title: 'Specials',
-    tag: {
-      de: 'Specials',
-      en: 'Specials',
-    },
-    description: {
-      de: 'Ich tüftel oft an privaten Projekten und experimentiere aktuell mit React-Native-Apps, zum Beispiel einem Habit-Tracker-Game und einer Bewerbungsapp. Außerdem habe ich bereits das Backend für meinen eigenen Server mit Docker-Containern aufgebaut, über den ich meine Websites verwalte. Hier entstehen oft neue Projekte, bevor sie offiziell live gehen. Wenn du sehen willst, woran ich gerade arbeite, schau am besten regelmäßig in mein GitHub-Repository.',
-      en: 'I often tinker with private projects and I am currently building React Native apps, including a habit tracker game and a job application app. I also built the backend for my own server using Docker containers to manage and host my websites. New projects often start here before they officially go live. If you want to see what I am currently working on, the best place to check is my GitHub repository.',
-    },
-    stack: ['React Native', 'TypeScript', 'Docker', 'Backend'],
-    icon: 'lab',
     github: 'https://github.com/MonkeyDHoffy',
   },
 ];

@@ -128,8 +128,8 @@ const PROJECT_SAY: Record<string, Str> = {
     en: 'A jump and run in the browser. Pepe collects coins and Tabasco to fight the hen.',
   },
   bubble: {
-    de: 'Eine React-App, die ihre Daten aus der PokéAPI lädt.',
-    en: 'A React app that loads its data from the PokéAPI.',
+    de: 'Ein Pokédex im Browser. Die Daten kommen aus der PokéAPI.',
+    en: 'A Pokédex in the browser. The data comes from the PokéAPI.',
   },
   memory: {
     de: 'Memory als Web-App, gebaut mit Angular.',
@@ -139,23 +139,61 @@ const PROJECT_SAY: Record<string, Str> = {
     de: 'Mein GitHub-Profil. Dort kommt laufend Neues dazu.',
     en: 'My GitHub profile. New work is added all the time.',
   },
-  'old-portfolio': {
-    de: 'Mein altes Portfolio. Ich habe es zweimal gebaut, einmal mit Angular und einmal mit React.',
-    en: 'My old portfolio. I built it twice, once with Angular and once with React.',
+  'old-portfolio-angular': {
+    de: 'Mein altes Portfolio in der Angular-Fassung. Die läuft noch live.',
+    en: 'My old portfolio in its Angular version. That one is still live.',
   },
-  'misc-lab': {
-    de: 'Hier tüftel ich an privaten Projekten, bevor sie live gehen.',
-    en: 'This is where I tinker with private projects before they go live.',
+  'old-portfolio-react': {
+    de: 'Dasselbe Portfolio noch einmal, diesmal mit React gebaut.',
+    en: 'The same portfolio once more, this time built with React.',
+  },
+  'eigener-server': {
+    de: 'Mein eigener Server. Darauf laufen meine Websites in Docker-Containern, auch diese hier.',
+    en: 'My own server. My websites run on it in Docker containers, this one included.',
   },
 };
 
-/** Liegt im Papierkorb statt unter „Projekte“. */
+/** Karte der Galerie, die auf dem Desktop nicht unter „Projekte“ liegt: Das alte Portfolio steht im Papierkorb. */
 const TRASHED = 'old-portfolio';
+/**
+ * Das alte Portfolio im Papierkorb, je Fassung ein Ordner (Janniks Wunsch vom 3.12.2026: einmal mit Angular gebaut,
+ * einmal mit React). Stack laut package.json der beiden Repos. Clip, Bild und Live-Link stehen bei der
+ * Angular-Fassung: Sie ist die, die die Live-Demo zeigt.
+ */
+export const trashed: Project[] = [
+  {
+    key: 'old-portfolio-angular',
+    title: 'Altes Portfolio (Angular)',
+    tag: { de: 'Fassung mit Angular', en: 'Angular version' },
+    description: {
+      de: 'Mein früheres Portfolio in der Fassung mit Angular. Diese Fassung zeigt die Live-Demo.',
+      en: 'My earlier portfolio in its Angular version. This is the version the live demo shows.',
+    },
+    stack: ['Angular', 'TypeScript', 'Tailwind', 'SCSS'],
+    clip: '/assets/clips/old-portfolio.mp4',
+    image: '/assets/projects/oldportfolio.jpg',
+    live: 'https://angular.hoffja.de',
+    github: 'https://github.com/MonkeyDHoffy/Angular-Portfolio',
+  },
+  {
+    key: 'old-portfolio-react',
+    title: 'Altes Portfolio (React)',
+    tag: { de: 'Fassung mit React', en: 'React version' },
+    description: {
+      de: 'Dasselbe Portfolio noch einmal, diesmal mit React und Vite gebaut.',
+      en: 'The same portfolio once more, this time built with React and Vite.',
+    },
+    stack: ['React', 'JavaScript', 'Tailwind', 'Vite'],
+    github: 'https://github.com/MonkeyDHoffy/React-Portfolio',
+  },
+];
+/** Alle Projekte, die der Desktop kennt: die der Galerie und die beiden Fassungen im Papierkorb. */
+export const osProjects: Project[] = [...projects, ...trashed];
 const OTHER: Str = { de: 'Sonstiges', en: 'More' };
 const ORIGIN_ORDER: ProjectOrigin[] = ['own', 'job', 'client', 'team', 'jam', 'academy'];
 
-/** Ein Projekt als Ordner: Beschreibung, Clip, Bild und Links als Dateien. */
-function projectFolder(p: Project): Entry {
+/** Ein Projekt als Ordner: Beschreibung, Clip, Bild und Links als Dateien. `card` ist die Karte der Galerie dazu. */
+function projectFolder(p: Project, card: string | null = p.key): Entry {
   const list = p.stack.join(', ');
   const files: Entry[] = [{
     id: 'info', type: 'file', icon: 'text', name: same('info.txt'), doc: { kind: 'project', key: p.key },
@@ -187,10 +225,12 @@ function projectFolder(p: Project): Entry {
       say: { de: 'Der Code liegt auf GitHub.', en: 'The code is on GitHub.' },
     });
   }
-  files.push({
-    id: 'card', type: 'card', icon: 'card', name: { de: 'galerie.lnk', en: 'gallery.lnk' }, project: p.key,
-    say: { de: 'Das ist die große Ansicht aus der Galerie weiter unten.', en: 'This is the large view from the gallery further down.' },
-  });
+  if (card) {
+    files.push({
+      id: 'card', type: 'card', icon: 'card', name: { de: 'galerie.lnk', en: 'gallery.lnk' }, project: card,
+      say: { de: 'Das ist die große Ansicht aus der Galerie weiter unten.', en: 'This is the large view from the gallery further down.' },
+    });
+  }
   return {
     id: p.key, type: 'folder', icon: 'folder', name: same(p.title), hint: p.tag, children: files,
     say: PROJECT_SAY[p.key], group: p.origin ? projectOrigins[p.origin] : OTHER,
@@ -237,8 +277,9 @@ const ALIAS: Record<string, string[]> = {
   'Tailwind CSS': ['Tailwind'],
   'REST-APIs & Webhooks': ['REST-APIs', 'Webhooks'],
   'Python (Grundlagen)': ['Python'],
+  'Linux & nginx': ['Linux', 'nginx'],
 };
-const NOT_A_PROJECT = new Set(['github-profile', 'misc-lab']);
+const NOT_A_PROJECT = new Set(['github-profile']);
 /** Projekte, in denen ein Skill steckt (laut `stack` in projects.ts). */
 export function usedIn(skill: string): Project[] {
   const names = ALIAS[skill] ?? [skill];
@@ -258,7 +299,8 @@ export function usedInSay(skill: string, label: string, lang: Lang): string {
 }
 /** Wo ein Projekt auf dem Desktop liegt: [Fenster-Wurzel, …Pfad]. */
 export function projectPath(key: string): { root: string; path: string[] } {
-  return key === TRASHED ? { root: 'trash', path: [key] } : { root: 'projects', path: [key] };
+  if (key === TRASHED) return { root: 'trash', path: [] };
+  return trashed.some((p) => p.key === key) ? { root: 'trash', path: [key] } : { root: 'projects', path: [key] };
 }
 
 // ---------- Werdegang ----------
@@ -321,7 +363,7 @@ export const roots: Record<'projects' | 'about' | 'trash', Folder> = {
   projects: {
     id: 'projects', type: 'folder', icon: 'folder', name: { de: 'Projekte', en: 'Projects' },
     say: { de: 'Hier liegt, woran ich gebaut habe. Sortiert danach, woher das Projekt kommt.', en: 'This is what I have built. Sorted by where each project comes from.' },
-    children: byOrigin.map(projectFolder),
+    children: byOrigin.map((p) => projectFolder(p)),
   },
   about: {
     id: 'about', type: 'folder', icon: 'folder', name: { de: 'Über mich', en: 'About me' },
@@ -348,9 +390,13 @@ export const roots: Record<'projects' | 'about' | 'trash', Folder> = {
   },
   trash: {
     id: 'trash', type: 'folder', icon: 'trash', name: { de: 'Papierkorb', en: 'Trash' },
-    say: { de: 'Hier liegt mein altes Portfolio. Der Rest ist nicht wichtig.', en: 'My old portfolio is in here. The rest is not important.' },
+    say: {
+      de: 'Hier liegt mein altes Portfolio, einmal mit Angular gebaut und einmal mit React. Der Rest ist nicht wichtig.',
+      en: 'My old portfolio is in here, built once with Angular and once with React. The rest is not important.',
+    },
     children: [
-      ...projects.filter((p) => p.key === TRASHED).map((p) => ({ ...projectFolder(p), group: undefined })),
+      // Der Verweis in die Galerie bleibt nur, solange es dort die Karte „Altes Portfolio“ gibt
+      ...trashed.map((p) => ({ ...projectFolder(p, projects.some((q) => q.key === TRASHED) ? TRASHED : null), group: undefined })),
       { id: 'film', type: 'app', icon: 'video', name: FILM.file, app: 'film' },
       // verstecktes Spiel: liegt nur hier und hinter dem Befehl „snake“ im Terminal (solange es das Terminal gibt)
       { id: 'snake', type: 'app', icon: 'game', name: same('snake.exe'), hint: { de: 'nicht wichtig', en: 'not important' }, app: 'snake' },

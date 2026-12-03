@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { CV_HREF, LOCKED_SAY, pathSteps, resolve, roots, usedIn, usedInSay, type AppId, type Doc, type Entry, type RootId } from '../../data/desktop';
-import { projectOrigins, projects, type Project } from '../../data/projects';
+import { CV_HREF, LOCKED_SAY, osProjects, pathSteps, resolve, roots, usedIn, usedInSay, type AppId, type Doc, type Entry, type RootId } from '../../data/desktop';
+import { projectOrigins, type Project } from '../../data/projects';
 import { skillExtras, skillGroups } from '../../data/skills';
 import { skillIcons, type SkillIconKey } from '../../data/skillIcons';
 import { OsIcon } from './OsIcon';
@@ -61,7 +61,7 @@ export function Explorer({ root, path, onNav, onProject, onApp, say }: Props) {
   const first = useRef(true);
   // Projektordner geöffnet, egal auf welchem Weg (Klick, Terminal, Skill-Liste): zählt für den Erfolg „projects“
   const folder = at[0];
-  useEffect(() => { if (root !== 'about' && folder && projects.some((p) => p.key === folder)) collect('projects', folder); }, [root, folder]);
+  useEffect(() => { if (root !== 'about' && folder && osProjects.some((p) => p.key === folder)) collect('projects', folder); }, [root, folder]);
   useEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
@@ -166,7 +166,7 @@ type ViewerProps = { doc: Doc; base: string[]; onNav: (path: string[]) => void; 
 
 function Viewer({ doc, base, onNav, onProject, say }: ViewerProps) {
   const { t, lang } = useLang();
-  const p = 'key' in doc ? projects.find((q) => q.key === doc.key) : undefined;
+  const p = 'key' in doc ? osProjects.find((q) => q.key === doc.key) : undefined;
 
   if (doc.kind === 'project' && p) return <ProjectInfo p={p} onClip={p.clip ? () => onNav([...base, 'clip']) : undefined} />;
   if (doc.kind === 'video' && p?.clip) return <Clip p={p} />;

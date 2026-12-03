@@ -11,7 +11,7 @@ export const translations = {
   },
 
   hero: {
-    status:      { de: 'Offen für Arbeit · Neue Seite im Aufbau', en: 'Open to work · New version of this site in progress' },
+    status:      { de: 'Offen für Arbeit', en: 'Open to work' },
     title1:      { de: 'Ich baue Web-Apps und', en: 'I build web apps and' },
     titleAccent: { de: 'KI-Automatisierungen', en: 'AI automations' },
     titleEnd:    { de: '.', en: '.' },
@@ -228,6 +228,7 @@ export const translations = {
     // GitHub im Monitor (components/desktop/GitHubApp.tsx), Auswahl der Repos: data/github.ts
     github: {
       open:          { de: 'Profil öffnen', en: 'Open profile' },
+      lead:          { de: 'Auf dieser Website zeige ich nur einen Teil meiner Projekte. Auf GitHub liegt mehr.', en: 'This website only shows some of my projects. There is more on GitHub.' },
       repos:         { de: 'öffentliche Repos', en: 'public repos' },
       contributions: { de: 'Beiträge in zwölf Monaten', en: 'contributions in twelve months' },
       calendar:      { de: 'Beiträge je Tag', en: 'Contributions per day' },

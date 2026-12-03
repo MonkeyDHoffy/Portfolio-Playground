@@ -55,6 +55,7 @@ export function GitHubApp() {
         </a>
       </div>
       <div className="wgh-body">
+        <p className="wgh-lead">{t('os.github.lead')}</p>
         {stats.length > 0 && (
           <dl className="wgh-stats">
             {stats.map((s) => <div key={s.label}><dd>{num(s.n)}</dd><dt>{s.label}</dt></div>)}
