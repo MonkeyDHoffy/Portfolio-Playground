@@ -326,7 +326,7 @@ export function createBody() {
       M(Math.round(k.hx) - 3, Math.round(k.hy), near ? SHOE_SIDE : SHOE_SIDE_FAR);
     };
     const arm = (near) => {
-      const p = ph + (near ? Math.PI : 0), sx = near ? -5 : 4, sy = -39;
+      const p = ph + (near ? Math.PI : 0), sx = near ? -7 : 4, sy = -39;
       const hx = sx + 1 - Math.cos(p) * 4.6, hy = sy + 17.5 - Math.abs(Math.cos(p)) * 1.4;
       const k = ik(sx, sy, hx, hy, 9.2, 9.2, 1);
       const tones = near ? ['L', 'S', 'd'] : ['F', 'f', 'e'];

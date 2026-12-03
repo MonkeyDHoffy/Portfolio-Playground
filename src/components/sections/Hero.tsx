@@ -33,6 +33,8 @@ export function Hero() {
       <div style={{ position: 'relative', zIndex: 2, maxWidth: 1000 }}>
         <p className="hero-status" style={{ fontWeight: 600, color: EMERALD }}>
           {t('hero.status')}
+          {/* Hinweis in derselben Zeile, bewusst leiser als der Status: Die Seite ist neu und wird weiter verbessert */}
+          <span className="hero-note"><span className="hero-note-sep" aria-hidden> · </span>{t('hero.note')}</span>
         </p>
 
         <ReactiveHeading

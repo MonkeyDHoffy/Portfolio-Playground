@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { translations, type Lang } from '../../i18n/translations';
+import { CV_DOWNLOAD } from '../../data/cv';
 import { FILM, SLIDES, TERMINAL, projectPath, resolve, roots, type AppId, type GameId, type OsIconKey, type RootId } from '../../data/desktop';
 import { DECK_FILE, DECK_FOUND, DECK_HOME, DECK_NAME } from '../../data/slides';
 import { GH_SAY, loadLive } from '../../data/github';
@@ -108,7 +109,7 @@ const ALL_SHORTCUTS: Shortcut[] = [
   { id: 'pong', win: 'pong', icon: 'game', name: { de: 'Pong', en: 'Pong' } },
   { id: 'trash', win: 'trash', icon: 'trash', name: roots.trash.name },
 ];
-const SHORTCUTS = ALL_SHORTCUTS.filter((sc) => (TERMINAL || sc.win !== 'terminal') && (SLIDES || sc.win !== 'slides'));
+const SHORTCUTS = ALL_SHORTCUTS.filter((sc) => (TERMINAL || sc.win !== 'terminal') && (SLIDES || sc.win !== 'slides') && (CV_DOWNLOAD || sc.id !== 'cv'));
 /** Handy: Die Erfolge haben keinen Knopf in einer Taskleiste, sie sind eine App wie die anderen */
 const APPS: Shortcut[] = [...SHORTCUTS, { id: 'awards', win: 'awards', icon: 'trophy', name: translations.awards.title }];
 const WIDE = 600;       // ab dieser Breite des Desktops liegen die Fenster frei

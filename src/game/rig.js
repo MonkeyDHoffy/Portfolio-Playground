@@ -210,11 +210,11 @@ export const RIG = {
   chinY: 68,        // Kinn der sitzenden Figur über dem Boden
   deskY: 50,        // Oberkante der Tischplatte über dem Boden
   deskX: 12,        // linke Tischkante rechts vom Fußpunkt
-  // Im Sender sitzt der Empfänger der Schüssel hier (relativ zum Fußpunkt des Senders)
+  // Im Sender am Band sitzt der Empfänger der Schüssel hier (relativ zum Fußpunkt des Senders)
   feed: { x: -6.5, y: -34.4 },
   // Kabelanschluss am Sender (rechte Seite des Sockels)
   jack: { x: 16, y: -6 },
-  // Antenne auf dem Schreibtisch: derselbe Sender, kleiner. x = ihr Fußpunkt rechts vom Fußpunkt der Figur,
+  // Antenne auf dem Schreibtisch: das Peilradar (game/antenna.js). x = sein Fußpunkt rechts vom Fußpunkt der Figur,
   // k = Größe gegenüber der Figur.
   ant: { x: 76, k: 0.69 },
   // So weit reicht der Arbeitsplatz links und rechts vom Fußpunkt: Stuhllehne bis Buchse der Antenne

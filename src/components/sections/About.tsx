@@ -57,8 +57,9 @@ const cue = (i: number) => window.dispatchEvent(new CustomEvent('wackel:cue', { 
 const handOver = (landed: boolean) => SLIDES && !window.dispatchEvent(new CustomEvent('wackel:intro', { cancelable: true, detail: landed }));
 
 /**
- * Station „Schreibtisch“ der Figur (data-station="desk"). Figur, Stuhl, Tastatur und Antenne zeichnet game/stage.js
- * in das Canvas dieser Station; es liegt zwischen Lichtkegel und Werkbank. Darüber liegen Werkbank und Sprechblase.
+ * Station „Schreibtisch“ der Figur (data-station="desk"). Figur, Stuhl und Tastatur zeichnet game/stage.js in das
+ * Canvas dieser Station; es liegt zwischen Lichtkegel und Werkbank. Die Antenne (Peilradar) zeichnet game/antenna.js
+ * in ein eigenes kleines Canvas darunter (.wst-ant). Darüber liegen Werkbank und Sprechblase.
  * Die Werkbank (.wbench) läuft unter dem Monitor weiter: Platte auf Gestell, darunter der Rechner, in dem das Kabel
  * der Seite steckt. Maße und Lage setzt game/stage.js passend zur Figur (--u, --desk-x, --pc-x), ebenso die Lage der
  * Sprechblase über dem Kopf (--talk-*).
@@ -198,6 +199,7 @@ function WackelStage() {
   return (
     <div id="wackel-stage" data-station="desk" className={`wstage${lit ? ' is-lit' : ''}`} role="group" aria-label={t(TERMINAL ? 'about.stageLabel' : 'about.stageLabelDesk')}>
       <div className="wstage-cone" />
+      <canvas className="wst-ant" aria-hidden />
       <canvas className="wst-canvas" aria-hidden />
       <div className="wstage-lamp" />
       <div className="wbench" aria-hidden>

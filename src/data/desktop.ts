@@ -1,6 +1,7 @@
 import { translations, type Lang } from '../i18n/translations';
 import { projectOrigins, projects, type Project, type ProjectOrigin } from './projects';
 import { skillGroups } from './skills';
+import { CV_DOWNLOAD } from './cv';
 
 // Inhalt des Desktops im Monitor der Wackelkopf-Figur (components/desktop). Ordner und Dateien entstehen aus den
 // Daten der Seite: projects.ts, skills.ts, den Texten unter „about“ und dem öffentlichen Lebenslauf.
@@ -382,10 +383,10 @@ export const roots: Record<'projects' | 'about' | 'trash', Folder> = {
         say: { de: 'Mein Second Brain. Da liegen meine Notizen, und die bleiben privat.', en: 'My second brain. My notes live in there, and they stay private.' },
       },
       { id: 'search', type: 'file', icon: 'json', name: { de: 'suche.json', en: 'looking-for.json' }, doc: { kind: 'search' }, say: translations.about.a4 },
-      {
+      ...(CV_DOWNLOAD ? [{
         id: 'cv', type: 'file', icon: 'pdf', name: { de: 'lebenslauf.pdf', en: 'cv.pdf' }, doc: { kind: 'cv' },
         say: { de: 'Mein Lebenslauf als PDF.', en: 'My CV as a PDF.' },
-      },
+      } as Entry] : []),
     ],
   },
   trash: {

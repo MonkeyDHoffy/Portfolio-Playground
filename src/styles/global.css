@@ -388,6 +388,8 @@ p { text-wrap: pretty; }
    Figur auf den ersten Bildschirm (geprüft ab 360 × 600, mit eingeblendeter Browserleiste). */
 .hero { padding: 80px clamp(20px, 5vw, 40px); }
 .hero-status { margin: 0 0 20px; font-size: 16px; }
+/* Hinweis hinter dem Status („Neue Seite, wird laufend optimiert“): leiser als dieser */
+.hero-note { font-weight: 400; color: rgba(244, 247, 245, 0.55); }
 .hero-title { margin: 0 0 28px; }
 .hero-blurb { margin: 0 auto 40px; font-size: 20px; line-height: 1.55; }
 .hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
@@ -395,6 +397,9 @@ p { text-wrap: pretty; }
 @media (max-width: 520px) {
   .hero { padding: 26px 16px 80px; }
   .hero-status { margin-bottom: 12px; font-size: 15px; }
+  /* am Handy in einer eigenen, kleineren Zeile: nebeneinander passt beides nicht */
+  .hero-note { display: block; margin-top: 1px; font-size: 13px; line-height: 1.35; }
+  .hero-note-sep { display: none; }
   .hero-title { margin-bottom: 18px; }
   .hero-blurb { margin-bottom: 24px; font-size: 17px; line-height: 1.5; }
   .hero-ctas { gap: 10px; }
@@ -402,8 +407,10 @@ p { text-wrap: pretty; }
 }
 /* Kurze Handys (unter 640 px Höhe mit Browserleiste): noch etwas enger */
 @media (max-width: 520px) and (max-height: 640px) {
-  .hero { padding: 18px 16px 72px; }
-  .hero-blurb { margin-bottom: 20px; font-size: 16px; }
+  .hero { padding: 10px 16px 72px; }
+  .hero-status { margin-bottom: 8px; }
+  .hero-title { margin-bottom: 14px; }
+  .hero-blurb { margin-bottom: 17px; font-size: 16px; }
 }
 
 /* Niedrige Fenster am PC (ab 521 px Breite): Abstände und Schrift schrumpfen stufenlos mit der Fensterhöhe, damit die
@@ -906,8 +913,10 @@ p { text-wrap: pretty; }
 .wstage.is-lit .wstage-lamp::after { background: var(--tangerine); box-shadow: 0 0 14px 3px rgba(245, 130, 32, 0.55); }
 /* Werkbank: beginnt vor der Figur und läuft unter dem Monitor weiter bis kurz vor den Rand der Szene. Dicke Platte
    auf einem Gestell mit Traverse, darunter der Rechner. Alle Maße in Figur-Einheiten (--u), damit sie zu Stuhl,
-   Tastatur und Antenne passt, die game/stage.js ins Canvas zeichnet. */
+   Tastatur und Antenne passt, die game/stage.js und game/antenna.js ins Canvas zeichnen. */
 .wstage .wst-canvas { z-index: 1; }
+/* Peilradar neben der Tastatur: eigene kleine Zeichenfläche unter der Figur (game/antenna.js setzt Lage und Größe) */
+.wst-ant { position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .wbench {
   --ol: calc(var(--u) * 0.6);          /* Konturstärke */
   position: absolute;
