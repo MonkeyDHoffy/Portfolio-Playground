@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { EMERALD, TANGERINE } from '../../styles/palette';
+import { useOnScreen } from './useOnScreen';
 
 /**
  * Bildfläche der Karte „Lead-Finder“: Deutschland als Punkteraster, ein Fadenkreuz fährt von Region zu Region und
@@ -73,16 +74,7 @@ const leadFrames = LEADS.map((dots, k) => dots.map((_, i) => {
 
 export function LeadMap({ color }: { color: string }) {
   const ref = useRef<SVGSVGElement>(null);
-  const [run, setRun] = useState(false);
-
-  // Nur laufen, solange die Karte zu sehen ist
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') { setRun(true); return; }
-    const io = new IntersectionObserver(([entry]) => setRun(entry.isIntersecting), { threshold: 0.2 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  const run = useOnScreen(ref);
 
   const lead = color === EMERALD ? TANGERINE : EMERALD;
   return (

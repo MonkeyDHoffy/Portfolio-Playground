@@ -91,9 +91,9 @@ const PROJECT_SAY: Record<string, Str> = {
     de: 'Das war in der Agentur. Aus einem Meeting-Transkript wird ein fertiges Protokoll.',
     en: 'That was at the agency. A meeting transcript becomes finished minutes.',
   },
-  'ki-skills': {
-    de: 'Claude plant und prüft, Codex malt die Grafiken für meine Spiele.',
-    en: 'Claude plans and reviews, Codex paints the graphics for my games.',
+  'whisper-diktat': {
+    de: 'Taste halten, sprechen, loslassen. Die Erkennung läuft komplett auf dem eigenen Rechner.',
+    en: 'Hold a key, speak, release. Recognition runs entirely on your own machine.',
   },
   'gastro-websites': {
     de: 'Websites für ein Café und eine Kneipe in Saarlouis. Beide pflegen ihre Inhalte selbst.',
