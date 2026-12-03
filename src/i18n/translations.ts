@@ -295,6 +295,11 @@ export const translations = {
     liConfirmBtn: { de: 'Profil öffnen →', en: 'Open profile →' },
   },
 
+  lite: {
+    on:    { de: 'Sparmodus aktiv', en: 'Lite mode active' },
+    full:  { de: 'Volle Effekte', en: 'Full effects' },
+    label: { de: 'Volle Effekte einschalten', en: 'Turn on full effects' },
+  },
   footer: {
     copyright: { de: '© Jannik Hoff 2026', en: '© Jannik Hoff 2026' },
     made:      { de: 'Saarlouis', en: 'Saarlouis' },
