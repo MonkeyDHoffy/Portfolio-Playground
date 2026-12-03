@@ -100,8 +100,8 @@ const PROJECT_SAY: Record<string, Str> = {
     en: 'Websites for a café and a pub in Saarlouis. Both maintain their content themselves.',
   },
   'demolishion-acorns': {
-    de: 'Mein Hauptprojekt bei den Spielen. Die Arena geht beim Kämpfen kaputt.',
-    en: 'My main project when it comes to games. The arena falls apart during the fight.',
+    de: 'Mein Hauptprojekt bei den Spielen. Spaßige PvP-Gefechte, online über meinen eigenen Server.',
+    en: 'My main project when it comes to games. Fun PvP battles, online on my own server.',
   },
   'directors-bluff': {
     de: 'Entstanden für den Epic MegaJam. Gebaut mit Unreal Engine und C++.',

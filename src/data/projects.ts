@@ -119,8 +119,8 @@ export const projects: Project[] = [
     origin: 'own',
     tag: { de: 'Online-Multiplayer auf eigenem Server', en: 'Online multiplayer on my own server' },
     description: {
-      de: 'Ein Online-Multiplayer-Game für Browser und Windows und mein Hauptprojekt bei den Spielen. Eichel-Soldaten treten in einer Arena an, die dabei kaputtgeht. Gespielt wird online über meinen eigenen Server. Drin stecken Netzwerkcode, der Spielserver, Bots und ein Level-Editor. Meine Spiele zeige ich nur als Clip.',
-      en: 'An online multiplayer game for browser and Windows, and my main project when it comes to games. Acorn soldiers fight in an arena that falls apart around them. It is played online on my own server. It includes netcode, the game server, bots and a level editor. I only show my games as clips.',
+      de: 'Ein Online-Multiplayer-Game für Browser und Windows und mein Hauptprojekt bei den Spielen. Spieler treten in spaßigen PvP-Gefechten gegeneinander an. Gespielt wird online über meinen eigenen Server. Drin stecken Netzwerkcode, der Spielserver, Bots und ein Level-Editor. Meine Spiele zeige ich nur als Clip.',
+      en: 'An online multiplayer game for browser and Windows, and my main project when it comes to games. Players face each other in fun PvP battles. It is played online on my own server. It includes netcode, the game server, bots and a level editor. I only show my games as clips.',
     },
     stack: ['Godot 4', 'GDScript', 'Python', 'ElevenLabs-API'],
     icon: 'acorns',
