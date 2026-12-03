@@ -107,7 +107,7 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
         .pd-back {
           position: fixed; inset: 0; z-index: 400; padding: clamp(12px, 3vw, 40px);
           display: flex; align-items: center; justify-content: center;
-          background: rgba(0,0,0,0.78); backdrop-filter: blur(6px);
+          background: rgba(0,0,0,0.78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
           animation: pd-fade 180ms ease;
         }
         .pd-panel {

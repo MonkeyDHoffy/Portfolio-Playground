@@ -244,7 +244,7 @@ export function Flug() {
         .flug-over {
           position: absolute; inset: 0; border-radius: 18px; padding: 16px;
           display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-          text-align: center; background: rgba(4, 16, 12, 0.72); backdrop-filter: blur(2px);
+          text-align: center; background: rgba(4, 16, 12, 0.72); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
         }
         .flug-over[hidden] { display: none; }
         .flug-over-title {
