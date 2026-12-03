@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { initFlug, type FlugGame, type FlugTexts } from '../../game/flug';
 import { EMERALD } from '../../styles/palette';
-import { ReactiveHeading } from '../ui/ReactiveHeading';
 import { FLIGHT_GOAL } from '../../data/achievements';
 import { unlock } from '../../achievements/store';
 
@@ -131,20 +130,8 @@ export function Flug() {
       style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px) 96px', position: 'relative', zIndex: 1 }}
     >
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
-        <div className="flug-top">
-          <div>
-            <div style={{ fontSize: 13, color: DIM, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ width: 24, height: 1, background: EMERALD }} />
-              <span>{t('flug.kicker')}</span>
-            </div>
-            <ReactiveHeading text={t('flug.title')} style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.4rem)', margin: '0' }} />
-          </div>
-          <dl className="flug-hud">
-            <div><dt>{t('flug.metres')}</dt><dd ref={metresRef}>0</dd></div>
-            <div><dt>{t('flug.modules')}</dt><dd ref={modulesRef}>0</dd></div>
-            <div><dt>{t('flug.best')}</dt><dd ref={bestRef}>0</dd></div>
-          </dl>
-        </div>
+        {/* Die Sektion hat keinen sichtbaren Kopf: Um den Start bittet die Figur im Spielfeld. */}
+        <h2 className="sr-only">{t('flug.title')}</h2>
 
         {/* Station „game“ des Bühnen-Systems (game/stage.js): Hier endet das Kabel der Seite. */}
         <div
@@ -183,6 +170,12 @@ export function Flug() {
               </a>
             </div>
           </div>
+          {/* Anzeige im Spielbildschirm, oben rechts. Die Werte setzt das Spiel. */}
+          <dl className="flug-hud">
+            <div><dt>{t('flug.metres')}</dt><dd ref={metresRef}>0</dd></div>
+            <div><dt>{t('flug.modules')}</dt><dd ref={modulesRef}>0</dd></div>
+            <div className="flug-hud-best"><dt>{t('flug.best')}</dt><dd ref={bestRef}>0</dd></div>
+          </dl>
         </div>
         <div className="flug-foot">
           <p>{t('flug.readyText')}</p>
@@ -190,16 +183,21 @@ export function Flug() {
         </div>
       </div>
       <style>{`
-        .flug-top {
-          display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-          gap: 16px 32px; margin-bottom: 20px;
+        /* Anzeige oben rechts im Spielbildschirm. Sie liegt über dem Ergebnis, damit die Werte der Runde lesbar bleiben.
+           Abstand nach oben wie die Marken, die das Spiel selbst ins Bild zeichnet (game/flug.js, drawHud). */
+        .flug-hud {
+          position: absolute; z-index: 2; top: 4.6%; right: clamp(12px, 1.8%, 20px);
+          display: flex; gap: clamp(14px, 2.4%, 28px); margin: 0; text-align: right; pointer-events: none;
+          font-family: var(--ff-mono); text-shadow: 0 1px 0 #07130f, 0 0 10px #07130f, 0 0 3px #07130f;
+          transition: opacity 0.2s ease;
         }
-        .flug-hud { display: flex; gap: 28px; margin: 0; }
-        .flug-hud dt {
-          font-family: var(--ff-mono); font-size: 11px; text-transform: uppercase;
-          letter-spacing: 0.06em; color: rgba(255,255,255,0.6);
+        .flug-hud dt { font-size: clamp(9.5px, 1.35vw, 11.5px); line-height: 1.2; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.68); }
+        /* vier Stellen Platz: Die Anzeige springt nicht, wenn ein Wert eine Stelle dazubekommt */
+        .flug-hud dd {
+          min-width: 4ch; margin: 2px 0 0; font-size: clamp(16px, 2.6vw, 23px); font-weight: 700; line-height: 1.1;
+          color: var(--paper); transition: color 0.2s ease;
         }
-        .flug-hud dd { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .flug-stage.is-record .flug-hud-best dd { color: var(--tangerine); }
         .flug-stage {
           position: relative; background: #0a1210;
           border: 2px solid #000; border-radius: 20px; box-shadow: 6px 6px 0 #000;
@@ -227,7 +225,7 @@ export function Flug() {
             linear-gradient(135deg, var(--emerald), rgba(16, 185, 129, 0) 34%, rgba(245, 130, 32, 0) 66%, var(--tangerine)) border-box,
             linear-gradient(180deg, #fff, var(--paper)) border-box;
           color: #101714; filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.5));
-          transform-origin: calc(var(--fig-x) - var(--say-x)) 100%;
+          z-index: 3; transform-origin: calc(var(--fig-x) - var(--say-x)) 100%;
           transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0s;
         }
         .flug-say.is-off {
@@ -268,13 +266,16 @@ export function Flug() {
         }
         @media (max-width: 520px) {
           .flug-stage canvas { aspect-ratio: 1 / 1; }
-          .flug-hud { gap: 20px; }
-          .flug-hud dd { font-size: 20px; }
           .flug-say { padding: 11px 13px 12px; gap: 10px; }
           .flug-say-text { font-size: 14.5px; }
         }
+        /* Sehr schmale Handys: Sprechblase und Ergebnis füllen das Spielfeld bis oben, die Anzeige macht ihnen Platz */
+        @media (max-width: 350px) {
+          .flug-say:not(.is-off) ~ .flug-hud, .flug-over:not([hidden]) ~ .flug-hud { opacity: 0; }
+        }
         @media (prefers-reduced-motion: reduce) {
           .flug-say, .flug-say.is-off { transition: none; transform: none; }
+          .flug-hud, .flug-hud dd { transition: none; }
         }
       `}</style>
     </section>

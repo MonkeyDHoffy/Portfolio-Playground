@@ -71,6 +71,11 @@ export function initFlug(els, opts) {
   let raf = 0;
   try { best = Number(localStorage.getItem('jh.flug')) || 0; } catch { /* ohne Speicher weiter */ }
   bestEl.textContent = best;
+  /** Schreibt einen Wert der Anzeige nur, wenn er sich geändert hat. */
+  const put = (el, value) => {
+    const text = String(value);
+    if (el.textContent !== text) el.textContent = text;
+  };
 
   const p = { x: 120, y: FLOOR, vy: 0, lastVy: 0, run: STAND, spin: 0 };
   const head = {
@@ -766,38 +771,25 @@ export function initFlug(els, opts) {
     g.textAlign = 'left';
   }
 
+  // Im Bild steht nur, was zum Lauf gehört: der Weg zum Schild und das Koffein. Meter, Module und Rekord liegen als
+  // Anzeige oben rechts über dem Spielfeld (Flug.tsx, .flug-hud).
   function drawHud() {
     if (state === 'ready') return;
-    g.font = `700 17px ${MONO}`;
-    g.textBaseline = 'middle';
-    const label = `${metres()} m`;
-    const w = g.measureText(label).width + 22;
-    g.fillStyle = C.hud;
-    g.fillRect(12, CEIL + 8, w, 30);
-    g.fillStyle = C.ink;
-    g.fillText(label, 23, CEIL + 24);
     // Fünf Module ergeben einen Schutzschild
     for (let i = 0; i < 5; i++) {
       const on = shield || i < slots;
       g.fillStyle = on ? (shield ? C.em : C.tang) : C.line;
-      g.fillRect(21 + w + i * 17, CEIL + 13, 13, 20);
+      g.fillRect(14 + i * 17, CEIL + 12, 13, 20);
       if (!on) {
         g.fillStyle = C.night;
-        g.fillRect(23 + w + i * 17, CEIL + 15, 9, 16);
+        g.fillRect(16 + i * 17, CEIL + 14, 9, 16);
       }
     }
     if (boost > 0) {
       g.fillStyle = C.line;
-      g.fillRect(12, CEIL + 44, 120, 8);
+      g.fillRect(14, CEIL + 40, 81, 8);
       g.fillStyle = C.tang;
-      g.fillRect(12, CEIL + 44, 120 * (boost / BOOST), 8);
-    }
-    if (goal && !beaten) {
-      g.font = `600 13px ${MONO}`;
-      g.textAlign = 'right';
-      g.fillStyle = 'rgba(255,255,255,0.72)';
-      g.fillText(`${T.best} ${goal} m`, W - 14, CEIL + 24);
-      g.textAlign = 'left';
+      g.fillRect(14, CEIL + 40, 81 * (boost / BOOST), 8);
     }
   }
 
@@ -810,7 +802,7 @@ export function initFlug(els, opts) {
     g.textBaseline = 'middle';
     const w = g.measureText(T.hint).width + 34;
     const x = W / 2;
-    const y = CEIL + 120;
+    const y = CEIL + (W < 560 ? 138 : 120); // schmal: Abstand zur Anzeige oben rechts
     g.fillStyle = 'rgba(10,21,18,0.86)';
     g.fillRect(x - w / 2, y - 22, w, 44);
     g.fillStyle = C.tang;
@@ -1051,6 +1043,7 @@ export function initFlug(els, opts) {
       }
       if (goal && !beaten && dist > goal * 20) {
         beaten = true;
+        stage.classList.add('is-record');
         pops.push({ text: T.newRecord, x: W / 2, y: H * 0.26, colour: C.tang, size: 26, life: 1.8 });
         burst(p.x, p.y - 60, C.tang, 14);
         burst(p.x, p.y - 60, C.em, 14);
@@ -1144,8 +1137,11 @@ export function initFlug(els, opts) {
     flash *= Math.exp(-dt * 7);
     updateHead(dt);
     if (state === 'run') {
-      mEl.textContent = metres();
-      modEl.textContent = mods;
+      const m = metres();
+      put(mEl, m);
+      put(modEl, mods);
+      // Ist der Rekord überflogen, zählt er mit
+      if (beaten) put(bestEl, m);
     }
   }
 
@@ -1183,6 +1179,7 @@ export function initFlug(els, opts) {
     const m = metres();
     mEl.textContent = m;
     const record = m > best;
+    stage.classList.toggle('is-record', record);
     if (record) {
       best = m;
       try { localStorage.setItem('jh.flug', String(best)); } catch { /* ohne Speicher weiter */ }
@@ -1229,7 +1226,9 @@ export function initFlug(els, opts) {
     Object.assign(p, { y: FLOOR, vy: 0, lastVy: 0, spin: 0 });
     mEl.textContent = '0';
     modEl.textContent = '0';
+    bestEl.textContent = best;
     over.hidden = true;
+    stage.classList.remove('is-record');
     stage.classList.add('is-running');
     canvas.focus({ preventScroll: true });
     const r = stage.getBoundingClientRect();
