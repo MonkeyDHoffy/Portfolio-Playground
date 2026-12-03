@@ -314,11 +314,10 @@
 /* Schmale Handys: Die Uhr macht Platz, damit vier offene Fenster neben „Sag Hallo“ passen */
 @container wos (max-width: 310px) { .wos-clock { display: none; } }
 
-/* Satz der Figur im Monitor: nur dort, wo die Figur über dem Monitor steht und ihre Sprechblase aus dem Bild sein kann.
-   Die Zeile geht über der Taskleiste auf und schiebt die Fenster zusammen, statt etwas zu verdecken. */
+/* Satz der Figur im Bildschirm: nur am Handy, wo keine Figur mit Sprechblase daneben sitzt.
+   Die Zeile geht unten auf und schiebt die Fenster zusammen, statt etwas zu verdecken. */
 .wos-say { display: none; }
 @media (max-width: 860px) {
-  .wos-desk { --wos-h: 440px; }
   .wos-say {
     position: relative;
     flex: none;
@@ -1223,3 +1222,62 @@ a.wgh-row:hover .wgh-go { color: var(--emerald); translate: 1px -1px; }
   .wgh-row.is-locked { flex-direction: column; align-items: flex-start; gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .wgh-row, .wgh-go { transition: none; } }
+
+/* ---------- Handy: hoffjaOS auf einem Smartphone (sections/About.tsx: .wphone, MonitorOS phone) ----------
+   Kein Schreibtisch, keine Figur daneben. Die Präsentation läuft als Stories (.wsl--story, .wsy-*), dahinter liegt
+   der Homescreen (.whs-*) mit den Apps. Eine App füllt den Bildschirm aus, „Home“ in ihrer Titelzeile schließt sie.
+   Das Kabel der Seite steckt oben im Gerät und läuft unten aus ihm weiter (game/stage.js, Station „Gerät“). */
+.wphone { --bz: 8px; position: relative; z-index: 1; width: min(100%, 392px); margin: 0 auto; padding: var(--bz); }
+.wterm--phone .wterm-case::before { border-radius: 38px; }
+.wterm--phone .wterm-case::after { content: none; }
+.wos--phone.wterm-screen { border-radius: 30px; }
+.wos--phone .wos-desk { --wos-h: clamp(470px, calc(100vh - 170px), 620px); }
+@supports (height: 100svh) { .wos--phone .wos-desk { --wos-h: clamp(470px, calc(100svh - 124px), 620px); } }
+
+/* Homescreen */
+.whs { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; padding: 14px 16px 16px; }
+.whs-status { flex: none; display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 0 6px; font-family: var(--ff-mono); font-size: 12px; color: rgba(244, 247, 245, 0.72); }
+.whs-title { flex: none; margin: 24px 4px 0; font-family: var(--ff-head); font-size: 27px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; color: var(--paper); }
+.whs-title i { font-style: normal; color: var(--emerald); }
+.whs-found { flex: none; margin: 5px 4px 0; font-size: 13.5px; line-height: 1.4; color: rgba(244, 247, 245, 0.62); }
+.whs-apps { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 4px; margin: 24px 0 0; padding: 0; list-style: none; }
+.whs-apps .wos-icon { min-height: 0; gap: 6px; padding: 4px 0 3px; border-radius: 14px; }
+.whs-apps .wos-icon-pic { position: relative; width: 54px; height: 54px; border-radius: 15px; }
+.whs-apps .wos-icon-pic b {
+  position: absolute; right: -7px; top: -6px; padding: 1px 5px; border-radius: 7px;
+  background: var(--tangerine); color: #111; font-family: var(--ff-mono); font-size: 10.5px; font-weight: 500; line-height: 1.4;
+}
+.whs-apps .wos-icon-name { font-size: 11px; letter-spacing: -0.005em; }
+.whs-apps .wos-icon.is-new .wos-icon-pic { border-color: var(--tangerine); box-shadow: 0 0 16px rgba(245, 130, 32, 0.55); }
+.whs-dock {
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 9px; height: 52px; margin-top: auto;
+  border: 1px solid rgba(244, 247, 245, 0.14); border-radius: 16px; background: rgba(244, 247, 245, 0.06);
+  color: var(--paper); font-size: 14.5px; font-weight: 700; text-decoration: none;
+}
+.whs-dock svg { color: var(--tangerine); }
+.whs-dock:focus-visible { outline: 2px solid var(--tangerine); outline-offset: 2px; }
+.wos--phone.is-on .whs { animation: wos-in 0.35s ease both; }
+
+/* Stories: Striche und Absender liegen über der Folie, die Folie beginnt darunter */
+.wsl--story { position: relative; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.wsy-top { flex: none; padding: 12px 14px 0; }
+.wsy-bars { --p: 0; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.wsy-bars li { flex: 1; height: 3px; overflow: hidden; border-radius: 1.5px; background: rgba(244, 247, 245, 0.22); }
+.wsy-bars i { display: block; height: 100%; background: var(--emerald); transform: scaleX(0); transform-origin: left; }
+.wsy-bars .is-past i { transform: none; }
+.wsy-bars .is-now i { background: var(--tangerine); transform: scaleX(var(--p)); transition: transform 120ms linear; }
+.wsl--story.is-calm.is-paused .wsy-bars .is-now i { transform: none; }
+.wsy-who { display: flex; align-items: center; gap: 2px; margin-top: 8px; }
+.wsy-head { flex: none; width: 32px; height: 32px; margin-right: 7px; border: 1px solid var(--emerald); border-radius: 50%; background: #111816; }
+.wsy-who p { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 7px; margin: 0; font-size: 13.5px; }
+.wsy-who p b { font-weight: 700; color: var(--paper); }
+.wsy-who p span { overflow: hidden; font-family: var(--ff-mono); font-size: 11px; color: rgba(244, 247, 245, 0.55); text-overflow: ellipsis; white-space: nowrap; }
+.wsl--story .wsl-nav { width: 40px; height: 40px; border-radius: 10px; }
+/* Die Bühne der Stories ist hoch: Das Bild darf größer sein, der Text steht mit Luft über dem runden unteren Rand */
+.wsl--story .wsl-slide, .wsl--story .wsl-slide--home { gap: 16px; padding: 10px 18px 28px; }
+.wsl--story .wsl-slide:not(.wsl-slide--hello) .wsl-title { font-size: 25px; }
+.wsl--story .wsl-slide:not(.wsl-slide--hello) .wsl-text { font-size: 14.5px; }
+.wsl--story .wsl-tools { --tile: 58px; gap: 12px; }
+.wsl--story .wsl-flow { --node: 58px; }
+@media (prefers-reduced-motion: reduce) { .wos--phone.is-on .whs { animation: none; } }
+

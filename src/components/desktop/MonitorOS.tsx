@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import type { Lang } from '../../i18n/translations';
+import { translations, type Lang } from '../../i18n/translations';
 import { FILM, SLIDES, TERMINAL, projectPath, resolve, roots, type AppId, type GameId, type OsIconKey, type RootId } from '../../data/desktop';
-import { DECK_FILE, DECK_FOUND, DECK_NAME } from '../../data/slides';
+import { DECK_FILE, DECK_FOUND, DECK_HOME, DECK_NAME } from '../../data/slides';
 import { GH_SAY, loadLive } from '../../data/github';
 import { awards, awardsSay } from '../../data/achievements';
 import { AWARD_EVENT, countDone, unlock, useAwards } from '../../achievements/store';
@@ -26,8 +26,8 @@ import './desktop.css';
 // kurz auf. Hängt er an keinem Kabel (kein data-signal, die Bühne läuft nicht), geht er von allein an, kurz nachdem
 // er im Bild ist, und hat einen Knopf zum Einschalten.
 // Ab 600 px Breite liegen die Fenster frei auf dem Desktop und lassen sich verschieben, darunter füllen sie ihn aus.
-// Was der Besucher öffnet, kommentiert die Figur ('wackel:say', components/sections/About.tsx). Steht sie über dem
-// Monitor (Handy, Tablet), erscheint ihr Satz zusätzlich als Zeile über der Taskleiste; die Fenster rücken dafür zusammen.
+// Was der Besucher öffnet, kommentiert die Figur ('wackel:say', components/sections/About.tsx). Am Handy sitzt sie
+// nicht daneben: Dort erscheint ihr Satz als Zeile mit ihrem Kopf unten im Bildschirm, die Fenster rücken dafür zusammen.
 // Spiele (games/) laufen in eigenen Fenstern: Pong hat ein Symbol, Snake liegt versteckt im Papierkorb und im Terminal.
 // Dazu kommen das Video „ultra coole 3d animation“ (Film.tsx, liegt im Papierkorb) und die Liste der Erfolge (Awards.tsx). Die Liste hat
 // keinen Eintrag unter den offenen Fenstern: Ihr Knopf mit dem Zähler steht fest in der Taskleiste. Von außen öffnet
@@ -38,6 +38,11 @@ import './desktop.css';
 // vor. Der Desktop ist die Überraschung dahinter. Nur die Taskleiste deutet ihn an, und er kommt zum Vorschein,
 // wenn man die Präsentation schließt. Danach liegt sie als Symbol auf dem Desktop.
 // GitHub (GitHubApp.tsx) hat ein eigenes Symbol: Profil und ausgewählte Repos, dazu Zahlen vom eigenen Server (data/github.ts).
+//
+// Am Handy (`phone`, gesetzt von sections/About.tsx) läuft dasselbe System auf einem Smartphone, ohne Schreibtisch und
+// Figur daneben: Die Präsentation spielt als Stories (Slides.tsx, stories) und gibt danach den Homescreen frei. Dort
+// liegen dieselben Einträge wie auf dem Desktop als Apps, dazu die Erfolge. Eine App füllt den Bildschirm aus, „Home“
+// schließt sie. Eine Taskleiste gibt es nicht. Sätze der Figur erscheinen wie bisher als Zeile mit ihrem Kopf.
 
 type WinId = 'terminal' | RootId | AppId;
 type Win = { open: boolean; min: boolean; z: number; dx: number; dy: number; path: string[] };
@@ -103,10 +108,12 @@ const ALL_SHORTCUTS: Shortcut[] = [
   { id: 'trash', win: 'trash', icon: 'trash', name: roots.trash.name },
 ];
 const SHORTCUTS = ALL_SHORTCUTS.filter((sc) => (TERMINAL || sc.win !== 'terminal') && (SLIDES || sc.win !== 'slides'));
+/** Handy: Die Erfolge haben keinen Knopf in einer Taskleiste, sie sind eine App wie die anderen */
+const APPS: Shortcut[] = [...SHORTCUTS, { id: 'awards', win: 'awards', icon: 'trophy', name: translations.awards.title }];
 const WIDE = 600;       // ab dieser Breite des Desktops liegen die Fenster frei
 const BOOT_MS = 1100;
 
-export function MonitorOS() {
+export function MonitorOS({ phone = false }: { phone?: boolean }) {
   const { t, lang } = useLang();
   const [state, dispatch] = useReducer(reduce, START);
   // Wer weniger Bewegung möchte, bekommt kein Hochfahren: Der Desktop ist von Anfang an da
@@ -128,7 +135,7 @@ export function MonitorOS() {
   const winRefs = useRef<Partial<Record<WinId, HTMLElement | null>>>({});
   const iconRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const tasksRef = useRef<HTMLUListElement>(null);
-  const iconsRef = useRef<HTMLUListElement>(null);
+  const iconsRef = useRef<HTMLElement | null>(null);       // Symbole des Desktops, am Handy der ganze Homescreen
   const opener = useRef<Partial<Record<WinId, string>>>({});
   const powerRef = useRef(power);
   powerRef.current = power;
@@ -137,7 +144,7 @@ export function MonitorOS() {
   const guest = useRef<WinId | null>(null);      // Fenster, das von außerhalb des Monitors geöffnet wurde ('desktop:open')
 
   // ---------- Einschalten ----------
-  const signal = useCallback(() => screenRef.current?.closest('.wscene')?.getAttribute('data-signal') ?? null, []);
+  const signal = useCallback(() => screenRef.current?.closest('.wscene, .wphone')?.getAttribute('data-signal') ?? null, []);
   const boot = useCallback((now = false) => {
     if (signal() === 'off') return;                // am Kabel ohne Signal: Die Figur sitzt nicht am Platz
     if (powerRef.current !== 'off') { if (now) setPower('on'); return; }
@@ -154,7 +161,7 @@ export function MonitorOS() {
 
   useEffect(() => {
     let rxTimer = 0, seenTimer = 0;
-    const el = screenRef.current, scene = el?.closest('.wscene') ?? null;
+    const el = screenRef.current, scene = el?.closest('.wscene, .wphone') ?? null;
     // Die Energie kommt durchs Kabel an: Der Rahmen leuchtet kurz auf
     const onRx = () => { setRx(true); window.clearTimeout(rxTimer); rxTimer = window.setTimeout(() => setRx(false), 900); };
     // Signal der Bühne: an = die Figur setzt sich an den Platz, aus = sie hat ihn verlassen
@@ -200,7 +207,7 @@ export function MonitorOS() {
   // Solange der Monitor aus ist, ist der Desktop weder klickbar noch per Tabulatortaste erreichbar
   useEffect(() => { deskRef.current?.toggleAttribute('inert', power !== 'on'); }, [power]);
   // Der Rechner unter dem Tisch gehört zum Monitor: Seine Leuchte zeigt denselben Zustand (.wscene[data-power])
-  useEffect(() => { screenRef.current?.closest('.wscene')?.setAttribute('data-power', power); }, [power]);
+  useEffect(() => { screenRef.current?.closest('.wscene, .wphone')?.setAttribute('data-power', power); }, [power]);
 
   // Ändert der Desktop seine Größe, stehen verschobene Fenster wieder an ihrem Platz
   useEffect(() => {
@@ -311,13 +318,13 @@ export function MonitorOS() {
   useEffect(() => {
     if (covered || found.current || power !== 'on') return;
     found.current = true;
-    say(DECK_FOUND[langRef.current]);
-  }, [covered, power, say]);
+    if (!phone) say(DECK_FOUND[langRef.current]);       // am Handy steht der Satz auf dem Homescreen
+  }, [covered, power, say, phone]);
   // Solange sie den Desktop verdeckt, sind die Symbole darunter weder mit der Tabulatortaste noch für Screenreader da
   useEffect(() => { iconsRef.current?.toggleAttribute('inert', covered); }, [covered]);
 
-  const launch = (sc: (typeof SHORTCUTS)[number]) => {
-    if (sc.win === 'github') return openApp('github', sc.id);
+  const launch = (sc: Shortcut) => {
+    if (sc.win === 'github' || sc.win === 'awards') return openApp(sc.win, sc.id);
     openWin(sc.win, sc.path ?? (isFolder(sc.win) ? [] : undefined), sc.id);
     if (isFolder(sc.win)) say(resolve(roots[sc.win], sc.path ?? []).entry.say?.[lang]);
   };
@@ -365,7 +372,8 @@ export function MonitorOS() {
       : id === 'github' ? 'github' : 'game'
   );
 
-  const frame = (id: WinId, n: number, body: ReactNode) => {
+  // bare: ohne Titelzeile (Stories am Handy bringen ihren eigenen Kopf mit)
+  const frame = (id: WinId, n: number, body: ReactNode, bare = false) => {
     const w = state.wins[id], shown = w.open && !w.min;
     return (
       <section
@@ -379,10 +387,10 @@ export function MonitorOS() {
         onPointerDownCapture={() => { if (id !== active) dispatch({ type: 'focus', id }); }}
         onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeWin(id); } }}
       >
-        <header className="wos-title" onPointerDown={drag(id)}>
-          <button type="button" className="wos-ctl wos-ctl--home" aria-label={t('os.showDesktop')} onClick={() => dispatch({ type: 'home' })}>
+        {!bare && <header className="wos-title" onPointerDown={drag(id)}>
+          <button type="button" className="wos-ctl wos-ctl--home" aria-label={t(phone ? 'os.showHome' : 'os.showDesktop')} onClick={() => (phone ? closeWin(id) : dispatch({ type: 'home' }))}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
-            <span>{t('os.desktop')}</span>
+            <span>{t(phone ? 'os.home' : 'os.desktop')}</span>
           </button>
           <span className="wos-title-ico"><OsIcon icon={iconOf(id)} size={15} /></span>
           <b>{titleOf(id)}</b>
@@ -392,7 +400,7 @@ export function MonitorOS() {
           <button type="button" className="wos-ctl wos-ctl--close" aria-label={t('os.close')} onClick={() => closeWin(id)}>
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
           </button>
-        </header>
+        </header>}
         <div className="wos-body">{body}</div>
       </section>
     );
@@ -424,13 +432,103 @@ export function MonitorOS() {
     return () => { list.removeEventListener('scroll', mark); ro?.disconnect(); };
   }, [taskKey, active]);
 
+  const windows = (
+    <>
+      {TERMINAL && frame('terminal', 0, <TerminalApp onFile={setFile} onOpen={openFromTerminal} />)}
+      {FOLDERS.map((id, i) => frame(id, i + 1, state.wins[id].open && (
+        <Explorer root={id} path={state.wins[id].path} onNav={(path) => dispatch({ type: 'nav', id, path })} onProject={openProject} onApp={openApp} say={say} />
+      )))}
+      {GAMES.map((id, i) => {
+        const Game = id === 'pong' ? Pong : Snake;
+        return frame(id, i + 1, state.wins[id].open && <Game say={sayInGame} active={id === active && power === 'on'} />);
+      })}
+      {frame('film', 2, state.wins.film.open && <Film say={sayInGame} active={active === 'film' && power === 'on'} />)}
+      {frame('github', 2, state.wins.github.open && <GitHubApp />)}
+      {frame('awards', 3, state.wins.awards.open && <Awards />)}
+      {SLIDES && frame('slides', 0, state.wins.slides.open && (
+        <Slides front={active === 'slides'} on={power === 'on'} stories={phone} onEnd={() => closeWin('slides')} />
+      ), phone)}
+    </>
+  );
+  const sayRow = (
+    <div className={`wos-say${toast && said ? ' is-on' : ''}`} aria-hidden>
+      <div className="wos-say-in">
+        <div className="wos-say-row"><SayHead on={toast && !!said} text={said} /><p>{said}</p></div>
+      </div>
+    </div>
+  );
+  const bootLayer = power !== 'on' && (
+    <div className="wos-boot">
+      {power === 'off' ? (cabled === null ? null : cabled ? (
+        // Am Kabel schaltet die Bühne: kein Knopf, der Bildschirm wartet auf das Signal
+        <p className="wos-power wos-power--wait"><i aria-hidden /><span>{t('os.noSignal')}</span></p>
+      ) : (
+        <button type="button" className="wos-power" onClick={() => boot()}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M12 3.5v7.5M7 6.3a7.5 7.5 0 1 0 10 0" /></svg>
+          <span>{t(phone ? 'os.powerPhone' : 'os.power')}</span>
+        </button>
+      )) : (
+        <div className="wos-booting" role="status">
+          <b>hoffja<i>OS</i></b>
+          <span className="wos-boot-bar"><i /></span>
+          <small>{t('os.booting')}</small>
+        </div>
+      )}
+    </div>
+  );
+
+  if (phone) {
+    const awardsLabel = t('awards.count').replace('{n}', String(got)).replace('{m}', String(awards.length));
+    return (
+      <div className="wterm wterm--phone">
+        <div className={`wterm-case${rx ? ' is-rx' : ''}`}>
+          <div ref={screenRef} className={`wterm-screen wos wos--phone is-${power}${rx ? ' is-rx' : ''}`} data-station-port role="group" aria-label={t('os.screenPhone')}>
+            <div className="wos-desk" ref={deskRef}>
+              <div className="wos-area" ref={areaRef}>
+                <div className="whs" ref={(el) => { iconsRef.current = el; }}>
+                  <p className="whs-status" aria-hidden>
+                    <span>{clock}</span>
+                    <svg width="34" height="12" viewBox="0 0 34 12" fill="currentColor"><path d="M0 8h2.4v4H0zM4 6h2.4v6H4zM8 3.5h2.4V12H8zM12 1h2.4v11H12z" /><rect x="19.6" y="1.6" width="11.8" height="8.8" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.2" /><path d="M21.6 3.6h6v4.8h-6zM32.6 4.4h1.4v3.2h-1.4z" /></svg>
+                  </p>
+                  <p className="whs-title">hoffja<i>OS</i></p>
+                  <p className="whs-found">{DECK_HOME[lang]}</p>
+                  <ul className="whs-apps">
+                    {APPS.map((sc) => (
+                      <li key={sc.id}>
+                        <button
+                          type="button" className={`wos-icon${sc.id === 'awards' && fresh ? ' is-new' : ''}`} ref={(el) => { iconRefs.current[sc.id] = el; }}
+                          aria-label={sc.id === 'awards' ? `${sc.name[lang]}: ${awardsLabel}` : undefined} onClick={() => launch(sc)}
+                        >
+                          <span className={`wos-icon-pic is-${sc.icon}`}>
+                            <OsIcon icon={sc.icon} size={28} />
+                            {sc.id === 'awards' && <b aria-hidden>{got}/{awards.length}</b>}
+                          </span>
+                          <span className="wos-icon-name">{sc.name[lang]}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <a className="whs-dock" href="#contact"><OsIcon icon="mail" size={18} /><span>{t('os.hello')}</span></a>
+                </div>
+                {windows}
+              </div>
+              {sayRow}
+            </div>
+            {bootLayer}
+          </div>
+        </div>
+        <p className="sr-only" aria-live="polite">{said}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="wterm">
       <div className={`wterm-case${rx ? ' is-rx' : ''}`}>
       <div ref={screenRef} className={`wterm-screen wos is-${power}${rx ? ' is-rx' : ''}`} data-station-port data-spot="screen" role="group" aria-label={t('os.screen')}>
         <div className="wos-desk" ref={deskRef}>
           <div className="wos-area" ref={areaRef}>
-            <ul className="wos-icons" ref={iconsRef}>
+            <ul className="wos-icons" ref={(el) => { iconsRef.current = el; }}>
               {SHORTCUTS.map((sc) => (
                 <li key={sc.id}>
                   <button type="button" className="wos-icon" ref={(el) => { iconRefs.current[sc.id] = el; }} onClick={() => launch(sc)}>
@@ -440,24 +538,9 @@ export function MonitorOS() {
                 </li>
               ))}
             </ul>
-            {TERMINAL && frame('terminal', 0, <TerminalApp onFile={setFile} onOpen={openFromTerminal} />)}
-            {FOLDERS.map((id, i) => frame(id, i + 1, state.wins[id].open && (
-              <Explorer root={id} path={state.wins[id].path} onNav={(path) => dispatch({ type: 'nav', id, path })} onProject={openProject} onApp={openApp} say={say} />
-            )))}
-            {GAMES.map((id, i) => {
-              const Game = id === 'pong' ? Pong : Snake;
-              return frame(id, i + 1, state.wins[id].open && <Game say={sayInGame} active={id === active && power === 'on'} />);
-            })}
-            {frame('film', 2, state.wins.film.open && <Film say={sayInGame} active={active === 'film' && power === 'on'} />)}
-            {frame('github', 2, state.wins.github.open && <GitHubApp />)}
-            {frame('awards', 3, state.wins.awards.open && <Awards />)}
-            {SLIDES && frame('slides', 0, state.wins.slides.open && <Slides front={active === 'slides'} on={power === 'on'} />)}
+            {windows}
           </div>
-          <div className={`wos-say${toast && said ? ' is-on' : ''}`} aria-hidden>
-            <div className="wos-say-in">
-              <div className="wos-say-row"><SayHead on={toast && !!said} text={said} /><p>{said}</p></div>
-            </div>
-          </div>
+          {sayRow}
         </div>
         <div className="wos-bar">
           <button type="button" className="wos-home" disabled={power !== 'on'} aria-label={t('os.showDesktop')} onClick={() => dispatch({ type: 'home' })}>
@@ -484,25 +567,7 @@ export function MonitorOS() {
           <a className="wos-hello" href="#contact"><OsIcon icon="mail" size={15} /><span>{t('os.hello')}</span></a>
           <span className="wos-clock" aria-hidden>{clock}</span>
         </div>
-        {power !== 'on' && (
-          <div className="wos-boot">
-            {power === 'off' ? (cabled === null ? null : cabled ? (
-              // Am Kabel schaltet nur die Figur: kein Knopf, der Monitor wartet auf das Signal
-              <p className="wos-power wos-power--wait"><i aria-hidden /><span>{t('os.noSignal')}</span></p>
-            ) : (
-              <button type="button" className="wos-power" onClick={() => boot()}>
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M12 3.5v7.5M7 6.3a7.5 7.5 0 1 0 10 0" /></svg>
-                <span>{t('os.power')}</span>
-              </button>
-            )) : (
-              <div className="wos-booting" role="status">
-                <b>hoffja<i>OS</i></b>
-                <span className="wos-boot-bar"><i /></span>
-                <small>{t('os.booting')}</small>
-              </div>
-            )}
-          </div>
-        )}
+        {bootLayer}
         <CursorFx screen={screenRef} on={power === 'on'} />
         {/* Cursor-Spotlight: Der Bildschirm zieht es in sich hinein wie ein Button (fx/Spotlight.tsx). Hier liegt das
             kleine Licht, das dabei eindringt, und der Puls, der beim Verlassen über den Rand läuft. */}

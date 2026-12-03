@@ -14,20 +14,24 @@ const colorOf = (index: number) => COLORS[index % COLORS.length];
 const entries = projects.map((project, index) => ({ project, index }));
 const featured = entries.filter((e) => e.project.featured);
 const others = entries.filter((e) => !e.project.featured);
-// Am Handy eine Reihe zum Wischen, die Hauptprojekte zuerst.
-const strip = [...featured, ...others];
+/**
+ * Handy: Eine große Karte spielt ihren Clip erst, wenn mindestens so viel von ihr im Bild steht. Dann hat das Kabel
+ * sie schon eingeschaltet (game/stage.js: TILE_ANCHOR), der Clip beginnt also sichtbar von vorn.
+ */
+const PLAY_SHARE = 0.75;
 
 /**
- * Projekte. Am Monitor eine Galerie: Hauptprojekte groß, der Rest als Raster, die Karte unter der Maus
- * wird größer und spielt ihren Clip. Am Handy eine Reihe zum Wischen, der Clip läuft auf der Karte in der Mitte.
- * Ein Klick öffnet überall die große Ansicht.
+ * Projekte als Galerie: Hauptprojekte groß, der Rest als Raster. Ein Klick öffnet überall die große Ansicht.
+ * Am Monitor wird die Karte unter der Maus größer und spielt ihren Clip.
+ * Am Handy stehen die großen Karten untereinander, die kleinen als Zweierraster. Es läuft immer nur ein Clip:
+ * der der großen Karte, von der am meisten im Bild steht. Kleine Karten zeigen ihr Standbild.
  */
 export function Projects() {
   const { t } = useLang();
   const isPhone = useIsPhone();
   const [hot, setHot] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
-  const stripRef = useRef<HTMLDivElement>(null);
+  const bigRef = useRef<HTMLDivElement>(null);
   const closeDialog = useCallback(() => setOpen(null), []);
 
   useEffect(() => () => document.body.classList.remove('projects-card-hovered'), []);
@@ -42,24 +46,26 @@ export function Projects() {
     return () => window.removeEventListener('projects:open', onOpen);
   }, []);
 
-  // Handy: Die Karte, die in der Bildmitte steht, ist dran.
+  // Handy: Dran ist die große Karte mit dem größten Anteil im Bild. Bei Gleichstand bleibt die, die schon läuft.
   useEffect(() => {
-    const root = stripRef.current;
+    const root = bigRef.current;
     if (!isPhone || !root) return;
     setHot(null);
+    const share = new Map<string, number>();
     const watch = new IntersectionObserver((list) => {
-      for (const entry of list) {
-        const key = (entry.target as HTMLElement).dataset.key ?? null;
-        if (entry.isIntersecting) setHot(key);
-        else setHot((now) => (now === key ? null : now));
-      }
-    }, { rootMargin: '-30% -48% -30% -48%' });
+      for (const entry of list) share.set((entry.target as HTMLElement).dataset.key ?? '', entry.isIntersecting ? entry.intersectionRatio : 0);
+      setHot((now) => {
+        let best = now && (share.get(now) ?? 0) >= PLAY_SHARE ? now : null;
+        for (const [key, part] of share) if (part >= PLAY_SHARE && part > (best ? share.get(best) ?? 0 : 0) + 0.001) best = key;
+        return best;
+      });
+    }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
     root.querySelectorAll('.pt').forEach((el) => watch.observe(el));
     return () => watch.disconnect();
   }, [isPhone]);
 
   const onHot = (key: string) => (on: boolean) => {
-    if (isPhone) return;
+    if (isPhone) return;      // am Handy entscheidet der Anteil im Bild, nicht der Fokus
     document.body.classList.toggle('projects-card-hovered', on);
     setHot((now) => (on ? key : now === key ? null : now));
   };
@@ -84,24 +90,11 @@ export function Projects() {
           </p>
         </div>
 
-        {isPhone ? (
-          <>
-            <div ref={stripRef} className="pg-strip">
-              {strip.map((e) => tile(e, false))}
-            </div>
-            <div className="pg-dots" aria-hidden>
-              {strip.map((e) => (
-                <span key={e.project.key} className={`${hot === e.project.key ? 'is-on' : ''}${e.project.window ? ' is-window' : ''}`} />
-              ))}
-            </div>
-          </>
-        ) : (
-          <div className="pg">
-            <div className="pg-big">{featured.map((e) => tile(e, true))}</div>
-            <p className="pg-more"><span />{t('projects.more')}</p>
-            <div className="pg-rest">{others.map((e) => tile(e, false))}</div>
-          </div>
-        )}
+        <div className={`pg${isPhone ? ' pg--phone' : ''}`}>
+          <div className="pg-big" ref={bigRef}>{featured.map((e) => tile(e, true))}</div>
+          <p className="pg-more"><span />{t('projects.more')}</p>
+          <div className="pg-rest">{others.map((e) => tile(e, false))}</div>
+        </div>
       </div>
       <ProjectDialog index={open} colorOf={colorOf} onGo={setOpen} onClose={closeDialog} />
       <style>{`
@@ -120,25 +113,20 @@ export function Projects() {
         }
         .pg .pt.is-hot { transform: scale(1.08); z-index: 5; }
         .pg .pt-big.is-hot { transform: scale(1.035); }
-        .pg-strip {
-          display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
-          margin: 0 calc(clamp(16px, 5vw, 40px) * -1); padding: 6px 9vw 14px;
-          scrollbar-width: none; -webkit-overflow-scrolling: touch;
-        }
-        .pg-strip::-webkit-scrollbar { display: none; }
-        .pg-strip .pt { flex: 0 0 82vw; max-width: 420px; scroll-snap-align: center; -webkit-tap-highlight-color: transparent; }
-        /* abgedunkelt statt durchsichtig: Hinter der Reihe liegt das Kabel */
-        .pg-strip .pt:not(.is-hot) { filter: brightness(0.6); }
-        .pg-strip .pt-window[data-power="on"]:not(.is-hot) { filter: none; }
-        .pg-dots { display: flex; justify-content: center; gap: 5px; margin-top: 10px; }
-        .pg-dots span { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.25); transition: width 250ms ease, background 250ms ease; }
-        .pg-dots .is-on { width: 18px; background: ${EMERALD}; }
-        /* Die Energie der Wackelkopf-Figur ist in der Reihe angekommen (game/stage.js): Ihr Punkt zeigt, wo sie steckt */
-        .is-charged .pg-dots .is-window { background: ${TANGERINE}; box-shadow: 0 0 8px 1px rgba(245, 130, 32, 0.8); }
-        .is-charged .pg-dots .is-window:not(.is-on) { animation: pg-call 1.3s ease-in-out infinite; }
-        @keyframes pg-call { 50% { transform: scale(1.7); box-shadow: 0 0 12px 3px rgba(245, 130, 32, 0.9); } }
+        /* Handy: große Karten untereinander, kleine als Zweierraster. In den Lücken läuft das Kabel (game/stage.js):
+           über jeder großen Karte ein Abzweig, zwischen den kleinen die Sammelschiene. Deshalb die festen Abstände. */
+        .pg--phone .pg-big { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+        .pg--phone .pg-more { margin: 44px 0 22px; }
+        .pg--phone .pg-rest { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+        .pg--phone .pt { -webkit-tap-highlight-color: transparent; }
+        .pg--phone .pt.is-hot, .pg--phone .pt-big.is-hot { transform: none; }
+        .pg--phone .pg-rest .pt-text { padding: 12px 12px 13px; gap: 3px; }
+        .pg--phone .pg-rest .pt-origin { font-size: 9.5px; letter-spacing: 0.06em; }
+        .pg--phone .pg-rest .pt h3 { font-size: 15.5px; overflow-wrap: anywhere; }
+        .pg--phone .pg-rest .pt-tag { font-size: 12.5px; line-height: 1.35; }
+        .pg--phone .pg-rest .pm-wip { top: 8px; padding: 4px 8px 4px 9px; font-size: 9.5px; }
+        .pg--phone .pg-rest .pm-play { right: 8px; bottom: 8px; width: 26px; height: 26px; font-size: 10px; }
         @media (prefers-reduced-motion: reduce) {
-          .is-charged .pg-dots .is-window:not(.is-on) { animation: none; }
           .pt { transition: none; }
           .pg .pt.is-hot, .pg .pt-big.is-hot { transform: none; }
         }

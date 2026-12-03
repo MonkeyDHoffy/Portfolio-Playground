@@ -1325,37 +1325,14 @@ p { text-wrap: pretty; }
 .wterm-qbtn:active { transform: scale(0.985); }
 .wterm-qbtn[aria-pressed='true'] { border-color: var(--tangerine); background: rgba(245, 130, 32, 0.08); }
 
+/* Bis 860 px gibt es keine Schreibtisch-Szene: hoffjaOS läuft dort auf einem Smartphone (desktop.css, .wphone) */
 @media (max-width: 860px) {
-  .wscene { grid-template-columns: minmax(0, 1fr); padding: 22px 16px 16px; }
-  .wscene-wall { background: radial-gradient(90% 40% at 40% 26%, #10261f 0%, #0c1210 62%, #0b0e0d 100%); }
-  .wscene-wall::after { -webkit-mask: radial-gradient(80% 36% at 40% 26%, #000, transparent 78%); mask: radial-gradient(80% 36% at 40% 26%, #000, transparent 78%); }
-  .wscene-floor { display: none; }
-  .wstage { min-height: 0; height: 450px; margin-bottom: 0; }
-  /* eigene Bodenlinie unter der Figur, der Monitor steht darunter */
-  .wstage::after {
-    content: '';
-    position: absolute;
-    left: -16px;
-    right: -16px;
-    bottom: -1.5px;
-    height: 1.5px;
-    background: linear-gradient(90deg, transparent, var(--emerald) 20%, var(--tangerine) 80%, transparent);
-  }
-  .wstage-cone, .wstage-lamp { top: -22px; }
-  .wstage-cone { height: calc(100% + 22px); }
-  /* Die Werkbank läuft rechts aus der Szene, der Monitor steht ohne Arm darunter */
-  .wscene { --bz: 7px; }
-  .wbench { right: -16px; }
-  .wscene-mon { margin: 26px 0 0; padding-bottom: 0; }
-  .wterm-screen { border-radius: 9px; }
-  .wterm-arm { display: none; }
   .wterm-cards.n3 { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .wterm-card { padding: 8px 12px 9px; }
   .wterm-card.is-w { flex-direction: column; gap: 2px; }
   .wterm-card.is-w .wterm-card-tag { order: 0; margin-left: 0; }
 }
 @media (max-width: 560px) {
-  .wstage { height: 370px; }
   .wterm-out { padding: 10px 14px 4px; font-size: 11.5px; }
   /* Fragen als eine Reihe zum Wischen, die angeschnittene Frage rechts zeigt, dass es weitergeht */
   .wterm-qs {
@@ -1374,10 +1351,6 @@ p { text-wrap: pretty; }
   .wterm-qbtn { white-space: nowrap; padding: 9px 12px; }
 }
 @media (max-width: 340px) {
-  /* sehr schmale Handys: lange Antworten brauchen mehr Zeilen, die Sprechblase darf den Kopf nicht berühren */
-  .wstage { height: 384px; }
-  .wstage-bubble { padding: 9px 12px 10px; }
-  .wstage-say { font-size: 14.5px; }
   .wterm-out { font-size: 10.2px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1409,7 +1382,6 @@ p { text-wrap: pretty; }
 .is-away .wsl-tools li::after,
 .is-away .wsl-tools svg,
 .is-away .wsl-way li.is-now::after,
-.is-away .pg-dots .is-window,
 .is-away .pt-window::before { animation-play-state: paused !important; }
 .is-away .pt-off b,
 .is-away .wstage-cursor,

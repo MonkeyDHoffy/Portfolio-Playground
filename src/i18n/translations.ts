@@ -102,7 +102,7 @@ export const translations = {
       en: 'I build what is needed: web apps, automations, tools for everyday work. A selection, and the next project is already underway.',
     },
     hintDesktop: { de: 'Fahr über eine Karte, dann läuft der Clip. Ein Klick öffnet die große Ansicht.', en: 'Hover a card to play its clip. Click to open the large view.' },
-    hintPhone:   { de: 'Wisch durch die Karten. Ein Tipp öffnet die große Ansicht.', en: 'Swipe through the cards. Tap to open the large view.' },
+    hintPhone:   { de: 'Ein Tipp auf eine Karte öffnet die große Ansicht.', en: 'Tap a card to open the large view.' },
     more:      { de: 'Weitere Projekte', en: 'More projects' },
     open:      { de: 'große Ansicht öffnen', en: 'open large view' },
     close:     { de: 'Schließen', en: 'Close' },
@@ -198,6 +198,11 @@ export const translations = {
     close:       { de: 'Fenster schließen', en: 'Close window' },
     back:        { de: 'Eine Ebene zurück', en: 'Up one level' },
     hello:       { de: 'Sag Hallo', en: 'Say hello' },
+    // Handy: hoffjaOS läuft auf einem Smartphone (MonitorOS.tsx, phone)
+    screenPhone: { de: 'Smartphone mit Janniks Homescreen', en: "Smartphone showing Jannik's home screen" },
+    powerPhone:  { de: 'Einschalten', en: 'Turn on' },
+    home:        { de: 'Home', en: 'Home' },
+    showHome:    { de: 'Zurück zum Homescreen', en: 'Back to the home screen' },
     empty:       { de: 'Dieser Ordner ist leer.', en: 'This folder is empty.' },
     other:       { de: 'Sonstiges', en: 'More' },
     stack:       { de: 'Gebaut mit', en: 'Built with' },
@@ -252,6 +257,7 @@ export const translations = {
       pause:  { de: 'Präsentation anhalten', en: 'Pause the presentation' },
       play:   { de: 'Präsentation abspielen', en: 'Play the presentation' },
       replay: { de: 'Von vorn beginnen', en: 'Start over' },
+      close:  { de: 'Präsentation schließen', en: 'Close the presentation' },
     },
     film: {
       label: { de: 'Video: ultra coole 3D-Animation', en: 'Video: ultra cool 3D animation' },
