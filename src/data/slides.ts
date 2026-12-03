@@ -41,8 +41,8 @@ export const DECK: Slide[] = [
     kicker: { de: 'Woher ich komme', en: "Where I'm from" },
     title: { de: 'Zuhause in Saarlouis.', en: 'At home in Saarlouis.' },
     text: {
-      de: 'Ich suche eine Festanstellung, remote oder hybrid im Saarland und in Luxemburg.',
-      en: 'Looking for a permanent role, remote or hybrid in Saarland and Luxembourg.',
+      de: 'Ich suche eine Festanstellung: remote, hybrid oder vor Ort im Saarland und in Luxemburg.',
+      en: 'Looking for a permanent role: remote, hybrid or on-site in Saarland and Luxembourg.',
     },
     say: { de: 'Ich komme aus Saarlouis im Saarland.', en: "I'm from Saarlouis in Saarland, Germany." },
   },

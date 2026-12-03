@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
+import { spot, emitSpotMove } from './spotlightState';
 
 /**
- * Emerald spotlight that follows the mouse.
+ * Emerald spotlight that sits exactly on the mouse: no smoothing, the light is where the cursor is.
+ * The loop only runs while something changes (cursor, scroll, a fade still in progress) and sleeps otherwise.
  * – Near clickable elements a tangerine ring shows up (`spotlight-near` on body).
  * – Over a button the light shrinks, turns tangerine and flows into the button's
  *   centre until it is gone. On leaving it shoots back out to the cursor
@@ -80,6 +82,18 @@ export function Spotlight() {
       mirrorRectsStale = true;
     };
 
+    // Styles nur schreiben, wenn sich ihr Wert geändert hat
+    const written = new WeakMap<HTMLElement, { t: string; s: string; o: string }>();
+    const put = (el: HTMLElement | null, transform: string, size: number, opacity: number) => {
+      if (!el) return;
+      let w = written.get(el);
+      if (!w) { w = { t: '', s: '', o: '' }; written.set(el, w); }
+      const s = `${size.toFixed(1)}px`, o = opacity.toFixed(3);
+      if (w.t !== transform) { w.t = transform; el.style.transform = transform; }
+      if (w.s !== s) { w.s = s; el.style.width = s; el.style.height = s; }
+      if (w.o !== o) { w.o = o; el.style.opacity = o; }
+    };
+
     const isClickable = (el: HTMLElement | null): boolean => {
       while (el && el !== document.body) {
         const tag = el.tagName;
@@ -153,7 +167,16 @@ export function Spotlight() {
       return target.closest<HTMLElement>(BUTTON_SELECTOR);
     };
 
+    let raf = 0;
+    let lastInput = 0;
+    let loop: (now: number) => void = () => {};
+    const wake = () => {
+      lastInput = performance.now();
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+
     const onMove = (e: MouseEvent) => {
+      wake();
       const target = e.target as HTMLElement;
       const clickable = isClickable(target);
       posRef.current.tx = e.clientX;
@@ -170,11 +193,13 @@ export function Spotlight() {
     const onLeaveWindow = () => {
       if (absorbEl) release(absorbEl);
       absorbEl = null;
+      wake();
     };
 
     const onScrollOrResize = () => {
       lastRectRefresh = 0;
       mirrorRectsStale = true;
+      wake();
     };
 
     window.addEventListener('mousemove', onMove);
@@ -184,12 +209,16 @@ export function Spotlight() {
 
     refreshNodes();
     refreshRects();
-    let raf = 0;
+    let near = false;
+    let prox = '';
 
-    const loop = (now: number) => {
+    loop = (now: number) => {
+      raf = 0;
       const p = posRef.current;
-      p.x += (p.tx - p.x) * 0.28;
-      p.y += (p.ty - p.y) * 0.28;
+      // Kein Nachziehen: Das Licht steht dort, wo der Cursor ist
+      const moved = p.x !== p.tx || p.y !== p.ty;
+      p.x = p.tx;
+      p.y = p.ty;
 
       // Absorb progress: 0 = free spotlight, 1 = fully inside the button
       const absorbing = absorbEl !== null && absorbEl.isConnected;
@@ -258,26 +287,9 @@ export function Spotlight() {
       const ringOpacity = baseOpacity * p.c * 0.55 * (1 - p.a) * rfMult;
       const coreNow = coreOpacity * rfMult;
 
-      if (tealRef.current) {
-        tealRef.current.style.transform = transform;
-        tealRef.current.style.width = size + 'px';
-        tealRef.current.style.height = size + 'px';
-        tealRef.current.style.opacity = String(tealOpacity);
-      }
-
-      if (whiteRef.current) {
-        whiteRef.current.style.transform = transform;
-        whiteRef.current.style.width = size + 'px';
-        whiteRef.current.style.height = size + 'px';
-        whiteRef.current.style.opacity = String(ringOpacity);
-      }
-
-      if (coreRef.current) {
-        coreRef.current.style.transform = transform;
-        coreRef.current.style.width = size + 'px';
-        coreRef.current.style.height = size + 'px';
-        coreRef.current.style.opacity = String(coreNow);
-      }
+      put(tealRef.current, transform, size, tealOpacity);
+      put(whiteRef.current, transform, size, ringOpacity);
+      put(coreRef.current, transform, size, coreNow);
 
       // Copies inside opaque areas: same light, placed relative to the area and clipped by it
       if (mirrors.length) {
@@ -291,30 +303,35 @@ export function Spotlight() {
           const opacities = m.lights.length === 1 ? [coreNow] : [tealOpacity, ringOpacity, coreNow];
           const show = !!r && r.width > 0 && x + reach > r.left && x - reach < r.right && y + reach > r.top && y - reach < r.bottom && opacities.some((o) => o > 0.004);
           if (!show || !r) {
-            if (m.on) { m.on = false; for (const light of m.lights) light.style.opacity = '0'; }
+            if (m.on) { m.on = false; for (const light of m.lights) { light.style.opacity = '0'; const w = written.get(light); if (w) w.o = '0'; } }
             continue;
           }
           m.on = true;
           const at = `translate3d(${(x - r.left - size / 2).toFixed(1)}px, ${(y - r.top - size / 2).toFixed(1)}px, 0)`;
-          m.lights.forEach((light, i) => {
-            light.style.transform = at;
-            light.style.width = size + 'px';
-            light.style.height = size + 'px';
-            light.style.opacity = String(opacities[i]);
-          });
+          m.lights.forEach((light, i) => put(light, at, size, opacities[i]));
         }
       }
 
-      document.body.style.setProperty('--spotlight-prox', p.c.toFixed(3));
-      document.body.style.setProperty('--spotlight-x', `${p.x.toFixed(1)}px`);
-      document.body.style.setProperty('--spotlight-y', `${p.y.toFixed(1)}px`);
-      if (p.c > 0.03) {
-        document.body.classList.add('spotlight-near');
-      } else {
-        document.body.classList.remove('spotlight-near');
+      // Nähe zu Buttons für ihr Aufleuchten (global.css). Nur schreiben, wenn sich der Wert sichtbar ändert:
+      // Jede Änderung am body rechnet die Styles der ganzen Seite neu.
+      const nowNear = p.c > 0.03;
+      const nowProx = nowNear ? p.c.toFixed(2) : '0';
+      if (nowProx !== prox) { prox = nowProx; document.body.style.setProperty('--spotlight-prox', prox); }
+      if (nowNear !== near) { near = nowNear; document.body.classList.toggle('spotlight-near', near); }
+
+      if (moved) {
+        spot.x = p.x;
+        spot.y = p.y;
+        emitSpotMove();
       }
 
-      raf = requestAnimationFrame(loop);
+      // Weiterlaufen, solange noch etwas blendet, federt oder gerade eine Eingabe kam. Sonst schlafen bis zur nächsten.
+      const busy = moved
+        || Math.abs((absorbing ? 1 : 0) - p.a) > 0.002
+        || Math.abs(ts - p.scale) > 0.002 || Math.abs(p.vs) > 0.0005
+        || Math.abs(p.th - p.h) > 0.004 || Math.abs(p.tp - p.p) > 0.004 || Math.abs(p.tc - p.c) > 0.004
+        || Math.abs(rfTarget - hoverFadeRef.current) > 0.004;
+      if (busy || now - lastInput < 300) raf = requestAnimationFrame(loop);
     };
 
     raf = requestAnimationFrame(loop);
@@ -328,8 +345,6 @@ export function Spotlight() {
       window.removeEventListener('resize', onScrollOrResize);
       document.body.classList.remove('spotlight-near');
       document.body.style.removeProperty('--spotlight-prox');
-      document.body.style.removeProperty('--spotlight-x');
-      document.body.style.removeProperty('--spotlight-y');
     };
   }, []);
 

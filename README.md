@@ -28,7 +28,7 @@ Requires Node 18+ (Node 20+ recommended).
 | Styling      | Inline styles + CSS variables (token-driven) — no CSS framework, no runtime CSS-in-JS          |
 | i18n         | Custom context (`src/i18n/`) — DE / EN, persisted to `localStorage`, overridable via `?lang=`  |
 | Contact form | `POST https://api.hoffja.de/api/send-mail` (existing FastAPI deployment)                       |
-| Fonts        | Karla + Fira Code — Google Fonts, preconnected                                                 |
+| Fonts        | Archivo, Karla, Fira Code — self-hosted woff2 in `public/assets/fonts/`                        |
 
 No Tailwind, no UI kit, no animation library — every effect is hand-written to keep the bundle small.
 
@@ -87,7 +87,7 @@ Each section keeps its visuals local (inline `style` + occasional scoped `<style
 ## Customization
 
 - **Palette:** `src/styles/tokens.css`. Teal / peach / lilac / yellow / pink / sky are defined once and reused everywhere.
-- **Fonts:** loaded in `index.html`. Swap the Google Fonts URL, then update `--ff-sans` / `--ff-mono` in `tokens.css`.
+- **Fonts:** self-hosted. `@font-face` rules in `src/styles/global.css`, files in `public/assets/fonts/`, preloads in `index.html`, families in `tokens.css` (`--ff-sans` / `--ff-head` / `--ff-mono`).
 - **Language default:** `detectInitialLang()` in `src/i18n/LanguageContext.tsx`. Order: URL `?lang=`, localStorage, browser `navigator.language`, then fallback `de`.
 - **API endpoint:** `API_ENDPOINT` constant at the top of `src/components/sections/Contact.tsx`.
 - **High-score key:** the game persists its best distance under `jh.flug` in localStorage. A new record is handed to the contact form through the `flug:record` event.

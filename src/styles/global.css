@@ -6,6 +6,65 @@
   font-display: swap;
 }
 
+/* Karla und Fira Code liegen wie Archivo auf dem eigenen Server: variable Schriften, je Zeichenbereich eine Datei.
+   Der Browser lädt nur die Dateien, deren Zeichen auf der Seite vorkommen. */
+@font-face {
+  font-family: 'Karla';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/assets/fonts/karla-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Karla';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/assets/fonts/karla-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Karla';
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/assets/fonts/karla-latin-wght-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Karla';
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/assets/fonts/karla-latin-ext-wght-italic.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fira Code';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/assets/fonts/fira-code-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Fira Code';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/assets/fonts/fira-code-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fira Code';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/assets/fonts/fira-code-symbols2-wght-normal.woff2') format('woff2');
+  unicode-range: U+2000-2001,U+2004-2008,U+200A,U+23B8-23BD,U+2500-259F;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -191,8 +250,8 @@ p { text-wrap: pretty; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-/* Buttons: Schimmer-Rand (01) und magnetisch (04). Rand: drehender Lichtstreifen. Innen bleibt der Button dunkel,
-   das Licht kommt vom Spotlight, das er in sich hineinzieht. Magnet: CtaMagnet setzt --mag-x/--mag-y. */
+/* Buttons: Schimmer-Rand. Rand: drehender Lichtstreifen. Innen bleibt der Button dunkel,
+   das Licht kommt vom Spotlight, das er in sich hineinzieht. Der Button selbst bleibt an seinem Platz. */
 @property --cta-ang { syntax: '<angle>'; initial-value: 0deg; inherits: true; }
 .cta-fx.cta-fx {
   position: relative;
@@ -210,8 +269,7 @@ p { text-wrap: pretty; }
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px));
-  transition: transform 350ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms ease, color 200ms ease;
+  transition: box-shadow 300ms ease, color 200ms ease;
 }
 .cta-fx.cta-emerald { color: var(--emerald); }
 .cta-fx[hidden] { display: none; }
@@ -229,7 +287,7 @@ p { text-wrap: pretty; }
   pointer-events: none;
   z-index: 1;
 }
-/* Mit Maus: Streifen dreht nicht mehr, sondern zeigt zum Cursor (CtaMagnet setzt --cta-ang),
+/* Mit Maus: Streifen dreht nicht mehr, sondern zeigt zum Cursor (CtaAim setzt --cta-ang),
    und wird heller, je näher der Cursor kommt (--cta-near). */
 .cta-aim .cta-fx::before {
   animation: none;

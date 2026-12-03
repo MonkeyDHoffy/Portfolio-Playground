@@ -39,7 +39,7 @@ export function snapK(k, d = 1, max = Infinity) {
 }
 
 // Zeichenfläche in Körper-Pixeln, Fußpunkt bei (OX, OY)
-const AW = 64, AH = 68, OX = 26, OY = 64;
+const AW = 68, AH = 74, OX = 30, OY = 70;
 
 // Ein Buchstabe je Farbton: Hemd L S s d (hell nach dunkel), hinterer Ärmel F f e, T-Shirt W w, Hose P p q,
 // hinteres Hosenbein G g x, Haut H h k, hintere Hand J j, Schuh B b, hinterer Schuh c, Sohle n, o = Kontur
@@ -144,6 +144,8 @@ const HAND_L = ['HHHh', 'HHHhh', 'HHhk', '.hk.'];
 const HAND_R = ['.HHHh', 'hHHHh', '.HHhk', '..hk.'];
 // offene Hand, winkt: Die Lücken zwischen den Fingern füllt die Kontur
 const HAND_OPEN = ['..H.H.H.H', '..H.H.H.H', '..H.H.H.H', '..HHHHHHH', 'HHHHHHHHh', '.hHHHHHhk', '...HHHhk.'];
+// dieselbe Hand am anderen Arm: Daumen zur Körpermitte, das Licht bleibt links
+const HAND_OPEN_L = ['H.H.H.H..', 'H.H.H.H..', 'H.H.H.H..', 'HHHHHHH..', 'HHHHHHHHh', 'HHHHHHhk.', '.HHHhk...'];
 // Faust von vorn, klopft an die Scheibe (klein und im Schlag größer)
 const FIST = ['.HHHH.', 'HhHhHH', 'HhHhHh', 'hHHHHk', '.hhkk.'];
 const FIST_BIG = ['..HHHHH.', '.HHhHhHH', 'HHhHhHHh', 'HHhHhHHh', 'hHHHHHHk', 'hhHHHHkk', '.hhhkkk.'];
@@ -223,6 +225,19 @@ export function createBody() {
     R(hx, -56, 4, 1, 'd');
     M(hx - 3, -63, HAND_OPEN);
   };
+  // Arm zappelt: wie beim Winken erhoben, der Unterarm schlägt hin und her und hebt und senkt sich dabei.
+  // side = −1 links, +1 rechts, p = Phase
+  const armFlail = (side, p) => {
+    const mid = -0.5, f = Math.sin(p), lift = Math.cos(p);
+    const ex = mid + side * 18.5, ey = -42 - lift * 1.5;
+    const wx = ex + side + f * 3.4, wy = -54 - lift * 3.2;
+    const tones = side < 0 ? ['L', 'S', 'd'] : ['S', 's', 'd'];
+    limb(mid + side * 12, -39, ex, ey, 5, tones);
+    limb(ex, ey, wx, wy, 4, tones);
+    const hx = Math.round(wx - 2), hy = Math.round(wy);
+    R(hx, hy - 3, 4, 1, 'd');
+    if (side < 0) M(hx - 2, hy - 10, HAND_OPEN_L); else M(hx - 3, hy - 10, HAND_OPEN);
+  };
   // Rechter Arm klopft: Faust neben dem Gesicht, Unterarm senkrecht. big = Faust im Schlag
   const armKnock = (big) => {
     limb(12, -38.5, 15.5, -35, 5, ['s', 's', 'd']);
@@ -250,12 +265,18 @@ export function createBody() {
   };
 
   // ---------- Haltungen ----------
-  /** Von vorn: steht, winkt (wave 0…1, f = Neigung des Unterarms) oder klopft (knock 0…1, hit = Schlag). */
-  function front({ wave = 0, f = 0, knock = 0, hit = 0 }) {
+  /** Von vorn: steht, winkt (wave 0…1, f = Neigung des Unterarms), klopft (knock 0…1, hit = Schlag) oder zappelt
+   *  mit beiden Armen (flail 0…1, fp = Phase). */
+  function front({ wave = 0, f = 0, knock = 0, hit = 0, flail = 0, fp = 0 }) {
     M(-10, -3, FRONT_SHOES);
     M(-8, -17, FRONT_LEGS);
     M(-14, -44, FRONT_TOP);
     M(-9, -39, FRONT_BODY);
+    if (flail > 0.5) {
+      part(() => armFlail(-1, fp));
+      part(() => armFlail(1, fp + Math.PI));
+      return;
+    }
     armDown(-1);
     if (knock > 0.5) part(() => armKnock(hit > 0.5));
     else if (wave > 0.5) part(() => armWave(f));
