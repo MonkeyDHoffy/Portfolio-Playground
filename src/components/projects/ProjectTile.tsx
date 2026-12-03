@@ -28,7 +28,6 @@ export function ProjectTile({ project: p, color, big = false, hot, onOpen, onHot
       className={`pt${big ? ' pt-big' : ''}${p.window ? ' pt-window' : ''}${hot ? ' is-hot' : ''}`}
       data-key={p.key}
       role="button" tabIndex={0}
-      aria-label={`${p.title}: ${t('projects.open')}`}
       style={{ ['--accent' as string]: color }}
       onClick={onOpen}
       onKeyDown={(e) => {
@@ -44,7 +43,8 @@ export function ProjectTile({ project: p, color, big = false, hot, onOpen, onHot
     >
       <EdgeGlow radius={18} />
       <div className="pt-body">
-        <div className="pt-screen">
+        {/* Der Name der Karte für Screenreader ist ihr sichtbarer Text (WCAG 2.5.3). Die Bildfläche bleibt dabei außen vor. */}
+        <div className="pt-screen" aria-hidden>
           <ProjectMedia project={p} color={color} playing={hot} ratio={big ? '16 / 9' : '4 / 3'} />
           {/* ausgeschalteter Monitor: zwei Hälften, die beim Zünden aufgehen, <i> = heller Strich, <b> = Standby-Licht */}
           <span className="pt-off" aria-hidden><i /><b /></span>
@@ -53,6 +53,7 @@ export function ProjectTile({ project: p, color, big = false, hot, onOpen, onHot
           {p.origin && <p className="pt-origin">{projectOrigins[p.origin][lang]}</p>}
           <h3>{p.title}</h3>
           <p className="pt-tag">{p.tag[lang]}</p>
+          <span className="sr-only">{p.wip ? `${t('projects.wip')}. ` : ''}{t('projects.open')}</span>
         </div>
       </div>
       {/* Lichtpunkt, der einmal um den Rahmen läuft: Schweif, Schein, Körper, Spitze */}
