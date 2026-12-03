@@ -11,7 +11,8 @@ export function Hero() {
   const { t } = useLang();
   const ref = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
-  const ctasInView = useInViewOnce(ctaRef, { rootMargin: '-20% 0px -20% 0px', threshold: 0.2 });
+  // Ohne Rand nach innen: In niedrigen Fenstern stehen die Buttons im unteren Fünftel und blieben sonst unsichtbar
+  const ctasInView = useInViewOnce(ctaRef, { rootMargin: '0px', threshold: 0.2 });
   const blurb = t('hero.blurb');
   const heroName = 'Jannik Hoff';
   const hasLeadingName = blurb.startsWith(heroName);
@@ -39,7 +40,8 @@ export function Hero() {
           className="hero-title"
           text={`${t('hero.title1')} ${t('hero.titleAccent')}${t('hero.titleEnd')}`}
           // Unter 450 px Breite skaliert die Schrift mit, damit das längste Wort der Überschrift in die Zeile passt.
-          style={{ fontSize: 'clamp(1.8rem, max(5.6vw, min(9.3vw, 2.6rem)), 4.9rem)' }}
+          // In niedrigen Fenstern bremst die Höhe sie (10vh), damit das Band mit der Figur im Bild bleibt.
+          style={{ fontSize: 'min(clamp(1.8rem, max(5.6vw, min(9.3vw, 2.6rem)), 4.9rem), max(2.2rem, 10vh))' }}
         />
 
         <p className="hero-blurb" style={{ maxWidth: 640, color: 'rgba(255,255,255,0.7)' }}>

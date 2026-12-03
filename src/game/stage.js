@@ -557,7 +557,9 @@ export function initStage(opts = {}) {
     if (band && aCanvas) {
       const br = rel(band), bh = band.offsetHeight, cx = br.x + br.w / 2, cy = br.y + br.h / 2, tan = Math.tan(-Math.PI / 180);
       const top = (x) => cy - bh / 2 + (x - cx) * tan;          // Oberkante des schrägen Bands
-      const S = clamp(W / 360, 1.8, 4), k = crisp((UNITS * S) / RIG.height), H = k * RIG.height;
+      // Größe der Figur: wächst mit der Breite. In niedrigen Fenstern (alte Laptops, rund 600 px Höhe) bremst die Höhe
+      // sie, damit sie samt Hero auf den ersten Bildschirm passt (Abstände dazu: .hero in global.css).
+      const S = clamp(Math.min(W / 360, vh / 220), 1.8, 4), k = crisp((UNITS * S) / RIG.height), H = k * RIG.height;
       const restX = Math.max(60, Math.min(W * 0.26, W / 2 - 160));
       const ks = Math.max(H, 150) * 0.0094;                      // Sender: auf dem Handy nicht kleiner als erkennbar
       const sx = restX + H * 0.42 + 16 * ks;

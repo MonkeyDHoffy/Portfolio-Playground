@@ -8,6 +8,7 @@ import { Spotlight } from './components/fx/Spotlight';
 import { ScrollbarController } from './components/fx/ScrollbarController';
 import { CtaAim } from './components/fx/CtaAim';
 import { AwardToast } from './components/ui/AwardToast';
+import { LiteNote } from './components/ui/LiteNote';
 import { useAutoScrollReveal } from './hooks/useAnim';
 import { initStage } from './game/stage';
 import { watchGlide } from './lib/glide';
@@ -99,6 +100,7 @@ export function App() {
           <Suspense fallback={null}><Contact /></Suspense>
           <Suspense fallback={null}><Flug /></Suspense>
         </main>
+        <LiteNote />
         <Footer />
       </div>
       <AwardToast />

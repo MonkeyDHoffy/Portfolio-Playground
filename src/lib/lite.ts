@@ -7,7 +7,8 @@
  * dreimal hintereinander über 26 ms (unter etwa 38 Bildern je Sekunde), schaltet die Seite um. Ein einzelner Hänger
  * (Nachladen, Tab im Hintergrund) reicht dafür nicht: Jeder Abstand zählt höchstens mit 100 ms.
  *
- * Zum Prüfen: ?lite=1 an der Adresse erzwingt die sparsame Fassung, ?lite=0 schaltet die Erkennung ab.
+ * Solange die sparsame Fassung läuft, zeigt ui/LiteNote.tsx unten eine Zeile mit dem Schalter „Volle Effekte“
+ * (goFull). Zum Prüfen: ?lite=1 an der Adresse erzwingt die sparsame Fassung, ?lite=0 schaltet die Erkennung ab.
  */
 const SLOW_MS = 26;       // mittlerer Abstand der Bilder, ab dem ein Abschnitt als ruckelnd gilt
 const CAP_MS = 100;       // mehr zählt ein einzelner Abstand nicht: Ein Hänger allein macht keinen Abschnitt ruckelnd
@@ -16,22 +17,31 @@ const SLOW_SPANS = 3;     // so viele ruckelnde Abschnitte hintereinander schalt
 const WARMUP_MS = 4000;   // direkt nach dem Laden ruckelt jede Seite
 
 let lite = false;
-let fixed = false;        // ?lite=0: Die Erkennung ist abgeschaltet
+let fixed = false;        // ?lite=0 oder „Volle Effekte“: Die Erkennung ist abgeschaltet
 const subs = new Set<() => void>();
 
 export const isLite = () => lite;
 
-/** Meldet sich, sobald die Seite auf die sparsame Fassung schaltet. Gibt die Abmeldung zurück. */
+/** Meldet sich bei jedem Wechsel: sparsame Fassung an oder wieder aus. Gibt die Abmeldung zurück. */
 export function onLite(fn: () => void): () => void {
   subs.add(fn);
   return () => { subs.delete(fn); };
 }
 
-/** Auf die sparsame Fassung schalten. Gilt, bis die Seite neu geladen wird. */
+/** Auf die sparsame Fassung schalten. Gilt, bis die Seite neu geladen wird oder der Besucher sie abwählt. */
 export function goLite() {
   if (lite || fixed) return;
   lite = true;
   document.documentElement.classList.add('is-lite');
+  subs.forEach((fn) => fn());
+}
+
+/** Der Besucher will die volle Fassung: zurückschalten, und die Erkennung bleibt bis zum Neuladen aus (wie ?lite=0). */
+export function goFull() {
+  fixed = true;
+  if (!lite) return;
+  lite = false;
+  document.documentElement.classList.remove('is-lite');
   subs.forEach((fn) => fn());
 }
 
