@@ -2,7 +2,7 @@
    .wos-*  Bildschirm, Symbole, Fenster, Taskleiste
    .wfx-*  Dateifenster (Explorer.tsx)
    .wgm-*  Spiele (games/Board.tsx), .wfm-* Video (Film.tsx), .waw-* Erfolge (Awards.tsx)
-   .wsl-*  Präsentation (Slides.tsx), am Ende der Datei
+   .wsl-*  Präsentation (Slides.tsx), .wgh-* GitHub (GitHubApp.tsx), beide am Ende der Datei
    Der Bildschirm ist ein Container: Ab 600 px Breite liegen die Fenster frei auf dem Desktop, darunter füllen sie ihn aus. */
 .wos { position: relative; container: wos / inline-size; }
 .wos-desk {
@@ -79,6 +79,7 @@
 .wos-icon-pic.is-terminal { color: var(--paper); border-color: rgba(244, 247, 245, 0.28); }
 .wos-icon-pic.is-pdf { color: var(--tangerine); border-color: rgba(245, 130, 32, 0.5); }
 .wos-icon-pic.is-trash { color: rgba(244, 247, 245, 0.7); border-color: rgba(244, 247, 245, 0.2); }
+.wos-icon-pic.is-github { color: var(--paper); border-color: rgba(244, 247, 245, 0.28); }
 /* Namen dürfen zwei Zeilen haben („ultra coole 3d animation“), mehr nicht */
 .wos-icon-name {
   max-width: 100%;
@@ -1110,3 +1111,93 @@ button.wterm-enter { background: none; font: inherit; font-size: 12px; cursor: p
 @media (prefers-reduced-motion: reduce) {
   .wsl *, .wsl *::before, .wsl *::after { animation: none !important; }
 }
+
+/* ---------- GitHub (GitHubApp.tsx) ----------
+   Kopf mit Profil, darunter ein Bereich zum Scrollen: Zahlen, Beitragsraster und Sprachen (nur mit Daten vom
+   Server), dann die ausgewählten Repos. Farben: Smaragd in fünf Stufen für das Raster, dazu Orange und Papier. */
+.wgh { flex: 1; min-height: 0; display: flex; flex-direction: column; container: wgh / inline-size; font-size: 14px; color: rgba(244, 247, 245, 0.88); }
+.wgh-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: #0d1110; border-bottom: 1px solid rgba(244, 247, 245, 0.08); }
+.wgh-mark {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px;
+  background: #121816; border: 1px solid rgba(244, 247, 245, 0.2); color: var(--paper);
+}
+.wgh-who { flex: 1; min-width: 0; display: flex; flex-direction: column; margin: 0; line-height: 1.25; }
+.wgh-who b { font-size: 14.5px; font-weight: 700; color: var(--paper); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wgh-who span { font-family: var(--ff-mono); font-size: 11.5px; color: rgba(244, 247, 245, 0.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wgh-head .wfx-btn { flex: none; }
+.wgh-body {
+  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 12px 12px 14px;
+  scrollbar-width: thin; scrollbar-color: rgba(244, 247, 245, 0.25) transparent;
+}
+.wgh-body > * { flex: none; }
+.wgh-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.wgh-stats div { display: flex; flex-direction: column; gap: 1px; padding: 9px 12px 10px; border: 1px solid rgba(244, 247, 245, 0.1); border-radius: 9px; background: rgba(244, 247, 245, 0.03); }
+.wgh-stats dd { margin: 0; font-family: var(--ff-head); font-size: 24px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; color: var(--paper); font-variant-numeric: tabular-nums; }
+.wgh-stats dt { font-size: 12.5px; line-height: 1.3; color: rgba(244, 247, 245, 0.66); }
+.wgh-sec { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.wgh-sec h3 {
+  display: flex; align-items: center; gap: 7px; margin: 0;
+  font-family: var(--ff-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(244, 247, 245, 0.62);
+}
+.wgh-sec h3::before { content: ''; flex: none; width: 5px; height: 5px; background: var(--tangerine); }
+
+/* Beitragsraster: eine Spalte je Woche, die Kästchen teilen sich die Breite */
+.wgh-grid { display: flex; gap: 2px; }
+.wgh-grid > span { flex: 1 1 0; min-width: 0; max-width: 12px; display: flex; flex-direction: column; gap: 2px; }
+.wgh-grid i, .wgh-key i { display: block; aspect-ratio: 1; border-radius: 2px; background: rgba(244, 247, 245, 0.07); }
+.wgh-grid i[data-l='-1'] { visibility: hidden; }
+.wgh-grid i[data-l='1'], .wgh-key i[data-l='1'] { background: rgba(16, 185, 129, 0.3); }
+.wgh-grid i[data-l='2'], .wgh-key i[data-l='2'] { background: rgba(16, 185, 129, 0.52); }
+.wgh-grid i[data-l='3'], .wgh-key i[data-l='3'] { background: rgba(16, 185, 129, 0.76); }
+.wgh-grid i[data-l='4'], .wgh-key i[data-l='4'] { background: var(--emerald); }
+.wgh-key { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin: 0; font-size: 11.5px; color: rgba(244, 247, 245, 0.6); }
+.wgh-key i { width: 9px; }
+.wgh-key span:first-child { margin-right: 3px; }
+.wgh-key span:last-child { margin-left: 3px; }
+
+/* Sprachen: ein Balken, darunter die Namen */
+.wgh-bar { display: flex; gap: 2px; height: 8px; }
+.wgh-bar i { flex: 0 0 0; min-width: 3px; border-radius: 2px; }
+.wgh-langs { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+.wgh-langs li { display: flex; align-items: center; gap: 6px; }
+.wgh-langs i { flex: none; width: 8px; height: 8px; border-radius: 2px; }
+.wgh-langs b { font-weight: 600; color: var(--paper); }
+.wgh-langs span { font-family: var(--ff-mono); font-size: 11.5px; color: rgba(244, 247, 245, 0.62); }
+.wgh [data-n='0'] { background: var(--emerald); }
+.wgh [data-n='1'] { background: var(--tangerine); }
+.wgh [data-n='2'] { background: var(--paper); }
+.wgh [data-n='3'] { background: rgba(16, 185, 129, 0.5); }
+.wgh [data-n='4'] { background: rgba(245, 130, 32, 0.5); }
+.wgh [data-n='5'] { background: rgba(244, 247, 245, 0.28); }
+
+/* Ausgewählte Repos: Öffentliche Zeilen sind Links, private stehen ohne Link da */
+.wgh-repos { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.wgh-row {
+  display: flex; align-items: center; gap: 11px; padding: 9px 11px 10px 12px;
+  border: 1px solid rgba(244, 247, 245, 0.1); border-radius: 9px; background: rgba(244, 247, 245, 0.03);
+  color: inherit; text-decoration: none; transition: border-color 0.16s ease, background 0.16s ease;
+}
+a.wgh-row:hover { border-color: rgba(16, 185, 129, 0.6); background: rgba(16, 185, 129, 0.08); }
+a.wgh-row:focus-visible { outline: 2px solid var(--tangerine); outline-offset: 2px; }
+.wgh-lock { flex: none; display: flex; align-items: center; gap: 4px; font-family: var(--ff-mono); font-size: 11px; color: rgba(244, 247, 245, 0.56); }
+.wgh-repo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wgh-repo b { font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--paper); }
+.wgh-repo > span { font-size: 12.5px; line-height: 1.4; color: rgba(244, 247, 245, 0.72); }
+.wgh-repo small { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 3px; font-family: var(--ff-mono); font-size: 11px; line-height: 1.5; color: rgba(244, 247, 245, 0.56); }
+.wgh-repo em { font-style: normal; color: rgba(16, 185, 129, 0.95); }
+.wgh-go { flex: none; display: grid; color: rgba(244, 247, 245, 0.45); transition: color 0.16s ease, translate 0.16s ease; }
+a.wgh-row:hover .wgh-go { color: var(--emerald); translate: 1px -1px; }
+.wgh-foot { margin: 0; font-family: var(--ff-mono); font-size: 11px; color: rgba(244, 247, 245, 0.5); }
+
+/* Schmales Fenster: das letzte halbe Jahr reicht, die Kästchen bleiben groß genug */
+@container wgh (max-width: 470px) {
+  .wgh-grid > span:nth-last-child(n + 27) { display: none; }
+  .wgh-stats dd { font-size: 21px; }
+}
+/* Sehr schmal: Der Knopf zum Profil zeigt nur sein Zeichen (der Text bleibt für Screenreader), „privat“ rückt unter den Text */
+@container wgh (max-width: 340px) {
+  .wgh-head .wfx-btn { padding: 8px 9px; }
+  .wgh-open { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .wgh-row.is-locked { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .wgh-row, .wgh-go { transition: none; } }

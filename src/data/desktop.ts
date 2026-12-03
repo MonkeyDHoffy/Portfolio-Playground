@@ -9,12 +9,12 @@ import { skillGroups } from './skills';
 type Str = Record<Lang, string>;
 const same = (s: string): Str => ({ de: s, en: s });
 
-export type OsIconKey = 'folder' | 'text' | 'video' | 'image' | 'link' | 'json' | 'pdf' | 'terminal' | 'trash' | 'card' | 'mail' | 'home' | 'game' | 'trophy' | 'lock' | 'check' | 'slides';
+export type OsIconKey = 'folder' | 'text' | 'video' | 'image' | 'link' | 'json' | 'pdf' | 'terminal' | 'trash' | 'card' | 'mail' | 'home' | 'game' | 'trophy' | 'lock' | 'check' | 'slides' | 'github';
 
 /** Spiele, die als eigenes Fenster laufen (components/desktop/games). */
 export type GameId = 'pong' | 'snake';
 /** Programme mit eigenem Fenster: die Spiele, das Video „ultra coole 3d animation“, die Liste der Erfolge und die Präsentation. */
-export type AppId = GameId | 'film' | 'awards' | 'slides';
+export type AppId = GameId | 'film' | 'awards' | 'slides' | 'github';
 
 /**
  * Schalter für die Präsentation (data/slides.ts, components/desktop/Slides.tsx). Sie ist die Vorstellung der Seite:

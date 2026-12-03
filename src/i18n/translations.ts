@@ -225,6 +225,22 @@ export const translations = {
       lost:      { de: 'Verloren', en: 'You lost' },
       again:     { de: 'Revanche', en: 'Rematch' },
     },
+    // GitHub im Monitor (components/desktop/GitHubApp.tsx), Auswahl der Repos: data/github.ts
+    github: {
+      open:          { de: 'Profil öffnen', en: 'Open profile' },
+      repos:         { de: 'öffentliche Repos', en: 'public repos' },
+      contributions: { de: 'Beiträge in zwölf Monaten', en: 'contributions in twelve months' },
+      calendar:      { de: 'Beiträge je Tag', en: 'Contributions per day' },
+      calendarLabel: { de: 'Beitragsraster der letzten zwölf Monate', en: 'Contribution grid for the last twelve months' },
+      less:          { de: 'weniger', en: 'less' },
+      more:          { de: 'mehr', en: 'more' },
+      languages:     { de: 'Sprachen nach Codeanteil', en: 'Languages by share of code' },
+      other:         { de: 'weitere', en: 'other' },
+      picked:        { de: 'Ausgewählte Repos', en: 'Selected repos' },
+      pushed:        { de: 'zuletzt geändert {d}', en: 'last updated {d}' },
+      private:       { de: 'privat', en: 'private' },
+      updated:       { de: 'Stand {d} · Quelle: GitHub', en: 'As of {d} · Source: GitHub' },
+    },
     // Präsentation im Monitor (components/desktop/Slides.tsx), Texte der Folien: data/slides.ts
     slides: {
       slide:  { de: 'Folie', en: 'slide' },
