@@ -380,7 +380,7 @@ export function initFlug(els, opts) {
     try {
       g.setTransform(S, 0, 0, S, 0, 0);
       drawBody(box.ox, box.oy, false);
-      drawHead(box.ox + 1, box.oy - 37, 68);
+      drawHead(box.ox + 1, box.oy - 34, 68);
       data = g.getImageData(0, 0, off.width, off.height).data;
     } catch { /* ohne Abtastung blendet die Figur nur ein */ }
     g = main;
@@ -477,7 +477,7 @@ export function initFlug(els, opts) {
         if (y === undefined) continue;
         g.globalAlpha = 0.22 - i * 0.05;
         drawBody(p.x - i * 20, y, true);
-        drawHead(p.x + 1 - i * 20, y - 37, 68);
+        drawHead(p.x + 1 - i * 20, y - 34, 68);
       }
       g.globalAlpha = 1;
     }
@@ -490,7 +490,7 @@ export function initFlug(els, opts) {
     if (safe > 0 && Math.floor(time * 14) % 2) g.globalAlpha = 0.45;
     if (burning) drawFlame(p.x, p.y, boost > 0 ? 1.7 : 1);
     drawBody(p.x, p.y, flying);
-    drawHead(p.x + 1, p.y - 37, 68);
+    drawHead(p.x + 1, p.y - 34, 68);
     g.restore();
     if (shield) drawBubble(p.x, p.y - 50);
   }

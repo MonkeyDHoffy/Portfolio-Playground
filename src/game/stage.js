@@ -58,8 +58,8 @@ const ANCHOR = 0.6;      // Unterwegs steht die Spitze der Energie auf 60 % der 
 const EARLY = 0.8;       // In den Skills auf 80 %: Ein Skill erscheint, kurz nachdem er ins Bild kommt
 const TRUNK_RATE = 8;    // Querleitungen füllen sich achtmal so schnell wie der Stamm
 const ZONE_SPEED = 620;  // Höchsttempo der Energie in den Skills (px/s), damit man die Reihe aufleuchten sieht
-const BUST = 116;        // Fenster: so viele Figur-Einheiten sind zu sehen (Scheitel bis Brust)
-const BUST_CUT = 56;     // Fenster: so weit über dem Fußpunkt schneidet die Unterkante die Figur ab
+const BUST = 111;        // Fenster: so viele Figur-Einheiten sind zu sehen (Scheitel bis Brust)
+const BUST_CUT = 50;     // Fenster: so weit über dem Fußpunkt schneidet die Unterkante die Figur ab
 const WIRE_WAIT = 3000;  // So lange (ms) warten die Skills gedimmt darauf, dass ihre Nachbarsektionen geladen sind
 const BUS_UP = 18;       // Skills: so weit über den Spaltentiteln läuft die Querleitung
 const AUX = 8;           // Abstand der Begleitbahnen vom Stamm, zugleich Raster der Steckerleisten
@@ -636,7 +636,7 @@ export function initStage(opts = {}) {
         const talkM = Math.max(40, Math.min(headX + tL, st.w - tR - headX));
         const vars = {
           '--u': `${k.toFixed(3)}px`, '--desk-h': `${n1(RIG.deskY * k)}px`, '--desk-x': `${n1(benchL - st.x)}px`, '--pc-x': `${n1(pcx - benchL)}px`,
-          '--talk-x': `${n1(headX)}px`, '--talk-m': `${n1(talkM)}px`, '--talk-max': `${n1(Math.min(400, st.w - tR - headX + talkM))}px`, '--talk-b': `${n1(166 * k + 15)}px`,
+          '--talk-x': `${n1(headX)}px`, '--talk-m': `${n1(talkM)}px`, '--talk-max': `${n1(Math.min(400, st.w - tR - headX + talkM))}px`, '--talk-b': `${n1(155 * k + 15)}px`,
         };
         const key = Object.values(vars).join('|');
         if (key !== deskKey) {
