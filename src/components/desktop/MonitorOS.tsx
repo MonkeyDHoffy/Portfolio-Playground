@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import type { Lang } from '../../i18n/translations';
-import { FILM, TERMINAL, projectPath, resolve, roots, type AppId, type GameId, type OsIconKey, type RootId } from '../../data/desktop';
+import { FILM, SLIDES, TERMINAL, projectPath, resolve, roots, type AppId, type GameId, type OsIconKey, type RootId } from '../../data/desktop';
+import { DECK_FILE, DECK_FOUND, DECK_NAME } from '../../data/slides';
 import { awards, awardsSay } from '../../data/achievements';
 import { AWARD_EVENT, countDone, unlock, useAwards } from '../../achievements/store';
 import { OsIcon } from './OsIcon';
@@ -12,6 +13,7 @@ import { Pong } from './games/Pong';
 import { Snake } from './games/Snake';
 import { Film } from './Film';
 import { Awards } from './Awards';
+import { Slides } from './Slides';
 import { CursorFx } from './CursorFx';
 import './desktop.css';
 
@@ -26,6 +28,9 @@ import './desktop.css';
 // das Ereignis 'desktop:open' ein Fenster, so kommt die Einblendung eines Erfolgs zur Liste.
 // Das Terminal ruht gerade (data/desktop.ts: TERMINAL): kein Symbol, kein Fenster. Alles dazu steht weiter hier
 // und hängt nur an diesem Schalter.
+// Am Anfang liegt die Präsentation (Slides.tsx, Schalter SLIDES) über dem ganzen Desktop: Jannik stellt sich darin
+// vor. Der Desktop ist die Überraschung dahinter. Nur die Taskleiste deutet ihn an, und er kommt zum Vorschein,
+// wenn man die Präsentation schließt. Danach liegt sie als Symbol auf dem Desktop.
 
 type WinId = 'terminal' | RootId | AppId;
 type Win = { open: boolean; min: boolean; z: number; dx: number; dy: number; path: string[] };
@@ -38,14 +43,18 @@ type Action =
   | { type: 'home' }
   | { type: 'rest' };
 
-const ORDER: WinId[] = ['terminal', 'projects', 'about', 'trash', 'pong', 'snake', 'film', 'awards'];
+const ORDER: WinId[] = ['slides', 'terminal', 'projects', 'about', 'trash', 'pong', 'snake', 'film', 'awards'];
 const FOLDERS: RootId[] = ['projects', 'about', 'trash'];
 const GAMES: GameId[] = ['pong', 'snake'];
 const isFolder = (id: WinId): id is RootId => id in roots;
 const isGame = (id: WinId): id is GameId => id === 'pong' || id === 'snake';
 const isWin = (id: unknown): id is WinId => ORDER.includes(id as WinId);
 const blank = (): Win => ({ open: false, min: false, z: 0, dx: 0, dy: 0, path: [] });
-const START: State = { wins: Object.fromEntries(ORDER.map((id) => [id, blank()])) as Record<WinId, Win>, top: 0 };
+// Die Präsentation ist von Anfang an offen und liegt vorn
+const START: State = {
+  wins: Object.fromEntries(ORDER.map((id) => [id, id === 'slides' && SLIDES ? { ...blank(), open: true, z: 1 } : blank()])) as Record<WinId, Win>,
+  top: SLIDES ? 1 : 0,
+};
 
 function reduce(s: State, a: Action): State {
   if (a.type === 'home') {
@@ -77,6 +86,7 @@ function reduce(s: State, a: Action): State {
 type Str = Record<Lang, string>;
 type Shortcut = { id: string; win: WinId; path?: string[]; icon: OsIconKey; name: Str };
 const ALL_SHORTCUTS: Shortcut[] = [
+  { id: 'slides', win: 'slides', icon: 'slides', name: DECK_NAME },
   { id: 'projects', win: 'projects', icon: 'folder', name: roots.projects.name },
   { id: 'about', win: 'about', icon: 'folder', name: roots.about.name },
   { id: 'terminal', win: 'terminal', icon: 'terminal', name: { de: 'Terminal', en: 'Terminal' } },
@@ -84,7 +94,7 @@ const ALL_SHORTCUTS: Shortcut[] = [
   { id: 'pong', win: 'pong', icon: 'game', name: { de: 'Pong', en: 'Pong' } },
   { id: 'trash', win: 'trash', icon: 'trash', name: roots.trash.name },
 ];
-const SHORTCUTS = ALL_SHORTCUTS.filter((sc) => TERMINAL || sc.win !== 'terminal');
+const SHORTCUTS = ALL_SHORTCUTS.filter((sc) => (TERMINAL || sc.win !== 'terminal') && (SLIDES || sc.win !== 'slides'));
 const WIDE = 600;       // ab dieser Breite des Desktops liegen die Fenster frei
 const BOOT_MS = 1100;
 
@@ -108,6 +118,7 @@ export function MonitorOS() {
   const winRefs = useRef<Partial<Record<WinId, HTMLElement | null>>>({});
   const iconRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const tasksRef = useRef<HTMLUListElement>(null);
+  const iconsRef = useRef<HTMLUListElement>(null);
   const opener = useRef<Partial<Record<WinId, string>>>({});
   const powerRef = useRef(power);
   powerRef.current = power;
@@ -221,6 +232,7 @@ export function MonitorOS() {
   // Papierkorb oder dem Terminal), geht er an das Fenster, das danach vorn liegt.
   const closeWin = (id: WinId) => {
     dispatch({ type: 'close', id });
+    if (id === 'slides') iconsRef.current?.removeAttribute('inert');     // sofort, damit der Fokus gleich auf das Symbol kann
     const icon = iconRefs.current[opener.current[id] ?? id];
     const next = ORDER.filter((w) => w !== id && state.wins[w].open && !state.wins[w].min).sort((a, b) => state.wins[b].z - state.wins[a].z)[0];
     (icon ?? (next ? winRefs.current[next] : iconRefs.current[SHORTCUTS[0].id]))?.focus({ preventScroll: true });
@@ -268,6 +280,17 @@ export function MonitorOS() {
     return () => { window.clearTimeout(timer); window.removeEventListener(AWARD_EVENT, onNew); };
   }, []);
 
+  // Die Präsentation gibt zum ersten Mal den Desktop frei (geschlossen oder verkleinert): Die Figur sagt etwas dazu
+  const covered = SLIDES && state.wins.slides.open && !state.wins.slides.min;
+  const found = useRef(!SLIDES);
+  useEffect(() => {
+    if (covered || found.current || power !== 'on') return;
+    found.current = true;
+    say(DECK_FOUND[langRef.current]);
+  }, [covered, power, say]);
+  // Solange sie den Desktop verdeckt, sind die Symbole darunter weder mit der Tabulatortaste noch für Screenreader da
+  useEffect(() => { iconsRef.current?.toggleAttribute('inert', covered); }, [covered]);
+
   const launch = (sc: (typeof SHORTCUTS)[number]) => {
     openWin(sc.win, sc.path ?? (isFolder(sc.win) ? [] : undefined), sc.id);
     if (isFolder(sc.win)) say(resolve(roots[sc.win], sc.path ?? []).entry.say?.[lang]);
@@ -281,7 +304,8 @@ export function MonitorOS() {
   const drag = (id: WinId) => (e: ReactPointerEvent<HTMLElement>) => {
     dispatch({ type: 'focus', id });
     const desk = areaRef.current, el = winRefs.current[id];
-    if (!desk || !el || desk.clientWidth < WIDE || e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
+    // Die Präsentation füllt den Desktop aus und bleibt, wo sie ist
+    if (!desk || !el || id === 'slides' || desk.clientWidth < WIDE || e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
     const head = e.currentTarget, w = state.wins[id];
     const d = desk.getBoundingClientRect(), r = el.getBoundingClientRect();
     const x0 = e.clientX, y0 = e.clientY, keep = 96;
@@ -307,10 +331,10 @@ export function MonitorOS() {
   const titleOf = (id: WinId) => {
     if (id === 'terminal') return file;
     if (isFolder(id)) return roots[id].name[lang];
-    return id === 'film' ? FILM.file[lang] : id === 'awards' ? t('awards.title') : `${id}.exe`;
+    return id === 'film' ? FILM.file[lang] : id === 'slides' ? DECK_FILE[lang] : id === 'awards' ? t('awards.title') : `${id}.exe`;
   };
   const iconOf = (id: WinId): OsIconKey => (
-    id === 'terminal' ? 'terminal' : isFolder(id) ? roots[id].icon : id === 'film' ? 'video' : id === 'awards' ? 'trophy' : 'game'
+    id === 'terminal' ? 'terminal' : isFolder(id) ? roots[id].icon : id === 'film' ? 'video' : id === 'slides' ? 'slides' : id === 'awards' ? 'trophy' : 'game'
   );
 
   const frame = (id: WinId, n: number, body: ReactNode) => {
@@ -378,7 +402,7 @@ export function MonitorOS() {
       <div ref={screenRef} className={`wterm-screen wos is-${power}${rx ? ' is-rx' : ''}`} data-station-port data-spot="screen" role="group" aria-label={t('os.screen')}>
         <div className="wos-desk" ref={deskRef}>
           <div className="wos-area" ref={areaRef}>
-            <ul className="wos-icons">
+            <ul className="wos-icons" ref={iconsRef}>
               {SHORTCUTS.map((sc) => (
                 <li key={sc.id}>
                   <button type="button" className="wos-icon" ref={(el) => { iconRefs.current[sc.id] = el; }} onClick={() => launch(sc)}>
@@ -398,6 +422,7 @@ export function MonitorOS() {
             })}
             {frame('film', 2, state.wins.film.open && <Film say={sayInGame} active={active === 'film' && power === 'on'} />)}
             {frame('awards', 3, state.wins.awards.open && <Awards />)}
+            {SLIDES && frame('slides', 0, state.wins.slides.open && <Slides front={active === 'slides'} on={power === 'on'} />)}
           </div>
           <div className={`wos-say${toast && said ? ' is-on' : ''}`} aria-hidden>
             <div className="wos-say-in">
