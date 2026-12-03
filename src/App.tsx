@@ -12,6 +12,7 @@ import { useAutoScrollReveal } from './hooks/useAnim';
 import { initStage } from './game/stage';
 import { watchGlide } from './lib/glide';
 import { watchAway } from './lib/away';
+import { watchLite } from './lib/lite';
 
 const About    = lazy(() => import('./components/sections/About').then(m => ({ default: m.About })));
 const Skills   = lazy(() => import('./components/sections/Skills').then(m => ({ default: m.Skills })));
@@ -26,6 +27,9 @@ export function App() {
 
   // Bühnen-System der Wackelkopf-Figur: verbindet die Stationen, die Sektionen anmelden
   useEffect(() => initStage(), []);
+
+  // Schwache Geräte: Ruckelt das Scrollen, schaltet die Seite auf die sparsame Fassung ihrer Effekte
+  useEffect(() => watchLite(), []);
 
   // Verweise in die Seite fahren gemächlich ans Ziel, damit man die Scroll-Effekte unterwegs sieht
   useEffect(() => watchGlide(), []);

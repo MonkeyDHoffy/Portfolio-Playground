@@ -57,6 +57,7 @@
 import { createHead } from './head';
 import { createRig, RIG } from './rig';
 import { snapK, PX, STEP, STEP_MAX } from './body';
+import { isLite, goLite } from '../lib/lite';
 
 const SEEN_KEY = 'jh.walker';
 const NS = 'http://www.w3.org/2000/svg';
@@ -1205,18 +1206,20 @@ export function initStage(opts = {}) {
   //   1 = ruhiger Takt: Die Figur steht sichtbar da, atmet und blinzelt (alle CALM_MS)
   //   0 = Ruhe, bis kick() weckt: Scrollen, Maus bei sichtbarer Figur, neues Layout, Ereignisse der Szene
   // Schwache Geräte: Kommt die Bühne im vollen Takt eine Weile nicht mit (Bilder knapp zu spät, also unter etwa
-  // 40 je Sekunde), zeichnet sie für den Rest des Besuchs höchstens 30 Bilder je Sekunde. Das halbiert ihre Last.
+  // 40 je Sekunde), schaltet sie die ganze Seite auf die sparsame Fassung (lib/lite.ts). Dort zeichnet sie höchstens
+  // 30 Bilder je Sekunde, das halbiert ihre Last.
   const born = performance.now();
-  let lite = false, late = 0, fullAt = 0;
+  let late = 0, fullAt = 0;
   function frame(now) {
     raf = 0;
     if (pace === 2 && fullAt) {
       const gap = now - fullAt;
+      const lite = isLite();
       if (lite && gap < 30) { raf = requestAnimationFrame(frame); return; }
-      // Einzelne Hänger (Laden, Tab im Hintergrund) zählen nicht, nur eine Reihe verspäteter Bilder
-      if (!lite && now - born > 4000) {
-        late = gap > 24 && gap < 120 ? late + 1 : Math.max(0, late - 2);
-        if (late > 40) lite = true;
+      // Ein einzelner Hänger schaltet nichts um, nur eine Reihe verspäteter Bilder. Eine Pause (Tab im Hintergrund) zählt nicht
+      if (!lite && now - born > 4000 && gap < 1000) {
+        late = gap > 24 ? late + 1 : Math.max(0, late - 2);
+        if (late > 40) goLite();
       }
     }
     fullAt = now;
@@ -1226,7 +1229,7 @@ export function initStage(opts = {}) {
       // Ein Ereignis aus dem Schritt selbst kann schon geweckt haben: nie zwei Bilder zugleich bestellen
       if (!raf && !calmTimer) {
         if (next === 2) raf = requestAnimationFrame(frame);
-        else if (next) calmTimer = setTimeout(() => { calmTimer = 0; if (!raf) raf = requestAnimationFrame(frame); }, next === 1 ? CALM_MS : lite ? STROLL_MS * 2 : STROLL_MS);
+        else if (next) calmTimer = setTimeout(() => { calmTimer = 0; if (!raf) raf = requestAnimationFrame(frame); }, next === 1 ? CALM_MS : isLite() ? STROLL_MS * 2 : STROLL_MS);
       }
     }
   }

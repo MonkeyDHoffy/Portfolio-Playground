@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { spot, emitSpotMove } from './spotlightState';
+import { isLite } from '../../lib/lite';
 
 /**
  * Emerald spotlight that sits exactly on the mouse: no smoothing, the light is where the cursor is.
@@ -18,6 +19,11 @@ import { spot, emitSpotMove } from './spotlightState';
  * – The light lies behind the page content. Opaque areas would hide it, so they carry a copy:
  *   an empty element with `data-spot-mirror` ("all" = the whole light, "core" = only the small
  *   tangerine light while it is being taken in). The copy is clipped to that element.
+ * – The lights carry no blur filter and no blend mode: their gradients are stepped as if blurred (global.css,
+ *   `.spot-light`). A filter with a blend mode looks the same but makes the browser blend the whole page again
+ *   in every frame while scrolling.
+ * – A light that is not visible is switched off completely (`display: none`), so the browser keeps no
+ *   layer for it. On weak devices (`lib/lite.ts`) the loop does not follow the scroll.
  */
 const isTouch = window.matchMedia('(pointer: coarse)').matches;
 const BUTTON_SELECTOR = '.cta-fx, button:not(:disabled)';
@@ -28,11 +34,8 @@ const LINE_SKIP = '.mobile-nav-panel';
 const ABSORB_SCALE = 0.18;
 /** Diameter of the free light in px. */
 const SIZE = 256;
-const TEAL_BG = 'radial-gradient(circle at center, #10B981ee 0%, #10B98188 25%, #10B98133 55%, transparent 75%)';
-// Ring shape in peach/orange — transparent core keeps button crisp, ring glows around it
-const RING_BG = 'radial-gradient(circle at center, transparent 0%, transparent 18%, #F58220cc 34%, #F5822066 50%, transparent 68%)';
-const CORE_BG = 'radial-gradient(circle at center, #F58220 0%, #F58220bb 28%, #F5822044 52%, transparent 72%)';
-const LIGHT_STYLE = { filter: 'blur(14px)', mixBlendMode: 'screen', pointerEvents: 'none' } as const;
+/** Die drei Lichter: Emerald am Cursor, Ring und Kern in Tangerine. Ihr Aussehen steht in global.css (.spot-light). */
+const KINDS = ['teal', 'ring', 'core'] as const;
 
 type Mirror = { el: HTMLElement; lights: HTMLElement[]; rect: DOMRect | null; on: boolean };
 
@@ -72,9 +75,10 @@ export function Spotlight() {
       mirrors = els.map((el) => {
         const known = mirrors.find((m) => m.el === el);
         if (known) return known;
-        const lights = (el.dataset.spotMirror === 'core' ? [CORE_BG] : [TEAL_BG, RING_BG, CORE_BG]).map((background) => {
+        const lights = (el.dataset.spotMirror === 'core' ? KINDS.slice(2) : KINDS).map((kind) => {
           const light = document.createElement('i');
-          Object.assign(light.style, LIGHT_STYLE, { position: 'absolute', left: '0', top: '0', opacity: '0', background, willChange: 'transform, opacity' });
+          light.className = `spot-light spot-light--${kind}`;
+          Object.assign(light.style, { position: 'absolute', left: '0', top: '0', opacity: '0', display: 'none', willChange: 'transform, opacity' });
           el.appendChild(light);
           return light;
         });
@@ -83,12 +87,23 @@ export function Spotlight() {
       mirrorRectsStale = true;
     };
 
-    // Styles nur schreiben, wenn sich ihr Wert geändert hat
-    const written = new WeakMap<HTMLElement, { t: string; s: string; o: string }>();
+    // Styles nur schreiben, wenn sich ihr Wert geändert hat. Ein unsichtbares Licht ist ganz aus (display: none):
+    // Sonst hielte der Browser für jedes eine eigene Ebene vor, auch wenn nichts zu sehen ist.
+    const written = new WeakMap<HTMLElement, { t: string; s: string; o: string; on: boolean }>();
+    const stateOf = (el: HTMLElement) => {
+      let w = written.get(el);
+      if (!w) { w = { t: '', s: '', o: '', on: el.style.display !== 'none' }; written.set(el, w); }
+      return w;
+    };
+    const hide = (el: HTMLElement) => {
+      const w = stateOf(el);
+      if (w.on) { w.on = false; el.style.display = 'none'; }
+    };
     const put = (el: HTMLElement | null, transform: string, size: number, opacity: number) => {
       if (!el) return;
-      let w = written.get(el);
-      if (!w) { w = { t: '', s: '', o: '' }; written.set(el, w); }
+      if (opacity < 0.004) { hide(el); return; }
+      const w = stateOf(el);
+      if (!w.on) { w.on = true; el.style.display = ''; }
       const s = `${size.toFixed(1)}px`, o = opacity.toFixed(3);
       if (w.t !== transform) { w.t = transform; el.style.transform = transform; }
       if (w.s !== s) { w.s = s; el.style.width = s; el.style.height = s; }
@@ -213,16 +228,26 @@ export function Spotlight() {
       wake();
     };
 
-    const onScrollOrResize = () => {
+    const onResize = () => {
       lastRectRefresh = 0;
       mirrorRectsStale = true;
       wake();
     };
+    let settleTimer = 0;
+    const onScroll = () => {
+      if (!isLite()) { onResize(); return; }
+      // Sparsame Fassung (lib/lite.ts): Beim Scrollen wird nicht mitgerechnet. Die Kopien in den Flächen gehen aus
+      // und kommen wieder, sobald die Seite steht.
+      mirrorRectsStale = true;
+      for (const m of mirrors) if (m.on) { m.on = false; m.lights.forEach(hide); }
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(onResize, 160);
+    };
 
     window.addEventListener('mousemove', onMove);
     document.documentElement.addEventListener('mouseleave', onLeaveWindow);
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
 
     refreshNodes();
     refreshRects();
@@ -321,7 +346,7 @@ export function Spotlight() {
           const opacities = m.lights.length === 1 ? [coreNow] : [tealOpacity, ringOpacity, coreNow];
           const show = !!r && r.width > 0 && x + reach > r.left && x - reach < r.right && y + reach > r.top && y - reach < r.bottom && opacities.some((o) => o > 0.004);
           if (!show || !r) {
-            if (m.on) { m.on = false; for (const light of m.lights) { light.style.opacity = '0'; const w = written.get(light); if (w) w.o = '0'; } }
+            if (m.on) { m.on = false; m.lights.forEach(hide); }
             continue;
           }
           m.on = true;
@@ -359,8 +384,9 @@ export function Spotlight() {
       document.documentElement.removeEventListener('mouseleave', onLeaveWindow);
       releaseTimers.forEach((t, el) => { window.clearTimeout(t); el.classList.remove('cta-release', 'spot-release'); });
       for (const m of mirrors) for (const light of m.lights) light.remove();
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.clearTimeout(settleTimer);
       setLit('0');
     };
   }, []);
@@ -374,7 +400,6 @@ export function Spotlight() {
     width: SIZE,
     height: SIZE,
     zIndex: 5,
-    ...LIGHT_STYLE,
     willChange: 'transform, width, height, opacity',
   };
 
@@ -383,28 +408,20 @@ export function Spotlight() {
       <div
         ref={tealRef}
         aria-hidden
-        style={{
-          ...sharedStyle,
-          background: TEAL_BG,
-        }}
+        className="spot-light spot-light--teal"
+        style={sharedStyle}
       />
       <div
         ref={whiteRef}
         aria-hidden
-        style={{
-          ...sharedStyle,
-          background: RING_BG,
-          opacity: 0,
-        }}
+        className="spot-light spot-light--ring"
+        style={{ ...sharedStyle, opacity: 0, display: 'none' }}
       />
       <div
         ref={coreRef}
         aria-hidden
-        style={{
-          ...sharedStyle,
-          background: CORE_BG,
-          opacity: 0,
-        }}
+        className="spot-light spot-light--core"
+        style={{ ...sharedStyle, opacity: 0, display: 'none' }}
       />
     </>
   );
