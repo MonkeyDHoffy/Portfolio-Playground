@@ -32,7 +32,7 @@ import './desktop.css';
 // nicht daneben: Dort erscheint ihr Satz als Zeile mit ihrem Kopf unten im Bildschirm, die Fenster rücken dafür zusammen.
 // Spiele (games/) laufen in eigenen Fenstern: Pong hat ein Symbol, Snake liegt versteckt im Papierkorb und im Terminal.
 // Dazu kommen das Video „ultra coole 3d animation“ (Film.tsx, liegt im Papierkorb) und die Liste der Erfolge (Awards.tsx). Die Liste hat
-// keinen Eintrag unter den offenen Fenstern: Ihr Knopf mit dem Zähler steht fest in der Taskleiste. Von außen öffnet
+// ein Symbol mit Zähler auf dem Desktop (am Handy eine App), in der Taskleiste steht sie nur, solange sie offen ist. Von außen öffnet
 // das Ereignis 'desktop:open' ein Fenster, so kommt die Einblendung eines Erfolgs zur Liste.
 // Das Terminal ruht gerade (data/desktop.ts: TERMINAL): kein Symbol, kein Fenster. Alles dazu steht weiter hier
 // und hängt nur an diesem Schalter.
@@ -110,10 +110,10 @@ const ALL_SHORTCUTS: Shortcut[] = [
   { id: 'trash', win: 'trash', icon: 'trash', name: roots.trash.name },
 ];
 const SHORTCUTS = ALL_SHORTCUTS.filter((sc) => (TERMINAL || sc.win !== 'terminal') && (SLIDES || sc.win !== 'slides') && (CV_DOWNLOAD || sc.id !== 'cv'));
-/** Handy: Die Erfolge haben keinen Knopf in einer Taskleiste, sie sind eine App wie die anderen */
+/** Die Erfolge liegen als Symbol auf dem Desktop (am Handy als App), nicht in der Taskleiste: Wer den Desktop findet, findet auch sie */
 const APPS: Shortcut[] = [...SHORTCUTS, { id: 'awards', win: 'awards', icon: 'trophy', name: translations.awards.title }];
 const WIDE = 600;       // ab dieser Breite des Desktops liegen die Fenster frei
-const BOOT_MS = 1100;
+const BOOT_MS = 1000;
 
 export function MonitorOS({ phone = false }: { phone?: boolean }) {
   const { t, lang } = useLang();
@@ -128,7 +128,7 @@ export function MonitorOS({ phone = false }: { phone?: boolean }) {
   const [clock, setClock] = useState('');
   const langRef = useRef(lang);
   langRef.current = lang;
-  const [fresh, setFresh] = useState(false);     // gerade kam ein Erfolg dazu: Der Zähler in der Taskleiste leuchtet kurz
+  const [fresh, setFresh] = useState(false);     // gerade kam ein Erfolg dazu: Das Symbol der Erfolge leuchtet kurz
   const got = countDone(useAwards());
   const screenRef = useRef<HTMLDivElement>(null);
   const deskRef = useRef<HTMLDivElement>(null);
@@ -406,7 +406,7 @@ export function MonitorOS({ phone = false }: { phone?: boolean }) {
   };
 
   // Die Liste der Erfolge hat ihren festen Knopf in der Taskleiste und steht deshalb nicht bei den offenen Fenstern
-  const tasks = ORDER.filter((id) => id !== 'awards' && state.wins[id].open);
+  const tasks = ORDER.filter((id) => state.wins[id].open);
   const taskKey = tasks.join(' ');
 
   // Viele offene Fenster auf schmalem Bildschirm: Die Reihe lässt sich schieben. Das aktive Fenster bleibt im Blick,
@@ -476,8 +476,8 @@ export function MonitorOS({ phone = false }: { phone?: boolean }) {
     </div>
   );
 
+  const awardsLabel = t('awards.count').replace('{n}', String(got)).replace('{m}', String(awards.length));
   if (phone) {
-    const awardsLabel = t('awards.count').replace('{n}', String(got)).replace('{m}', String(awards.length));
     return (
       <div className="wterm wterm--phone">
         <div className={`wterm-case${rx ? ' is-rx' : ''}`}>
@@ -527,11 +527,17 @@ export function MonitorOS({ phone = false }: { phone?: boolean }) {
       <div ref={screenRef} className={`wterm-screen wos is-${power}${rx ? ' is-rx' : ''}`} data-station-port data-spot="screen" role="group" aria-label={t('os.screen')}>
         <div className="wos-desk" ref={deskRef}>
           <div className="wos-area" ref={areaRef}>
-            <ul className="wos-icons" ref={(el) => { iconsRef.current = el; }}>
-              {SHORTCUTS.map((sc) => (
+            <ul className="wos-icons" style={{ '--icons': APPS.length } as React.CSSProperties} ref={(el) => { iconsRef.current = el; }}>
+              {APPS.map((sc) => (
                 <li key={sc.id}>
-                  <button type="button" className="wos-icon" ref={(el) => { iconRefs.current[sc.id] = el; }} onClick={() => launch(sc)}>
-                    <span className={`wos-icon-pic is-${sc.icon}`}><OsIcon icon={sc.icon} size={26} /></span>
+                  <button
+                    type="button" className={`wos-icon${sc.id === 'awards' && fresh ? ' is-new' : ''}`} ref={(el) => { iconRefs.current[sc.id] = el; }}
+                    aria-label={sc.id === 'awards' ? `${sc.name[lang]}: ${awardsLabel}` : undefined} onClick={() => launch(sc)}
+                  >
+                    <span className={`wos-icon-pic is-${sc.icon}`}>
+                      <OsIcon icon={sc.icon} size={26} />
+                      {sc.id === 'awards' && <b aria-hidden>{got}/{awards.length}</b>}
+                    </span>
                     <span className="wos-icon-name">{sc.name[lang]}</span>
                   </button>
                 </li>
@@ -554,15 +560,6 @@ export function MonitorOS({ phone = false }: { phone?: boolean }) {
               </li>
             ))}
           </ul>
-          <button
-            type="button" ref={(el) => { iconRefs.current.awards = el; }}
-            className={`wos-tray${active === 'awards' ? ' is-active' : ''}${fresh ? ' is-new' : ''}`}
-            disabled={power !== 'on'} aria-pressed={active === 'awards'}
-            aria-label={t('awards.count').replace('{n}', String(got)).replace('{m}', String(awards.length))}
-            onClick={() => (active === 'awards' ? dispatch({ type: 'min', id: 'awards' }) : openApp('awards'))}
-          >
-            <OsIcon icon="trophy" size={15} /><span aria-hidden>{got}/{awards.length}</span>
-          </button>
           <a className="wos-hello" href="#contact"><OsIcon icon="mail" size={15} /><span>{t('os.hello')}</span></a>
           <span className="wos-clock" aria-hidden>{clock}</span>
         </div>

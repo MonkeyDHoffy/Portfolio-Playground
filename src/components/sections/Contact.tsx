@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { useLang } from '../../i18n/LanguageContext';
 import { ReactiveHeading } from '../ui/ReactiveHeading';
 import { EMERALD, MINT, TANGERINE } from '../../styles/palette';
 import { EdgeGlow } from '../ui/EdgeGlow';
 import { calmMotion } from '../../lib/motion';
+import { unlock } from '../../achievements/store';
 
 const LINE  = 'rgba(255,255,255,0.12)';
 const DIM   = 'rgba(255,255,255,0.6)';
@@ -81,6 +83,7 @@ export function Contact() {
     return () => { document.body.classList.remove('contact-form-hovered'); };
   }, []);
   const [toast, setToast] = useState<Toast | null>(null);
+  const toastRef = useRef<HTMLDivElement>(null);
   const typingIntervalRef = useRef<number | null>(null);
   const typingActiveRef = useRef(false);
   const messageFieldRef = useRef<HTMLTextAreaElement | null>(null);
@@ -139,6 +142,14 @@ export function Contact() {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(null), TOAST_DURATION);
     return () => window.clearTimeout(timer);
+  }, [toast]);
+  // Die Einblendung eines Erfolgs (ui/AwardToast.tsx) steht in derselben Ecke: Solange diese Meldung steht, rückt
+  // sie darüber, damit „Nachricht gesendet“ lesbar bleibt.
+  useEffect(() => {
+    if (!toast) return;
+    const root = document.documentElement;
+    root.style.setProperty('--toast-lift', `${(toastRef.current?.offsetHeight ?? 0) + 14}px`);
+    return () => { root.style.removeProperty('--toast-lift'); };
   }, [toast]);
 
   const showToast = (type: ToastType, message: string) =>
@@ -243,6 +254,7 @@ export function Contact() {
       showToast('success', t('contact.form.success'));
       // Die Bahn der Wackelkopf-Figur (game/stage.js) quittiert das am Abzweig zum Formular
       window.dispatchEvent(new Event('contact:sent'));
+      unlock('contact');
       setForm(emptyForm());
     } catch (err) {
       console.error('Contact form failed', err);
@@ -336,8 +348,10 @@ export function Contact() {
         </div>
       </div>
 
-      {toast && (
+      {/* Am <body> statt in der Sektion: Sonst liegt die Meldung in deren Ebene und die nächste Sektion verdeckt sie */}
+      {toast && createPortal(
         <div
+          ref={toastRef}
           role={toast.type === 'success' ? 'status' : 'alert'}
           aria-live={toast.type === 'success' ? 'polite' : 'assertive'}
           style={{
@@ -365,7 +379,8 @@ export function Contact() {
               fontSize: 20, lineHeight: 1, color: DIM, background: 'none', border: 'none', cursor: 'pointer',
             }}
           >×</button>
-        </div>
+        </div>,
+        document.body,
       )}
 
       <style>{`

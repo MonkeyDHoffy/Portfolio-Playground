@@ -27,12 +27,6 @@ function shapes(g, list) {
   for (const s of list) { s.path(); g.stroke(); }
   for (const s of list) { s.path(); g.fillStyle = s.fill; g.fill(); }
 }
-function line(g, pts, color, w) {
-  g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(pts[0], pts[1]);
-  for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
-  g.stroke();
-}
 function poly(g, pts) {
   g.beginPath(); g.moveTo(pts[0], pts[1]);
   for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
@@ -154,53 +148,12 @@ export function createRig() {
     }
   }
 
-  // ---------- Sender: Kästchen mit Leuchte, Mast und Schüssel, die zur Figur (links) zeigt. on = 0…1 ----------
-  function sender(g, on, now) {
-    const lit = on > 0.02, glow = lit ? PAL.tangerine : PAL.emerald;
-    g.fillStyle = 'rgba(0, 0, 0, 0.35)'; g.beginPath(); g.ellipse(0, 0.6, 19, 2.2, 0, 0, TAU); g.fill();
-    // Mast
-    g.beginPath(); g.roundRect(-1.3, -37, 2.6, 26, 1);
-    g.strokeStyle = OUT; g.lineWidth = LW * 2; g.stroke();
-    g.fillStyle = span(g, -1.3, 0, 1.3, 0, ['#6b7872', '#3d4a44', '#222b27']); g.fill();
-    // Sockel
-    const base = () => { g.beginPath(); g.roundRect(-16, -12, 32, 12, 2.6); };
-    shapes(g, [{ path: base, fill: span(g, 0, -12, 0, 0, PAL.seat) }]);
-    line(g, [-13.6, -10.8, 13.6, -10.8], 'rgba(244, 247, 245, 0.16)', 0.7);
-    for (let i = 0; i < 3; i++) line(g, [-12 + i * 3, -7.6, -12 + i * 3, -4], 'rgba(16, 23, 20, 0.5)', 0.9);
-    g.save();
-    g.shadowColor = glow; g.shadowBlur = lit ? 7 : 3.5 + Math.sin(now / 500) * 1.2;
-    g.fillStyle = glow; g.beginPath(); g.arc(10.6, -6, 1.7, 0, TAU); g.fill();
-    g.restore();
-    // Schüssel
-    g.save();
-    g.translate(0, -38); g.rotate(-0.5);
-    const dish = () => { g.beginPath(); g.ellipse(0, 0, 4.2, 12.5, 0, 0, TAU); };
-    shapes(g, [{ path: dish, fill: span(g, -4, -8, 4, 8, PAL.seat) }]);
-    g.strokeStyle = lit ? PAL.tangerine : 'rgba(244, 247, 245, 0.16)'; g.lineWidth = lit ? 0.9 : 0.6;
-    g.beginPath(); g.ellipse(-0.4, 0, 2.9, 10.4, 0, 0, TAU); g.stroke();
-    line(g, [0, 0, -7, 0], '#3d4a44', 1);
-    g.save();
-    if (lit) { g.shadowColor = glow; g.shadowBlur = 6; }
-    g.fillStyle = glow; g.beginPath(); g.arc(-7.4, 0, 1.7, 0, TAU); g.fill();
-    g.restore();
-    if (lit) {
-      g.strokeStyle = PAL.tangerine; g.lineWidth = 1.1; g.lineCap = 'round';
-      for (let i = 0; i < 3; i++) {
-        const ph = (now / 420 + i / 3) % 1;
-        g.globalAlpha = on * (1 - ph);
-        g.beginPath(); g.arc(-7.4, 0, 5 + ph * 20, Math.PI * 0.72, Math.PI * 1.28); g.stroke();
-      }
-      g.globalAlpha = 1;
-    }
-    g.restore();
-  }
-
   // Läuft gerade ein Übergang (Arm hebt oder senkt sich, Schritt läuft aus)? Dauerzustände meldet der Aufrufer selbst.
   const mid = (v) => v > 0.004 && v < 0.996;
   const busy = () => mid(st.walk) || mid(st.wave) || mid(st.flail) || mid(st.type) || mid(st.gest) || st.knock > 0.004
     || Math.abs(st.phase - Math.round(st.phase / Math.PI) * Math.PI) > 0.004;
 
-  return { update, pose, stand, sit, chair, keyboard, sender, busy, state: st };
+  return { update, pose, stand, sit, chair, keyboard, busy, state: st };
 }
 
 /** Maße, die Bühne und Kabel brauchen (Figur-Einheiten). */
@@ -210,12 +163,8 @@ export const RIG = {
   chinY: 68,        // Kinn der sitzenden Figur über dem Boden
   deskY: 50,        // Oberkante der Tischplatte über dem Boden
   deskX: 12,        // linke Tischkante rechts vom Fußpunkt
-  // Im Sender am Band sitzt der Empfänger der Schüssel hier (relativ zum Fußpunkt des Senders)
-  feed: { x: -6.5, y: -34.4 },
-  // Kabelanschluss am Sender (rechte Seite des Sockels)
-  jack: { x: 16, y: -6 },
-  // Antenne auf dem Schreibtisch: das Peilradar (game/antenna.js). x = sein Fußpunkt rechts vom Fußpunkt der Figur,
-  // k = Größe gegenüber der Figur.
+  // Antenne auf dem Schreibtisch: das Peilradar (game/antenna.js, es steht auch als Sender am Band). x = sein
+  // Fußpunkt rechts vom Fußpunkt der Figur, k = Größe gegenüber der Figur.
   ant: { x: 76, k: 0.69 },
   // So weit reicht der Arbeitsplatz links und rechts vom Fußpunkt: Stuhllehne bis Buchse der Antenne
   set: { l: 49, r: 89 },

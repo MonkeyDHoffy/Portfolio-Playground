@@ -445,7 +445,7 @@ p { text-wrap: pretty; }
 .wst--band > .wst-canvas, .wstage > .wst-canvas { width: 0; height: 0; }
 /* Platzhalter für die nachgeladene Sektion „Über mich“ (App.tsx) */
 .lazy-hold { min-height: 100vh; }
-.wst--band .wst-canvas { z-index: 2; }
+.wst--band .wst-canvas, .wst--band .wst-ant { z-index: 2; }
 .wst-cable { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
 /* Das Kabel ist eine Leiterbahn: flach, mit 45°-Knicken. Ohne Strom dunkles Emerald mit dunklem Rand gegen den
    Hintergrund. Mit Strom: heller Kern, Tangerine und vier weiche Lichtsäume, die wie eine Leuchtröhre strahlen. */
