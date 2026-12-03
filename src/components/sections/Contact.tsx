@@ -265,16 +265,16 @@ export function Contact() {
             <p style={{ fontSize: 19, lineHeight: 1.55, color: 'rgba(255,255,255,0.85)', margin: '0 0 16px' }}>
               {t('contact.blurb')}
             </p>
-            <div style={{ display: 'grid', gap: 10, margin: '0 0 32px' }}>
-              <a href="mailto:hoffjannik95@gmail.com" style={contactLinkStyle} onMouseEnter={onContactLinkEnter} onMouseLeave={onContactLinkLeave}>
+            <div className="ct-links" style={{ display: 'grid', gap: 10, margin: '0 0 32px' }}>
+              <a href="mailto:hoffjannik95@gmail.com" className="ct-link" style={contactLinkStyle} onMouseEnter={onContactLinkEnter} onMouseLeave={onContactLinkLeave}>
                 <span style={{ fontSize: 13, fontFamily: 'var(--ff-mono)', letterSpacing: '0.08em' }}>MAIL</span>
                 hoffjannik95@gmail.com
               </a>
-              <a href="https://www.linkedin.com/in/jannik-hoff/" target="_blank" rel="noreferrer" style={contactLinkStyle} onMouseEnter={onContactLinkEnter} onMouseLeave={onContactLinkLeave}>
+              <a href="https://www.linkedin.com/in/jannik-hoff/" target="_blank" rel="noreferrer" className="ct-link" style={contactLinkStyle} onMouseEnter={onContactLinkEnter} onMouseLeave={onContactLinkLeave}>
                 <span style={{ fontSize: 13, fontFamily: 'var(--ff-mono)', letterSpacing: '0.08em' }}>LINKEDIN</span>
                 linkedin.com/in/jannik-hoff
               </a>
-              <a href="https://github.com/MonkeyDHoffy" target="_blank" rel="noreferrer" style={contactLinkStyle} onMouseEnter={onContactLinkEnter} onMouseLeave={onContactLinkLeave}>
+              <a href="https://github.com/MonkeyDHoffy" target="_blank" rel="noreferrer" className="ct-link" style={contactLinkStyle} onMouseEnter={onContactLinkEnter} onMouseLeave={onContactLinkLeave}>
                 <span style={{ fontSize: 13, fontFamily: 'var(--ff-mono)', letterSpacing: '0.08em' }}>GITHUB</span>
                 github.com/MonkeyDHoffy
               </a>
@@ -439,6 +439,6 @@ function Field({
     },
   };
   return textarea
-    ? <textarea {...common} ref={textareaRef} rows={rows ?? 4} style={{ ...base, minHeight: 130, scrollMarginTop: 120 }} />
-    : <input {...common} type={type} autoComplete={autoComplete} style={base} />;
+    ? <textarea {...common} className="ct-field" ref={textareaRef} rows={rows ?? 4} style={{ ...base, minHeight: 130, scrollMarginTop: 120 }} />
+    : <input {...common} className="ct-field" type={type} autoComplete={autoComplete} style={base} />;
 }

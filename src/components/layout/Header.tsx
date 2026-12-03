@@ -153,7 +153,7 @@ export function Header() {
       >
         <span className="site-nav-live" aria-hidden><i /></span>
         <span className="spot-pulse" aria-hidden />
-      <a href="#top" style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#fff', textDecoration: 'none', minWidth: 0 }}>
+      <a href="#top" className="nav-logo" style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#fff', textDecoration: 'none', minWidth: 0 }}>
         <img
           src="/jhicon.png"
           alt="JH"

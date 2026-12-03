@@ -434,6 +434,11 @@ p { text-wrap: pretty; }
    Figur und Sender sowie Projekte und Stimmen (3) < Header (30). */
 .wst--band { position: relative; z-index: 3; }
 .wst-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* Bis die Bühne ihre Zeichenfläche einpasst (fitCanvas), hat sie keine Größe: Sonst läge kurz die leere
+   Standardfläche (300 × 150) in der Ecke der Station und spränge dann an ihren Platz. Das zählt als Layout-Sprung. */
+.wst--band > .wst-canvas, .wstage > .wst-canvas { width: 0; height: 0; }
+/* Platzhalter für die nachgeladene Sektion „Über mich“ (App.tsx) */
+.lazy-hold { min-height: 100vh; }
 .wst--band .wst-canvas { z-index: 2; }
 .wst-cable { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
 /* Das Kabel ist eine Leiterbahn: flach, mit 45°-Knicken. Ohne Strom dunkles Emerald mit dunklem Rand gegen den
@@ -1398,6 +1403,25 @@ p { text-wrap: pretty; }
 .is-away .pt-off b,
 .is-away .wstage-cursor,
 .is-away .wterm-cur { animation: none !important; }
+
+/* ---------- Tippziele und Formularfelder auf Touch-Geräten ----------
+   Apple empfiehlt Tippziele von mindestens 44 px. Die Trefferfläche wächst unsichtbar per ::after, die Optik bleibt.
+   Formularfelder haben dort 16 px Schrift: Darunter zoomt iOS Safari beim Antippen in die Seite hinein. */
+@media (pointer: coarse) {
+  .ct-field { font-size: 16px !important; }
+  .nav-logo, .menu-toggle, .ct-link, .footer-chip, .footer-legal-link, .wsl--story .wsl-nav:not(.sr-only), .wos--phone .wos-ctl { position: relative; }
+  .nav-logo::after, .menu-toggle::after, .ct-link::after, .footer-chip::after, .footer-legal-link::after,
+  .wsl--story .wsl-nav:not(.sr-only)::after, .wos--phone .wos-ctl::after { content: ''; position: absolute; }
+  .nav-logo::after { inset: -8px 0; }
+  .menu-toggle::after { inset: -3px; }
+  /* Die drei Kontaktwege stehen dort etwas weiter auseinander, damit jede Zeile ihre 44 px bekommt */
+  .ct-links { gap: 18px !important; }
+  .ct-link::after { inset: -9px 0; }
+  .footer-chip::after { inset: -11px 0 -5px; }
+  .footer-legal-link::after { inset: -5px -6px -21px; }
+  .wsl--story .wsl-nav:not(.sr-only)::after { inset: -2px; }
+  .wos--phone .wos-ctl::after { inset: -6px -2px; }
+}
 
 /* ---------- Sparsame Fassung für schwache Geräte (lib/lite.ts setzt .is-lite am <html>) ----------
    Ruckelt das Scrollen, fallen die Weichzeichner weg, die der Browser in jedem Bild neu rechnen muss: hinter dem

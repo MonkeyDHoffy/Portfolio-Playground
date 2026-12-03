@@ -90,7 +90,9 @@ export function App() {
         <main>
           <Hero />
           <Ticker />
-          <Suspense fallback={null}><About /></Suspense>
+          {/* Platzhalter in Bildschirmhöhe, bis „Über mich“ geladen ist: Sonst stünden Fußzeile und spätere Sektionen
+              kurz am unteren Rand des ersten Bildschirms und sprängen dann nach unten (Layout-Sprung). */}
+          <Suspense fallback={<div className="lazy-hold" aria-hidden />}><About /></Suspense>
           <Suspense fallback={null}><Skills /></Suspense>
           <Suspense fallback={null}><Projects /></Suspense>
           <Suspense fallback={null}><Voices /></Suspense>
