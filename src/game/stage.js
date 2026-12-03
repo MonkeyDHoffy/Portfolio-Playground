@@ -40,8 +40,7 @@
 //                                  Aussehen: components/projects/ProjectTile.tsx
 //
 // Ereignisse auf window:
-//   raus:  'wackel:land' (sitzt am Schreibtisch), 'wackel:leave' (hat ihn verlassen), 'wackel:rx' (kommt am Monitor an),
-//          'wackel:quip' (detail: Satz oder '', die Figur am Schreibtisch beschwert sich über den Cursor)
+//   raus:  'wackel:land' (sitzt am Schreibtisch), 'wackel:leave' (hat ihn verlassen), 'wackel:rx' (kommt am Monitor an)
 //   rein:  'wackel:talk' (detail: true/false, Mund klappt), 'wackel:typing' (tippt), 'wackel:nudge' (Kopf wackelt),
 //          'contact:sent' (Nachricht verschickt: Der Abzweig am Formular blitzt auf)
 // Unter den React-Teilen der Szene laufen zusätzlich 'wackel:cue', 'wackel:skip', 'wackel:ask' und 'wackel:say'
@@ -1121,7 +1120,7 @@ export function initStage(opts = {}) {
   let raf = 0, last = 0, talking = false, typing = false, seatDip = 0, seatV = 0, dazzle = 0, landed = false, tick = 0, charged = null, live = false;
   // Schreibtisch: Uhr der Stücke vom Rechner zu Monitor und Antenne (Sekunden), Monitor wartet auf die Energie,
   // Seite des Rechners, auf der die Energie steht, Rest seines Aufleuchtens, Zwischenruf in der Sprechblase
-  let deskC = 0, rxDue = false, pcSide = null, pcFlash = 0, pcLit = false, quipOn = false;
+  let deskC = 0, rxDue = false, pcSide = null, pcFlash = 0, pcLit = false;
   const rings = [];
   const ptr = { x: -9999, y: -9999, fine: matchMedia('(hover: hover) and (pointer: fine)').matches };
   const emit = (name) => window.dispatchEvent(new Event(name));
@@ -1390,25 +1389,17 @@ export function initStage(opts = {}) {
     }
     if (view) paintView(dt);
 
-    // Cursor-Spotlight direkt auf dem Kopf: Figur kneift die Augen zu und beschwert sich
-    let px = ptr.x - M.left + window.scrollX, py = ptr.y + sy - M.top;
-    if (headIn && headIn.own && headIn.rect && headIn.rect.width) {
-      px = ((ptr.x - headIn.rect.left) * headIn.box.w) / headIn.rect.width;
-      py = ((ptr.y - headIn.rect.top) * headIn.box.h) / headIn.rect.height;
-    }
-    const hovering = ptr.fine && headBox && !reduce && px > headBox.x && px < headBox.x + headBox.w && py > headBox.y && py < headBox.y + headBox.h;
+    // Cursor-Spotlight direkt auf dem Kopf: Figur kneift die Augen zu und beschwert sich, der Satz steht über ihrem
+    // Kopf im Canvas. Nur ganz am Anfang der Seite, auf dem Band (Station A): An den späteren Stationen reagiert sie
+    // nicht auf das Spotlight.
+    const px = ptr.x - M.left + window.scrollX, py = ptr.y + sy - M.top;
+    const hovering = ptr.fine && headBox && headIn === A && !reduce && px > headBox.x && px < headBox.x + headBox.w && py > headBox.y && py < headBox.y + headBox.h;
     dazzle = hovering ? Math.min(1.6, dazzle + dt) : Math.max(0, dazzle - dt * 2);
     hs.squint += ((dazzle > 0.2 ? 1 : 0) - hs.squint) * Math.min(1, dt * 14);
-    // Am Schreibtisch sagt sie das in ihrer Sprechblase (sections/About.tsx), sonst steht es über ihrem Kopf im Canvas
-    const quip = !!headBox && headIn === B && dazzle > 0.3;
-    if (quip !== quipOn) {
-      quipOn = quip;
-      window.dispatchEvent(new CustomEvent('wackel:quip', { detail: quip ? DAZZLE_TEXT[document.documentElement.lang === 'en' ? 'en' : 'de'] : '' }));
-    }
-    if (headBox && headIn && headIn !== B && !headIn.own && dazzle > 0.3) {
-      const g = headIn.ctx;
-      g.setTransform(headIn.d, 0, 0, headIn.d, 0, 0); g.translate(-headIn.box.x, -headIn.box.y);
-      drawQuip(g, headIn.box, headBox, DAZZLE_TEXT[document.documentElement.lang === 'en' ? 'en' : 'de'], Math.min(1, (dazzle - 0.3) * 4));
+    if (headBox && headIn === A && dazzle > 0.3) {
+      const g = A.ctx;
+      g.setTransform(A.d, 0, 0, A.d, 0, 0); g.translate(-A.box.x, -A.box.y);
+      drawQuip(g, A.box, headBox, DAZZLE_TEXT[document.documentElement.lang === 'en' ? 'en' : 'de'], Math.min(1, (dazzle - 0.3) * 4));
     }
 
     // Kabel, Skills und Spitze der Energie
