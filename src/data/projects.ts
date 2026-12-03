@@ -49,6 +49,8 @@ export const projects: Project[] = [
   {
     key: 'website-checks',
     featured: true,
+    clip: '/assets/clips/website-checks.mp4',
+    poster: '/assets/clips/website-checks.jpg',
     title: 'Website-Checks',
     origin: 'own',
     tag: { de: 'Prüfplattform für den Go-live', en: 'Testing platform for go-live' },
@@ -58,7 +60,6 @@ export const projects: Project[] = [
     },
     stack: ['TypeScript', 'React', 'Node.js', 'Playwright', 'Vitest', 'Docker'],
     icon: 'checks',
-    note: clipNote,
   },
   {
     key: 'ki-workflows',
