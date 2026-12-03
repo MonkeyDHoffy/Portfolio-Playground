@@ -6,7 +6,7 @@ import { Ticker } from './components/sections/Ticker';
 import { GradientBlobs } from './components/fx/GradientBlobs';
 import { Spotlight } from './components/fx/Spotlight';
 import { ScrollbarController } from './components/fx/ScrollbarController';
-import { CtaMagnet } from './components/fx/CtaMagnet';
+import { CtaAim } from './components/fx/CtaAim';
 import { AwardToast } from './components/ui/AwardToast';
 import { useAutoScrollReveal } from './hooks/useAnim';
 import { initStage } from './game/stage';
@@ -69,7 +69,7 @@ export function App() {
       <GradientBlobs />
       <Spotlight />
       <ScrollbarController />
-      <CtaMagnet />
+      <CtaAim />
       <div className="content-layer">
         <Header />
         <main>

@@ -51,7 +51,7 @@ function intro(i: number, lang: Lang): Step[] {
     case 3:
       return [{ s: 'card', card: { tag: de ? 'Heute' : 'Today', title: de ? 'Web-Apps, Automatisierungen, KI-Agenten' : 'Web apps, automations, AI agents', sub: de ? 'viel mit Coding-Agenten wie Claude Code' : 'a lot of it with coding agents such as Claude Code', tone: 't' } }];
     default:
-      return [{ s: 'status', text: de ? 'Festanstellung · remote oder hybrid · Saarland und Luxemburg · ab sofort verfügbar' : 'Permanent role · remote or hybrid · Saarland and Luxembourg · available now' }];
+      return [{ s: 'status', text: de ? 'Festanstellung · remote, hybrid oder vor Ort · Saarland und Luxemburg · ab sofort verfügbar' : 'Permanent role · remote, hybrid or on-site · Saarland and Luxembourg · available now' }];
   }
 }
 
@@ -100,7 +100,7 @@ function scene(n: number, lang: Lang): Step[] {
         { s: 'cmd', text: de ? 'jannik suche' : 'jannik looking-for' },
         { s: 'out', segs: [
           ['', '{\n  '], ['k', de ? '"rolle"' : '"role"'], ['', ': '], ['s', de ? '"Festanstellung"' : '"permanent role"'],
-          ['', ',\n  '], ['k', de ? '"modell"' : '"mode"'], ['', ': '], ['s', '"remote | hybrid"'],
+          ['', ',\n  '], ['k', de ? '"modell"' : '"mode"'], ['', ': '], ['s', de ? '"remote | hybrid | vor Ort"' : '"remote | hybrid | on-site"'],
           ['', ',\n  '], ['k', '"region"'], ['', ': '], ['s', de ? '"Saarland, Luxemburg"' : '"Saarland, Luxembourg"'],
           ['', ',\n  '], ['k', de ? '"verfügbar"' : '"available"'], ['', ': '], ['s', de ? '"ab sofort"' : '"now"'], ['', '\n}\n'],
         ] },

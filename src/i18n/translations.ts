@@ -23,7 +23,7 @@ export const translations = {
     contactCta: { de: 'Kontaktier mich', en: 'Contact Me' },
     tickerA:    { de: 'Software Developer', en: 'Software Developer' },
     tickerB:    { de: 'KI & Automatisierung', en: 'AI & Automation' },
-    tickerC:    { de: 'Remote oder hybrid', en: 'Remote or hybrid' },
+    tickerC:    { de: 'Remote, hybrid oder vor Ort', en: 'Remote, hybrid or on-site' },
     tickerD:    { de: 'Ab sofort verfügbar', en: 'Available now' },
   },
 
@@ -34,8 +34,8 @@ export const translations = {
       en: 'I learned programming at Developer Akademie, by hand and from the ground up. After that I spent six months in AI & automation at a digital agency, where I was responsible for my own projects. Today I build web apps, automations and AI agents, and I work a lot with coding agents such as Claude Code.',
     },
     location: {
-      de: 'Ansässig in Saarlouis. Ich suche eine Festanstellung, remote oder hybrid im Saarland und in Luxemburg.',
-      en: 'Based in Saarlouis, Germany. Looking for a permanent role, remote or hybrid in Saarland and Luxembourg.',
+      de: 'Ansässig in Saarlouis. Ich suche eine Festanstellung: remote, hybrid oder vor Ort im Saarland und in Luxemburg.',
+      en: 'Based in Saarlouis, Germany. Looking for a permanent role: remote, hybrid or on-site in Saarland and Luxembourg.',
     },
     cognition: {
       de: 'Offen und lernbereit: Ich probiere neue Tools aus und sehe Lernen als festen Bestandteil meiner Entwicklung.',
@@ -72,8 +72,8 @@ export const translations = {
     },
     q4: { de: 'Was suchst du gerade?', en: 'What are you looking for?' },
     a4: {
-      de: 'Eine Festanstellung, remote oder hybrid im Saarland und in Luxemburg. Ich bin ab sofort verfügbar.',
-      en: 'A permanent role, remote or hybrid in Saarland and Luxembourg. I am available now.',
+      de: 'Eine Festanstellung: remote, hybrid oder vor Ort im Saarland und in Luxemburg. Ich bin ab sofort verfügbar.',
+      en: 'A permanent role: remote, hybrid or on-site in Saarland and Luxembourg. I am available now.',
     },
     q5: { de: 'Warum ein Wackelkopf?', en: 'Why a bobblehead?' },
     a5: {

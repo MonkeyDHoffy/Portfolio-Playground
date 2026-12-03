@@ -1,25 +1,17 @@
 import { useEffect } from 'react';
 
-/** Wie weit der Button der Maus folgt (Anteil des Abstands zur Mitte). */
-const PULL_X = 0.15;
-const PULL_Y = 0.2;
-
 /** Lichtstreifen am Rand: Mitte des hellen Abschnitts im conic-gradient (86 % von 360°). */
 const STREAK_DEG = 310;
 /** Ab diesem Abstand (px zum Button-Rand) wird der Rand heller. */
 const NEAR_PX = 260;
 
 /**
- * Für alle .cta-fx-Buttons: Der Button zieht sich leicht zur Maus hin (--mag-x/--mag-y) und der
- * Lichtstreifen am Rand zeigt immer zum Cursor, auch von außen (--cta-ang,
- * --cta-near für die Helligkeit nach Abstand). Innen bleibt der Button dunkel.
+ * Für alle .cta-fx-Buttons: Der Lichtstreifen am Rand zeigt immer zum Cursor, auch von außen (--cta-ang,
+ * --cta-near für die Helligkeit nach Abstand). Innen bleibt der Button dunkel, und er bleibt an seinem Platz.
+ * Gerechnet wird nur, solange sich die Maus bewegt oder die Seite scrollt, und kurz danach.
  */
-export function CtaMagnet() {
+export function CtaAim() {
   useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let active: HTMLElement | null = null;
-
-    // --- Rand-Licht zielt auf den Cursor ---
     const angles = new WeakMap<HTMLElement, number>();
     let buttons: HTMLElement[] = [];
     let lastQuery = 0;
@@ -54,11 +46,6 @@ export function CtaMagnet() {
       if (--settle > 0) raf = requestAnimationFrame(aim);
     };
 
-    const reset = (el: HTMLElement) => {
-      el.style.removeProperty('--mag-x');
-      el.style.removeProperty('--mag-y');
-    };
-
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
       mx = e.clientX;
@@ -66,25 +53,6 @@ export function CtaMagnet() {
       settle = 45;
       document.documentElement.classList.add('cta-aim');
       if (!raf) raf = requestAnimationFrame(aim);
-      const target = e.target instanceof Element ? e.target.closest<HTMLElement>('.cta-fx') : null;
-      if (active && active !== target) reset(active);
-      active = target;
-      if (!target) return;
-      const r = target.getBoundingClientRect();
-      // Position ohne den aktuellen Magnet-Versatz messen, sonst schaukelt es sich auf
-      const offX = parseFloat(target.style.getPropertyValue('--mag-x')) || 0;
-      const offY = parseFloat(target.style.getPropertyValue('--mag-y')) || 0;
-      const left = r.left - offX;
-      const top = r.top - offY;
-      if (reduce) return;
-      const dx = e.clientX - (left + r.width / 2);
-      const dy = e.clientY - (top + r.height / 2);
-      target.style.setProperty('--mag-x', `${(dx * PULL_X).toFixed(1)}px`);
-      target.style.setProperty('--mag-y', `${(dy * PULL_Y).toFixed(1)}px`);
-    };
-    const onLeave = () => {
-      if (active) reset(active);
-      active = null;
     };
 
     const onScroll = () => {
@@ -95,12 +63,9 @@ export function CtaMagnet() {
 
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
-    document.addEventListener('pointerleave', onLeave);
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('scroll', onScroll);
-      document.removeEventListener('pointerleave', onLeave);
-      if (active) reset(active);
       if (raf) cancelAnimationFrame(raf);
       document.documentElement.classList.remove('cta-aim');
     };

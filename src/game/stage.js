@@ -77,7 +77,7 @@ const LAP_R = 17;        // Eckenradius des Rahmens, um den der Lichtpunkt eines
 const SIGS = 7;          // Signale: so viele kurze Striche laufen auf der leuchtenden Bahn zur Spitze
 const SIG_GAP = 210;     // Abstand zwischen zwei Signalen (px)
 const SIG_SPEED = 170;   // Tempo der Signale (px/s)
-const DAZZLE_TEXT = { de: 'Bitte hör auf, mich zu blenden!', en: 'Please stop blinding me!' };
+const DAZZLE_TEXT = { de: 'Hey, das blendet!', en: 'Hey, that’s blinding!' };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const n1 = (v) => v.toFixed(1);
@@ -1308,7 +1308,8 @@ export function initStage(opts = {}) {
 
     // Körper, Mund und Trägheit der Augen
     const seated = !!figure && figure.pose === 'sit';
-    rig.update(dt, { walking, waving, knocking, typing: typing && seated, talking: talking && seated, speed: F.speed / A.k, still: reduce });
+    // Geblendet (siehe unten, Stand des letzten Bildes) zappelt die Figur mit den Armen
+    rig.update(dt, { walking, waving, flailing: dazzle > 0.3, knocking, typing: typing && seated, talking: talking && seated, speed: F.speed / A.k, still: reduce });
     hs.target = talking && !reduce ? mouth(dt) : 0;
     if (!reduce) head.update(dt, walking ? Math.sin(rig.state.phase * 2) * 700 : 0);
 

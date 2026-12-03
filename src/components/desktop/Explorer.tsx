@@ -189,8 +189,8 @@ function Viewer({ doc, base, onNav, onProject, say }: ViewerProps) {
   if (doc.kind === 'search') {
     const de = lang === 'de';
     const rows: [string, string][] = de
-      ? [['rolle', 'Festanstellung'], ['modell', 'remote | hybrid'], ['region', 'Saarland, Luxemburg'], ['verfügbar', 'ab sofort']]
-      : [['role', 'permanent role'], ['mode', 'remote | hybrid'], ['region', 'Saarland, Luxembourg'], ['available', 'now']];
+      ? [['rolle', 'Festanstellung'], ['modell', 'remote | hybrid | vor Ort'], ['region', 'Saarland, Luxemburg'], ['verfügbar', 'ab sofort']]
+      : [['role', 'permanent role'], ['mode', 'remote | hybrid | on-site'], ['region', 'Saarland, Luxembourg'], ['available', 'now']];
     return (
       <pre className="wfx-json">
         {'{\n'}

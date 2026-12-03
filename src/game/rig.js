@@ -46,15 +46,15 @@ const SHELL_SHINE = new Path2D('M-38.6 -106 C-37.2 -90 -36.6 -66 -34 -48');
 
 export function createRig() {
   // hit = 0…1 Schlag der klopfenden Faust, fist = ihre Lage relativ zum Fußpunkt (für die Ringe auf der Scheibe)
-  const st = { t: 0, walk: 0, wave: 0, type: 0, gest: 0, phase: 0, knock: 0, kph: 0, hit: 0, fist: { x: 0, y: 0 }, still: false };
+  const st = { t: 0, walk: 0, wave: 0, flail: 0, type: 0, gest: 0, phase: 0, knock: 0, kph: 0, hit: 0, fist: { x: 0, y: 0 }, still: false };
   const pix = createBody();
   // Kinn über dem Fußpunkt. Der Kopf überdeckt die oberste Reihe des Kragens um eine Einheit.
   const chinY = 1 - CHIN * PX;
 
   /** Zustand weich nachführen. speed = Laufgeschwindigkeit in Figur-Einheiten je Sekunde. */
-  function update(dt, { walking = false, waving = false, knocking = false, typing = false, talking = false, speed = 0, still = false } = {}) {
+  function update(dt, { walking = false, waving = false, flailing = false, knocking = false, typing = false, talking = false, speed = 0, still = false } = {}) {
     st.still = still;
-    if (still) { st.walk = walking ? 1 : 0; st.wave = waving ? 1 : 0; st.type = 0; st.gest = 0; st.knock = 0; st.hit = 0; return; }
+    if (still) { st.walk = walking ? 1 : 0; st.wave = waving ? 1 : 0; st.flail = 0; st.type = 0; st.gest = 0; st.knock = 0; st.hit = 0; return; }
     st.t += dt;
     // Klopfen: Arm heben, dann drei, vier Schläge
     if (knocking && st.knock < 0.05) st.kph = -Math.PI;
@@ -63,6 +63,7 @@ export function createRig() {
     st.hit = Math.max(0, Math.sin(st.kph)) * st.knock;
     st.walk = ease(st.walk, walking ? 1 : 0, 9, dt);
     st.wave = ease(st.wave, waving ? 1 : 0, 9, dt);
+    st.flail = ease(st.flail, flailing ? 1 : 0, 14, dt);
     st.type = ease(st.type, typing ? 1 : 0, 10, dt);
     // Beim Reden hebt sich die Hand ab und zu von der Tastatur
     const want = talking && !typing ? clamp(Math.sin(st.t * 0.9) * 2 + 0.6, 0, 1) : 0;
@@ -74,7 +75,7 @@ export function createRig() {
 
   // ---------- stehend von vorn (winkt, klopft) oder gehend nach rechts ----------
   function stand(g) {
-    const { t, walk, wave, phase, knock, hit } = st;
+    const { t, walk, wave, flail, phase, knock, hit } = st;
     const sh = -Math.sin(t * 1.7) * 0.28;                 // Atmen: Der Kopf hebt sich kaum merklich
     if (walk > 0.5) {
       // Der Körper bleibt beim Gehen auf seiner Höhe, nur der Kopf wippt weich mit: Er sinkt, wenn beide Füße stehen
@@ -83,7 +84,7 @@ export function createRig() {
     }
     const big = hit > 0.5;
     if (knock > 0.5) { st.fist.x = 32; st.fist.y = big ? -99 : -95; }
-    pix.front(g, { wave, f: Math.sin(t * 10), knock, hit });
+    pix.front(g, { wave, f: Math.sin(t * 10), knock, hit, flail, fp: t * 17 });
     return { x: 0, y: chinY + sh };
   }
 
