@@ -8,7 +8,15 @@ export type Head = {
   };
   /** Einen Schritt weiterrechnen. bounce drückt die Pupillen nach unten (Gehen), sonst 0. */
   update: (dt: number, bounce: number) => void;
-  /** Kopf anstupsen: Er wackelt nach, die Brauen gehen hoch. */
+  /**
+   * Für Bühnen, die Mund, Neigung und Pupillen selbst führen (das Spiel): Werte übernehmen, Brauen und Lidschlag
+   * laufen weiter. tilt im Bogenmaß, eyes = Auslenkung der Pupillen von -1 bis 1 je Achse, wait = Zeit, die für die
+   * Pause bis zum nächsten Lidschlag zählt (sonst dt).
+   */
+  drive: (dt: number, open: number, tilt: number, eyes: { x: number; y: number }[], wait?: number) => void;
+  /** Bewegt sich am Kopf gerade sichtbar etwas (Brauen, Mund, Lidschlag)? */
+  busy: () => boolean;
+  /** Kopf anstupsen: Er wackelt nach, die Brauen gehen hoch. Mit 0 heben sich nur die Brauen. */
   nudge: (strength: number) => void;
   /** Beide Bilder sind geladen. */
   ready: () => boolean;

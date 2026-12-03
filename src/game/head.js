@@ -10,6 +10,8 @@ export function createHead(ASSETS) {
   const HW = 407, HH = 516, CUT = 397, CHIN = { x: 200.5, y: 500 }, PIVOT = { x: 60, y: 397 };
   const ML = 75, MR = 326, EYES = [{ x: 136, y: 248 }, { x: 263, y: 254 }], ER = 33, IR = 19, PR = 9;
   const BROWS = [{ x: 132, y: 197, out: -1 }, { x: 268, y: 202, out: 1 }];
+  const EYE_MAX = ER - IR - 5;   // so weit wandert die Iris aus der Mitte
+  const TILT = 0.12;             // Bogenmaß je Einheit Neigung
   const upper = new Image();
   const jaw = new Image();
   // Geschlossener Mund: beide Teile einmal in Originalgröße zusammensetzen, sonst bleibt beim Skalieren eine Naht.
@@ -40,7 +42,7 @@ export function createHead(ASSETS) {
     const open0 = head.open, tilt0 = head.tilt;
     let m = 0;
     head.open += (head.target - head.open) * (1 - Math.exp(-dt * (head.target > head.open ? 30 : 18)));
-    const max = ER - IR - 5;
+    const max = EYE_MAX;
     for (const e of head.eyes) {
       const x0 = e.x, y0 = e.y;
       e.vx += ((head.look.x * max - e.x) * 70 - e.vx * 7) * dt;
@@ -53,6 +55,15 @@ export function createHead(ASSETS) {
     }
     head.tv += (-head.tilt * 60 - head.tv * 5) * dt;
     head.tilt += head.tv * dt;
+    m += updateFace(dt);
+    // Neigung und Mund in Bildpunkte umgerechnet: 0,12 rad je Einheit Neigung über die Kopfhöhe, Mund klappt gut 100 px auf
+    moved = m + Math.abs(head.tilt - tilt0) * 62 + Math.abs(head.open - open0) * 100;
+  }
+
+  // Brauen und Lidschlag. wait = Zeit, die für die Pause bis zum nächsten Lidschlag zählt: Eine Bühne im ruhigen Takt
+  // rechnet in kleinen Schritten, die Pause soll trotzdem in echter Zeit vergehen. Gibt den Weg der Brauen zurück.
+  function updateFace(dt, wait = dt) {
+    let m = 0;
     head.browT = Math.max(0, head.browT - dt);
     for (const b of head.brows) {
       const goal = head.browT > 0 ? -30 : -head.open * 9, l0 = b.l;
@@ -60,11 +71,20 @@ export function createHead(ASSETS) {
       b.l += b.v * dt;
       m += Math.abs(b.l - l0);
     }
-    // Neigung und Mund in Bildpunkte umgerechnet: 0,12 rad je Einheit Neigung über die Kopfhöhe, Mund klappt gut 100 px auf
-    moved = m + Math.abs(head.tilt - tilt0) * 62 + Math.abs(head.open - open0) * 100;
-    head.nextBlink -= dt;
+    head.nextBlink -= wait;
     if (head.nextBlink <= 0) { head.blink = 1e-4; head.nextBlink = 2.2 + Math.random() * 4; }
     if (head.blink > 0) { head.blink += dt / 0.16; if (head.blink >= 1) head.blink = 0; }
+    return m;
+  }
+
+  // Für Bühnen, die Mund, Neigung und Pupillen selbst führen (das Spiel, flug.js): Werte übernehmen, Brauen und
+  // Lidschlag laufen hier weiter. tilt im Bogenmaß, eyes = Auslenkung der Pupillen von -1 bis 1 je Achse.
+  function drive(dt, open, tilt, eyes, wait = dt) {
+    const open0 = head.open;
+    head.open = open;
+    head.tilt = tilt / TILT;
+    head.eyes.forEach((e, i) => { e.x = eyes[i].x * EYE_MAX; e.y = eyes[i].y * EYE_MAX; });
+    moved = updateFace(dt, wait) + Math.abs(open - open0) * 100;
   }
 
   function nudge(strength) {
@@ -78,7 +98,7 @@ export function createHead(ASSETS) {
     const k = height / HH;
     g.save();
     g.translate(cx, chinY);
-    g.rotate(head.tilt * 0.12);
+    g.rotate(head.tilt * TILT);
     g.scale(k * facing, k);
     g.translate(-CHIN.x, -CHIN.y);
     // Mund: Der Oberkopf klappt um den Hinterkopf auf (South-Park-Stil)
@@ -159,6 +179,7 @@ export function createHead(ASSETS) {
   return {
     state: head,
     update: updateHead,
+    drive,
     nudge,
     ready: () => upper.complete && upper.naturalWidth > 0 && jaw.complete && jaw.naturalWidth > 0,
     /** Bewegt sich am Kopf gerade sichtbar etwas (Augen, Brauen, Neigung, Mund, Lidschlag)? */

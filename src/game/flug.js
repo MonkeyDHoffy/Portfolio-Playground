@@ -1,10 +1,12 @@
 // Minispiel "Jannik hebt ab": gedrückt halten zum Fliegen.
-// Der Wackelkopf stammt aus der Brain-Food-Präsentation. Der Pixel-Körper trägt dieselben Sachen wie die Figur der
-// Seite (game/rig.js): offenes Overshirt, weißes T-Shirt, graue Hose, weiße Schuhe. Kein Framework, ein Canvas.
+// Der Kopf ist derselbe wie bei der Figur der Seite (game/head.js), das Spiel führt nur Mund, Neigung und Pupillen
+// selbst. Der Pixel-Körper trägt dieselben Sachen wie die Figur der Seite (game/rig.js): offenes Overshirt, weißes
+// T-Shirt, graue Hose, weiße Schuhe. Kein Framework, ein Canvas.
 // Die Texte und die Übergabe des Highscores kommen von außen, siehe Flug.tsx.
 // Vor der ersten Runde kommt die Figur als Energie aus dem Kabel der Seite (game/stage.js) ins Spielfeld.
 
 import { PAL } from './rig';
+import { createHead } from './head';
 import { calmMotion } from '../lib/motion';
 
 /**
@@ -45,6 +47,7 @@ export function initFlug(els, opts) {
   let shown = true;
   let last = 0;
   let time = 0;
+  let idle = 0; // echte Zeit, die im ruhigen Takt über den gerechneten Schritt hinaus vergangen ist
   let dist = 0;
   let speed = 0;
   let mods = 0;
@@ -78,12 +81,12 @@ export function initFlug(els, opts) {
   };
 
   const p = { x: 120, y: FLOOR, vy: 0, lastVy: 0, run: STAND, spin: 0 };
+  // Gezeichnet wird der Kopf der Seite (face). head = was das Spiel daran selbst bewegt.
+  const face = createHead(ASSETS);
   const head = {
-    upper: new Image(), jaw: new Image(), open: 0, tilt: 0, tv: 0,
+    open: 0, tilt: 0, tv: 0,
     eyes: [{ x: 0, y: 4, vx: 0, vy: 0 }, { x: 0, y: 4, vx: 0, vy: 0 }],
   };
-  head.upper.src = `${ASSETS}head_upper.webp`;
-  head.jaw.src = `${ASSETS}head_jaw.webp`;
 
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -142,16 +145,8 @@ export function initFlug(els, opts) {
   const sizeWatch = new ResizeObserver(resize);
   sizeWatch.observe(canvas);
 
-  // ---------- Kopf (Foto in zwei Teilen, der Oberkopf klappt auf) ----------
-  const HW = 407;
-  const HH = 516;
-  const CHIN = { x: 200.5, y: 500 };
-  const CUT = 397;
-  const PIVOT = { x: 60, y: 397 };
-  const EYES = [{ x: 136, y: 248 }, { x: 263, y: 254 }];
-  const EYE_R = 33;
-  const PUPIL_R = 14;
-  const BROWS = [{ x: 132, y: 197, out: -1 }, { x: 268, y: 202, out: 1 }];
+  // ---------- Kopf: Mund, Neigung und Pupillen folgen dem Flug ----------
+  const EYE_MAX = 15; // so weit schwingen die Pupillen in der Rechnung des Spiels, der Kopf rechnet es auf sein Auge um
 
   // Sprechrhythmus ohne Ton: Silben unterschiedlicher Länge
   let syl = 0;
@@ -176,7 +171,7 @@ export function initFlug(els, opts) {
     const lean = clamp(p.vy / 1500, -0.3, 0.3);
     head.tv += ((lean - head.tilt) * 150 - head.tv * 7) * dt;
     head.tilt += head.tv * dt;
-    const max = EYE_R - PUPIL_R - 4;
+    const max = EYE_MAX;
     head.eyes.forEach((e, i) => {
       const tx = 0.35 * max * (i ? 1.05 : 0.95);
       const ty = clamp(p.vy / 420, -1, 1) * max * 0.7;
@@ -197,78 +192,21 @@ export function initFlug(els, opts) {
         }
       }
     });
+    // Brauen und Lidschlag macht der Kopf selbst. Im ruhigen Takt vergeht die Pause bis zum Lidschlag in echter Zeit.
+    face.drive(dt, head.open, head.tilt, head.eyes.map((e) => ({ x: e.x / max, y: e.y / max })), dt + idle);
   }
 
   function drawHead(cx, chinY, height) {
-    const k = height / HH;
-    const a = head.open * 0.34;
-    const lift = head.open * 10;
+    if (face.ready()) { face.draw(g, cx, chinY, height); return; }
+    // Bis das Foto geladen ist: ein Kopf in Hautfarbe
+    const k = height / 516;
     g.save();
     g.translate(cx, chinY);
     g.rotate(head.tilt);
-    g.scale(k, k);
-    g.translate(-CHIN.x, -CHIN.y);
-    if (!head.upper.complete || !head.upper.naturalWidth) {
-      g.fillStyle = C.skin;
-      g.beginPath();
-      g.ellipse(CHIN.x, 290, 170, 210, 0, 0, Math.PI * 2);
-      g.fill();
-      g.restore();
-      return;
-    }
-    // Mundhöhle
-    g.fillStyle = '#3a1416';
-    g.fillRect(75, CUT - 60 * head.open - 2, 251, 60 * head.open + 12);
-    if (head.open > 0.08) {
-      g.fillStyle = '#a5464c';
-      g.beginPath();
-      g.ellipse(CHIN.x + 10, CUT + 4, 70, 10 + head.open * 8, 0, Math.PI, 0);
-      g.fill();
-    }
-    if (head.jaw.complete && head.jaw.naturalWidth) g.drawImage(head.jaw, 0, 0, HW, HH);
-
-    g.translate(PIVOT.x, PIVOT.y - lift);
-    g.rotate(-a);
-    g.translate(-PIVOT.x, -PIVOT.y);
-    g.drawImage(head.upper, 0, 0, HW, HH);
-    if (head.open > 0.08) {
-      g.fillStyle = '#f3eee4';
-      g.fillRect(109, CUT - 1, 183, 13);
-    }
-    // Kulleraugen
-    head.eyes.forEach((e, i) => {
-      const { x, y } = EYES[i];
-      g.fillStyle = '#f7f5ef';
-      g.beginPath();
-      g.arc(x, y, EYE_R, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = '#141414';
-      g.beginPath();
-      g.arc(x + e.x, y + e.y, PUPIL_R, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.9)';
-      g.beginPath();
-      g.arc(x + e.x - 5, y + e.y - 5, 4, 0, Math.PI * 2);
-      g.fill();
-      g.strokeStyle = '#1d1d1b';
-      g.lineWidth = 5;
-      g.beginPath();
-      g.arc(x, y, EYE_R, 0, Math.PI * 2);
-      g.stroke();
-    });
-    // Brauen
-    BROWS.forEach((b) => {
-      const up = -head.open * 20;
-      g.lineCap = 'round';
-      for (const [width, colour] of [[28, '#1d1d1b'], [19, '#4a3020']]) {
-        g.strokeStyle = colour;
-        g.lineWidth = width;
-        g.beginPath();
-        g.moveTo(b.x - b.out * 39, b.y + up);
-        g.quadraticCurveTo(b.x + b.out * 6, b.y + up - 14, b.x + b.out * 39, b.y + up + 6);
-        g.stroke();
-      }
-    });
+    g.fillStyle = C.skin;
+    g.beginPath();
+    g.ellipse(0, -210 * k, 170 * k, 210 * k, 0, 0, Math.PI * 2);
+    g.fill();
     g.restore();
   }
 
@@ -368,7 +306,7 @@ export function initFlug(els, opts) {
 
   // Tastet die stehende Figur in Kästchen ab. Jedes Kästchen wird ein Teilchen (Lage relativ zum Fußpunkt).
   function sampleFigure() {
-    if (!head.upper.complete || !head.upper.naturalWidth || !head.jaw.complete) return false;
+    if (!face.ready()) return false;
     const S = 2;
     const box = { w: 72, h: 118, ox: 36, oy: 110 }; // Bild in Welt-Einheiten, Fußpunkt bei (ox, oy)
     const off = document.createElement('canvas');
@@ -972,6 +910,7 @@ export function initFlug(els, opts) {
   function crash() {
     state = 'crash';
     crashT = 1;
+    face.nudge(0); // Schreck: Die Brauen gehen hoch
     p.vy = -380;
     hold = false;
     boost = 0;
@@ -1158,7 +1097,8 @@ export function initFlug(els, opts) {
     const raw = (now - last) / 1000 || 0;
     let dt = Math.min(0.033, raw);
     // Im ruhigen Takt liegen die Bilder weiter auseinander: Das Funkeln läuft mit der echten Zeit
-    if (calm) time += Math.min(0.3, raw) - dt;
+    idle = calm ? Math.min(0.3, raw) - dt : 0;
+    time += idle;
     last = now;
     // kurze Zeitlupe direkt nach dem Treffer
     // Auftritt der Figur: läuft nur, wenn man zusieht. Sonst gilt gleich der Endzustand.
@@ -1177,7 +1117,7 @@ export function initFlug(els, opts) {
     }
     calm = false;
     if (!live) return;      // Ruhe, bis das Spielfeld wieder im Bild ist (viewWatch, visibilitychange)
-    const quick = state === 'run' || state === 'crash' || fig.t !== (want ? 1 : 0) || head.open > 0.02
+    const quick = state === 'run' || state === 'crash' || fig.t !== (want ? 1 : 0) || head.open > 0.02 || face.busy()
       || (state === 'ready' && fig.t >= 1 && !!opts.talking && opts.talking())
       || shake > 0.3 || flash > 0.01 || puffs.length > 0 || pops.length > 0;
     if (quick) raf = requestAnimationFrame(frame);
