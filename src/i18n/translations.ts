@@ -190,6 +190,7 @@ export const translations = {
   os: {
     screen:      { de: 'Monitor mit Janniks Desktop', en: "Monitor showing Jannik's desktop" },
     power:       { de: 'Monitor einschalten', en: 'Turn the monitor on' },
+    noSignal:    { de: 'Kein Signal', en: 'No signal' },
     booting:     { de: 'fährt hoch', en: 'starting up' },
     desktop:     { de: 'Desktop', en: 'Desktop' },
     showDesktop: { de: 'Desktop zeigen', en: 'Show desktop' },

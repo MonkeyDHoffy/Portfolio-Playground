@@ -1376,6 +1376,7 @@ p { text-wrap: pretty; }
 .is-away .ticker-run,
 .is-away .cta-fx::before,
 .is-away .wos-power svg,
+.is-away .wos-power--wait i,
 .is-away .wsl-caret::after,
 .is-away .wsl-line::after,
 .is-away .wsl-node span::before,

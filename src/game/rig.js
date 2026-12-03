@@ -3,7 +3,7 @@
 // Gezeichnet wird in Figur-Einheiten: Ursprung = Fußpunkt, x nach rechts, y nach unten (oben ist negativ).
 // Die stehende Figur ist 155 hoch (davon 82 Kopf). Der Kopf sitzt ohne Hals tief im Rumpf: Kinn und Kiefer liegen vor
 // Kragen und Brust, die Schultern stehen links und rechts daneben. Der Aufrufer skaliert das Canvas.
-import { PAL, PX, CHIN, SINK, STRIDE, createBody } from './body';
+import { PAL, PX, CHIN, SINK, STEP, createBody } from './body';
 
 export { PAL };
 
@@ -46,13 +46,15 @@ const SHELL_SHINE = new Path2D('M-38.6 -106 C-37.2 -90 -36.6 -66 -34 -48');
 
 export function createRig() {
   // hit = 0…1 Schlag der klopfenden Faust, fist = ihre Lage relativ zum Fußpunkt (für die Ringe auf der Scheibe)
-  const st = { t: 0, walk: 0, wave: 0, flail: 0, type: 0, gest: 0, phase: 0, knock: 0, kph: 0, hit: 0, fist: { x: 0, y: 0 }, still: false };
+  // step = halbe Schrittlänge in Körper-Pixeln
+  const st = { t: 0, walk: 0, wave: 0, flail: 0, type: 0, gest: 0, phase: 0, step: STEP, knock: 0, kph: 0, hit: 0, fist: { x: 0, y: 0 }, still: false };
   const pix = createBody();
   // Kinn über dem Fußpunkt: SINK Körper-Pixel unter der Oberkante des Kragens
   const chinY = (SINK - CHIN) * PX;
 
-  /** Zustand weich nachführen. speed = Laufgeschwindigkeit in Figur-Einheiten je Sekunde. */
-  function update(dt, { walking = false, waving = false, flailing = false, knocking = false, typing = false, talking = false, speed = 0, still = false } = {}) {
+  /** Zustand weich nachführen. speed = Laufgeschwindigkeit gegenüber dem Boden in Figur-Einheiten je Sekunde (0 = sie
+   *  hält mitten im Schritt inne), step = halbe Schrittlänge in Körper-Pixeln. */
+  function update(dt, { walking = false, waving = false, flailing = false, knocking = false, typing = false, talking = false, speed = 0, step = STEP, still = false } = {}) {
     st.still = still;
     if (still) { st.walk = walking ? 1 : 0; st.wave = waving ? 1 : 0; st.flail = 0; st.type = 0; st.gest = 0; st.knock = 0; st.hit = 0; return; }
     st.t += dt;
@@ -69,17 +71,21 @@ export function createRig() {
     const want = talking && !typing ? clamp(Math.sin(st.t * 0.9) * 2 + 0.6, 0, 1) : 0;
     st.gest = ease(st.gest, want, 5, dt);
     // Ein halber Umlauf der Phase ist ein Schritt: So weit, wie der Körper dabei kommt, wandert der stehende Fuß zurück.
-    if (walking) st.phase += ((speed * Math.PI) / STRIDE) * dt;
+    st.step = ease(st.step, step, 8, dt);
+    if (walking) st.phase += ((speed * Math.PI) / (st.step * 2 * PX)) * dt;
     else st.phase = ease(st.phase, Math.round(st.phase / Math.PI) * Math.PI, 8, dt);
   }
 
-  // ---------- stehend von vorn (winkt, klopft) oder gehend nach rechts ----------
+  /** Haltung ohne Übergang setzen: geht (true) oder steht von vorn (false). */
+  function pose(walking) { st.walk = walking ? 1 : 0; }
+
+  // ---------- stehend von vorn (winkt, klopft) oder gehend nach rechts (winkt dabei mit dem hinteren Arm) ----------
   function stand(g) {
     const { t, walk, wave, flail, phase, knock, hit } = st;
     const sh = -Math.sin(t * 1.7) * 0.28;                 // Atmen: Der Kopf hebt sich kaum merklich
     if (walk > 0.5) {
       // Der Körper bleibt beim Gehen auf seiner Höhe, nur der Kopf wippt weich mit: Er sinkt, wenn beide Füße stehen
-      pix.side(g, phase);
+      pix.side(g, phase, { step: st.step, wave, f: Math.sin(t * 10) });
       return { x: 0, y: chinY + (1 - Math.abs(Math.sin(phase))) * 0.9 };
     }
     const big = hit > 0.5;
@@ -196,7 +202,7 @@ export function createRig() {
   const busy = () => !st.still && (mid(st.walk) || mid(st.wave) || mid(st.flail) || mid(st.type) || mid(st.gest) || st.knock > 0.004
     || Math.abs(st.phase - Math.round(st.phase / Math.PI) * Math.PI) > 0.004);
 
-  return { update, stand, sit, chair, keyboard, sender, busy, state: st };
+  return { update, pose, stand, sit, chair, keyboard, sender, busy, state: st };
 }
 
 /** Maße, die Bühne und Kabel brauchen (Figur-Einheiten). */
