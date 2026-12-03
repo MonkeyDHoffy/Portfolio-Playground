@@ -3,6 +3,7 @@ import { useLang } from '../../i18n/LanguageContext';
 import type { Lang } from '../../i18n/translations';
 import { FILM, SLIDES, TERMINAL, projectPath, resolve, roots, type AppId, type GameId, type OsIconKey, type RootId } from '../../data/desktop';
 import { DECK_FILE, DECK_FOUND, DECK_NAME } from '../../data/slides';
+import { GH_SAY, loadLive } from '../../data/github';
 import { awards, awardsSay } from '../../data/achievements';
 import { AWARD_EVENT, countDone, unlock, useAwards } from '../../achievements/store';
 import { OsIcon } from './OsIcon';
@@ -14,6 +15,7 @@ import { Snake } from './games/Snake';
 import { Film } from './Film';
 import { Awards } from './Awards';
 import { Slides } from './Slides';
+import { GitHubApp } from './GitHubApp';
 import { CursorFx } from './CursorFx';
 import './desktop.css';
 
@@ -31,6 +33,7 @@ import './desktop.css';
 // Am Anfang liegt die Präsentation (Slides.tsx, Schalter SLIDES) über dem ganzen Desktop: Jannik stellt sich darin
 // vor. Der Desktop ist die Überraschung dahinter. Nur die Taskleiste deutet ihn an, und er kommt zum Vorschein,
 // wenn man die Präsentation schließt. Danach liegt sie als Symbol auf dem Desktop.
+// GitHub (GitHubApp.tsx) hat ein eigenes Symbol: Profil und ausgewählte Repos, dazu Zahlen vom eigenen Server (data/github.ts).
 
 type WinId = 'terminal' | RootId | AppId;
 type Win = { open: boolean; min: boolean; z: number; dx: number; dy: number; path: string[] };
@@ -43,7 +46,7 @@ type Action =
   | { type: 'home' }
   | { type: 'rest' };
 
-const ORDER: WinId[] = ['slides', 'terminal', 'projects', 'about', 'trash', 'pong', 'snake', 'film', 'awards'];
+const ORDER: WinId[] = ['slides', 'terminal', 'projects', 'about', 'trash', 'pong', 'snake', 'film', 'github', 'awards'];
 const FOLDERS: RootId[] = ['projects', 'about', 'trash'];
 const GAMES: GameId[] = ['pong', 'snake'];
 const isFolder = (id: WinId): id is RootId => id in roots;
@@ -91,6 +94,7 @@ const ALL_SHORTCUTS: Shortcut[] = [
   { id: 'about', win: 'about', icon: 'folder', name: roots.about.name },
   { id: 'terminal', win: 'terminal', icon: 'terminal', name: { de: 'Terminal', en: 'Terminal' } },
   { id: 'cv', win: 'about', path: ['cv'], icon: 'pdf', name: { de: 'Lebenslauf', en: 'CV' } },
+  { id: 'github', win: 'github', icon: 'github', name: { de: 'GitHub', en: 'GitHub' } },
   { id: 'pong', win: 'pong', icon: 'game', name: { de: 'Pong', en: 'Pong' } },
   { id: 'trash', win: 'trash', icon: 'trash', name: roots.trash.name },
 ];
@@ -137,6 +141,8 @@ export function MonitorOS() {
     const id = window.setTimeout(() => setPower('on'), BOOT_MS);
     return () => window.clearTimeout(id);
   }, [power]);
+  // Zahlen für das GitHub-Fenster schon holen, sobald der Desktop läuft: Geht das Fenster auf, sind sie da
+  useEffect(() => { if (power === 'on') void loadLive(); }, [power]);
 
   useEffect(() => {
     let rxTimer = 0, seenTimer = 0;
@@ -247,6 +253,7 @@ export function MonitorOS() {
   const openApp = useCallback((app: AppId, from?: string) => {
     openWin(app, undefined, from);
     if (app === 'awards') say((gotRef.current === awards.length ? awardsSay.all : awardsSay.open)[langRef.current]);
+    if (app === 'github') say(GH_SAY[langRef.current]);
   }, [openWin, say]);
   const openFromTerminal = useCallback((to: OpenTarget) => ('app' in to ? openApp(to.app) : openWin(to.root, to.path ?? [])), [openApp, openWin]);
 
@@ -292,6 +299,7 @@ export function MonitorOS() {
   useEffect(() => { iconsRef.current?.toggleAttribute('inert', covered); }, [covered]);
 
   const launch = (sc: (typeof SHORTCUTS)[number]) => {
+    if (sc.win === 'github') return openApp('github', sc.id);
     openWin(sc.win, sc.path ?? (isFolder(sc.win) ? [] : undefined), sc.id);
     if (isFolder(sc.win)) say(resolve(roots[sc.win], sc.path ?? []).entry.say?.[lang]);
   };
@@ -331,10 +339,12 @@ export function MonitorOS() {
   const titleOf = (id: WinId) => {
     if (id === 'terminal') return file;
     if (isFolder(id)) return roots[id].name[lang];
+    if (id === 'github') return 'GitHub';
     return id === 'film' ? FILM.file[lang] : id === 'slides' ? DECK_FILE[lang] : id === 'awards' ? t('awards.title') : `${id}.exe`;
   };
   const iconOf = (id: WinId): OsIconKey => (
-    id === 'terminal' ? 'terminal' : isFolder(id) ? roots[id].icon : id === 'film' ? 'video' : id === 'slides' ? 'slides' : id === 'awards' ? 'trophy' : 'game'
+    id === 'terminal' ? 'terminal' : isFolder(id) ? roots[id].icon : id === 'film' ? 'video' : id === 'slides' ? 'slides' : id === 'awards' ? 'trophy'
+      : id === 'github' ? 'github' : 'game'
   );
 
   const frame = (id: WinId, n: number, body: ReactNode) => {
@@ -421,6 +431,7 @@ export function MonitorOS() {
               return frame(id, i + 1, state.wins[id].open && <Game say={sayInGame} active={id === active && power === 'on'} />);
             })}
             {frame('film', 2, state.wins.film.open && <Film say={sayInGame} active={active === 'film' && power === 'on'} />)}
+            {frame('github', 2, state.wins.github.open && <GitHubApp />)}
             {frame('awards', 3, state.wins.awards.open && <Awards />)}
             {SLIDES && frame('slides', 0, state.wins.slides.open && <Slides front={active === 'slides'} on={power === 'on'} />)}
           </div>
