@@ -8,7 +8,7 @@ import { TERMINAL } from './desktop';
 
 type Str = Record<Lang, string>;
 
-export type AwardId = 'questions' | 'terminal' | 'projects' | 'cv' | 'pong' | 'film' | 'flight' | 'snake';
+export type AwardId = 'questions' | 'terminal' | 'projects' | 'cv' | 'pong' | 'film' | 'contact' | 'flight' | 'snake';
 
 export type Award = {
   id: AwardId;
@@ -68,6 +68,13 @@ export const allAwards: Award[] = [
       en: 'Played an ultra cool 3D animation on a portfolio site. Checked off.',
     },
     hint: { de: 'Sieh dir die ultra coole 3D-Animation bis zum Ende an.', en: 'Watch the ultra cool 3D animation to the end.' },
+  },
+  {
+    // geschafft, sobald das Kontaktformular eine Nachricht abgeschickt hat (components/sections/Contact.tsx)
+    id: 'contact',
+    title: { de: 'Hallo gesagt', en: 'Said hello' },
+    text: { de: 'Mir über das Kontaktformular geschrieben.', en: 'Wrote to me through the contact form.' },
+    hint: { de: 'Schreib mir über das Kontaktformular.', en: 'Write to me through the contact form.' },
   },
   {
     id: 'flight',

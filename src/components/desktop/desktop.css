@@ -80,6 +80,13 @@
 .wos-icon-pic.is-pdf { color: var(--tangerine); border-color: rgba(245, 130, 32, 0.5); }
 .wos-icon-pic.is-trash { color: rgba(244, 247, 245, 0.7); border-color: rgba(244, 247, 245, 0.2); }
 .wos-icon-pic.is-github { color: var(--paper); border-color: rgba(244, 247, 245, 0.28); }
+.wos-icon-pic.is-trophy { position: relative; color: var(--tangerine); border-color: rgba(245, 130, 32, 0.5); }
+/* Zähler der Erfolge an ihrem Symbol: hängt an der rechten oberen Ecke, auch am kleinsten Symbol neben dem Pokal */
+.wos-icons .wos-icon-pic b {
+  position: absolute; left: calc(100% - 13px); top: -7px; padding: 0 4px; border-radius: 4px;
+  background: var(--tangerine); color: #111; font-family: var(--ff-mono); font-size: 9.5px; font-weight: 500; line-height: 1.45; font-variant-numeric: tabular-nums;
+}
+.wos-icons .wos-icon.is-new .wos-icon-pic { animation: wos-new 0.8s ease-in-out 3; }
 /* Namen dürfen zwei Zeilen haben („ultra coole 3d animation“), mehr nicht */
 .wos-icon-name {
   max-width: 100%;
@@ -93,7 +100,7 @@
   color: rgba(244, 247, 245, 0.9);
   text-shadow: 0 1px 2px #000;
 }
-.wos-icon:focus-visible, .wos-ctl:focus-visible, .wos-task:focus-visible, .wos-home:focus-visible, .wos-tray:focus-visible, .wos-hello:focus-visible, .wos-power:focus-visible,
+.wos-icon:focus-visible, .wos-ctl:focus-visible, .wos-task:focus-visible, .wos-home:focus-visible, .wos-hello:focus-visible, .wos-power:focus-visible,
 .wfx-up:focus-visible, .wfx-item:focus-visible, .wfx-btn:focus-visible, .wfx-path li button:focus-visible, .wfx-skills li button:focus-visible {
   outline: 2px solid var(--tangerine);
   outline-offset: -2px;
@@ -156,18 +163,19 @@
 .wos-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 @container wos (min-width: 600px) {
-  /* Sieben Symbole in einer Spalte. Ihre Größe richtet sich nach der Höhe des Desktops, damit auf jedem Bildschirm
-     alle untereinander passen: Von der Höhe gehen der Rand (20), die Abstände (12), die Namen (acht Zeilen, einer
-     ist zweizeilig) und der Innenabstand ab, der Rest verteilt sich auf die sieben Bilder. Ist mehr Platz da, als
-     die Bilder brauchen, rücken die Symbole auseinander. Die Höhe hängt am ganzen Desktop, nicht an der Fläche
-     darüber: Geht unten die Zeile mit dem Satz der Figur auf, bleiben die Symbole stehen. */
+  /* Die Symbole stehen in einer Spalte (--icons = ihre Anzahl, MonitorOS.tsx). Ihre Größe richtet sich nach der Höhe
+     des Desktops, damit auf jedem Bildschirm alle untereinander passen: Von der Höhe gehen der Rand (20), die
+     Abstände (je 2), die Namen (je eine Zeile zu 14,5, einer ist zweizeilig) und der Innenabstand (je 5) ab, der Rest
+     verteilt sich auf die Bilder. Ist mehr Platz da, als die Bilder brauchen, rücken die Symbole auseinander. Die
+     Höhe hängt am ganzen Desktop, nicht an der Fläche darüber: Geht unten die Zeile mit dem Satz der Figur auf,
+     bleiben die Symbole stehen. */
   .wos-icons {
-    --pic: clamp(24px, calc((var(--wos-h) - 183px) / 7), 38px);
+    --pic: clamp(24px, calc((var(--wos-h) - 32.5px - var(--icons, 7) * 21.5px) / var(--icons, 7)), 38px);
     inset: 10px auto auto 8px;
     width: 88px;
     display: flex;
     flex-direction: column;
-    gap: clamp(2px, calc((var(--wos-h) - 449px) / 6), 8px);
+    gap: clamp(2px, calc((var(--wos-h) - 32.5px - var(--icons, 7) * 59.5px) / (var(--icons, 7) - 1)), 8px);
   }
   .wos-icon { min-height: 0; gap: 2px; padding: 2px 4px 1px; border: 0; }
   .wos-icon:hover { background: rgba(244, 247, 245, 0.08); }
@@ -262,29 +270,7 @@
 .wos-task span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wos-task:hover { color: var(--paper); background: rgba(244, 247, 245, 0.08); }
 .wos-task.is-active { color: var(--paper); border-color: rgba(244, 247, 245, 0.16); box-shadow: inset 0 -2px 0 var(--tangerine); }
-/* Erfolge: fester Knopf mit Zähler. Kommt ein Erfolg dazu, leuchtet er kurz auf. */
-.wos-tray {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 8px;
-  border: 1px solid rgba(245, 130, 32, 0.4);
-  border-radius: 7px;
-  background: #121816;
-  color: var(--paper);
-  font-family: var(--ff-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background 0.16s ease;
-}
-.wos-tray svg { color: var(--tangerine); }
-.wos-tray:hover { border-color: var(--tangerine); background: rgba(245, 130, 32, 0.12); }
-.wos-tray.is-active { border-color: var(--tangerine); box-shadow: inset 0 -2px 0 var(--tangerine); }
-.wos-tray:disabled { opacity: 0.4; cursor: default; }
-.wos-tray.is-new { animation: wos-new 0.8s ease-in-out 3; }
+/* Erfolge: Symbol auf dem Desktop mit Zähler (siehe .wos-icons .wos-icon-pic b). Kommt ein Erfolg dazu, leuchtet es kurz auf. */
 @keyframes wos-new { 50% { border-color: var(--tangerine); background: rgba(245, 130, 32, 0.3); box-shadow: 0 0 14px rgba(245, 130, 32, 0.55); } }
 .wos-hello {
   flex: none;
@@ -383,7 +369,7 @@ button.wos-power:hover { color: var(--paper); }
 .wos-booting b { font-family: var(--ff-head); font-size: 26px; letter-spacing: -0.01em; color: var(--paper); }
 .wos-booting b i { font-style: normal; color: var(--emerald); }
 .wos-boot-bar { width: 160px; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(244, 247, 245, 0.12); }
-.wos-boot-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--emerald), var(--tangerine)); transform-origin: left; animation: wos-load 1.05s ease-in-out both; }
+.wos-boot-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--emerald), var(--tangerine)); transform-origin: left; animation: wos-load 0.95s ease-in-out both; }
 .wos-booting small { font-family: var(--ff-mono); font-size: 11.5px; color: rgba(244, 247, 245, 0.5); }
 @keyframes wos-load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .wos.is-on .wos-icons { animation: wos-in 0.35s ease both; }

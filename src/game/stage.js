@@ -1,7 +1,8 @@
 // Bühnen-System der Wackelkopf-Figur. Fester Teil der Seite, keine Ebene, die über der Seite schwebt.
 //
 // Sektionen melden Stationen an, das System verbindet sie mit einem Kabel:
-//   [data-station="sender"]  Laufband unter dem Hero. Die Figur läuft herein, winkt und bleibt neben dem Sender. Das
+//   [data-station="sender"]  Laufband unter dem Hero. Die Figur läuft herein, winkt und bleibt neben dem Sender (dem
+//                            Peilradar, game/antenna.js, dasselbe wie auf dem Schreibtisch). Das
 //                            Band läuft unter ihr nach links weg: Sie geht dagegen an, also auf der Stelle. Bleibt
 //                            sie stehen (geblendet), nimmt das Band sie mit, danach holt sie wieder auf.
 //   [data-station="desk"]    Schreibtisch in „Über mich“. Die Figur sitzt und tippt. Das Kabel steckt im Rechner
@@ -63,6 +64,8 @@ import { isLite, goLite } from '../lib/lite';
 const SEEN_KEY = 'jh.walker';
 const NS = 'http://www.w3.org/2000/svg';
 const DUR = 0.85;        // Dauer von Zerfall und Zusammensetzen in Sekunden
+const HURRY = 0.9;       // Am Band zerfällt die Figur bis zu so viel schneller, wenn die Seite schon weitergescrollt ist
+const BOOT_LEAD = 0.15;  // So viel länger als DUR braucht der Monitor zum Hochfahren (BOOT_MS in desktop/MonitorOS.tsx)
 const UNITS = 56;        // Bühnenmaß: Die stehende Figur ist 56 „Bühnen-Einheiten“ hoch
 const ANCHOR = 0.6;      // Unterwegs steht die Spitze der Energie auf 60 % der Fensterhöhe
 const EARLY = 0.8;       // In den Skills auf 80 %: Ein Skill erscheint, kurz nachdem er ins Bild kommt
@@ -149,6 +152,7 @@ export function initStage(opts = {}) {
   const hs = head.state;
   const rig = createRig();
   const antenna = createAntenna();      // Peilradar auf dem Schreibtisch, zeichnet sich selbst (game/antenna.js)
+  const beacon = createAntenna();       // dasselbe Peilradar am Laufband: der Sender neben der Figur
 
   // Skills hängen am Kabel und sind versteckt, bis die Energie vorbeiläuft (.wst-wired am <html>, Regeln in
   // global.css). Die Klasse steht schon, bevor die Sektion nachgeladen ist: So blitzt beim Laden mitten in der
@@ -581,6 +585,8 @@ export function initStage(opts = {}) {
       A.box.h = Math.ceil(top(0) + 14 - A.box.y);
       fitCanvas(A, aEl);
       next.A = A;
+      const beEl = aEl.querySelector('canvas.wst-ant'), ar = rel(aEl);
+      if (beEl) beacon.place(beEl, sx - ar.x, A.sender.y - ar.y, ks);
     }
 
     // Skills: Spalten nach Reihen. Schon hier, weil der Rechner unter dem Schreibtisch dort steht, wo der Stamm in
@@ -665,7 +671,7 @@ export function initStage(opts = {}) {
         // Kabelweg: aus dem Sender, hinter dem Band nach unten, rechts außen an der Szene hinunter und auf Höhe
         // der Traverse unter den Tisch. Dort steckt es rechts im Rechner.
         const A = next.A, s = A.sender;
-        const jack = [s.x + RIG.jack.x * s.ks, s.y + RIG.jack.y * s.ks];
+        const jack = [s.x + ANT.jack.x * s.ks + 1, s.y + ANT.jack.y * s.ks];
         const out = jack[0] + Math.max(10, A.H * 0.07);
         const ymid = (A.top(out) + A.bh + sr.y) / 2;
         const gx = sr.r + Math.min(20, (W - sr.r) / 2), yin = deskY + 30 * k;
@@ -693,10 +699,10 @@ export function initStage(opts = {}) {
         next.chain = chain;
 
         // Scroll-Strecke der Reise: Abfahrt, sobald die Szene von unten ins Bild kommt, spätestens wenn der Kopf den
-        // Header erreicht. Ankunft im Rechner, wenn die Szene gut ein Drittel des Fensters füllt (oder man den Rechner
+        // Header erreicht. Ankunft im Rechner, wenn die Szene knapp ein Drittel des Fensters füllt (oder man den Rechner
         // schon sieht oder sie am Header anliegt). Der Monitor geht an, sobald die Energie von dort bei ihm ankommt.
         const headerRule = abs(A.rest.y) - A.H - hb - 40;
-        const arrive = Math.min(abs(sr.y) - 0.62 * vh, abs(st.b) - vh + 24, abs(sr.y) - hb - 30);
+        const arrive = Math.min(abs(sr.y) - 0.7 * vh, abs(st.b) - vh + 24, abs(sr.y) - hb - 30);
         const ya = Math.max(30, Math.min(headerRule, abs(sr.y) - 0.94 * vh, arrive - 240)), yb = Math.max(arrive, ya + 240), R = yb - ya;
         pushKey(ya, 0);
         next.stops.push({ id: 'sender', st: A, pose: 'stand', L: 0, yArr: -Infinity, yDep: ya, up: 0, down: 0.08 * R, slack: 0.02 * R });
@@ -716,7 +722,7 @@ export function initStage(opts = {}) {
     let dev = null;
     if (next.A && dEl && dEl.offsetHeight > 0) {
       const dr = rel(dEl), A = next.A, s = A.sender;
-      const jack = [s.x + RIG.jack.x * s.ks, s.y + RIG.jack.y * s.ks];
+      const jack = [s.x + ANT.jack.x * s.ks + 1, s.y + ANT.jack.y * s.ks];
       const out = jack[0] + Math.max(10, A.H * 0.07);
       const px = clamp(out, dr.x + 48, dr.r - 48), ymid = (A.top(out) + A.bh + dr.y) / 2;
       const seg = addSpine('w1', [jack, [out, jack[1]], [out, ymid], [px, ymid], [px, dr.y + 1.5]], { plug: true, ps: 0.8 });
@@ -1267,6 +1273,9 @@ export function initStage(opts = {}) {
     const bandSeen = M.top + A.rest.y - 0.4 * A.H - sy < vh;
     const stopOf = (id) => M.stops.find((q) => q.id === id);
     const cStop = C && stopOf('window');
+    // Erste Etappe: vom Band zum Schreibtisch (am Handy zum Gerät). Dort wartet man auf die Energie, deshalb eilt sie.
+    const dS = B ? stopOf('desk') : null;
+    const leg1 = dS ? dS.L : M.dev ? M.dev.L : 0;
     // Das Fenster kann seitlich aus dem Bild gewischt oder unter der Maus vergrößert sein: Lage frisch lesen,
     // aber nur, solange die Figur dort ist oder gleich ankommt
     let visC = false, landC = false;
@@ -1301,7 +1310,7 @@ export function initStage(opts = {}) {
         return { st: C, x: C.foot.x, y: C.foot.y, k: C.k, pose: 'bust', tx: o.x, ty: o.y };
       }
       const x = F.x;
-      return { st: A, x, y: A.top(x) + 1, k: A.k, pose: 'stand', tx: A.sender.x + RIG.feed.x * A.sender.ks, ty: A.sender.y + RIG.feed.y * A.sender.ks };
+      return { st: A, x, y: A.top(x) + 1, k: A.k, pose: 'stand', tx: A.sender.x + ANT.feed.x * A.sender.ks, ty: A.sender.y + ANT.feed.y * A.sender.ks };
     };
 
     let walking = false, waving = false, knocking = false;
@@ -1375,9 +1384,12 @@ export function initStage(opts = {}) {
         // Am Sender zerfällt und entsteht sie mitten im Schritt
         if (at.id === 'sender' && band) walking = true;
         // Am Schreibtisch läuft die Energie erst vom Rechner über den Monitor zur Antenne, und die Antenne muss auf
-        // den Stuhl zeigen. So lange bleibt der Stuhl leer.
-        const held = !leaving && at.id === 'desk' && ((!!M.chain && deskC < M.chain.tAnt) || !antenna.locked());
+        // den Stuhl zeigen. So lange bleibt der Stuhl leer. Auch am Band wartet der Auftritt, bis das Peilradar steht.
+        const held = !leaving && ((at.id === 'desk' && ((!!M.chain && deskC < M.chain.tAnt) || !antenna.locked())) || (at.id === 'sender' && !beacon.locked()));
         if (held) F.t = 0;
+        // Am Band eilt der Zerfall, wenn die Seite schon weiter ist: ab einem Viertel der ersten Etappe schneller, ab
+        // drei Vierteln fast doppelt so schnell
+        if (leaving && at.id === 'sender' && leg1 > 0) F.t += dt * HURRY * clamp(((target - at.L) / leg1) * 2 - 0.5, 0, 1);
         const t = Math.min(1, F.t / DUR);
         // Im Spielfeld zeichnet das Spiel Zerfall und Auftritt selbst, die Bühne wartet nur die Dauer ab
         if (!at.st.ext && !held) burst = leaving ? { ...anchor(at), t, fade: 1 - t * 7 } : { ...anchor(at), t: 1 - t, fade: (t - 0.86) / 0.14 };
@@ -1398,7 +1410,9 @@ export function initStage(opts = {}) {
     if (F.phase === 'wire') {
       // Energie folgt der Scrollposition, mit etwas Trägheit, damit man sie auch bei Sprüngen laufen sieht
       const gap = target - F.len;
-      let step = clamp(gap, -1, 1) * Math.min(Math.abs(gap), Math.max(420 * dt, Math.abs(gap) * Math.min(1, dt * 7)));
+      // Auf der ersten Etappe holt sie zügiger auf: Wer schnell zur Szene scrollt, soll dort nicht warten
+      const lead = gap > 0 && F.len < leg1;
+      let step = clamp(gap, -1, 1) * Math.min(Math.abs(gap), Math.max((lead ? 700 : 420) * dt, Math.abs(gap) * Math.min(1, dt * (lead ? 11 : 7))));
       const z = M.zone;
       if (z && z.y0 - sy < vh && z.y1 - sy > 0) {
         // in den sichtbaren Skills nicht schneller, als man zusehen kann
@@ -1422,17 +1436,29 @@ export function initStage(opts = {}) {
       }
     }
 
-    // Peilradar am Schreibtisch: Es schwenkt auf den Stuhl, sobald sich die Energie ankündigt (sie läuft auf den
-    // Rechner zu und wird dort halten), und bleibt eingerastet, solange die Figur kommt oder geht. Sitzt sie oder
-    // ist sie fort, dreht es sich wieder.
-    if (B) {
-      const dS = stopOf('desk');
+    // Peilradar am Schreibtisch: Es schwenkt auf den Stuhl, sobald die Energie dorthin unterwegs ist (die Seite steht
+    // so, dass die Figur dort Platz nimmt, auch wenn sie am Band noch zerfällt), und bleibt eingerastet, solange die
+    // Figur kommt oder geht. Sitzt sie oder ist sie fort, dreht es sich wieder.
+    if (B && dS) {
       const coming = F.at === 'desk' && F.phase === 'in', going = F.at === 'desk' && F.phase === 'out';
-      const far = dS ? Math.abs(dS.L - F.len) : Infinity;
-      const near = F.phase === 'wire' && far < 520 && sy >= dS.yArr - 0.5 && sy <= dS.yDep + dS.slack && canLand(dS);
+      const far = Math.abs(dS.L - F.len);
+      const bound = far > 1 && (F.phase === 'wire' || (F.phase === 'out' && F.at === 'sender'))
+        && sy >= dS.yArr - 0.5 && sy <= dS.yDep + dS.slack && canLand(dS);
       const rest = M.chain ? Math.max(0, M.chain.tAnt - deskC) : 0;
-      antenna.aim(coming || going || near, near ? far / 560 + rest : rest, going);
+      // eta = bis die Energie an der Antenne ist. Die Antenne gönnt sich selbst 0,45 s darüber hinaus (antenna.js):
+      // Die zieht die Bühne hier ab, damit der Auftritt nicht auf sie wartet.
+      const eta = bound ? Math.max(0, (F.phase === 'out' ? Math.max(0, DUR - F.t) / (1 + HURRY) : 0) + Math.min(0.42, 0.1 + far / 1600) + rest - 0.45) : rest;
+      antenna.aim(coming || going || bound, eta, going);
       antenna.send(antOn);
+    }
+    // Peilradar am Band: Es dreht sich, solange die Figur neben ihm steht oder fort ist. Zerfällt sie, schwenkt es
+    // schnell auf sie. Kommt die Energie zurück (die Seite steht wieder oben), peilt es schon, bevor sie da ist.
+    {
+      const sS = stopOf('sender');
+      const coming = F.at === 'sender' && F.phase === 'in', going = F.at === 'sender' && F.phase === 'out';
+      const back = !!sS && F.phase === 'wire' && F.len > 1 && target <= 1 && sy <= sS.yDep + sS.slack && visA;
+      beacon.aim(coming || going || back, 0, going);
+      beacon.send(senderOn);
     }
 
     // Körper, Mund und Trägheit der Augen
@@ -1496,7 +1522,6 @@ export function initStage(opts = {}) {
     };
 
     const paintedA = paint(A, visA, (g) => {
-      g.save(); g.translate(A.sender.x, A.sender.y); g.scale(A.sender.ks, A.sender.ks); rig.sender(g, senderOn, now); g.restore();
       paintWho(g, A);
     });
     if (B) {
@@ -1569,9 +1594,12 @@ export function initStage(opts = {}) {
       const fed = deskC >= ch.tMon;
       if (fed && !monFed) emit('wackel:rx');
       monFed = fed;
-      // Signal für den Monitor: an, solange die Figur am Schreibtisch sitzt oder sich dort gerade zusammensetzt. So
-      // fährt er mit ihr hoch und geht aus, sobald sie zerfällt.
-      const sits = F.at === 'desk' && (F.phase === 'here' || (F.phase === 'in' && F.t > 0));
+      // Signal für den Monitor: an, solange die Figur am Schreibtisch sitzt oder dort gerade ankommt. Er fährt hoch,
+      // während sie sich zusammensetzt, und geht aus, sobald sie zerfällt. Weil das Hochfahren etwas länger dauert als
+      // das Zusammensetzen, geht das Signal um BOOT_LEAD früher an als der Auftritt: sobald Energie und Peilradar so
+      // kurz vor dem Ziel sind. So stehen Bild und Figur im selben Moment, aus beiden Richtungen.
+      const wait = Math.max(ch.tAnt - deskC, antenna.eta());
+      const sits = F.at === 'desk' && (F.phase === 'here' || (F.phase === 'in' && (F.t > 0 || (fed && wait <= BOOT_LEAD))));
       setSignal(sits);
       const side = Math.abs(F.len - dStop.L) < 1.5 ? 0 : F.len < dStop.L ? -1 : 1;
       if (pcSide !== null && side !== pcSide && visB) pcFlash = 0.9;
@@ -1749,6 +1777,7 @@ export function initStage(opts = {}) {
   return () => {
     cancelAnimationFrame(raf);
     antenna.destroy();
+    beacon.destroy();
     clearTimeout(calmTimer); clearInterval(beatTimer);
     for (const t of powerTimers.values()) clearTimeout(t);
     ro.disconnect(); mo.disconnect();

@@ -84,7 +84,9 @@ export function Ticker() {
       </div>
     </div>
     </div>
-    {/* Station der Wackelkopf-Figur: Sie steht hier neben dem Sender (game/stage.js) */}
+    {/* Station der Wackelkopf-Figur: Sie steht hier neben dem Sender, einem Peilradar mit eigener Zeichenfläche
+        (game/stage.js, game/antenna.js) */}
+    <canvas className="wst-ant" aria-hidden />
     <canvas className="wst-canvas" aria-hidden />
     </div>
   );

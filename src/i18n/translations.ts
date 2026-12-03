@@ -284,7 +284,7 @@ export const translations = {
     done:     { de: 'geschafft', en: 'done' },
     open:     { de: 'offen', en: 'open' },
     secret:   { de: 'Versteckter Erfolg', en: 'Hidden achievement' },
-    all:      { de: 'Alle acht geschafft. Jetzt fehlt nur noch eine Nachricht an mich.', en: 'All eight done. The only thing missing now is a message to me.' },
+    all:      { de: 'Alle geschafft. Deine Nachricht ist angekommen, ich melde mich.', en: 'All done. Your message has arrived, I will get back to you.' },
   },
 
   popup: {
