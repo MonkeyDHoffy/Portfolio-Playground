@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { awards, type AwardId } from '../data/achievements';
+import { allAwards, awards, type AwardId } from '../data/achievements';
 
 // Stand der Erfolge. Läuft ohne React, damit auch die Spiele außerhalb von React (game/) etwas freischalten können:
 //   unlock('pong')              einmal geschafft
@@ -25,7 +25,8 @@ function read(): AwardState {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<AwardState> | null;
     if (!raw || typeof raw !== 'object') return EMPTY;
     const next: AwardState = { done: {}, parts: {} };
-    for (const a of awards) {
+    // auch ruhende Erfolge mitnehmen: Kommen sie zurück, steht ihr Stand noch da
+    for (const a of allAwards) {
       const at = raw.done?.[a.id], parts = raw.parts?.[a.id];
       if (typeof at === 'number') next.done[a.id] = at;
       if (Array.isArray(parts)) next.parts[a.id] = parts.filter((p): p is string => typeof p === 'string').slice(0, a.goal ?? 0);

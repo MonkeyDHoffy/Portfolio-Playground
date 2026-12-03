@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { MonitorOS } from '../desktop/MonitorOS';
+import { TERMINAL } from '../../data/desktop';
 
 /**
  * „Über mich“ als Szene: Die Wackelkopf-Figur sitzt am Schreibtisch und tippt, daneben steht ihr Monitor.
- * Sie stellt sich in der Sprechblase vor; dazu erscheinen die Stationen im Terminal auf dem Monitor.
- * Der Monitor ist ein kleiner Desktop (components/desktop): Fragen stellt man im Terminal, in den Ordnern liegen
- * Projekte, Werdegang und Skills. Was man öffnet, kommentiert die Figur.
+ * Sie stellt sich in der Sprechblase vor. Der Monitor ist ein kleiner Desktop (components/desktop): In den Ordnern
+ * liegen Projekte, Werdegang und Skills. Was man öffnet, kommentiert die Figur.
+ * Mit Terminal (data/desktop.ts: TERMINAL, ruht gerade) erscheinen zur Vorstellung die Stationen im Terminal, und
+ * dort stellt man der Figur Fragen.
  * Überschrift und Text stehen für Screenreader und Suchmaschinen weiter im Dokument.
  */
 export function About() {
@@ -32,6 +34,8 @@ export function About() {
 }
 
 const say = (talking: boolean) => window.dispatchEvent(new CustomEvent('wackel:talk', { detail: talking }));
+/** Schlusssatz der Vorstellung: Ohne Terminal gibt es keine Fragen, dann lädt er nur auf den Desktop ein. */
+const OUTRO = TERMINAL ? 'about.intro2' : 'about.intro2Desk';
 const cue = (i: number) => window.dispatchEvent(new CustomEvent('wackel:cue', { detail: i }));
 
 /**
@@ -90,7 +94,7 @@ function WackelStage() {
     };
     const stop = () => { job.current++; setTyping(false); setRunning(false); say(false); };
     // Vorstellung zählt erst als gehört, wenn sie durchgelaufen oder übersprungen ist; sonst beginnt sie neu
-    const introduce = () => play([t('about.title'), ...t('about.p1').split(/(?<=[.!?])\s+/), t('about.intro2')], true);
+    const introduce = () => play([t('about.title'), ...t('about.p1').split(/(?<=[.!?])\s+/), t(OUTRO)], true);
     const onLand = () => {
       setLit(true); litRef.current = true;
       if (greeted.current) play([t('about.again')]);
@@ -100,7 +104,7 @@ function WackelStage() {
     // Erst im nächsten Takt, damit der Monitor schon wieder zuhört.
     let relang = 0;
     if (mounted.current && litRef.current) {
-      if (greeted.current) { setShown(t('about.intro2')); setFull(t('about.intro2')); }
+      if (greeted.current) { setShown(t(OUTRO)); setFull(t(OUTRO)); }
       else { setShown(''); setFull(''); relang = window.setTimeout(introduce, 0); }
     }
     mounted.current = true;
@@ -170,7 +174,7 @@ function WackelStage() {
     return () => ro.disconnect();
   }, []);
   return (
-    <div id="wackel-stage" data-station="desk" className={`wstage${lit ? ' is-lit' : ''}`} role="group" aria-label={t('about.stageLabel')}>
+    <div id="wackel-stage" data-station="desk" className={`wstage${lit ? ' is-lit' : ''}`} role="group" aria-label={t(TERMINAL ? 'about.stageLabel' : 'about.stageLabelDesk')}>
       <div className="wstage-cone" />
       <canvas className="wst-canvas" aria-hidden />
       <div className="wstage-lamp" />

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import type { Lang } from '../../i18n/translations';
-import { FILM, projectPath, resolve, roots, type AppId, type GameId, type OsIconKey, type RootId } from '../../data/desktop';
+import { FILM, TERMINAL, projectPath, resolve, roots, type AppId, type GameId, type OsIconKey, type RootId } from '../../data/desktop';
 import { awards, awardsSay } from '../../data/achievements';
 import { AWARD_EVENT, countDone, unlock, useAwards } from '../../achievements/store';
 import { OsIcon } from './OsIcon';
@@ -21,9 +21,11 @@ import './desktop.css';
 // Was der Besucher öffnet, kommentiert die Figur ('wackel:say', components/sections/About.tsx). Steht sie über dem
 // Monitor (Handy, Tablet), erscheint ihr Satz zusätzlich als Zeile über der Taskleiste; die Fenster rücken dafür zusammen.
 // Spiele (games/) laufen in eigenen Fenstern: Pong hat ein Symbol, Snake liegt versteckt im Papierkorb und im Terminal.
-// Dazu kommen das Video „ultra coole 3d animation“ (Film.tsx) und die Liste der Erfolge (Awards.tsx). Die Liste hat
+// Dazu kommen das Video „ultra coole 3d animation“ (Film.tsx, liegt im Papierkorb) und die Liste der Erfolge (Awards.tsx). Die Liste hat
 // keinen Eintrag unter den offenen Fenstern: Ihr Knopf mit dem Zähler steht fest in der Taskleiste. Von außen öffnet
 // das Ereignis 'desktop:open' ein Fenster, so kommt die Einblendung eines Erfolgs zur Liste.
+// Das Terminal ruht gerade (data/desktop.ts: TERMINAL): kein Symbol, kein Fenster. Alles dazu steht weiter hier
+// und hängt nur an diesem Schalter.
 
 type WinId = 'terminal' | RootId | AppId;
 type Win = { open: boolean; min: boolean; z: number; dx: number; dy: number; path: string[] };
@@ -73,15 +75,16 @@ function reduce(s: State, a: Action): State {
 }
 
 type Str = Record<Lang, string>;
-const SHORTCUTS: { id: string; win: WinId; path?: string[]; icon: OsIconKey; name: Str }[] = [
+type Shortcut = { id: string; win: WinId; path?: string[]; icon: OsIconKey; name: Str };
+const ALL_SHORTCUTS: Shortcut[] = [
   { id: 'projects', win: 'projects', icon: 'folder', name: roots.projects.name },
   { id: 'about', win: 'about', icon: 'folder', name: roots.about.name },
   { id: 'terminal', win: 'terminal', icon: 'terminal', name: { de: 'Terminal', en: 'Terminal' } },
   { id: 'cv', win: 'about', path: ['cv'], icon: 'pdf', name: { de: 'Lebenslauf', en: 'CV' } },
   { id: 'pong', win: 'pong', icon: 'game', name: { de: 'Pong', en: 'Pong' } },
-  { id: 'film', win: 'film', icon: 'video', name: FILM.name },
   { id: 'trash', win: 'trash', icon: 'trash', name: roots.trash.name },
 ];
+const SHORTCUTS = ALL_SHORTCUTS.filter((sc) => TERMINAL || sc.win !== 'terminal');
 const WIDE = 600;       // ab dieser Breite des Desktops liegen die Fenster frei
 const BOOT_MS = 1100;
 
@@ -137,7 +140,7 @@ export function MonitorOS() {
       const front = guest.current, win = front ? stateRef.current.wins[front] : null;
       guest.current = null;
       boot(true);
-      dispatch({ type: 'open', id: 'terminal', back: !!win && win.open && !win.min });
+      if (TERMINAL) dispatch({ type: 'open', id: 'terminal', back: !!win && win.open && !win.min });
     };
     window.addEventListener('wackel:rx', onRx);
     window.addEventListener('wackel:land', onLand);
@@ -239,7 +242,7 @@ export function MonitorOS() {
   useEffect(() => {
     const onOpen = (e: Event) => {
       const id = (e as CustomEvent<unknown>).detail;
-      if (!isWin(id)) return;
+      if (!isWin(id) || (id === 'terminal' && !TERMINAL)) return;
       guest.current = id;
       boot(true);
       deskRef.current?.removeAttribute('inert');      // sofort, damit der Fokus gleich ins Fenster kann
@@ -385,7 +388,7 @@ export function MonitorOS() {
                 </li>
               ))}
             </ul>
-            {frame('terminal', 0, <TerminalApp onFile={setFile} onOpen={openFromTerminal} />)}
+            {TERMINAL && frame('terminal', 0, <TerminalApp onFile={setFile} onOpen={openFromTerminal} />)}
             {FOLDERS.map((id, i) => frame(id, i + 1, state.wins[id].open && (
               <Explorer root={id} path={state.wins[id].path} onNav={(path) => dispatch({ type: 'nav', id, path })} onProject={openProject} onApp={openApp} say={say} />
             )))}

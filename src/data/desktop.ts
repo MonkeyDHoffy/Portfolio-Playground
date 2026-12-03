@@ -16,12 +16,18 @@ export type GameId = 'pong' | 'snake';
 /** Programme mit eigenem Fenster: die Spiele, das Video „ultra coole 3d animation“ und die Liste der Erfolge. */
 export type AppId = GameId | 'film' | 'awards';
 
-/** Das Video auf dem Desktop. Quelle: film/ (Remotion), gerendert nach public/assets/clips. */
+/**
+ * Schalter für das Terminal auf dem Desktop. Jannik hat es am 3.12.2026 vorerst herausgenommen, es kommt
+ * vielleicht wieder. true bringt alles zurück, was daran hängt: das Symbol, das Fenster mit den Stationen der
+ * Vorstellung, die fünf Fragen an die Figur, die Befehle und die beiden Erfolge dazu (data/achievements.ts).
+ * Der Code des Terminals (components/desktop/TerminalApp.tsx) bleibt unverändert liegen.
+ */
+export const TERMINAL: boolean = false;
+
+/** Das Video „ultra coole 3d animation“. Es liegt seit dem 3.12.2026 im Papierkorb statt auf dem Desktop (Janniks Wunsch). Quelle: film/ (Remotion), gerendert nach public/assets/clips. */
 export const FILM = {
   src: '/assets/clips/ultra-coole-3d-animation.mp4',
   poster: '/assets/clips/ultra-coole-3d-animation.jpg',
-  /** Name auf dem Desktop. Das geschützte Leerzeichen hält „3d animation“ in einer Zeile. */
-  name: { de: 'ultra coole 3d\u00a0animation', en: 'ultra cool 3d\u00a0animation' } as Record<Lang, string>,
   file: { de: 'ultra coole 3d animation.mp4', en: 'ultra cool 3d animation.mp4' } as Record<Lang, string>,
   /** Sätze der Figur: beim Start und nach dem Abspann */
   say: {
@@ -336,7 +342,8 @@ export const roots: Record<'projects' | 'about' | 'trash', Folder> = {
     say: { de: 'Hier liegt mein altes Portfolio. Der Rest ist nicht wichtig.', en: 'My old portfolio is in here. The rest is not important.' },
     children: [
       ...projects.filter((p) => p.key === TRASHED).map((p) => ({ ...projectFolder(p), group: undefined })),
-      // verstecktes Spiel: liegt nur hier und hinter dem Befehl „snake“ im Terminal
+      { id: 'film', type: 'app', icon: 'video', name: FILM.file, app: 'film' },
+      // verstecktes Spiel: liegt nur hier und hinter dem Befehl „snake“ im Terminal (solange es das Terminal gibt)
       { id: 'snake', type: 'app', icon: 'game', name: same('snake.exe'), hint: { de: 'nicht wichtig', en: 'not important' }, app: 'snake' },
     ],
   },
