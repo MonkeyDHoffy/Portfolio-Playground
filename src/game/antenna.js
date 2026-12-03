@@ -1,12 +1,13 @@
-// Peilradar auf dem Schreibtisch: die Antenne neben der Tastatur, durch die die Figur kommt und geht.
-// In Ruhe dreht sie sich langsam um die Hochachse. Kündigt sich die Energie an, schwenkt sie auf den Stuhl, rastet
-// ein und sendet. Sitzt die Figur oder ist sie fort, dreht sie sich wieder.
+// Peilradar: die Antenne, durch die die Figur kommt und geht. Es steht zweimal auf der Seite, auf dem Schreibtisch
+// neben der Tastatur und als Sender am Laufband unter dem Hero.
+// In Ruhe dreht es sich langsam um die Hochachse. Kündigt sich die Energie an, schwenkt es auf die Figur (links von
+// ihm), rastet ein und sendet. Sitzt oder steht die Figur da oder ist sie fort, dreht es sich wieder.
 //
-// Sie zeichnet in ein eigenes kleines Canvas (.wst-ant) und läuft im eigenen Takt: So muss die Bühne (game/stage.js)
-// für die Drehung nicht jedes Mal Figur, Stuhl und Tastatur neu zeichnen. Die Bühne sagt nur, wann gepeilt (aim) und
-// wie stark gesendet wird (send), und wartet mit dem Auftritt der Figur, bis die Antenne eingerastet ist (locked).
+// Jedes zeichnet in ein eigenes kleines Canvas (.wst-ant) und läuft im eigenen Takt: So muss die Bühne (game/stage.js)
+// für die Drehung nicht jedes Mal die Figur neu zeichnen. Die Bühne sagt nur, wann gepeilt (aim) und wie stark gesendet
+// wird (send), und wartet mit dem Auftritt der Figur, bis die Antenne eingerastet ist (locked).
 //
-// Gezeichnet wird in Einheiten der Antenne: Ursprung = Fußpunkt auf der Tischplatte, x nach rechts, y nach unten.
+// Gezeichnet wird in Einheiten der Antenne: Ursprung = Fußpunkt (Tischplatte oder Band), x nach rechts, y nach unten.
 import { PAL } from './body';
 import { isLite } from '../lib/lite';
 
@@ -14,7 +15,7 @@ const TAU = Math.PI * 2;
 const OUT = '#101714', LW = 1.1;
 const METAL = ['#6b7872', '#3d4a44', '#222b27'];
 const OM = TAU / 6;          // Drehung in Ruhe: eine Umdrehung in sechs Sekunden
-const TARGET = 1.05;         // Winkel, in dem das Speisehorn zum Stuhl zeigt
+const TARGET = 1.05;         // Winkel, in dem das Speisehorn zur Figur zeigt (zum Stuhl, am Band zu ihrem Platz)
 const FWD_MAX = 3.6;         // so weit schwenkt sie in Drehrichtung weiter, sonst auf dem kürzeren Weg zurück
 const SPIN_UP = 1.1;         // Sekunden, bis sie nach dem Senden wieder ihr Tempo hat
 const CY = -30;              // Höhe der Reflektormitte
@@ -225,6 +226,8 @@ export function createAntenna() {
     send(s) { if (s !== level) { level = s; if (s > 0.02) wake(); } },
     /** Zeigt sie auf den Stuhl? Ohne Canvas gibt es nichts abzuwarten. */
     locked: () => !canvas || locked,
+    /** Sekunden, bis sie eingerastet ist: 0 = steht schon, Infinity = sie peilt gerade gar nicht. */
+    eta: () => (!canvas || locked ? 0 : plan ? (1 - plan.u) * plan.T : Infinity),
     destroy() { cancelAnimationFrame(raf); raf = 0; if (io) io.disconnect(); io = null; canvas = null; g = null; },
   };
 }

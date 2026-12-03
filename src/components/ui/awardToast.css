@@ -3,7 +3,9 @@
 .awt-wrap {
   position: fixed;
   right: 24px;
-  bottom: 24px;
+  /* --toast-lift: Steht unten rechts schon die Meldung des Kontaktformulars, rückt die Einblendung darüber */
+  bottom: calc(24px + var(--toast-lift, 0px));
+  transition: bottom 0.25s ease;
   z-index: 300;
   width: min(380px, calc(100vw - 32px));
   pointer-events: none;

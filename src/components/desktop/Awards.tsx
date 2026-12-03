@@ -36,10 +36,7 @@ export function Awards() {
         })}
       </ul>
       {done === total && (
-        <p className="waw-all">
-          <span>{t('awards.all')}</span>
-          <a className="wfx-btn is-main" href="#contact"><OsIcon icon="mail" size={15} />{t('os.hello')}</a>
-        </p>
+        <p className="waw-all"><span>{t('awards.all')}</span></p>
       )}
     </div>
   );
