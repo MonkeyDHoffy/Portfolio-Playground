@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { projects } from '../../data/projects';
-import { GH_LOGIN, GH_URL, PICKED, loadLive, type LiveData } from '../../data/github';
+import { GH_CALENDAR, GH_LOGIN, GH_URL, PICKED, loadLive, type LiveData } from '../../data/github';
 import { OsIcon } from './OsIcon';
 
 /**
- * GitHub im Monitor: Profil, ausgewählte Repos und, sobald der eigene Server sie liefert, Zahlen, Sprachen und das
- * Beitragsraster (data/github.ts). Ohne diese Daten bleibt das Fenster vollständig: Es zeigt dann Profil und Repos.
+ * GitHub im Monitor: Profil, ausgewählte Repos und, sobald der eigene Server sie liefert, Zahlen, Sprachen und (mit
+ * GH_CALENDAR) das Beitragsraster (data/github.ts). Ohne diese Daten bleibt das Fenster vollständig: Es zeigt dann Profil und Repos.
  * Bewusst keine Liste der letzten Aktivitäten.
  */
 
@@ -60,7 +60,7 @@ export function GitHubApp() {
             {stats.map((s) => <div key={s.label}><dd>{num(s.n)}</dd><dt>{s.label}</dt></div>)}
           </dl>
         )}
-        {cal && (
+        {cal && GH_CALENDAR && (
           <section className="wgh-sec">
             <h3>{t('os.github.calendar')}</h3>
             <div className="wgh-grid" role="img" aria-label={t('os.github.calendarLabel')}>

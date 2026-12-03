@@ -31,6 +31,9 @@ export const PICKED: Picked[] = [
   },
 ];
 
+/** Beitragsraster im Fenster zeigen. Die Zahl der Beiträge steht in beiden Fällen da. */
+export const GH_CALENDAR: boolean = false;
+
 /** Satz der Figur, wenn das Fenster aufgeht */
 export const GH_SAY: Str = {
   de: 'Mein GitHub. Die Repos kannst du dir direkt ansehen.',
