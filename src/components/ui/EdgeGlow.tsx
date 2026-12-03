@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { measureNext, mutate } from '../../lib/frame';
+import { isLite } from '../../lib/lite';
 
 /**
  * Leuchtender Rand, der dem Cursor folgt (wie bei den Referenzkarten),
@@ -45,6 +46,15 @@ function paint() {
   });
 }
 const queue = () => measureNext(paint, paint);
+// Sparsame Fassung (lib/lite.ts): Beim Scrollen wird nicht in jedem Bild nachgezogen, sondern einmal, wenn es steht.
+// Jedes Nachziehen zeichnet Rand und Schein der Karten in Reichweite neu.
+const SETTLE_MS = 160;
+let settle = 0;
+const onScroll = () => {
+  if (!isLite()) { queue(); return; }
+  window.clearTimeout(settle);
+  settle = window.setTimeout(queue, SETTLE_MS);
+};
 function onMove(e: PointerEvent) {
   if (e.pointerType === 'touch') return;
   seen = true;
@@ -62,7 +72,7 @@ export function EdgeGlow({ radius }: EdgeGlowProps) {
     glows.add(el);
     if (!listening) {
       window.addEventListener('pointermove', onMove, { passive: true });
-      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('scroll', onScroll, { passive: true });
       listening = true;
     }
     queue();
@@ -70,7 +80,7 @@ export function EdgeGlow({ radius }: EdgeGlowProps) {
       glows.delete(el);
       if (glows.size === 0 && listening) {
         window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('scroll', queue);
+        window.removeEventListener('scroll', onScroll);
         listening = false;
       }
     };

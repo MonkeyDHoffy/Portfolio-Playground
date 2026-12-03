@@ -212,6 +212,18 @@ p { text-wrap: pretty; }
 
 ::selection { background: var(--emerald); color: #000; }
 
+/* Spotlight (fx/Spotlight.tsx): drei Lichter am Cursor und ihre Kopien in dunklen Flächen.
+   Die Verläufe sind fertig weich gestuft, als lägen 14 px Weichzeichner darauf (ausgerechnet aus den alten Verläufen
+   mit vier Stopps). Ein echter Weichzeichner mit Mischmodus sieht gleich aus, zwingt den Browser beim Scrollen aber
+   in jedem Bild, die ganze Seite neu zu mischen. Das weiche Licht reicht über seine Fläche hinaus, deshalb liegt
+   der Verlauf auf einer um ein Viertel größeren Fläche (::before). */
+.spot-light { pointer-events: none; }
+.spot-light::before { content: ''; position: absolute; inset: -12.5%; }
+.spot-light--teal::before { background: radial-gradient(circle closest-side at center, #10B981c7 0%, #10B981c1 7%, #10B981b2 14%, #10B9819e 21%, #10B98189 28%, #10B98176 35%, #10B98164 42%, #10B98153 49%, #10B98142 56%, #10B98131 63%, #10B98121 70%, #10B98112 77%, #10B98108 84%, #10B98102 91%, transparent 100%); }
+/* Ring: die Mitte bleibt frei, damit der Button darunter scharf bleibt */
+.spot-light--ring::before { background: radial-gradient(circle closest-side at center, #F5822002 0%, #F5822005 7%, #F5822012 14%, #F5822031 21%, #F5822060 28%, #F5822089 35%, #F5822097 42%, #F5822088 49%, #F5822068 56%, #F5822046 63%, #F5822027 70%, #F5822011 77%, #F5822005 84%, #F5822001 91%, transparent 100%); }
+.spot-light--core::before { background: radial-gradient(circle closest-side at center, #F58220e8 0%, #F58220e4 7%, #F58220db 14%, #F58220cd 21%, #F58220bc 28%, #F58220a5 35%, #F582208a 42%, #F582206e 49%, #F5822052 56%, #F5822039 63%, #F5822023 70%, #F5822012 77%, #F5822007 84%, #F5822002 91%, transparent 100%); }
+
 /* Spotlight near interactive elements — buttons glow up (Idea 2) */
 .cta-fx[data-lit] {
   filter:
@@ -1386,3 +1398,28 @@ p { text-wrap: pretty; }
 .is-away .pt-off b,
 .is-away .wstage-cursor,
 .is-away .wterm-cur { animation: none !important; }
+
+/* ---------- Sparsame Fassung für schwache Geräte (lib/lite.ts setzt .is-lite am <html>) ----------
+   Ruckelt das Scrollen, fallen die Weichzeichner weg, die der Browser in jedem Bild neu rechnen muss: hinter dem
+   Header, hinter Abdeckungen und im Schein am Kartenrand. Formen, Farben und Abläufe bleiben. Spotlight und
+   Randlicht rechnen dort beim Scrollen nicht mit, die Bühne zeichnet höchstens 30 Bilder je Sekunde. */
+/* Der Header ist dort deckend: Ohne Weichzeichner stünde der Text darunter lesbar hinter den Verweisen */
+.is-lite .site-nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(14, 21, 18); }
+.is-lite .mobile-nav-backdrop, .is-lite .pd-back, .is-lite .flug-over { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.is-lite .mobile-nav-backdrop { background: rgba(6, 7, 8, 0.8); }
+.is-lite .pd-back { background: rgba(0, 0, 0, 0.86); }
+/* Der Schein am Kartenrand: zwei Schatten statt Weichzeichner, vom selben Lichtfleck am Cursor ausgeschnitten */
+.is-lite .edge-glow-halo {
+  inset: -64px;
+  filter: none;
+  -webkit-mask: radial-gradient(280px circle at calc(var(--gx, -999px) + 64px) calc(var(--gy, -999px) + 64px), #000, rgba(0, 0, 0, 0.45) 35%, rgba(0, 0, 0, 0.2) 55%, transparent 75%);
+  mask: radial-gradient(280px circle at calc(var(--gx, -999px) + 64px) calc(var(--gy, -999px) + 64px), #000, rgba(0, 0, 0, 0.45) 35%, rgba(0, 0, 0, 0.2) 55%, transparent 75%);
+}
+.is-lite .edge-glow-halo::before {
+  inset: 64px;
+  padding: 0;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+  box-shadow: 0 0 36px 14px rgba(245, 130, 32, 0.4), inset 0 0 32px 10px rgba(245, 130, 32, 0.38);
+}
