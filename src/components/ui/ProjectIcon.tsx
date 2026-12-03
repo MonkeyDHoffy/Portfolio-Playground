@@ -24,13 +24,6 @@ export function ProjectIcon({ icon, color }: { icon: ProjectIconKey; color: stri
           <rect x="32" y="29" width="13" height="14" rx="3" {...soft} />
         </>
       )}
-      {icon === 'skills' && (
-        <>
-          <path d="M7 42L28 21" strokeWidth={5} />
-          <path d="M35 4l2.6 6.4L44 13l-6.4 2.6L35 22l-2.6-6.4L26 13l6.4-2.6z" {...soft} />
-          <path d="M13 9v6M10 12h6M40 30v6M37 33h6" />
-        </>
-      )}
       {icon === 'gastro' && (
         <>
           <path d="M8 17h24v10a11 11 0 0 1-11 11h-2A11 11 0 0 1 8 27z" {...soft} />

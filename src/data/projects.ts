@@ -15,7 +15,7 @@ export const projectOrigins: Record<ProjectOrigin, Str> = {
 };
 
 export type ProjectIconKey =
-  | 'checks' | 'workflows' | 'skills' | 'gastro' | 'acorns' | 'bluff' | 'brainfood' | 'lab';
+  | 'checks' | 'workflows' | 'gastro' | 'acorns' | 'bluff' | 'brainfood' | 'lab';
 
 export type Project = {
   key: string;
@@ -27,8 +27,8 @@ export type Project = {
   /** Screenshot. Projekte ohne Bild zeigen stattdessen ihr Symbol. */
   image?: string;
   icon?: ProjectIconKey;
-  /** Statt des Symbols eine kleine gezeichnete Animation (components/projects/LeadMap.tsx). */
-  scene?: 'leads';
+  /** Statt des Symbols eine kleine gezeichnete Animation (components/projects/LeadMap.tsx, DictationScene.tsx). */
+  scene?: 'leads' | 'dictation';
   live?: string;
   github?: string;
   /** Hinweis für Karten ohne Link und ohne Clip, zum Beispiel wenn ein Clip noch folgt. */
@@ -94,18 +94,18 @@ export const projects: Project[] = [
     icon: 'gastro',
   },
   {
-    key: 'ki-skills',
-    clip: '/assets/clips/ki-skills.mp4',
-    poster: '/assets/clips/ki-skills.jpg',
-    title: 'KI-Skills',
+    // Angaben aus dem README des Repos
+    key: 'whisper-diktat',
+    title: 'Whisper-Diktat',
     origin: 'own',
-    tag: { de: 'Arbeitsweise mit Coding-Agenten', en: 'Working with coding agents' },
+    tag: { de: 'Lokales Diktieren für Windows', en: 'Local dictation for Windows' },
     description: {
-      de: 'Was sich bei der Arbeit mit Coding-Agenten bewährt, halte ich als wiederverwendbare Skills fest. Ein Beispiel: Claude plant und prüft, Codex malt die Grafiken für meine Spiele. Erst kommt ein Zielbild, das per Skript und Screenshot geprüft wird. Danach entstehen die fertigen Ebenen.',
-      en: 'Whatever proves itself when working with coding agents, I capture as reusable skills. One example: Claude plans and reviews, Codex paints the graphics for my games. First comes a target image that is checked by script and screenshot. Only then are the final layers produced.',
+      de: 'Taste halten, sprechen, loslassen: Der Text landet dort, wo der Cursor steht. Die Erkennung läuft mit faster-whisper komplett auf dem eigenen Rechner, ohne Cloud und ohne Abo. Neben dem Mauszeiger zeigt eine Sprachwelle schon beim Sprechen, was erkannt wurde. Dazu kommen Sprachbefehle für Enter, Löschen, Kopieren und Einfügen und ein Bedienfenster für Taste, Mikrofon und Modell.',
+      en: 'Hold a key, speak, release: the text lands wherever the cursor is. Recognition runs entirely on your own machine with faster-whisper, with no cloud and no subscription. Next to the mouse pointer a voice wave shows what has been recognised while you are still speaking. There are also voice commands for Enter, delete, copy and paste, and a control window for key, microphone and model.',
     },
-    stack: ['Claude Code', 'Codex', 'Python', 'Bash'],
-    icon: 'skills',
+    stack: ['Python', 'faster-whisper', 'Tkinter'],
+    github: 'https://github.com/MonkeyDHoffy/whisper-diktat',
+    scene: 'dictation',
   },
   {
     key: 'demolishion-acorns',

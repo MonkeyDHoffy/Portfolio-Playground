@@ -3,6 +3,7 @@ import { useLang } from '../../i18n/LanguageContext';
 import type { Project } from '../../data/projects';
 import { ProjectIcon } from '../ui/ProjectIcon';
 import { LeadMap, leadMapCss } from './LeadMap';
+import { DictationScene, dictationCss } from './DictationScene';
 import { TANGERINE } from '../../styles/palette';
 
 type Props = {
@@ -54,6 +55,8 @@ export function ProjectMedia({ project: p, color, playing, ratio = '4 / 3', larg
         <canvas className={`pm-fill ${large ? 'wst-view' : 'wst-canvas'}`} aria-hidden />
       ) : p.scene === 'leads' ? (
         <LeadMap color={color} />
+      ) : p.scene === 'dictation' ? (
+        <DictationScene color={color} />
       ) : (
         <div className="pm-fill pm-icon">{p.icon && <ProjectIcon icon={p.icon} color={color} />}</div>
       )}
@@ -112,4 +115,5 @@ export const projectMediaCss = `
   .pm-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.18); transition: opacity 200ms ease; }
   .pm-bar > span { display: block; height: 100%; transform: scaleX(0); transform-origin: left; }
   ${leadMapCss}
+  ${dictationCss}
 `;
