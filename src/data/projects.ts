@@ -15,7 +15,7 @@ export const projectOrigins: Record<ProjectOrigin, Str> = {
 };
 
 export type ProjectIconKey =
-  | 'checks' | 'workflows' | 'skills' | 'gastro' | 'acorns' | 'bluff' | 'brainfood' | 'leads' | 'lab';
+  | 'checks' | 'workflows' | 'skills' | 'gastro' | 'acorns' | 'bluff' | 'brainfood' | 'lab';
 
 export type Project = {
   key: string;
@@ -27,6 +27,8 @@ export type Project = {
   /** Screenshot. Projekte ohne Bild zeigen stattdessen ihr Symbol. */
   image?: string;
   icon?: ProjectIconKey;
+  /** Statt des Symbols eine kleine gezeichnete Animation (components/projects/LeadMap.tsx). */
+  scene?: 'leads';
   live?: string;
   github?: string;
   /** Hinweis für Karten ohne Link und ohne Clip, zum Beispiel wenn ein Clip noch folgt. */
@@ -161,7 +163,7 @@ export const projects: Project[] = [
       en: 'Contribution to a sales tool within the Performance Dudes network. It collects restaurants and bars by postcode and rates them with AI. My role was frontend and UX.',
     },
     stack: ['Vue 3', 'FastAPI'],
-    icon: 'leads',
+    scene: 'leads',
   },
   {
     key: 'pollapp',

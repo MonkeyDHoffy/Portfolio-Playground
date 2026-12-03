@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import type { Project } from '../../data/projects';
 import { ProjectIcon } from '../ui/ProjectIcon';
+import { LeadMap, leadMapCss } from './LeadMap';
 import { TANGERINE } from '../../styles/palette';
 
 type Props = {
@@ -15,7 +16,7 @@ type Props = {
   large?: boolean;
 };
 
-/** Bildfläche einer Projektkarte: Standbild oder Symbol, darüber der Clip, sobald er laufen soll. */
+/** Bildfläche einer Projektkarte: Standbild, gezeichnete Szene oder Symbol, darüber der Clip, sobald er laufen soll. */
 export function ProjectMedia({ project: p, color, playing, ratio = '4 / 3', large = false }: Props) {
   const { t } = useLang();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -51,6 +52,8 @@ export function ProjectMedia({ project: p, color, playing, ratio = '4 / 3', larg
       ) : windowed ? (
         // Die Figur zeichnet game/stage.js: auf der Karte als Station ihrer Reise, in der großen Ansicht als Zugabe
         <canvas className={`pm-fill ${large ? 'wst-view' : 'wst-canvas'}`} aria-hidden />
+      ) : p.scene === 'leads' ? (
+        <LeadMap color={color} />
       ) : (
         <div className="pm-fill pm-icon">{p.icon && <ProjectIcon icon={p.icon} color={color} />}</div>
       )}
@@ -108,4 +111,5 @@ export const projectMediaCss = `
   }
   .pm-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.18); transition: opacity 200ms ease; }
   .pm-bar > span { display: block; height: 100%; transform: scaleX(0); transform-origin: left; }
+  ${leadMapCss}
 `;

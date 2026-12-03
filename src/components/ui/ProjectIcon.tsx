@@ -58,13 +58,6 @@ export function ProjectIcon({ icon, color }: { icon: ProjectIconKey; color: stri
           <path d="M17 39h14M20 44h8M20 20l4 4 4-4M24 24v10" />
         </>
       )}
-      {icon === 'leads' && (
-        <>
-          <circle cx="24" cy="24" r="16" {...soft} />
-          <circle cx="24" cy="24" r="6.5" />
-          <path d="M24 3v8M24 37v8M3 24h8M37 24h8" />
-        </>
-      )}
       {icon === 'lab' && (
         <>
           <path d="M12 30h24l3.6 6.6A4.3 4.3 0 0 1 35.8 43H12.2a4.3 4.3 0 0 1-3.8-6.4z" {...soft} />
