@@ -10,6 +10,7 @@ import { CtaAim } from './components/fx/CtaAim';
 import { AwardToast } from './components/ui/AwardToast';
 import { useAutoScrollReveal } from './hooks/useAnim';
 import { initStage } from './game/stage';
+import { watchAway } from './lib/away';
 
 const About    = lazy(() => import('./components/sections/About').then(m => ({ default: m.About })));
 const Skills   = lazy(() => import('./components/sections/Skills').then(m => ({ default: m.Skills })));
@@ -24,6 +25,12 @@ export function App() {
 
   // Bühnen-System der Wackelkopf-Figur: verbindet die Stationen, die Sektionen anmelden
   useEffect(() => initStage(), []);
+
+  // Blöcke außerhalb des Bildes halten ihre Daueranimationen an (.is-away, Regeln in global.css)
+  useEffect(() => {
+    const layer = rootRef.current?.querySelector<HTMLElement>('.content-layer');
+    return layer ? watchAway(layer) : undefined;
+  }, []);
 
   useEffect(() => {
     const preload = () => {

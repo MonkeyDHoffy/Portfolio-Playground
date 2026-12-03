@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { measureNext, mutate } from '../../lib/frame';
 
 /** Lichtstreifen am Rand: Mitte des hellen Abschnitts im conic-gradient (86 % von 360°). */
 const STREAK_DEG = 310;
@@ -17,16 +18,21 @@ export function CtaAim() {
     let lastQuery = 0;
     let mx = 0;
     let my = 0;
+    let aiming = false;
     let settle = 0;
-    let raf = 0;
+    let alive = true;
+    const shown = new WeakMap<HTMLElement, string>();
 
-    const aim = (now: number) => {
-      raf = 0;
+    // Erst alle Buttons messen, dann schreiben (lib/frame), und nur, was sich geändert hat
+    const aim = () => {
+      if (!alive) return;
+      const now = performance.now();
       if (now - lastQuery > 1000) {
         buttons = Array.from(document.querySelectorAll<HTMLElement>('.cta-fx'));
         lastQuery = now;
       }
       const vh = window.innerHeight;
+      const jobs: Array<[HTMLElement, string, string]> = [];
       for (const el of buttons) {
         const r = el.getBoundingClientRect();
         if (!r.width || r.bottom < -100 || r.top > vh + 100) continue;
@@ -37,13 +43,21 @@ export function CtaAim() {
         const diff = ((target - cur + 540) % 360) - 180; // kürzester Weg
         const next = cur + diff * 0.16;
         angles.set(el, next);
-        el.style.setProperty('--cta-ang', `${next.toFixed(1)}deg`);
         const ex = Math.max(r.left - mx, 0, mx - r.right);
         const ey = Math.max(r.top - my, 0, my - r.bottom);
         const near = Math.max(0, 1 - Math.hypot(ex, ey) / NEAR_PX);
-        el.style.setProperty('--cta-near', near.toFixed(3));
+        jobs.push([el, `${next.toFixed(1)}deg`, near.toFixed(2)]);
       }
-      if (--settle > 0) raf = requestAnimationFrame(aim);
+      mutate(() => {
+        for (const [el, ang, near] of jobs) {
+          const key = `${ang}|${near}`;
+          if (shown.get(el) === key) continue;
+          shown.set(el, key);
+          el.style.setProperty('--cta-ang', ang);
+          el.style.setProperty('--cta-near', near);
+        }
+      });
+      if (--settle > 0) measureNext(aim, aim);
     };
 
     const onMove = (e: PointerEvent) => {
@@ -51,14 +65,14 @@ export function CtaAim() {
       mx = e.clientX;
       my = e.clientY;
       settle = 45;
-      document.documentElement.classList.add('cta-aim');
-      if (!raf) raf = requestAnimationFrame(aim);
+      if (!aiming) { aiming = true; document.documentElement.classList.add('cta-aim'); }
+      measureNext(aim, aim);
     };
 
     const onScroll = () => {
-      if (!document.documentElement.classList.contains('cta-aim')) return;
+      if (!aiming) return;
       settle = 45;
-      if (!raf) raf = requestAnimationFrame(aim);
+      measureNext(aim, aim);
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
@@ -66,7 +80,7 @@ export function CtaAim() {
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('scroll', onScroll);
-      if (raf) cancelAnimationFrame(raf);
+      alive = false;
       document.documentElement.classList.remove('cta-aim');
     };
   }, []);

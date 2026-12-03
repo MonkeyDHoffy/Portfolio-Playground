@@ -1145,8 +1145,20 @@ export function initFlug(els, opts) {
     }
   }
 
+  // Takt des Spielfelds: außer Sicht steht alles. Im Bild läuft jedes Bild, solange gespielt wird oder die Figur
+  // kommt, geht oder redet. Wartet sie nur auf den Start, reicht ein ruhiger Takt für das Funkeln im Hintergrund.
+  const CALM_MS = 110;
+  let calm = false, calmTimer = 0;
+  function wake() {
+    if (calmTimer) { clearTimeout(calmTimer); calmTimer = 0; }
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
   function frame(now) {
-    let dt = Math.min(0.033, (now - last) / 1000 || 0);
+    raf = 0;
+    const raw = (now - last) / 1000 || 0;
+    let dt = Math.min(0.033, raw);
+    // Im ruhigen Takt liegen die Bilder weiter auseinander: Das Funkeln läuft mit der echten Zeit
+    if (calm) time += Math.min(0.3, raw) - dt;
     last = now;
     // kurze Zeitlupe direkt nach dem Treffer
     // Auftritt der Figur: läuft nur, wenn man zusieht. Sonst gilt gleich der Endzustand.
@@ -1163,7 +1175,15 @@ export function initFlug(els, opts) {
       if (!(reduce && state !== 'run' && state !== 'crash')) update(dt);
       draw();
     }
-    raf = requestAnimationFrame(frame);
+    calm = false;
+    if (!live) return;      // Ruhe, bis das Spielfeld wieder im Bild ist (viewWatch, visibilitychange)
+    const quick = state === 'run' || state === 'crash' || fig.t !== (want ? 1 : 0) || head.open > 0.02
+      || (state === 'ready' && fig.t >= 1 && !!opts.talking && opts.talking())
+      || shake > 0.3 || flash > 0.01 || puffs.length > 0 || pops.length > 0;
+    if (quick) raf = requestAnimationFrame(frame);
+    else if (!reduce) { calm = true; calmTimer = setTimeout(() => { calmTimer = 0; if (!raf) raf = requestAnimationFrame(frame); }, CALM_MS); }
+    // ohne Bewegung: Das Standbild bleibt, bis sich der Zustand ändert (alle 400 ms nachsehen)
+    else calmTimer = setTimeout(() => { calmTimer = 0; if (!raf) raf = requestAnimationFrame(frame); }, 400);
   }
 
   let result = null; // letzte Runde: { m, record, wrote }
@@ -1233,6 +1253,7 @@ export function initFlug(els, opts) {
     canvas.focus({ preventScroll: true });
     const r = stage.getBoundingClientRect();
     if (r.top < 64 || r.bottom > innerHeight) stage.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    wake();
   }
 
   // ---------- Eingabe: gedrückt halten, mit Maus, Finger oder Leertaste ----------
@@ -1278,14 +1299,19 @@ export function initFlug(els, opts) {
   const viewWatch = new IntersectionObserver((entries) => {
     shown = entries[0].isIntersecting;
     if (!shown) hold = false;
+    else wake();
   });
   viewWatch.observe(stage);
+  const onVisible = () => { if (!document.hidden) wake(); };
+  document.addEventListener('visibilitychange', onVisible);
 
   resize();
   raf = requestAnimationFrame(frame);
 
   const destroy = () => {
     cancelAnimationFrame(raf);
+    clearTimeout(calmTimer);
+    document.removeEventListener('visibilitychange', onVisible);
     sizeWatch.disconnect();
     viewWatch.disconnect();
     startBtn.removeEventListener('click', start);

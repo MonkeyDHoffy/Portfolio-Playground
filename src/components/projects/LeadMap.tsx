@@ -113,7 +113,9 @@ export const leadMapCss = `
   .lm-lead .lm-halo { opacity: 0.24; }
   .lm-cross { fill: none; stroke: var(--lm-cross); stroke-width: 1.9; stroke-linecap: round; }
   .lm-cross .lm-lens { fill: var(--lm-cross); fill-opacity: 0.2; }
-  .lm-ping { opacity: 0; vector-effect: non-scaling-stroke; }
+  /* Der Ring wächst als Ganzes, die Linie also mit: Nur so spielt der Browser die Bewegung ohne Neuzeichnen ab. Dafür
+     startet sie dünner, im Verblassen wird sie breiter. */
+  .lm-ping { opacity: 0; stroke-width: 1.2; }
   @keyframes lm-cross { ${crossFrames} }
   @keyframes lm-ping { ${pingFrames} 100% { opacity: 0; transform: scale(0.55); } }
   ${leadFrames}
@@ -121,7 +123,8 @@ export const leadMapCss = `
     .lm-cross { animation: lm-cross ${TOTAL}s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
     .lm-ping { animation: lm-ping ${TOTAL}s ease-out infinite; }
     .lm-lead { animation-duration: ${TOTAL}s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
-    .lm:not(.is-run) .lm-cross, .lm:not(.is-run) .lm-ping, .lm:not(.is-run) .lm-lead { animation-play-state: paused; }
+    /* Außer Sicht läuft nichts: Die Szene zeigt ihr Endbild und belegt keine eigenen Ebenen im Browser */
+    .lm:not(.is-run) .lm-cross, .lm:not(.is-run) .lm-ping, .lm:not(.is-run) .lm-lead { animation: none !important; }
   }
   @media (prefers-reduced-motion: reduce) {
     .lm-lead { animation: none !important; }

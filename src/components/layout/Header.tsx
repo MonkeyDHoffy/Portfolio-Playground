@@ -4,6 +4,7 @@ import { LangToggle } from './LangToggle';
 import { ConfirmPopup } from '../ui/ConfirmPopup';
 import { useIsPhone } from '../../hooks/useIsPhone';
 import { unlock } from '../../achievements/store';
+import { measureNext } from '../../lib/frame';
 
 const LINE = 'rgba(255,255,255,0.12)';
 
@@ -87,12 +88,14 @@ export function Header() {
       setActiveNav(current);
     };
 
+    // höchstens einmal je Bild, und zusammen mit allen anderen Messungen (lib/frame)
+    const queue = () => measureNext(updateActive, updateActive);
     updateActive();
-    window.addEventListener('scroll', updateActive, { passive: true });
-    window.addEventListener('resize', updateActive);
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
     return () => {
-      window.removeEventListener('scroll', updateActive);
-      window.removeEventListener('resize', updateActive);
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
     };
   }, []);
 

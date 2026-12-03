@@ -84,7 +84,6 @@ body {
   color: var(--ink);
   line-height: 1.5;
   font-size: 17px;
-  --spotlight-prox: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -128,6 +127,19 @@ body {
 html ::-webkit-scrollbar-thumb {
   box-shadow:
     0 0 calc(10px + 14px * var(--scrollbar-glow)) color-mix(in srgb, var(--tangerine) 72%, transparent),
+    inset 0 0 0 1px rgba(255,255,255,0.14);
+}
+/* Beim Scrollen glüht die Leiste der Seite stärker, in zwei Stufen (fx/ScrollbarController.tsx). Die Stufe steht als
+   Attribut am <html> und trifft nur dessen eigene Leiste: Eine Variable am <html> würde bei jeder Änderung die
+   Styles der ganzen Seite neu rechnen. */
+html[data-sb="1"]::-webkit-scrollbar-thumb {
+  box-shadow:
+    0 0 16px color-mix(in srgb, var(--tangerine) 72%, transparent),
+    inset 0 0 0 1px rgba(255,255,255,0.14);
+}
+html[data-sb="2"]::-webkit-scrollbar-thumb {
+  box-shadow:
+    0 0 21px color-mix(in srgb, var(--tangerine) 72%, transparent),
     inset 0 0 0 1px rgba(255,255,255,0.14);
 }
 
@@ -201,10 +213,10 @@ p { text-wrap: pretty; }
 ::selection { background: var(--emerald); color: #000; }
 
 /* Spotlight near interactive elements — buttons glow up (Idea 2) */
-.spotlight-near .cta-fx {
+.cta-fx[data-lit] {
   filter:
-    brightness(calc(1.02 + var(--spotlight-prox) * 0.22))
-    drop-shadow(0 0 calc(4px + var(--spotlight-prox) * 14px) rgba(255, 255, 255, calc(0.12 + var(--spotlight-prox) * 0.35)));
+    brightness(calc(1.02 + var(--spot-prox, 0) * 0.22))
+    drop-shadow(0 0 calc(4px + var(--spot-prox, 0) * 14px) rgba(255, 255, 255, calc(0.12 + var(--spot-prox, 0) * 0.35)));
   transition: filter 120ms linear;
 }
 
@@ -270,33 +282,58 @@ p { text-wrap: pretty; }
   text-decoration: none;
   cursor: pointer;
   transition: box-shadow 300ms ease, color 200ms ease;
+  /* Farbverlauf des Lichtstreifens, einmal rundherum */
+  --cta-ring: rgba(16,185,129,0.28) 0 62%, var(--emerald) 78%, var(--paper) 86%, var(--tangerine) 93%, rgba(16,185,129,0.28) 100%;
+}
+.cta-fx.cta-tangerine {
+  --cta-ring: rgba(245,130,32,0.3) 0 62%, var(--tangerine) 78%, var(--paper) 86%, var(--emerald) 93%, rgba(245,130,32,0.3) 100%;
 }
 .cta-fx.cta-emerald { color: var(--emerald); }
 .cta-fx[hidden] { display: none; }
+/* Ohne Maus dreht sich der Streifen. Dafür dreht sich eine große Fläche mit dem Verlauf hinter dem Button, und eine
+   zweite Fläche in der Farbe des Buttons deckt alles bis auf den Rand ab. Eine Drehung spielt der Browser ab, ohne
+   neu zu zeichnen. Würde stattdessen der Winkel des Verlaufs animiert, müsste er jedes Bild neu malen. */
 .cta-fx::before {
   content: '';
   position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  background: conic-gradient(from 0deg, var(--cta-ring));
+  transform: translate(-50%, -50%);
+  animation: cta-spin 3.2s linear infinite;
+  pointer-events: none;
+  z-index: -2;
+}
+.cta-fx::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 8.5px;
+  background: inherit;
+  pointer-events: none;
+  z-index: -1;
+}
+/* Mit Maus: Streifen dreht nicht mehr, sondern zeigt zum Cursor (CtaAim setzt --cta-ang),
+   und wird heller, je näher der Cursor kommt (--cta-near). Er liegt dann als Rahmen auf dem Rand. */
+.cta-aim .cta-fx::before {
   inset: 0;
+  width: auto;
+  aspect-ratio: auto;
   border-radius: inherit;
   padding: 1.5px;
-  background: conic-gradient(from var(--cta-ang), rgba(16,185,129,0.28) 0 62%, var(--emerald) 78%, var(--paper) 86%, var(--tangerine) 93%, rgba(16,185,129,0.28) 100%);
+  background: conic-gradient(from var(--cta-ang), var(--cta-ring));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: cta-spin 3.2s linear infinite;
-  pointer-events: none;
-  z-index: 1;
-}
-/* Mit Maus: Streifen dreht nicht mehr, sondern zeigt zum Cursor (CtaAim setzt --cta-ang),
-   und wird heller, je näher der Cursor kommt (--cta-near). */
-.cta-aim .cta-fx::before {
+  transform: none;
   animation: none;
+  z-index: 1;
   opacity: calc(0.55 + var(--cta-near, 0) * 0.45);
   filter: brightness(calc(1 + var(--cta-near, 0) * 0.5));
 }
-.cta-tangerine::before {
-  background: conic-gradient(from var(--cta-ang), rgba(245,130,32,0.3) 0 62%, var(--tangerine) 78%, var(--paper) 86%, var(--emerald) 93%, rgba(245,130,32,0.3) 100%);
-}
+.cta-aim .cta-fx::after { content: none; }
 .cta-emerald:hover,
 .cta-emerald:focus-visible { box-shadow: 0 0 28px -6px rgba(16,185,129,0.6); }
 .cta-tangerine:hover,
@@ -308,7 +345,7 @@ p { text-wrap: pretty; }
   .cta-emerald { box-shadow: 0 0 28px -6px rgba(16,185,129,0.6); }
   .cta-tangerine { box-shadow: 0 0 28px -6px rgba(245,130,32,0.6); }
 }
-@keyframes cta-spin { to { --cta-ang: 360deg; } }
+@keyframes cta-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
 /* Spotlight shoots back out of the button: short tangerine pulse */
 .cta-fx.cta-release { animation: cta-release 520ms cubic-bezier(.2,.8,.2,1); }
 @keyframes cta-release {
@@ -472,7 +509,10 @@ p { text-wrap: pretty; }
   height: 96px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(245, 130, 32, 0.62) 0, rgba(245, 130, 32, 0.24) 30%, rgba(245, 130, 32, 0) 70%);
+  /* Die Spitze pulsiert von selbst: Die Lage setzt das Skript (transform), die Größe läuft hier (scale) */
+  animation: wst-tip 345ms ease-in-out infinite alternate;
 }
+@keyframes wst-tip { from { scale: 0.9; } to { scale: 1.1; } }
 .wst-pulse b::after {
   content: '';
   position: absolute;
@@ -593,7 +633,10 @@ p { text-wrap: pretty; }
   border-radius: inherit;
   pointer-events: none;
   z-index: 10;
+  /* aus, solange der Cursor nicht in Reichweite ist (ui/EdgeGlow.tsx): Sonst hielte jede Karte einen Weichzeichner vor */
+  display: none;
 }
+.edge-glow.is-near { display: block; }
 .edge-glow::before,
 .edge-glow-halo::before {
   content: '';
@@ -620,7 +663,7 @@ p { text-wrap: pretty; }
   background: radial-gradient(280px circle at calc(var(--gx, -999px) + 10px) calc(var(--gy, -999px) + 10px), rgba(245, 130, 32, 1), rgba(245, 130, 32, 0.45) 35%, rgba(16, 185, 129, 0.3) 55%, transparent 75%);
 }
 @media (hover: none) {
-  .edge-glow { display: none; }
+  .edge-glow.edge-glow { display: none; }
 }
 
 /* Header: durchgehendes Band im Material des Laufbands (dunkles Grün, Kanten von Emerald zu Tangerine,
@@ -1325,3 +1368,26 @@ p { text-wrap: pretty; }
   .wstage-cone, .wstage-say, .wterm-qbtn, .wterm-prompt, .wbench-pc, .wterm-case::before { transition: none; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- Außer Sicht ruht alles (lib/away.ts setzt .is-away an den Blöcken der Seite) ----------
+   Daueranimationen halten an, solange ihr Block nicht im Bild ist. Die Liste nennt jede einzeln: So muss der Browser
+   beim Wechsel nur diese Elemente neu berechnen, nicht den ganzen Block. Standby-Lichter der Fenster und die Schreib-
+   marken fallen ganz weg (none), damit sie außer Sicht keine eigene Ebene im Browser belegen. */
+.is-away .ticker-run,
+.is-away .cta-fx::before,
+.is-away .wos-power svg,
+.is-away .wsl-caret::after,
+.is-away .wsl-line::after,
+.is-away .wsl-node span::before,
+.is-away .wsl-node span::after,
+.is-away .wsl-node svg,
+.is-away .wsl-wire::after,
+.is-away .wsl-map-home circle,
+.is-away .wsl-tools li::after,
+.is-away .wsl-tools svg,
+.is-away .wsl-way li.is-now::after,
+.is-away .pg-dots .is-window,
+.is-away .pt-window::before { animation-play-state: paused !important; }
+.is-away .pt-off b,
+.is-away .wstage-cursor,
+.is-away .wterm-cur { animation: none !important; }

@@ -71,6 +71,9 @@ export function useAutoScrollReveal<T extends HTMLElement>(rootRef: RefObject<T>
               el.style.opacity = '1';
               el.style.transform = 'translateY(0)';
             }, delay);
+            // Ist das Einblenden vorbei, gibt das Element seine eigene Ebene im Browser wieder frei. Die Transformation
+            // bleibt stehen: Sie hält die Stapelreihenfolge, wie sie ist.
+            setTimeout(() => { el.style.willChange = ''; }, delay + 750);
             obs.unobserve(el);
           }
         });

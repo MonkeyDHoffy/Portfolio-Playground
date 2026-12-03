@@ -78,6 +78,9 @@ const SIGS = 7;          // Signale: so viele kurze Striche laufen auf der leuch
 const SIG_GAP = 210;     // Abstand zwischen zwei Signalen (px)
 const SIG_SPEED = 170;   // Tempo der Signale (px/s)
 const DAZZLE_TEXT = { de: 'Hey, das blendet!', en: 'Hey, that’s blinding!' };
+const CALM_MS = 170;     // Ruhiger Takt: Steht die Figur nur da, wird sie etwa sechsmal je Sekunde gezeichnet
+const REST_MS = 3200;    // So lange nach der letzten Bewegung laufen die Signale auf der Bahn noch weiter
+const BOOT_MS = 1800;    // Danach ist das Anspringen eines Fensters vorbei (längste Folge: 780 ms Runde + 690 ms Bild)
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const n1 = (v) => v.toFixed(1);
@@ -182,7 +185,7 @@ export function initStage(opts = {}) {
         litPaths: [...svg.querySelectorAll('.wst-c-lit path')], jacket: svg.querySelector('.wst-c-base'),
         plug: svg.querySelector('.wst-c-plug'), pin: svg.querySelector('.wst-c-plug .wst-c-pin'),
         socket: svg.querySelector('.wst-c-socket'), pin0: svg.querySelector('.wst-c-socket .wst-c-pin'),
-        d: '', len: 0, fill: -1, on: null, on0: null, used: false,
+        d: '', len: 0, fill: -1, on: null, on0: null, used: false, poly: null,
       };
       wires.set(id, w);
     }
@@ -203,6 +206,14 @@ export function initStage(opts = {}) {
       w.svg.setAttribute('viewBox', `${n1(x0)} ${n1(y0)} ${n1(bw)} ${n1(bh)}`);
       for (const el of w.paths) el.setAttribute('d', path);
       w.len = w.jacket.getTotalLength();
+      // Die Bahn besteht nur aus Geraden: Ihre Punkte als Linienzug merken, damit die Lage eines Punkts auf ihr
+      // (Spitze, Schweif, Signale) ohne Abfrage am SVG berechnet werden kann
+      const nums = path.match(/-?[\d.]+/g).map(Number), px = [], py = [], cum = [0];
+      for (let i = 0; i < nums.length; i += 2) {
+        px.push(nums[i]); py.push(nums[i + 1]);
+        if (i) cum.push(cum[cum.length - 1] + Math.hypot(nums[i] - nums[i - 2], nums[i + 1] - nums[i - 1]));
+      }
+      w.poly = { px, py, cum };
       for (const el of w.litPaths) el.setAttribute('stroke-dasharray', `${n1(w.len)} ${n1(w.len + 4)}`);
       w.fill = -1; w.on = null; w.on0 = null;
       const turn = (a, b) => n1((Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI);
@@ -270,13 +281,25 @@ export function initStage(opts = {}) {
   // Monitor an- und ausschalten. booted = false: Der Zustand wird nur gesetzt, ohne dass der Monitor sichtbar anspringt.
   let booted = false;
   const busC = [];        // Uhren der Sammelschiene je Gruppe (Sekunden), [0] = Reihe der Brain-Food-Karte
+  // Ist das Anspringen oder Ausgehen vorbei, fallen data-boot und "off" wieder weg: Sonst hielten die beendeten
+  // Animationen jedes Fensters dauerhaft eigene Ebenen im Browser fest, und jedes Bild der Seite würde teurer.
+  const powerTimers = new Map();
+  const settle = (el, ms, fn) => {
+    clearTimeout(powerTimers.get(el));
+    powerTimers.set(el, setTimeout(() => { powerTimers.delete(el); fn(); }, ms));
+  };
   const setPower = (el, on) => {
     const was = el.dataset.power;
     if (on) {
       if (was === 'on') return;
-      if (booted) el.dataset.boot = '1'; else delete el.dataset.boot;
+      if (booted) { el.dataset.boot = '1'; settle(el, BOOT_MS, () => { delete el.dataset.boot; }); }
+      else { delete el.dataset.boot; clearTimeout(powerTimers.get(el)); powerTimers.delete(el); }
       el.dataset.power = 'on';
-    } else if (was === 'on') el.dataset.power = 'off';
+    } else if (was === 'on') {
+      el.dataset.power = 'off';
+      delete el.dataset.boot;
+      settle(el, 600, () => { if (el.dataset.power === 'off') delete el.dataset.power; });
+    }
   };
 
   // ---------- Vermessen: nur beim Laden und wenn sich das Layout ändert ----------
@@ -959,8 +982,16 @@ export function initStage(opts = {}) {
     const sp = M.spine;
     let seg = sp[0];
     for (const s of sp) { if (len > s.L0 + 0.01 || (dir < 0 && len >= s.L0 - 0.01)) seg = s; else break; }
-    return seg.w.jacket.getPointAtLength(clamp(len - seg.L0, 0, seg.len));
+    const { px, py, cum } = seg.w.poly, n = cum.length - 1;
+    const u = clamp(len - seg.L0, 0, cum[n]);
+    let i = 1;
+    while (i < n && cum[i] < u) i++;
+    const f = (u - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
+    return { x: px[i - 1] + (px[i] - px[i - 1]) * f, y: py[i - 1] + (py[i] - py[i - 1]) * f };
   }
+  // Transformation nur schreiben, wenn sie sich geändert hat
+  const putWas = new WeakMap();
+  const put = (el, v) => { if (putWas.get(el) !== v) { putWas.set(el, v); el.style.transform = v; } };
   function setPulse(show, len, dir, now, run) {
     if (!show || !M.spine.length) {
       if (pulseOn) { pulseOn = false; pulseEl.classList.remove('is-on'); }
@@ -968,11 +999,15 @@ export function initStage(opts = {}) {
     }
     if (!pulseOn) { pulseOn = true; pulseEl.classList.add('is-on'); }
     const p = pointAt(len, dir);
-    pHead.style.transform = `translate(${n1(p.x)}px, ${n1(p.y)}px) scale(${(1 + Math.sin(now / 110) * 0.1).toFixed(3)})`;
+    // Die Spitze pulsiert per CSS (.wst-pulse b, Eigenschaft scale): Steht die Energie still, schreibt das Skript hier
+    // nichts mehr. Ihr Ort steht deshalb in der Eigenschaft translate, nicht in transform: Der Browser rechnet
+    // translate vor scale, die Spitze pulsiert also um ihre eigene Mitte. Mit transform würde scale den Ort mitstrecken.
+    const at = `${n1(p.x)}px ${n1(p.y)}px`;
+    if (pHead._at !== at) { pHead._at = at; pHead.style.translate = at; }
     // Schweif: Steht die Energie, zieht er sich in die Spitze zurück
     pBits.forEach((b, i) => {
       const q = pointAt(len - dir * (i + 1) * 11 * run, dir), j = Math.sin(now / 90 + (i + 1) * 1.7) * 3.5 * run;
-      b.style.transform = `translate(${n1(q.x + j)}px, ${n1(q.y - j)}px) scale(${run.toFixed(2)})`;
+      put(b, `translate(${n1(q.x + j)}px, ${n1(q.y - j)}px) scale(${run.toFixed(2)})`);
     });
   }
 
@@ -1094,7 +1129,7 @@ export function initStage(opts = {}) {
   }
 
   // ---------- Große Ansicht der Karte: dieselbe Figur noch einmal, mit eigenem Körper und Kopf ----------
-  let view = null, viewKit = null, viewScan = 0;
+  let view = null, viewKit = null;
   function paintView(dt) {
     const c = view.canvas, w = c.clientWidth, h = c.clientHeight;
     if (!w || !h) return;
@@ -1117,7 +1152,13 @@ export function initStage(opts = {}) {
   // phase: wait → walk → wave (Auftritt am Sender) · here (steht oder sitzt am Halt F.at) · out (zerfällt) ·
   //        wire (als Energie im Kabel) · in (setzt sich zusammen)
   const F = { phase: reduce || seen ? 'here' : 'wait', at: 'sender', t: 0, x: -50, speed: 95, len: 0, dir: 1, run: 0, low: false, burst: null, glow: 0 };
-  let raf = 0, last = 0, talking = false, typing = false, seatDip = 0, seatV = 0, dazzle = 0, landed = false, tick = 0, charged = null, live = false;
+  let raf = 0, last = 0, talking = false, typing = false, seatDip = 0, seatV = 0, dazzle = 0, landed = false, charged = null, live = false;
+  // Takt: pace = Ergebnis des letzten Schritts (siehe step), calmTimer = Wecker des ruhigen Takts, paintedAt = letztes
+  // gezeichnetes Bild, actAt = letzte Bewegung der Figur, wasActing = im letzten Schritt galt sie als bewegt, figOn = sie steht sichtbar im Bild,
+  // flow = Stärke der Signale (0…1), flowAt = letzte Bewegung der Energie oder der Seite, headOk = Kopfbilder geladen
+  let pace = 2, calmTimer = 0, paintedAt = 0, actAt = 0, wasActing = false, figOn = false, flow = 1, flowAt = performance.now(), headOk = false;
+  // Lage des Kopfs im zuletzt gezeichneten Bild (für das Spotlight auf dem Kopf)
+  let headBox = null, headIn = null;
   // Schreibtisch: Uhr der Stücke vom Rechner zu Monitor und Antenne (Sekunden), Monitor wartet auf die Energie,
   // Seite des Rechners, auf der die Energie steht, Rest seines Aufleuchtens, Zwischenruf in der Sprechblase
   let deskC = 0, rxDue = false, pcSide = null, pcFlash = 0, pcLit = false;
@@ -1139,15 +1180,45 @@ export function initStage(opts = {}) {
     return Math.sin(syl * Math.PI) * amp;
   }
 
+  // Die Bühne rechnet nur, solange sich etwas bewegt. step() meldet, wie es weitergeht:
+  //   2 = jedes Bild (Energie läuft, Figur bewegt sich, etwas blendet)
+  //   1 = ruhiger Takt: Die Figur steht sichtbar da, atmet und blinzelt (alle CALM_MS)
+  //   0 = Ruhe, bis kick() weckt: Scrollen, Maus bei sichtbarer Figur, neues Layout, Ereignisse der Szene
+  // Schwache Geräte: Kommt die Bühne im vollen Takt eine Weile nicht mit (Bilder knapp zu spät, also unter etwa
+  // 40 je Sekunde), zeichnet sie für den Rest des Besuchs höchstens 30 Bilder je Sekunde. Das halbiert ihre Last.
+  const born = performance.now();
+  let lite = false, late = 0, fullAt = 0;
   function frame(now) {
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000 || 0);
-    last = now;
-    // Ersetzt React Elemente, ohne dass sich das Layout ändert (Sprachwechsel), zeigen die Verweise ins Leere
-    if (++tick % 45 === 0) {
-      const lost = (el) => el && !el.isConnected;
-      if (lost(M.C && M.C.canvas) || lost(M.B && M.B.canvas) || lost(M.B && M.B.pc) || lost(M.probe) || lost(M.G && M.G.el)) dirty = true;
+    raf = 0;
+    if (pace === 2 && fullAt) {
+      const gap = now - fullAt;
+      if (lite && gap < 30) { raf = requestAnimationFrame(frame); return; }
+      // Einzelne Hänger (Laden, Tab im Hintergrund) zählen nicht, nur eine Reihe verspäteter Bilder
+      if (!lite && now - born > 4000) {
+        late = gap > 24 && gap < 120 ? late + 1 : Math.max(0, late - 2);
+        if (late > 40) lite = true;
+      }
     }
+    fullAt = now;
+    let next = 1;       // wirft ein Schritt einen Fehler, geht es im ruhigen Takt weiter
+    try { next = step(now); } finally {
+      pace = next;
+      // Ein Ereignis aus dem Schritt selbst kann schon geweckt haben: nie zwei Bilder zugleich bestellen
+      if (!raf && !calmTimer) {
+        if (next === 2) raf = requestAnimationFrame(frame);
+        else if (next === 1) calmTimer = setTimeout(() => { calmTimer = 0; if (!raf) raf = requestAnimationFrame(frame); }, CALM_MS);
+      }
+    }
+  }
+  function kick() {
+    if (calmTimer) { clearTimeout(calmTimer); calmTimer = 0; }
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  function step(now) {
+    const raw = (now - last) / 1000 || 0, dt = Math.min(0.05, raw);
+    // Im ruhigen Takt liegen die Bilder weit auseinander: Atmen, Lidschlag und Pausen laufen mit der echten Zeit weiter
+    const lag = pace === 1 ? Math.min(0.4, raw) - dt : 0;
+    last = now;
     const sy = window.scrollY, vh = window.innerHeight;
     if (dirty) {
       measure();
@@ -1157,8 +1228,9 @@ export function initStage(opts = {}) {
       else if (s) F.len = s.L;
     }
     const { A, B, C } = M;
-    if (!A) return;
-    F.t += dt;
+    if (!A) return 0;
+    const phase0 = F.phase, len0 = F.len;
+    F.t += dt + lag;
     // Am Seitenende ist die Energie am Ziel, auch wenn das Fenster höher ist als der Rest der Seite
     const target = sy >= M.maxS - 2 ? M.total : lookup(sy);
     const onScreen = (st) => M.top + st.box.y - sy < vh && M.top + st.box.y + st.box.h - sy > 0;
@@ -1311,19 +1383,41 @@ export function initStage(opts = {}) {
     // Geblendet (siehe unten, Stand des letzten Bildes) zappelt die Figur mit den Armen
     rig.update(dt, { walking, waving, flailing: dazzle > 0.3, knocking, typing: typing && seated, talking: talking && seated, speed: F.speed / A.k, still: reduce });
     hs.target = talking && !reduce ? mouth(dt) : 0;
-    if (!reduce) head.update(dt, walking ? Math.sin(rig.state.phase * 2) * 700 : 0);
+    if (!reduce) {
+      head.update(dt, walking ? Math.sin(rig.state.phase * 2) * 700 : 0);
+      rig.state.t += lag; hs.nextBlink -= lag;
+    }
 
     // Stuhl federt beim Hinsetzen nach
     seatV += (-seatDip * 260 - seatV * 14) * dt; seatDip += seatV * dt;
+    if (Math.abs(seatDip) < 0.004 && Math.abs(seatV) < 0.05) { seatDip = 0; seatV = 0; }
     const dip = seated && !reduce ? clamp(seatDip, -1, 2.4) : 0;
 
-    let headBox = null, headIn = null;
-    const paint = (st, body) => {
+    // Fenster: Schläge an die Scheibe und ihre Ringe laufen mit, auch wenn gerade nicht gezeichnet wird
+    if (C && figure && figure.st === C && knock(rings, rig, C.foot.x, C.foot.y, C.k, dt)) nudge(0.22);
+
+    // Bewegt sich die Figur oder ihre Umgebung? Dann wird jedes Bild gezeichnet, sonst nur im ruhigen Takt.
+    const ok = head.ready();
+    // Eine Feder steht im Umkehrpunkt kurz still: Deshalb gilt die Figur noch einen Moment als bewegt.
+    if (walking || waving || knocking || burst || (seated && (typing || talking)) || rig.busy() || head.busy()
+      || seatDip !== 0 || senderOn > 0 || antOn > 0 || F.glow > 0 || rings.length > 0 || dazzle > 0 || hs.squint > 0.01) actAt = now;
+    const acting = !reduce && now - actAt < 220;
+    const due = acting || wasActing || ok !== headOk || now - paintedAt >= CALM_MS - 10;
+    wasActing = acting; headOk = ok;
+    if (due) paintedAt = now;
+    if (!figure) { headBox = null; headIn = null; }
+    // Station zeichnen, wenn sie im Bild ist und ein Bild fällig ist. Was außer Sicht ein Bild verpasst hat,
+    // wird nachgeholt, sobald es wieder ins Bild kommt (st.fresh).
+    const paint = (st, vis, body) => {
+      if (!vis) { if (due) st.fresh = false; return false; }
+      if (!due && st.fresh) return false;
+      st.fresh = true;
       const g = st.ctx;
       g.setTransform(st.d, 0, 0, st.d, 0, 0);
       g.clearRect(0, 0, st.box.w, st.box.h);
       g.translate(-st.box.x, -st.box.y);
       body(g);
+      return true;
     };
     const paintWho = (g, st) => {
       if (burst && burst.st === st && F.burst) {
@@ -1339,14 +1433,12 @@ export function initStage(opts = {}) {
       return false;
     };
 
-    if (visA) {
-      paint(A, (g) => {
-        g.save(); g.translate(A.sender.x, A.sender.y); g.scale(A.sender.ks, A.sender.ks); rig.sender(g, senderOn, now); g.restore();
-        paintWho(g, A);
-      });
-    }
-    if (visB) {
-      paint(B, (g) => {
+    const paintedA = paint(A, visA, (g) => {
+      g.save(); g.translate(A.sender.x, A.sender.y); g.scale(A.sender.ks, A.sender.ks); rig.sender(g, senderOn, now); g.restore();
+      paintWho(g, A);
+    });
+    if (B) {
+      paint(B, visB, (g) => {
         g.save(); g.translate(B.foot.x, B.foot.y); g.scale(B.k, B.k); rig.chair(g, dip * 0.6); rig.keyboard(g); g.restore();
         g.save(); g.translate(B.ant.x, B.ant.y); g.scale(B.ant.ks, B.ant.ks); rig.sender(g, antOn, now); g.restore();
         paintWho(g, B);
@@ -1364,31 +1456,22 @@ export function initStage(opts = {}) {
       // Im Fenster: Figur hinter Glas. Ohne Bewegung steht sie fest darin.
       const who = reduce ? { st: C, x: C.foot.x, y: C.foot.y, k: C.k } : null;
       const busy = who || (figure && figure.st === C) || (burst && burst.st === C);
-      if (busy && visC) {
+      if (busy) {
         C.used = true;
-        paint(C, (g) => {
+        paint(C, visC, (g) => {
           if (who) drawFigure(g, who.x, who.y, who.k, false);
           else paintWho(g, C);
-          if (figure && figure.st === C && knock(rings, rig, C.foot.x, C.foot.y, C.k, dt)) nudge(0.22);
           drawRings(g, rings, C.k);
         });
-      } else if (C.used && !busy) {
+      } else if (C.used) {
         C.used = false; rings.length = 0;
-        paint(C, () => {});
+        C.fresh = false;
+        paint(C, true, () => {});
       }
     }
 
-    // Große Ansicht der Karte, falls sie offen ist
-    viewScan -= dt;
-    if (viewScan <= 0) {
-      viewScan = 0.25;
-      const c = document.querySelector('canvas.wst-view');
-      if (c !== (view && view.canvas)) {
-        view = c ? { canvas: c, t: 0, rings: [], d: 1, ctx: null } : null;
-        if (view && !viewKit) viewKit = { body: createRig(), face: createHead(ASSETS) };
-      }
-    }
-    if (view) paintView(dt);
+    // Große Ansicht der Karte, falls sie offen ist (gesucht wird sie im Herzschlag, siehe beat)
+    if (view) paintView(dt + lag);
 
     // Cursor-Spotlight direkt auf dem Kopf: Figur kneift die Augen zu und beschwert sich, der Satz steht über ihrem
     // Kopf im Canvas. Nur ganz am Anfang der Seite, auf dem Band (Station A): An den späteren Stationen reagiert sie
@@ -1397,13 +1480,14 @@ export function initStage(opts = {}) {
     const hovering = ptr.fine && headBox && headIn === A && !reduce && px > headBox.x && px < headBox.x + headBox.w && py > headBox.y && py < headBox.y + headBox.h;
     dazzle = hovering ? Math.min(1.6, dazzle + dt) : Math.max(0, dazzle - dt * 2);
     hs.squint += ((dazzle > 0.2 ? 1 : 0) - hs.squint) * Math.min(1, dt * 14);
-    if (headBox && headIn === A && dazzle > 0.3) {
+    if (paintedA && headBox && headIn === A && dazzle > 0.3) {
       const g = A.ctx;
       g.setTransform(A.d, 0, 0, A.d, 0, 0); g.translate(-A.box.x, -A.box.y);
       drawQuip(g, A.box, headBox, DAZZLE_TEXT[document.documentElement.lang === 'en' ? 'en' : 'de'], Math.min(1, (dazzle - 0.3) * 4));
     }
 
     // Kabel, Skills und Spitze der Energie
+    let ticking = false;    // eine der Uhren (Schreibtisch, Sammelschiene) läuft noch
     for (const f of M.fills) fillWire(f.w, phased(F.len - f.L0, f.ph));
     for (const r of M.reveals) {
       const on = F.len >= r.L;
@@ -1417,8 +1501,10 @@ export function initStage(opts = {}) {
     const ch = M.chain, dStop = ch && stopOf('desk');
     if (dStop) {
       const want = reduce || F.len >= dStop.L - 1.5;
+      const c0 = deskC;
       if (reduce || !visB) deskC = want ? ch.max : 0;           // außer Sicht: gleich am Ziel
       else deskC = clamp(deskC + (want ? dt : -3 * dt), 0, ch.max);
+      if (deskC !== c0) ticking = true;
       for (const f of ch.fills) fillWire(f.w, (deskC - f.t0) * CHAIN_SPEED);
       if (rxDue && deskC >= ch.tMon) { rxDue = false; emit('wackel:rx'); }
       const side = Math.abs(F.len - dStop.L) < 1.5 ? 0 : F.len < dStop.L ? -1 : 1;
@@ -1426,6 +1512,7 @@ export function initStage(opts = {}) {
       pcSide = side;
       pcFlash = Math.max(0, pcFlash - dt);
       if (pcFlash > 0 !== pcLit) { pcLit = pcFlash > 0; B.pc.classList.toggle('is-rx', pcLit); }
+      if (pcFlash > 0) ticking = true;
     }
     // Sammelschiene der kleinen Karten: läuft mit der Zeit, sobald die Energie in der Brain-Food-Karte ist
     const bus = M.bus;
@@ -1435,6 +1522,7 @@ export function initStage(opts = {}) {
       // Läuft die Energie auf der Hauptbahn schon weiter, ist die Schiene mindestens so weit wie ihre Spitze
       const lead = bus.lead && cStop && F.len > cStop.L + 1 ? Math.min(bus.max, BUS_LEAD + (F.len - cStop.L) / BUS_SPEED) : 0;
       let c0 = busC[0] || 0;
+      const sum0 = busC.reduce((a, v) => a + (v || 0), 0);
       if (reduce) c0 = bus.max;
       else if (!seen) c0 = want ? bus.max : 0;         // außer Sicht: gleich am Ziel
       else c0 = Math.max(lead, clamp(c0 + (want ? dt : -3 * dt), 0, bus.max));
@@ -1467,6 +1555,7 @@ export function initStage(opts = {}) {
       }
       const on = want || c0 > 0;
       if (on !== bus.on) { bus.on = on; setPower(bus.src, on); }
+      if (busC.reduce((a, v) => a + (v || 0), 0) !== sum0) ticking = true;
     }
     if (M.tiles.size) booted = true;
     // Weiche Übergänge erst, nachdem der Anfangszustand einmal gezeichnet ist
@@ -1474,19 +1563,24 @@ export function initStage(opts = {}) {
       live = true;
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('wst-live')));
     }
-    if (!pulse) F.run = 0;
+    const moving = Math.abs(F.len - len0) > 0.01;
+    if (!pulse || (!moving && F.run < 0.004)) F.run = 0;
     setPulse(pulse && !reduce, F.len, F.dir, now, F.run);
-    // Signale: kurze helle Striche laufen auf dem leuchtenden Teil der Hauptbahn zur Spitze
-    const sig = !reduce && F.len > 30 && M.spine.length > 0;
+    // Signale: kurze helle Striche laufen auf dem leuchtenden Teil der Hauptbahn zur Spitze. Sie laufen nur, solange
+    // sich etwas tut: Stehen Energie und Seite eine Weile still, blenden sie aus, und die Bühne kann ruhen.
+    if (moving || F.phase !== phase0) flowAt = now;
+    flow = clamp(flow + (now - flowAt < REST_MS ? dt / 0.35 : -dt / 0.7), 0, 1);
+    const sig = !reduce && F.len > 30 && M.spine.length > 0 && flow > 0;
     if (sig !== sigOn) { sigOn = sig; sigEl.classList.toggle('is-on', sig); }
     if (sig) {
       const range = SIGS * SIG_GAP, base = (now / 1000) * SIG_SPEED;
       sigBits.forEach((el, i) => {
         const back = range - ((base + i * SIG_GAP) % range), sAt = F.len - back;      // back = Abstand hinter der Spitze
-        if (sAt < 2) { el.style.opacity = '0'; return; }
+        const o = sAt < 2 ? '0' : (Math.min(1, back / 50, (range - back) / 140) * flow).toFixed(2);
+        if (el._o !== o) { el._o = o; el.style.opacity = o; }
+        if (sAt < 2) return;
         const p = pointAt(sAt, 1), q = pointAt(sAt + 2, 1);
-        el.style.opacity = Math.min(1, back / 50, (range - back) / 140).toFixed(2);
-        el.style.transform = `translate(${n1(p.x)}px, ${n1(p.y)}px) rotate(${n1((Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI)}deg)`;
+        put(el, `translate(${n1(p.x)}px, ${n1(p.y)}px) rotate(${n1((Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI)}deg)`);
       });
     }
     // Die Energie ist in den Projekten angekommen: Die Sektion zeigt, in welcher Karte die Figur steckt
@@ -1501,6 +1595,35 @@ export function initStage(opts = {}) {
       if (sec) sec.classList.add('is-charged');
       charged = sec;
     }
+
+    // ---- Wie geht es weiter? ----
+    const who = figure || burst;
+    figOn = !reduce && !!who && (who.st === A ? visA : who.st === B ? visB : visC);
+    if (dirty || view) return 2;
+    if (reduce) return 0;
+    // Die Figur wartet auf ihren Auftritt: nur wach bleiben, wenn man das Band sieht
+    if (F.phase === 'wait') return M.top + A.rest.y - sy < vh - 24 ? 2 : 0;
+    if (F.phase !== phase0 || F.phase === 'walk' || F.phase === 'wave' || F.phase === 'out' || F.phase === 'in') return 2;
+    if (moving || F.run > 0 || (F.phase === 'wire' && Math.abs(target - F.len) > 0.05)) return 2;
+    if (ticking || sig || (acting && figOn) || (M.wired && !root.classList.contains('wst-live'))) return 2;
+    return figOn ? 1 : 0;
+  }
+
+  // Herzschlag, auch während die Bühne ruht: Was sich ohne Scrollen und ohne neues Layout ändert, weckt sie.
+  const lost = (el) => el && !el.isConnected;
+  function beat() {
+    if (document.hidden) return;
+    // Ersetzt React Elemente, ohne dass sich das Layout ändert (Sprachwechsel), zeigen die Verweise ins Leere
+    if (lost(M.C && M.C.canvas) || lost(M.B && M.B.canvas) || lost(M.B && M.B.pc) || lost(M.probe) || lost(M.G && M.G.el)) dirty = true;
+    // Große Ansicht der Karte geöffnet oder geschlossen
+    const c = document.querySelector('canvas.wst-view');
+    if (c !== (view && view.canvas)) {
+      view = c ? { canvas: c, t: 0, rings: [], d: 1, ctx: null } : null;
+      if (view && !viewKit) viewKit = { body: createRig(), face: createHead(ASSETS) };
+      kick();
+    }
+    // Kopfbilder fertig geladen: einmal neu zeichnen
+    if (dirty || head.ready() !== headOk) kick();
   }
 
   // ---------- Eingaben ----------
@@ -1508,10 +1631,13 @@ export function initStage(opts = {}) {
     if (e.pointerType === 'mouse') { ptr.x = e.clientX; ptr.y = e.clientY; }
     hs.look.x = clamp((e.clientX / window.innerWidth - 0.3) * 2, -1, 1);
     hs.look.y = clamp((e.clientY / window.innerHeight - 0.4) * 2, -1, 1);
+    // Die Augen folgen der Maus: Nur dafür wecken, wenn die Figur gerade zu sehen ist
+    if (figOn) kick();
   };
-  const onTalk = (e) => { talking = !!e.detail; };
-  const onTyping = (e) => { typing = !!e.detail; };
-  const onNudge = () => nudge(1);
+  const onScroll = () => { flowAt = performance.now(); kick(); };
+  const onTalk = (e) => { talking = !!e.detail; kick(); };
+  const onTyping = (e) => { typing = !!e.detail; kick(); };
+  const onNudge = () => { nudge(1); kick(); };
   // Nachricht verschickt: Der Abzweig am Formular blitzt einmal auf
   let sentTimer = 0;
   const onSent = () => {
@@ -1523,7 +1649,7 @@ export function initStage(opts = {}) {
     w.svg.classList.add('is-sent');
     sentTimer = setTimeout(() => w.svg.classList.remove('is-sent'), 1600);
   };
-  const remeasure = () => { dirty = true; };
+  const remeasure = () => { dirty = true; kick(); };
 
   const ro = new ResizeObserver(remeasure);
   ro.observe(layer);
@@ -1544,6 +1670,9 @@ export function initStage(opts = {}) {
 
   last = performance.now();
   raf = requestAnimationFrame(frame);
+  const beatTimer = setInterval(beat, 250);
+  // Scrollen weckt die Bühne, auch das Wischen in einer Reihe (capture: Scroll-Ereignisse steigen nicht auf)
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
   window.addEventListener('resize', remeasure);
   window.addEventListener('load', remeasure);
   window.addEventListener('pointermove', onMove, { passive: true });
@@ -1554,7 +1683,10 @@ export function initStage(opts = {}) {
 
   return () => {
     cancelAnimationFrame(raf);
+    clearTimeout(calmTimer); clearInterval(beatTimer);
+    for (const t of powerTimers.values()) clearTimeout(t);
     ro.disconnect(); mo.disconnect();
+    document.removeEventListener('scroll', onScroll, { capture: true });
     window.removeEventListener('resize', remeasure);
     window.removeEventListener('load', remeasure);
     window.removeEventListener('pointermove', onMove);

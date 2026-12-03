@@ -110,15 +110,17 @@ export const projects: Project[] = [
     window: true,
   },
   {
+    // Auf der Seite heißt das Spiel „Demolition Acorns“ (Janniks Entscheidung vom 3.12.2026). Schlüssel, Repo und
+    // Dateinamen behalten die alte Schreibweise.
     key: 'demolishion-acorns',
     featured: true,
     wip: true,
-    title: 'Demolishion Acorns',
+    title: 'Demolition Acorns',
     origin: 'own',
-    tag: { de: 'Multiplayer-Game', en: 'Multiplayer game' },
+    tag: { de: 'Online-Multiplayer auf eigenem Server', en: 'Online multiplayer on my own server' },
     description: {
-      de: 'Ein Online-Multiplayer-Game für Browser und Windows und mein Hauptprojekt bei den Spielen. Eichel-Soldaten treten in einer Arena an, die dabei kaputtgeht. Drin stecken Netzwerkcode, ein eigener Spielserver, Bots und ein Level-Editor. Meine Spiele zeige ich nur als Clip.',
-      en: 'An online multiplayer game for browser and Windows, and my main project when it comes to games. Acorn soldiers fight in an arena that falls apart around them. It includes netcode, a dedicated game server, bots and a level editor. I only show my games as clips.',
+      de: 'Ein Online-Multiplayer-Game für Browser und Windows und mein Hauptprojekt bei den Spielen. Eichel-Soldaten treten in einer Arena an, die dabei kaputtgeht. Gespielt wird online über meinen eigenen Server. Drin stecken Netzwerkcode, der Spielserver, Bots und ein Level-Editor. Meine Spiele zeige ich nur als Clip.',
+      en: 'An online multiplayer game for browser and Windows, and my main project when it comes to games. Acorn soldiers fight in an arena that falls apart around them. It is played online on my own server. It includes netcode, the game server, bots and a level editor. I only show my games as clips.',
     },
     stack: ['Godot 4', 'GDScript', 'Python', 'ElevenLabs-API'],
     icon: 'acorns',
@@ -145,8 +147,8 @@ export const projects: Project[] = [
     origin: 'own',
     tag: { de: 'Hosting mit Docker und nginx', en: 'Hosting with Docker and nginx' },
     description: {
-      de: 'Meine Websites betreibe ich auf einem eigenen Server, den ich selbst eingerichtet habe. Sie laufen in Docker-Containern, ein nginx-Proxy davor verteilt die Anfragen und holt die Zertifikate automatisch. Neue Stände spiele ich per Skript zuerst auf eine Vorschau aus und prüfe sie dort, bevor sie live gehen. Der vorherige Stand bleibt als Rückweg liegen. Außerdem läuft dort ein kleiner Dienst, der die GitHub-Zahlen für diese Seite abruft.',
-      en: 'I run my websites on my own server, which I set up myself. They run in Docker containers, and an nginx proxy in front of them routes the requests and fetches the certificates automatically. I deploy new versions by script to a preview first and check them there before they go live. The previous version stays in place as a way back. A small service also runs there that fetches the GitHub numbers for this site.',
+      de: 'Meine Websites betreibe ich auf einem eigenen Server, den ich selbst eingerichtet habe. Sie laufen in Docker-Containern, ein nginx-Proxy davor verteilt die Anfragen und holt die Zertifikate automatisch. Neue Stände spiele ich per Skript zuerst auf eine Vorschau aus und prüfe sie dort, bevor sie live gehen. Der vorherige Stand bleibt als Rückweg liegen. Außerdem läuft dort ein kleiner Dienst, der die GitHub-Zahlen für diese Seite abruft. Auch mein Online-Spiel Demolition Acorns läuft über diesen Server.',
+      en: 'I run my websites on my own server, which I set up myself. They run in Docker containers, and an nginx proxy in front of them routes the requests and fetches the certificates automatically. I deploy new versions by script to a preview first and check them there before they go live. The previous version stays in place as a way back. A small service also runs there that fetches the GitHub numbers for this site. My online game Demolition Acorns runs on this server too.',
     },
     stack: ['Docker', 'nginx', 'Linux', "Let's Encrypt"],
     scene: 'server',
