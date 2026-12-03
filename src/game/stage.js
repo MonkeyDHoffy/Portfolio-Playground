@@ -1265,6 +1265,9 @@ export function initStage(opts = {}) {
     const target = sy >= M.maxS - 2 ? M.total : lookup(sy);
     const onScreen = (st) => M.top + st.box.y - sy < vh && M.top + st.box.y + st.box.h - sy > 0;
     const visA = onScreen(A), visB = !!B && onScreen(B);
+    // Auftritt am Band: sobald man die Figur dort gut sehen würde. Auf kurzen Bildschirmen darf das Band selbst noch
+    // knapp unter dem Rand liegen, gut die Hälfte der Figur muss im Bild sein.
+    const bandSeen = M.top + A.rest.y - 0.4 * A.H - sy < vh;
     const stopOf = (id) => M.stops.find((q) => q.id === id);
     const cStop = C && stopOf('window');
     // Das Fenster kann seitlich aus dem Bild gewischt oder unter der Maus vergrößert sein: Lage frisch lesen,
@@ -1329,7 +1332,7 @@ export function initStage(opts = {}) {
         // Seite weiter unten geladen: Die Figur ist schon unterwegs und kommt gleich an
         if (target > 2) { F.len = Math.max(0, target - 260); F.x = A.rest.x; markSeen(); setPhase('wire'); }
         // sonst läuft sie los, sobald man das Band sieht
-        else if (F.t > 0.7 && M.top + A.rest.y - sy < vh - 24) {
+        else if (F.t > 0.7 && bandSeen) {
           // F.speed = Tempo gegenüber dem Band: Über den Bildschirm kommt sie um das Tempo des Bands langsamer voran
           F.x = -40 * A.k; F.speed = Math.max(95, (A.rest.x - F.x) / 2.4, A.v + 45);
           F.at = 'sender'; at = stopOf('sender');
@@ -1672,7 +1675,7 @@ export function initStage(opts = {}) {
     if (dirty || view) return 2;
     if (reduce) return 0;
     // Die Figur wartet auf ihren Auftritt: nur wach bleiben, wenn man das Band sieht
-    if (F.phase === 'wait') return M.top + A.rest.y - sy < vh - 24 ? 2 : 0;
+    if (F.phase === 'wait') return bandSeen ? 2 : 0;
     if (F.phase !== phase0 || F.phase === 'walk' || F.phase === 'wave' || F.phase === 'out' || F.phase === 'in') return 2;
     if (moving || F.run > 0 || (F.phase === 'wire' && Math.abs(target - F.len) > 0.05)) return 2;
     if (ticking || sig || (M.wired && !root.classList.contains('wst-live'))) return 2;

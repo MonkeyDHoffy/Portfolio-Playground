@@ -10,6 +10,7 @@ import { CtaAim } from './components/fx/CtaAim';
 import { AwardToast } from './components/ui/AwardToast';
 import { useAutoScrollReveal } from './hooks/useAnim';
 import { initStage } from './game/stage';
+import { watchGlide } from './lib/glide';
 import { watchAway } from './lib/away';
 
 const About    = lazy(() => import('./components/sections/About').then(m => ({ default: m.About })));
@@ -25,6 +26,9 @@ export function App() {
 
   // Bühnen-System der Wackelkopf-Figur: verbindet die Stationen, die Sektionen anmelden
   useEffect(() => initStage(), []);
+
+  // Verweise in die Seite fahren gemächlich ans Ziel, damit man die Scroll-Effekte unterwegs sieht
+  useEffect(() => watchGlide(), []);
 
   // Blöcke außerhalb des Bildes halten ihre Daueranimationen an (.is-away, Regeln in global.css)
   useEffect(() => {

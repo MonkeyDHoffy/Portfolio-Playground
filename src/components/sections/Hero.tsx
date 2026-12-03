@@ -4,7 +4,8 @@ import { useInViewOnce } from '../../hooks/useAnim';
 import { EMERALD } from '../../styles/palette';
 import { ReactiveHeading } from '../ui/ReactiveHeading';
 
-const btnStyle: React.CSSProperties = { padding: '14px 26px', fontSize: 15 };
+// Abstände und Schriftgrößen stehen in global.css (.hero …): Am Handy ist der Hero gestrafft, damit das Laufband mit
+// der Figur auf den ersten Bildschirm passt.
 
 export function Hero() {
   const { t } = useLang();
@@ -19,30 +20,29 @@ export function Hero() {
     <section
       id="top"
       ref={ref}
+      className="hero"
       style={{
         position: 'relative', zIndex: 1,
-        minHeight: 'clamp(380px, calc(100dvh - 240px), 85vh)', padding: '80px clamp(20px, 5vw, 40px)',
+        minHeight: 'clamp(380px, calc(100dvh - 240px), 85vh)',
         overflowX: 'clip',
         display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
         textAlign: 'center',
       }}
     >
       <div style={{ position: 'relative', zIndex: 2, maxWidth: 1000 }}>
-        <p style={{ fontSize: 16, fontWeight: 600, color: EMERALD, margin: '0 0 20px' }}>
+        <p className="hero-status" style={{ fontWeight: 600, color: EMERALD }}>
           {t('hero.status')}
         </p>
 
         <ReactiveHeading
           as="h1"
+          className="hero-title"
           text={`${t('hero.title1')} ${t('hero.titleAccent')}${t('hero.titleEnd')}`}
           // Unter 450 px Breite skaliert die Schrift mit, damit das längste Wort der Überschrift in die Zeile passt.
-          style={{ fontSize: 'clamp(1.8rem, max(5.6vw, min(9.3vw, 2.6rem)), 4.9rem)', margin: '0 0 28px' }}
+          style={{ fontSize: 'clamp(1.8rem, max(5.6vw, min(9.3vw, 2.6rem)), 4.9rem)' }}
         />
 
-        <p style={{
-          fontSize: 20, maxWidth: 640, margin: '0 auto 40px',
-          color: 'rgba(255,255,255,0.7)', lineHeight: 1.55,
-        }}>
+        <p className="hero-blurb" style={{ maxWidth: 640, color: 'rgba(255,255,255,0.7)' }}>
           {hasLeadingName ? (
             <>
               <span style={{
@@ -55,12 +55,12 @@ export function Hero() {
           ) : blurb}
         </p>
 
-        <div ref={ctaRef} style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div ref={ctaRef} className="hero-ctas">
           <div className={`cta-enter cta-enter-left ${ctasInView ? 'cta-in' : ''}`}>
-            <a href="#projects" className="cta-fx cta-emerald" style={btnStyle}>{t('hero.workCta')} <span aria-hidden>→</span></a>
+            <a href="#projects" className="cta-fx cta-emerald hero-cta">{t('hero.workCta')} <span aria-hidden>→</span></a>
           </div>
           <div className={`cta-enter cta-enter-right ${ctasInView ? 'cta-in' : ''}`}>
-            <a href="#contact" className="cta-fx cta-tangerine" style={btnStyle}>{t('hero.contactCta')}</a>
+            <a href="#contact" className="cta-fx cta-tangerine hero-cta">{t('hero.contactCta')}</a>
           </div>
         </div>
       </div>
