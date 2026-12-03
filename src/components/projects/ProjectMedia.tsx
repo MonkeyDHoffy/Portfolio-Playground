@@ -60,7 +60,7 @@ export function ProjectMedia({ project: p, color, playing, ratio = '4 / 3', larg
   return (
     <div className={`pm${windowed ? ' pm-window' : ''}`} data-station={windowed && !large ? 'window' : undefined} style={{ aspectRatio: ratio }}>
       {still ? (
-        <img src={still} alt="" loading="lazy" className="pm-fill" style={{ objectFit: large ? 'contain' : 'cover' }} />
+        <img src={still} alt={t('projects.imageAlt').replace('{p}', p.title)} loading="lazy" className="pm-fill" style={{ objectFit: large ? 'contain' : 'cover' }} />
       ) : windowed ? (
         // Die Figur zeichnet game/stage.js: auf der Karte als Station ihrer Reise, in der großen Ansicht als Zugabe
         <canvas className={`pm-fill ${large ? 'wst-view' : 'wst-canvas'}`} aria-hidden />

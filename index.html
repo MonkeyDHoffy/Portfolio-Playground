@@ -33,6 +33,7 @@
   <link rel="preload" href="/jhicon.png" as="image" />
   <link rel="alternate" hreflang="de" href="https://hoffja.de/" />
   <link rel="alternate" hreflang="en" href="https://hoffja.de/?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://hoffja.de/" />
 
   <!-- Schriften liegen auf dem eigenen Server (src/styles/global.css). Die drei für den ersten Bildschirm früh laden. -->
   <link rel="preload" href="/assets/fonts/karla-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -55,10 +56,44 @@
         ]
       }
     </script>
+
+  <!-- Startinhalt in #root (siehe unten): unsichtbar, solange das Skript die Seite aufbaut. Ohne JavaScript wird er sichtbar. -->
+  <style>
+    .boot { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  </style>
+  <noscript>
+    <style>
+      .boot {
+        position: static; width: auto; height: auto; margin: 0 auto; overflow: visible; clip: auto; white-space: normal;
+        box-sizing: border-box; max-width: 720px; min-height: 100vh; padding: 48px 24px;
+        display: flex; flex-direction: column; justify-content: center; gap: 20px;
+        color: #F4F7F5; font-size: 18px; line-height: 1.55;
+      }
+      .boot h1 { margin: 0; font-size: clamp(1.8rem, 5.6vw, 3.2rem); line-height: 1.1; }
+      .boot p { margin: 0; }
+      .boot a { color: #10B981; }
+      .boot-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+    </style>
+  </noscript>
 </head>
 
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <!-- Steht im ausgelieferten HTML, bis das Skript die Seite aufbaut (React ersetzt den Inhalt von #root):
+         Hauptüberschrift und Kurztext für Suchmaschinen und für Besucher ohne JavaScript.
+         Dieselben Texte wie im Hero (src/i18n/translations.ts, hero.title1 bis hero.blurb). -->
+    <main class="boot">
+      <h1>Ich baue Web-Apps und KI-Automatisierungen.</h1>
+      <p>Jannik Hoff, Software Developer aus Saarlouis. Web-Apps baue ich vom Frontend bis zum Betrieb auf dem eigenen Server. In einer Digitalagentur habe ich KI-Workflows geplant, gebaut und betreut.</p>
+      <p class="boot-links">
+        <a href="https://github.com/MonkeyDHoffy">GitHub</a>
+        <a href="https://www.linkedin.com/in/jannik-hoff/">LinkedIn</a>
+        <a href="/impressum/">Impressum</a>
+        <a href="/datenschutz/">Datenschutz</a>
+      </p>
+      <noscript><p>Die vollständige Seite mit Projekten und Kontaktformular braucht JavaScript.</p></noscript>
+    </main>
+  </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

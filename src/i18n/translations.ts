@@ -8,6 +8,7 @@ export const translations = {
     skills:   { de: 'Fähigkeiten', en: 'Skills' },
     projects: { de: 'Projekte',   en: 'Projects' },
     contact:  { de: 'Kontakt',    en: 'Contact' },
+    language: { de: 'Sprache',    en: 'Language' },
   },
 
   hero: {
@@ -111,6 +112,7 @@ export const translations = {
     wip:       { de: 'Im Aufbau', en: 'In progress' },
     wipNote:   { de: 'Dieses Spiel ist noch im Aufbau. Der Clip zeigt einen Zwischenstand und nicht das fertige Spiel.', en: 'This game is still in progress. The clip shows work in progress, not the finished game.' },
     liveDemo:  { de: 'Live Demo', en: 'Live Demo' },
+    imageAlt:  { de: 'Vorschau von {p}', en: 'Preview of {p}' },
     repoPrivate:     { de: 'privat', en: 'private' },
     repoPrivateHint: { de: 'Privates Repo: Ohne Zugang zeigt GitHub „Seite nicht gefunden“.', en: 'Private repo: without access GitHub shows “Page not found”.' },
     prev:      { de: 'Vorheriges', en: 'Previous' },
