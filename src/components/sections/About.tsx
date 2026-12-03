@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import { MonitorOS } from '../desktop/MonitorOS';
+import { useIsPhone } from '../../hooks/useIsPhone';
 import { SLIDES, TERMINAL } from '../../data/desktop';
 
 /**
@@ -11,24 +12,34 @@ import { SLIDES, TERMINAL } from '../../data/desktop';
  * Ohne Präsentation (data/desktop.ts: SLIDES) stellt sich die Figur selbst in der Sprechblase vor. Mit Terminal
  * (TERMINAL, ruht gerade) erscheinen dazu die Stationen im Terminal, und dort stellt man der Figur Fragen.
  * Überschrift und Text stehen für Screenreader und Suchmaschinen weiter im Dokument.
+ * Am Handy (bis 860 px Breite) gibt es weder Schreibtisch noch Figur: hoffjaOS läuft dort auf einem Smartphone
+ * (MonitorOS phone), die Präsentation als Stories. Das Kabel der Seite steckt oben im Gerät (game/stage.js,
+ * Station „Gerät“).
  */
 export function About() {
   const { t } = useLang();
+  const isPhone = useIsPhone();
   return (
     <section id="about" style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
         <h2 className="sr-only">{t('about.title')}</h2>
         <p className="sr-only">{t('about.p1')}</p>
-        <div className="wscene">
-          <div className="wscene-wall" />
-          {/* Abbild des Cursor-Spotlights auf der Wand: Die Szene ist deckend und würde es sonst verdecken */}
-          <div className="wscene-spot" data-spot-mirror="all" aria-hidden />
-          <WackelStage />
-          <div className="wscene-mon">
-            <MonitorOS />
+        {isPhone ? (
+          <div className="wphone" data-station="device">
+            <MonitorOS phone />
           </div>
-          <div className="wscene-floor" />
-        </div>
+        ) : (
+          <div className="wscene">
+            <div className="wscene-wall" />
+            {/* Abbild des Cursor-Spotlights auf der Wand: Die Szene ist deckend und würde es sonst verdecken */}
+            <div className="wscene-spot" data-spot-mirror="all" aria-hidden />
+            <WackelStage />
+            <div className="wscene-mon">
+              <MonitorOS />
+            </div>
+            <div className="wscene-floor" />
+          </div>
+        )}
       </div>
     </section>
   );

@@ -7,7 +7,7 @@ type Props = {
   project: Project;
   color: string;
   big?: boolean;
-  /** Karte ist gerade dran: am Monitor unter der Maus, am Handy in der Mitte. */
+  /** Karte ist gerade dran: am Monitor unter der Maus, am Handy die große Karte mit dem größten Anteil im Bild. */
   hot: boolean;
   onOpen: () => void;
   onHot?: (hot: boolean) => void;
@@ -134,9 +134,9 @@ export const projectTileCss = `
   .wst-wired .pt:not([data-power="on"]) .pt-text { opacity: 0.5; }
   .pt[data-boot] .pt-text { transition: opacity 420ms ease var(--boot); }
   .pt[data-power="off"] .pt-text { transition: opacity 200ms ease; }
-  /* Karte unter der Maus: Wer sie ansieht, bekommt ihr Bild, auch ohne Strom */
-  .wst-wired .pg .pt.is-hot:not([data-power="on"]) .pt-off { visibility: hidden; }
-  .wst-wired .pg .pt.is-hot:not([data-power="on"]) .pt-text { opacity: 1; }
+  /* Karte unter der Maus: Wer sie ansieht, bekommt ihr Bild, auch ohne Strom. Am Handy wartet jede Karte auf das Kabel. */
+  .wst-wired .pg:not(.pg--phone) .pt.is-hot:not([data-power="on"]) .pt-off { visibility: hidden; }
+  .wst-wired .pg:not(.pg--phone) .pt.is-hot:not([data-power="on"]) .pt-text { opacity: 1; }
 
   /* an: Runde um den Rahmen, dann Strich, dann geht das Bild auf */
   .pt[data-power="on"][data-boot] .pt-lap { animation: pt-lap-show var(--lap) linear; }

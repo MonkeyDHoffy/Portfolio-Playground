@@ -1,14 +1,19 @@
-import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
 import type { Lang } from '../../i18n/translations';
-import { DECK, DECK_CLOSE, FLOW, MAP, STATIONS, TOOLS, type Slide } from '../../data/slides';
+import { DECK, DECK_CLOSE, DECK_FILE, FLOW, MAP, STATIONS, TOOLS, type Slide } from '../../data/slides';
 import { skillIcons } from '../../data/skillIcons';
+import { HeadPic } from './SayHead';
 
 type Props = {
   /** Das Fenster liegt vorn und verdeckt den Desktop. */
   front: boolean;
   /** Der Monitor läuft. */
   on: boolean;
+  /** Handy: Die Präsentation läuft als Stories. Striche oben zeigen den Fortschritt, Tippen blättert, am Ende schließt sie sich. */
+  stories?: boolean;
+  /** Stories: nach der letzten Folie und beim Schließen */
+  onEnd?: () => void;
 };
 
 /** So lange tippt die Figur an einem Satz (components/sections/About.tsx: 26 ms je Zeichen, 140 ms nach Satzzeichen). */
@@ -16,6 +21,10 @@ const typeMs = (s: string) => [...s].reduce((ms, ch) => ms + (/[.,:?!]/.test(ch)
 /** Dauer einer Folie: etwa sechs Sekunden, mindestens aber, bis die Figur ihren Satz gesagt hat. */
 const lasts = (s: Slide, lang: Lang) => Math.max(6000, typeMs(s.say[lang]) + 2600);
 const LAST = DECK.length - 1;
+/** Stories am Handy: feste Dauer je Folie, dort spricht keine Figur mit */
+const STORY_MS = 6000;
+/** Stories: Liegt der Finger länger auf der Folie, hält sie nur an und blättert beim Loslassen nicht */
+const HOLD_MS = 350;
 
 /**
  * Präsentation im Monitor: Jannik stellt sich in fünf Folien vor (data/slides.ts). Sie läuft von allein, sobald sie
@@ -24,8 +33,10 @@ const LAST = DECK.length - 1;
  * Die Figur am Schreibtisch sagt zu jeder Folie einen Satz ('wackel:slide', gehört von About.tsx). Kommt sie an
  * oder wechselt die Sprache, fragt sie mit 'wackel:intro' nach: Liegt die Präsentation vorn, übernimmt sie die
  * Vorstellung und nennt den Satz der Folie, die gerade zu sehen ist.
+ * Am Handy (`stories`) gibt es keine Figur und keine Leiste zum Bedienen: Die Folien laufen wie Stories durch. Rechts
+ * tippen blättert weiter, links zurück, Halten hält an. Nach der letzten Folie meldet sie sich ab (`onEnd`).
  */
-export function Slides({ front, on }: Props) {
+export function Slides({ front, on, stories = false, onEnd }: Props) {
   const { t, lang } = useLang();
   const [calm] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [i, setI] = useState(0);
@@ -35,19 +46,24 @@ export function Slides({ front, on }: Props) {
   const [seen, setSeen] = useState(false);        // im Bild
   const [hosted, setHosted] = useState(false);    // Die Figur sitzt am Schreibtisch und erzählt mit
   const [started, setStarted] = useState(false);
+  const [held, setHeld] = useState(false);        // Stories: Der Finger liegt auf der Folie, die Uhr steht
+  const pressAt = useRef(0);
+  const endRef = useRef(onEnd);
+  endRef.current = onEnd;
   const rootRef = useRef<HTMLDivElement>(null);
-  const ctlRef = useRef<HTMLDivElement>(null);
+  const ctlRef = useRef<HTMLElement | null>(null);         // trägt den Fortschritt der laufenden Folie (--p)
   const elapsed = useRef(0);
-  // Sitzt die Figur am Schreibtisch, läuft die Präsentation auch, wenn der Monitor erst halb im Bild ist (Handy)
+  // Sitzt die Figur am Schreibtisch, läuft die Präsentation auch, wenn der Monitor erst halb im Bild ist
   const live = front && on && (seen || hosted);
   const now = useRef({ i, lang, front, started, done });
   now.current = { i, lang, front, started, done };
 
   const paint = useCallback((part: number) => ctlRef.current?.style.setProperty('--p', String(Math.min(1, part))), []);
   const tell = useCallback((n: number) => {
+    if (stories) return;
     window.dispatchEvent(new Event('wackel:nudge'));
     window.dispatchEvent(new CustomEvent('wackel:slide', { detail: DECK[n].say[now.current.lang] }));
-  }, []);
+  }, [stories]);
   const go = useCallback((n: number) => {
     elapsed.current = 0;
     paint(0);
@@ -85,8 +101,8 @@ export function Slides({ front, on }: Props) {
 
   // Uhr der Folie: läuft nur, solange die Präsentation zu sehen ist
   useEffect(() => {
-    if (!live || !started || paused || done) return;
-    const total = lasts(DECK[i], lang);
+    if (!live || !started || paused || held || done) return;
+    const total = stories ? STORY_MS : lasts(DECK[i], lang);
     // Die Leiste wird neunmal je Sekunde gesetzt und gleitet dazwischen per CSS (desktop.css, .wsl-seg): So muss
     // die Seite nicht für jedes Bild neu rechnen. Der Stand greift deshalb um einen Schritt vor.
     const STEP = 110;
@@ -100,18 +116,31 @@ export function Slides({ front, on }: Props) {
       paint((elapsed.current + STEP) / total);
       if (elapsed.current < total) return;
       window.clearInterval(timer);
-      if (i < LAST) go(i + 1); else setDone(true);
+      if (i < LAST) go(i + 1); else if (stories) endRef.current?.(); else setDone(true);
     }, STEP);
     return () => window.clearInterval(timer);
-  }, [live, started, paused, done, i, lang, go, paint]);
+  }, [live, started, paused, held, done, i, lang, stories, go, paint]);
 
   const toggle = () => {
     if (done) { setRound((r) => r + 1); go(0); setPaused(false); } else setPaused((p) => !p);
   };
+  const forth = () => { if (i < LAST) go(i + 1); else if (stories) endRef.current?.(); };
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowRight' && i < LAST) { e.preventDefault(); go(i + 1); }
+    if (e.key === 'ArrowRight' && (i < LAST || stories)) { e.preventDefault(); forth(); }
     if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); go(i - 1); }
   };
+  // Stories: linkes Drittel zurück, sonst weiter. Die erste Folie beginnt beim Zurücktippen von vorn.
+  const onTap = (e: MouseEvent) => {
+    if ((e.target as HTMLElement).closest('a, button') || performance.now() - pressAt.current > HOLD_MS) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    if (e.clientX - box.left < box.width / 3) go(i - 1); else forth();
+  };
+  const onPress = (e: PointerEvent) => {
+    if ((e.target as HTMLElement).closest('a, button')) return;
+    pressAt.current = performance.now();
+    setHeld(true);
+  };
+  const onRelease = () => setHeld(false);
   // Klick auf die Folie blättert weiter, Links und Knöpfe behalten ihren Klick
   const onStage = (e: MouseEvent) => {
     if ((e.target as HTMLElement).closest('a, button') || i >= LAST) return;
@@ -121,26 +150,54 @@ export function Slides({ front, on }: Props) {
   const slide = DECK[i];
   const count = (n: number) => t('os.slides.count').replace('{n}', String(n + 1)).replace('{m}', String(DECK.length));
   const playLabel = t(done ? 'os.slides.replay' : paused ? 'os.slides.play' : 'os.slides.pause');
-  return (
-    <div className={`wsl${paused ? ' is-paused' : ''}${done ? ' is-done' : ''}${calm ? ' is-calm' : ''}`} ref={rootRef} tabIndex={-1} data-autofocus onKeyDown={onKey}>
-      <div className="wsl-stage" onClick={onStage}>
-        {started && (
-          <article key={`${slide.id}:${round}`} className={`wsl-slide wsl-slide--${slide.id}`} aria-roledescription={t('os.slides.slide')} aria-label={count(i)}>
-            <div className="wsl-copy">
-              {slide.kicker && <p className="wsl-kicker">{slide.kicker[lang]}</p>}
-              <h3 className="wsl-title">{slide.id === 'hello' ? <Typed text={slide.title[lang]} still={calm} /> : slide.title[lang]}</h3>
-              {slide.id === 'hello' && <i className="wsl-line" aria-hidden />}
-              {slide.text && <p className="wsl-text">{slide.text[lang]}</p>}
-            </div>
-            {slide.id === 'drive' && <FlowArt />}
-            {slide.id === 'home' && <MapArt />}
-            {slide.id === 'learn' && <ToolsArt />}
-            {slide.id === 'build' && <WayArt />}
-            {slide.id === 'build' && <p className="wsl-close">{DECK_CLOSE[lang]}</p>}
-          </article>
-        )}
+  const page = started && (
+    <article key={`${slide.id}:${round}`} className={`wsl-slide wsl-slide--${slide.id}`} aria-roledescription={t('os.slides.slide')} aria-label={count(i)}>
+      <div className="wsl-copy">
+        {slide.kicker && <p className="wsl-kicker">{slide.kicker[lang]}</p>}
+        <h3 className="wsl-title">{slide.id === 'hello' ? <Typed text={slide.title[lang]} still={calm} /> : slide.title[lang]}</h3>
+        {slide.id === 'hello' && <i className="wsl-line" aria-hidden />}
+        {slide.text && <p className="wsl-text">{slide.text[lang]}</p>}
       </div>
-      <div className="wsl-ctl" ref={ctlRef}>
+      {slide.id === 'drive' && <FlowArt />}
+      {slide.id === 'home' && <MapArt />}
+      {slide.id === 'learn' && <ToolsArt />}
+      {slide.id === 'build' && <WayArt />}
+      {slide.id === 'build' && !stories && <p className="wsl-close">{DECK_CLOSE[lang]}</p>}
+    </article>
+  );
+  const state = `${paused ? ' is-paused' : ''}${done ? ' is-done' : ''}${calm ? ' is-calm' : ''}`;
+  if (stories) {
+    return (
+      <div className={`wsl wsl--story${state}`} ref={rootRef} tabIndex={-1} data-autofocus onKeyDown={onKey}>
+        <div className="wsy-top">
+          <ol className="wsy-bars" ref={(el) => { ctlRef.current = el; }} aria-hidden>
+            {DECK.map((s, n) => <li key={s.id} className={n < i ? 'is-past' : n === i ? 'is-now' : undefined}><i /></li>)}
+          </ol>
+          <div className="wsy-who">
+            <HeadPic />
+            <p><b>Jannik</b><span>{DECK_FILE[lang].replace(/\.\w+$/, '')}</span></p>
+            <button type="button" className="wsl-nav sr-only" disabled={i === 0} onClick={() => go(i - 1)}>{t('os.slides.prev')}</button>
+            <button type="button" className="wsl-nav sr-only" onClick={forth}>{t('os.slides.next')}</button>
+            <button type="button" className="wsl-nav wsl-play" aria-label={playLabel} onClick={() => setPaused((p) => !p)}>
+              {paused ? <Glyph d="M8.5 6.2v11.6l9-5.8z" /> : <Glyph d="M9 6.5v11M15 6.5v11" />}
+            </button>
+            <button type="button" className="wsl-nav" aria-label={t('os.slides.close')} onClick={() => endRef.current?.()}>
+              <Glyph d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+            </button>
+          </div>
+        </div>
+        <div className="wsl-stage" onClick={onTap} onPointerDown={onPress} onPointerUp={onRelease} onPointerCancel={onRelease} onPointerLeave={onRelease}>
+          {page}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className={`wsl${state}`} ref={rootRef} tabIndex={-1} data-autofocus onKeyDown={onKey}>
+      <div className="wsl-stage" onClick={onStage}>
+        {page}
+      </div>
+      <div className="wsl-ctl" ref={(el) => { ctlRef.current = el; }}>
         <button type="button" className="wsl-nav" disabled={i === 0} aria-label={t('os.slides.prev')} onClick={() => go(i - 1)}>
           <Glyph d="M14.5 6l-6 6 6 6" />
         </button>

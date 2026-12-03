@@ -8,6 +8,9 @@
 //                            unter dem Tisch ([data-station-pc]) und läuft von dort weiter. Vom Rechner geht es
 //                            zum Monitor ([data-station-port]) und zur Antenne neben der Tastatur: Aus ihr setzt
 //                            sich die Figur zusammen, in sie zerfällt sie wieder.
+//   [data-station="device"]  Handy statt Schreibtisch: hoffjaOS läuft dort auf einem Smartphone (sections/About.tsx).
+//                            Kein Halt für die Figur und nichts zu zeichnen. Die Bahn vom Sender steckt oben im
+//                            Gerät, unten geht sie zu den Skills weiter. Kommt die Energie an, fährt es hoch.
 //   [data-station="skills"]  Skills. Hier hält die Figur nicht: Das Kabel läuft als Stamm durch die Liste, Querleitungen
 //                            zweigen zu jeder Spalte ab. Ein Skill leuchtet auf, sobald die Energie an ihm vorbeiläuft.
 //   [data-station="window"]  Bildfläche der Brain-Food-Karte. Die Figur taucht darin auf, klopft an die Scheibe und winkt.
@@ -35,17 +38,17 @@
 //   <html>.wst-on                  Die Bühne läuft. Das Spiel wartet dann mit seiner Figur auf das Kabel.
 //   <html>.wst-wired / .wst-live   Skills sind am Kabel und erscheinen mit der Energie (Regeln in global.css)
 //   .is-on                         an Skill, Spaltentitel oder Knotenpunkt: Die Energie ist vorbeigelaufen
-//   <section>.is-charged           Die Energie ist in den Projekten angekommen (Punkt der Karte in der Wischreihe)
 //   .pt[data-power]                "on" = Monitor hat Strom, "off" = hatte Strom und ist wieder aus. Ohne Angabe
 //                                  ist er aus, solange .wst-wired steht. data-boot = springt sichtbar an (Runde um
 //                                  den Rahmen, Bildröhre), --tap = Stelle am Rahmen, an der die Energie ankommt.
 //                                  Aussehen: components/projects/ProjectTile.tsx
 //
 // Ereignisse auf window:
-//   raus:  'wackel:rx' (die Energie kommt am Monitor an), 'wackel:land' (die Figur sitzt am Schreibtisch),
-//          'wackel:leave' (sie hat ihn verlassen)
+//   raus:  'wackel:rx' (die Energie kommt am Monitor oder am Gerät an), 'wackel:land' (die Figur sitzt am
+//          Schreibtisch), 'wackel:leave' (sie hat ihn verlassen)
 // Der Monitor läuft nur, solange die Figur am Schreibtisch sitzt: Dafür steht an der Szene (.wscene) data-signal
-// ('on' oder 'off', siehe step). desktop/MonitorOS.tsx liest es und fährt hoch oder geht aus.
+// ('on' oder 'off', siehe step). desktop/MonitorOS.tsx liest es und fährt hoch oder geht aus. Am Gerät (Handy,
+// .wphone) gibt es keine Figur: Dort steht das Signal, sobald die Energie einmal angekommen ist.
 //   rein:  'wackel:talk' (detail: true/false, Mund klappt), 'wackel:typing' (tippt), 'wackel:nudge' (Kopf wackelt),
 //          'contact:sent' (Nachricht verschickt: Der Abzweig am Formular blitzt auf)
 // Unter den React-Teilen der Szene laufen zusätzlich 'wackel:cue', 'wackel:skip', 'wackel:ask' und 'wackel:say'
@@ -75,8 +78,6 @@ const BUS_LEAD = 0.35;   // Sekunden, die Brain Food allein leuchtet, bevor die 
 const BUS_SPEED = 820;   // Tempo der Energie auf der Sammelschiene (px/s)
 const BUS_ARM = 0.8;     // Eine Reihe kleiner Fenster ist dran, sobald ihre Oberkante auf 80 % der Fensterhöhe steht.
 const BUS_ARM_FAR = 1;   // Hängt sie an einer Steigleitung, schon am unteren Fensterrand: Die Energie hat noch Weg vor sich
-const STRIP_LEAD = 0.2;  // Handy: Vorlauf und Abstand in Sekunden von Karte zu Karte in der Wischreihe
-const STRIP_STEP = 0.08;
 const CHAIN_SPEED = 560; // Tempo der Energie vom Rechner zu Monitor und Antenne (px/s)
 const LAP_R = 17;        // Eckenradius des Rahmens, um den der Lichtpunkt eines Fensters läuft
 const SIGS = 7;          // Signale: so viele kurze Striche laufen auf der leuchtenden Bahn zur Spitze
@@ -313,7 +314,7 @@ export function initStage(opts = {}) {
   };
 
   // ---------- Vermessen: nur beim Laden und wenn sich das Layout ändert ----------
-  let M = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb: 0, top: 0, left: 0, inView: null, bus: null, chain: null, tiles: new Set() };
+  let M = { A: null, B: null, C: null, G: null, dev: null, sigHost: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb: 0, top: 0, left: 0, inView: null, bus: null, chain: null, tiles: new Set() };
   let dirty = true, deskKey = '';
   // Größe der Figur so runden, dass die Pixel ihres Körpers auf ganze Canvas-Pixel fallen: Dann ist er gestochen
   // scharf. Nur, wenn die Figur dadurch höchstens ein Achtel größer oder kleiner wird (und nie größer als max).
@@ -350,7 +351,7 @@ export function initStage(opts = {}) {
     const nav = document.querySelector('nav');
     // Zone oben im Fenster, die als verdeckt gilt: Header plus 20 px Luft (die Schwellen der Reise sind darauf abgestimmt)
     const hb = nav ? nav.offsetHeight + 20 : 0;
-    const next = { A: null, B: null, C: null, G: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb, top: L.top + window.scrollY, left: L.left + window.scrollX, inView: null, bus: null, chain: null, tiles: new Set() };
+    const next = { A: null, B: null, C: null, G: null, dev: null, sigHost: null, ct: null, stops: [], spine: [], fills: [], reveals: [], keys: [], zone: null, wired: null, probe: null, total: 0, maxS: Infinity, hb, top: L.top + window.scrollY, left: L.left + window.scrollX, inView: null, bus: null, chain: null, tiles: new Set() };
     const abs = (y) => next.top + y;
     for (const w of wires.values()) w.used = false;
     let nodeN = 0, dotN = 0, over = null;
@@ -548,21 +549,6 @@ export function initStage(opts = {}) {
       bus.max += 0.05;
       return bus;
     };
-    // Handy: Die Karten liegen in einer Reihe zum Wischen. Brain Food zuerst, dann Karte für Karte nach außen.
-    const wireStrip = (strip, src) => {
-      const list = [...strip.querySelectorAll('.pt')].map((el) => ({ el, r: flat(el) }));
-      const ib = list.findIndex((t) => t.el === src), sr = flat(strip);
-      const bus = { y0: abs(sr.y), y1: abs(sr.b), max: 0, src, on: null, groups: [{ arm: -Infinity, off: -Infinity, t0: 0, on: true }], fills: [], revs: [] };
-      list.forEach((t, i) => {
-        setTap(t, i < ib ? 'right' : 'left', 0.5);
-        if (i === ib) return;
-        const time = STRIP_LEAD + Math.abs(i - ib) * STRIP_STEP;
-        bus.max = Math.max(bus.max, time + 0.05);
-        bus.revs.push({ el: t.el, t: time, g: 0, tile: true });
-      });
-      return bus;
-    };
-
     // Station A: Laufband mit Sender
     const aEl = document.querySelector('[data-station="sender"]');
     const band = aEl && aEl.querySelector('.ticker');
@@ -604,14 +590,14 @@ export function initStage(opts = {}) {
     }
     skRows.sort((a, b) => a.y - b.y);
     for (const row of skRows) row.cols.sort((a, b) => a.r.x - b.r.x);
-    // Stamm: am Monitor in der Lücke nächst der Seitenmitte, sonst am linken Rand
-    const spineAt = (stacked) => {
+    // Stamm: in der Lücke nächst der Seitenmitte. Am Handy (side) und bei weniger als drei Spalten am linken Rand.
+    const spineAt = (side) => {
       if (!skRows.length) return null;
       const first = skRows[0].cols;
       const gapW = first.length > 1 ? first[1].r.x - first[0].r.r : 40;
       const off = clamp(gapW / 2, 8, 20);
       let own = 0;
-      if (!stacked && first.length >= 3) {
+      if (!side && first.length >= 3) {
         let best = Infinity;
         for (let i = 1; i < first.length; i++) {
           const dd = Math.abs(first[i].r.x - off - W / 2);
@@ -631,25 +617,24 @@ export function initStage(opts = {}) {
     if (next.A && mon && pcEl && bCanvas) {
       const st = rel(bEl), sr = rel(scene), mr = rel(mon);
       if (st.h > 0 && mr.h > 0) {
-        const stacked = mr.y > st.b - 10;                        // Handy: Monitor steht unter der Figur
         // Stehende Figur = Feldhöhe minus Platz für die Sprechblase. Der Arbeitsplatz von der Stuhllehne bis zur
         // Antenne muss ins Feld passen: Links darf er ein Stück in den Rand der Szene ragen, rechts endet er vor
-        // dem Rahmen des Monitors (am Handy erst am Rand der Szene).
-        const padL = stacked ? 8 : 14, padR = stacked ? -8 : 13;
+        // dem Rahmen des Monitors.
+        const padL = 14, padR = 13;
         const S = Math.max(2.4, Math.min(410, st.h - 170, vh * 0.5) / UNITS);
         const kMax = (st.w + padL - padR) / (RIG.set.l + RIG.set.r);
         const k = crisp(Math.min((UNITS * S) / RIG.height, kMax), kMax);
         const foot = { x: clamp(st.x + st.w * 0.36, st.x - padL + RIG.set.l * k, st.r - padR - RIG.set.r * k), y: st.b };
         const deskY = st.b - RIG.deskY * k;                      // Oberkante der Tischplatte
         // Werkbank: von der linken Tischkante bis kurz vor den Rand der Szene. Der Rechner steht dort, wo der Stamm
-        // zu den Skills hinunterfällt, aber frei zwischen den Beinen und unter dem Monitor. Am Handy steht er rechts.
-        const benchL = foot.x + RIG.deskX * k, benchR = stacked ? sr.r : sr.r - 12;
+        // zu den Skills hinunterfällt, aber frei zwischen den Beinen und unter dem Monitor.
+        const benchL = foot.x + RIG.deskX * k, benchR = sr.r - 12;
         const sp = spineAt(false);
-        const pcLo = Math.max(benchL + 79 * k, stacked ? 0 : mr.x + 30), pcHi = benchR - 56 * k;
-        const pcx = stacked ? pcHi : clamp(sp ? sp.x : sr.x + sr.w / 2, pcLo, Math.max(pcLo, pcHi));
+        const pcLo = Math.max(benchL + 79 * k, mr.x + 30), pcHi = benchR - 56 * k;
+        const pcx = clamp(sp ? sp.x : sr.x + sr.w / 2, pcLo, Math.max(pcLo, pcHi));
         // Sprechblase: mittig über dem Kopf, so breit, wie links und rechts von ihm gleich viel Platz ist. Längere
-        // Sätze wachsen nach rechts darüber hinaus bis an den Monitor (am Handy bis an den Rand der Szene).
-        const headX = foot.x - st.x + k, tL = stacked ? 8 : 12, tR = stacked ? -8 : 14;
+        // Sätze wachsen nach rechts darüber hinaus bis an den Monitor.
+        const headX = foot.x - st.x + k, tL = 12, tR = 14;
         const talkM = Math.max(40, Math.min(headX + tL, st.w - tR - headX));
         const vars = {
           '--u': `${k.toFixed(3)}px`, '--desk-h': `${n1(RIG.deskY * k)}px`, '--desk-x': `${n1(benchL - st.x)}px`, '--pc-x': `${n1(pcx - benchL)}px`,
@@ -667,7 +652,7 @@ export function initStage(opts = {}) {
         const port = { x: ant.x + RIG.feed.x * ant.ks, y: ant.y + RIG.feed.y * ant.ks };
         const x0 = Math.max(sr.x, st.x - 30), y0 = Math.max(sr.y, st.y - 26);
         const x1 = Math.min(sr.r, Math.max(st.r, port.x + 110)), y1 = Math.min(sr.b, st.b + 16 * k);
-        const B = { el: bEl, scene, canvas: bCanvas, pc: pcEl, k, foot, port, ant, stacked, box: { x: Math.floor(x0), y: Math.floor(y0), w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0) }, st, sr, mr, pr };
+        const B = { el: bEl, scene, canvas: bCanvas, pc: pcEl, k, foot, port, ant, box: { x: Math.floor(x0), y: Math.floor(y0), w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0) }, st, sr, mr, pr };
         fitCanvas(B, bEl);
         next.B = B;
 
@@ -689,25 +674,15 @@ export function initStage(opts = {}) {
         const up = wire('dk1', 'thin'), lUp = setWire(up, [[ax, pr.y - 1], [ax, deskY + slab + 1.5]]);
         const t1 = (lUp + slab) / CHAIN_SPEED;                   // hinter der Tischplatte läuft die Energie weiter
         chain.fills.push({ w: up, t0: 0 });
-        if (!stacked) {
-          // hinauf in den Monitor, von dessen unterer Ecke hinüber zur Antenne
-          const mb = mr.b + bz;
-          const w2 = wire('dk2', 'thin'), l2 = setWire(w2, [[ax, deskY - 1.5], [ax, mb + 1 + ps]], { plug: true, ps });
-          chain.fills.push({ w: w2, t0: t1 });
-          chain.tMon = t1 + l2 / CHAIN_SPEED;
-          const bx = Math.max(mr.x + 14, jx + 20);
-          const w3 = wire('dk3', 'thin'), l3 = setWire(w3, [[bx, mb + 1], [bx, jy], [jx, jy]], { c: 7 });
-          chain.fills.push({ w: w3, t0: chain.tMon + 0.04 });
-          chain.tAnt = chain.tMon + 0.04 + l3 / CHAIN_SPEED;
-        } else {
-          // Der Monitor steht unter der Figur: aus dem Rechner hinunter in ihn, über den Tisch hinüber zur Antenne
-          const w2 = wire('dk2', 'thin'), l2 = setWire(w2, [[ax, st.b + 1.5], [ax, mr.y - bz - 1]], { plug: true });
-          chain.fills.push({ w: w2, t0: 0 });
-          chain.tMon = l2 / CHAIN_SPEED;
-          const w3 = wire('dk3', 'thin'), l3 = setWire(w3, [[ax, deskY - 1.5], [ax, jy], [jx, jy]], { c: 4 });
-          chain.fills.push({ w: w3, t0: t1 });
-          chain.tAnt = t1 + l3 / CHAIN_SPEED;
-        }
+        // hinauf in den Monitor, von dessen unterer Ecke hinüber zur Antenne
+        const mb = mr.b + bz;
+        const w2 = wire('dk2', 'thin'), l2 = setWire(w2, [[ax, deskY - 1.5], [ax, mb + 1 + ps]], { plug: true, ps });
+        chain.fills.push({ w: w2, t0: t1 });
+        chain.tMon = t1 + l2 / CHAIN_SPEED;
+        const bx = Math.max(mr.x + 14, jx + 20);
+        const w3 = wire('dk3', 'thin'), l3 = setWire(w3, [[bx, mb + 1], [bx, jy], [jx, jy]], { c: 7 });
+        chain.fills.push({ w: w3, t0: chain.tMon + 0.04 });
+        chain.tAnt = chain.tMon + 0.04 + l3 / CHAIN_SPEED;
         chain.max = Math.max(chain.tMon, chain.tAnt) + 0.05;
         next.chain = chain;
 
@@ -729,26 +704,53 @@ export function initStage(opts = {}) {
         next.inView = { top: abs(st.y), bottom: abs(st.b) };
       }
     }
-    // data-signal an der Szene: Der Monitor hängt am Kabel und läuft nur mit Signal. Den Wert führt step() nach.
-    if (scene) {
-      if (!desk) scene.removeAttribute('data-signal');
-      else if (scene.getAttribute('data-signal') !== signal) scene.setAttribute('data-signal', signal);
+    // Station „Gerät“ (Handy): Die Bahn vom Sender steckt oben im Smartphone. Die Energie ruht darin, bis seine
+    // Unterkante auf der Ankerlinie steht, und läuft dann aus der Buchse unten weiter (dev.out).
+    const dEl = desk ? null : document.querySelector('[data-station="device"]');
+    let dev = null;
+    if (next.A && dEl && dEl.offsetHeight > 0) {
+      const dr = rel(dEl), A = next.A, s = A.sender;
+      const jack = [s.x + RIG.jack.x * s.ks, s.y + RIG.jack.y * s.ks];
+      const out = jack[0] + Math.max(10, A.H * 0.07);
+      const px = clamp(out, dr.x + 48, dr.r - 48), ymid = (A.top(out) + A.bh + dr.y) / 2;
+      const seg = addSpine('w1', [jack, [out, jack[1]], [out, ymid], [px, ymid], [px, dr.y + 1.5]], { plug: true, ps: 0.8 });
+      // Abfahrt am Sender spätestens, wenn der Kopf den Header erreicht. Ankunft, sobald man den Stecker am Gerät sieht.
+      const headerRule = abs(A.rest.y) - A.H - hb - 40, arrive = abs(dr.y) - 0.74 * vh;
+      const ya = Math.max(30, Math.min(headerRule, arrive - 240)), yb = Math.max(arrive, ya + 240), R = yb - ya;
+      pushKey(ya, 0);
+      next.stops.push({ id: 'sender', st: A, pose: 'stand', L: 0, yArr: -Infinity, yDep: ya, up: 0, down: 0.12 * R, slack: 0.02 * R });
+      pushKey(yb, seg.len);
+      dev = { el: dEl, host: dEl.closest('.wphone') || dEl, L: seg.len, out: [dr.x + dr.w / 2, dr.b - 1.5] };
+      next.dev = dev;
     }
-    if (next.A && !desk) next.stops.push({ id: 'sender', st: next.A, pose: 'stand', L: 0, yArr: -Infinity, yDep: Infinity, up: 0, down: 0, slack: 0 });
+    if (next.A && !desk && !dev) next.stops.push({ id: 'sender', st: next.A, pose: 'stand', L: 0, yArr: -Infinity, yDep: Infinity, up: 0, down: 0, slack: 0 });
+    // data-signal: Monitor und Gerät hängen am Kabel und laufen nur mit Signal. Den Wert führt step() nach.
+    const sigHost = desk ? scene : dev ? dev.host : null;
+    for (const el of document.querySelectorAll('[data-signal]')) if (el !== sigHost) el.removeAttribute('data-signal');
+    if (sigHost && sigHost.getAttribute('data-signal') !== signal) sigHost.setAttribute('data-signal', signal);
+    next.sigHost = sigHost;
 
-    // Skills: Die Bahn fällt aus dem Rechner unter dem Tisch durch den Boden der Szene und läuft als Stamm durch
-    // die Liste. Kein Halt für die Figur.
+    // Skills: Die Bahn fällt aus dem Rechner unter dem Tisch durch den Boden der Szene (am Handy aus der Buchse des
+    // Geräts) und läuft als Stamm durch die Liste. Kein Halt für die Figur.
     let tail = null;        // Ende der Hauptbahn: { x, y }
-    if (desk && skRows.length) {
-      const B = next.B, sr = B.sr, rows = skRows;
-      const { own, off, x: spineX } = spineAt(B.stacked);
-      // Am Handy steht der Monitor unter dem Schreibtisch: Dort tritt der Stamm links aus der Szene
-      const pcx = (B.pr.x + B.pr.r) / 2, straight = !B.stacked && Math.abs(pcx - spineX) <= 1;      // Stamm fällt senkrecht aus dem Rechner
-      const ex = straight ? spineX : pcx, ey = B.st.b + 3;
-      let prev = B.stacked ? [[sr.x + 1, sr.b - 44], [spineX, sr.b - 44]] : [[ex, ey], [ex, sr.b + 14]];
-      if (!B.stacked && !straight) prev.push([spineX, sr.b + 14]);
+    if ((desk || dev) && skRows.length) {
+      const rows = skRows;
+      const { own, off, x: spineX } = spineAt(!!dev);
+      let prev, straight = false;
+      if (dev) {
+        // aus der Buchse unten am Gerät ein Stück hinunter, dann hinüber zum Stamm am linken Rand
+        const [ox, oy] = dev.out;
+        prev = [[ox, oy], [ox, oy + 20], [spineX, oy + 20]];
+      } else {
+        const B = next.B, sr = B.sr, pcx = (B.pr.x + B.pr.r) / 2;
+        straight = Math.abs(pcx - spineX) <= 1;                  // Stamm fällt senkrecht aus dem Rechner
+        const ex = straight ? spineX : pcx;
+        prev = [[ex, B.st.b + 3], [ex, sr.b + 14]];
+        if (!straight) prev.push([spineX, sr.b + 14]);
+      }
       const L00 = next.total, y00 = prev[0][1];
-      desk.yDep = pushKey(abs(prev[0][1]) - ANCHOR * vh, next.total);
+      const yDep = pushKey(abs(prev[0][1]) - ANCHOR * vh, next.total);
+      if (desk) desk.yDep = yDep;
       let need = 0, firstL = -1, lastL = 0, lastTy = 0;
       rows.forEach((row, ri) => {
         const ty = Math.min(...row.cols.map((c) => (c.head ? rel(c.head).y : c.r.y))) - BUS_UP;
@@ -831,64 +833,47 @@ export function initStage(opts = {}) {
     const cCanvas = cEl && cEl.querySelector('canvas.wst-canvas');
     const tile = cEl && cEl.closest('.pt');
     // Weiterweg hinter der Karte: pts = Anfang der Bahn, x = Seite, auf der sie nach unten läuft,
-    // dep = Unterkante, an der die Abfahrt hängt, dot = Abzweig, an dem ein Lötpunkt sitzt
+    // dep = Unterkante, an der die Abfahrt hängt
     let exit = null;
     if (tail && cCanvas && tile && cEl.offsetHeight > 0) {
-      const strip = tile.closest('.pg-strip');
-      let grid = null;      // Raster am Monitor: { pg, rest, right, edgeX, ex, gapY, tr }
+      let grid = null;      // Raster der Karten: { pg, rest, right, edgeX, ex, gapY, tr }
       const pts = [[tail.x, tail.y]];
-      // Öffnungen in der Bildfläche, als Anteil von Breite und Höhe: port = die Energie kommt von oben an,
-      // out = sie geht nach unten weiter
-      let port = { x: 0, y: 0.56 }, out = port, pmB = 0;
-      if (strip) {
-        // Handy: Die Karten liegen in einer Reihe zum Wischen. Das Kabel steckt am linken Rand in der Reihe,
-        // die Bahn selbst läuft am Abzweig vorbei weiter nach unten.
-        const sr = rel(strip), pm = rel(strip.querySelector('.pm') || strip);
-        const ty = pm.y + pm.h * 0.56, pad = parseFloat(getComputedStyle(strip).paddingLeft) || 0;
-        const x1 = Math.max(tail.x + 16, sr.x + pad + 3);
-        pmB = pm.b;
-        pts.push([tail.x, ty], [x1, ty]);
-        const cj = Math.min(12, (ty - tail.y) / 2, (x1 - tail.x) / 2);
-        exit = { pts: [[tail.x, ty - cj]], x: tail.x, dep: sr.b, dot: [tail.x, ty - cj] };
-      } else {
-        const tr = flat(tile), pm = flat(cEl);
-        pmB = pm.b;
-        // Das Kabel läuft außen an den Karten vorbei: rechts neben dem Raster, auch außerhalb des Inhaltsbereichs,
-        // und knickt erst für die Karte wieder nach innen. Kommt der Stamm schon links vom Raster an, bleibt es links.
-        const pg = tile.closest('.pg');
-        const gr = pg ? flat(pg) : tr;
-        const right = tail.x > gr.x + 4;
-        const edgeX = right ? Math.min(W - 9, gr.r + clamp((W - gr.r) / 2, 12, 30)) : tail.x;
-        // Einstieg oben auf der Seite, von der das Kabel kommt. Die Mitte gehört dem Kopf der Figur.
-        port = { x: right ? 0.83 : 0.17, y: 0 };
-        out = { x: port.x, y: 1 };
-        const ex = pm.x + pm.w * port.x;
-        // Querstück auf Höhe der Zeile „Weitere Projekte“. Steht deren Text im Weg, läuft es knapp über den Karten.
-        const more = tile.parentElement.previousElementSibling;
-        let runY = tr.y - 30;
-        if (more && more.classList.contains('pg-more')) {
-          const m = flat(more), range = document.createRange();
-          range.selectNodeContents(more);
-          const textR = range.getBoundingClientRect().right - L.left;
-          runY = Math.min(edgeX, ex) - 18 < textR ? tr.y - 9 : m.y + m.h / 2;
-        }
-        if (right) {
-          // Vom Stamm nach außen geht es auf der Grenze zwischen Skills und Projekten, noch über der Überschrift
-          const sec = tile.closest('section');
-          const jy = Math.max(tail.y + 14, Math.min(sec ? flat(sec).y : tail.y + 40, gr.y - 24));
-          pts.push([tail.x, jy], [edgeX, jy]);
-        }
-        pts.push([edgeX, runY], [ex, runY], [ex, tr.y + 2]);
-        // Weiter geht es unter der Karte hervor: durch die Lücke zur nächsten Kartenreihe wieder nach außen
-        // (wireRest legt den Weg durch das Raster, wenn darunter noch Reihen folgen)
-        const gapY = tr.b + (parseFloat(getComputedStyle(tile.parentElement).rowGap) || 24) / 2;
-        exit = { pts: [[ex, tr.b - 2], [ex, gapY], [edgeX, gapY]], x: edgeX, dep: tr.b, dot: null };
-        if (pg) grid = { pg, rest: tile.parentElement, right, edgeX, ex, gapY, tr };
+      const tr = flat(tile), pm = flat(cEl), pmB = pm.b;
+      // Das Kabel läuft außen an den Karten vorbei: rechts neben dem Raster, auch außerhalb des Inhaltsbereichs,
+      // und knickt erst für die Karte wieder nach innen. Kommt der Stamm schon links vom Raster an (Handy), bleibt es links.
+      const pg = tile.closest('.pg');
+      const gr = pg ? flat(pg) : tr;
+      const right = tail.x > gr.x + 4;
+      const edgeX = right ? Math.min(W - 9, gr.r + clamp((W - gr.r) / 2, 12, 30)) : tail.x;
+      // Öffnungen in der Bildfläche, als Anteil von Breite und Höhe: port = die Energie kommt von oben an, auf der
+      // Seite, von der das Kabel kommt (die Mitte gehört dem Kopf der Figur), out = sie geht nach unten weiter
+      const port = { x: right ? 0.83 : 0.17, y: 0 }, out = { x: port.x, y: 1 };
+      const ex = pm.x + pm.w * port.x;
+      // Querstück auf Höhe der Zeile „Weitere Projekte“. Steht deren Text im Weg, läuft es knapp über den Karten.
+      const more = tile.parentElement.previousElementSibling;
+      let runY = tr.y - 30;
+      if (more && more.classList.contains('pg-more')) {
+        const m = flat(more), range = document.createRange();
+        range.selectNodeContents(more);
+        const textR = range.getBoundingClientRect().right - L.left;
+        runY = Math.min(edgeX, ex) - 18 < textR ? tr.y - 9 : m.y + m.h / 2;
       }
+      if (right) {
+        // Vom Stamm nach außen geht es auf der Grenze zwischen Skills und Projekten, noch über der Überschrift
+        const sec = tile.closest('section');
+        const jy = Math.max(tail.y + 14, Math.min(sec ? flat(sec).y : tail.y + 40, gr.y - 24));
+        pts.push([tail.x, jy], [edgeX, jy]);
+      }
+      pts.push([edgeX, runY], [ex, runY], [ex, tr.y + 2]);
+      // Weiter geht es unter der Karte hervor: durch die Lücke zur nächsten Kartenreihe wieder nach außen
+      // (wireRest legt den Weg durch das Raster, wenn darunter noch Reihen folgen)
+      const gapY = tr.b + (parseFloat(getComputedStyle(tile.parentElement).rowGap) || 24) / 2;
+      exit = { pts: [[ex, tr.b - 2], [ex, gapY], [edgeX, gapY]], x: edgeX, dep: tr.b };
+      if (pg) grid = { pg, rest: tile.parentElement, right, edgeX, ex, gapY, tr };
       const seg = addSpine('pj', pts, { plug: true, c: 12 });
       // Die Figur kommt, sobald die Bildfläche ganz im Fenster steht, nicht erst auf der Ankerlinie
       anchorKeys(seg, abs(pmB) - 0.86 * vh, grid ? wireBig(seg, grid) : []);
-      next.bus = grid ? wireRest(grid, tile) : strip ? wireStrip(strip, tile) : null;
+      next.bus = grid ? wireRest(grid, tile) : null;
       // Hängen weitere Reihen an einer Steigleitung, geht es erst am letzten Fenster nach außen
       if (next.bus && next.bus.out) exit.pts = next.bus.out;
       if (grid) {
@@ -902,14 +887,13 @@ export function initStage(opts = {}) {
       }
       const w = cEl.offsetWidth, h = cEl.offsetHeight, kFit = (h * 0.97) / BUST, k = crisp(kFit, kFit * 1.04);
       const hole = (q) => ({ x: clamp(w * q.x, 6, w - 6), y: clamp(h * q.y, 5, h - 5) });
-      const C = { el: cEl, canvas: cCanvas, sec: cEl.closest('section'), own: true, k, foot: { x: w / 2, y: h + BUST_CUT * k }, port: hole(port), out: hole(out), box: { x: 0, y: 0, w, h }, rect: null, used: false };
+      const C = { el: cEl, canvas: cCanvas, own: true, k, foot: { x: w / 2, y: h + BUST_CUT * k }, port: hole(port), out: hole(out), box: { x: 0, y: 0, w, h }, rect: null, used: false };
       sizeCanvas(C, w, h);
       next.C = C;
       // Zurück nach oben geht die Figur erst, wenn die Bildfläche unten aus dem Fenster rutscht
       const yArr = next.keys[next.keys.length - 1][0];
       const up = Math.max(60, yArr - (abs(pmB) - vh + 0.15 * h));
       next.stops.push({ id: 'window', st: C, pose: 'bust', L: next.total, yArr, yDep: Infinity, up, down: 0, slack: 0 });
-      if (exit.dot) next.reveals.push({ el: node(nodeN++, exit.dot[0], exit.dot[1], 'dot'), L: seg.L0 + (exit.dot[1] - tail.y) });
     }
 
     // Spiel: Endstation. Die Bahn kommt unter der Karte hervor, läuft außen an Stimmen und Kontakt vorbei und
@@ -1180,19 +1164,26 @@ export function initStage(opts = {}) {
   // phase: wait → walk → wave (Auftritt am Sender) · here (steht oder sitzt am Halt F.at) · out (zerfällt) ·
   //        wire (als Energie im Kabel) · in (setzt sich zusammen)
   const F = { phase: reduce || seen ? 'here' : 'wait', at: 'sender', t: 0, x: -50, speed: 95, len: 0, dir: 1, run: 0, low: false, burst: null, glow: 0 };
-  let raf = 0, last = 0, talking = false, typing = false, seatDip = 0, seatV = 0, dazzle = 0, swept = false, quipT = 0, landed = false, charged = null, live = false;
+  let raf = 0, last = 0, talking = false, typing = false, seatDip = 0, seatV = 0, dazzle = 0, swept = false, quipT = 0, landed = false, live = false;
   // Takt: pace = Ergebnis des letzten Schritts (siehe step), calmTimer = Wecker des ruhigen Takts, paintedAt = letztes
   // gezeichnetes Bild, actAt = letzte Bewegung der Figur, wasActing = im letzten Schritt galt sie als bewegt, figOn = sie steht sichtbar im Bild,
   // flow = Stärke der Signale (0…1), flowAt = letzte Bewegung der Energie oder der Seite, headOk = Kopfbilder geladen
   let pace = 2, calmTimer = 0, paintedAt = 0, actAt = 0, wasActing = false, figOn = false, flow = 1, flowAt = performance.now(), headOk = false;
   // Lage des Kopfs im zuletzt gezeichneten Bild (für das Spotlight auf dem Kopf)
   let headBox = null, headIn = null;
-  // Schreibtisch: Uhr der Stücke vom Rechner zu Monitor und Antenne (Sekunden), die Energie ist am Monitor angekommen
-  // (fedOnce: war es schon einmal), Seite des Rechners, auf der die Energie steht, Rest seines Aufleuchtens
-  let deskC = 0, monFed = false, fedOnce = false, pcSide = null, pcFlash = 0, pcLit = false;
+  // Schreibtisch: Uhr der Stücke vom Rechner zu Monitor und Antenne (Sekunden), die Energie ist am Monitor angekommen,
+  // Seite des Rechners, auf der die Energie steht, Rest seines Aufleuchtens. devFed: Die Energie steckt im Gerät
+  // (Handy), fedOnce: Sie war schon einmal dort.
+  let deskC = 0, monFed = false, fedOnce = false, pcSide = null, pcFlash = 0, pcLit = false, devFed = null;
   const rings = [];
   const ptr = { x: -9999, y: -9999, fine: matchMedia('(hover: hover) and (pointer: fine)').matches };
   const emit = (name) => window.dispatchEvent(new Event(name));
+  const setSignal = (on) => {
+    const v = on ? 'on' : 'off';
+    if (v === signal) return;
+    signal = v;
+    if (M.sigHost) M.sigHost.setAttribute('data-signal', v);
+  };
   const setLanded = (on) => { if (on !== landed) { landed = on; emit(on ? 'wackel:land' : 'wackel:leave'); } };
   function setPhase(p) {
     F.phase = p; F.t = 0; swept = false;
@@ -1422,6 +1413,8 @@ export function initStage(opts = {}) {
         F.len += step;
         F.run += (Math.min(1, Math.abs(step) / (dt || 0.016) / 140) - F.run) * Math.min(1, dt * 8);
         pulse = true;
+        // Im Gerät (Handy) ruht die Spitze: Die Bahn geht erst an seiner Unterkante weiter
+        if (M.dev && Math.abs(F.len - M.dev.L) < 0.6 && Math.abs(target - M.dev.L) < 0.6) pulse = false;
         const s = M.stops.find((q) => Math.abs(F.len - q.L) <= 1 && sy >= q.yArr - 0.5 && sy <= q.yDep + q.slack && canLand(q));
         if (s) {
           F.at = s.id; F.x = A.rest.x; F.len = s.L;
@@ -1574,18 +1567,23 @@ export function initStage(opts = {}) {
       if (fed && !monFed && !reduce) emit('wackel:rx');
       monFed = fed;
       // Signal für den Monitor: an, solange die Figur am Schreibtisch sitzt oder sich dort gerade zusammensetzt. So
-      // fährt er mit ihr hoch und geht aus, sobald sie zerfällt. Steht er unter ihr (Handy, Tablet), passen beide
-      // nicht zusammen ins Bild: Dort bleibt er an, sobald die Energie einmal bei ihm war.
+      // fährt er mit ihr hoch und geht aus, sobald sie zerfällt.
       const sits = F.at === 'desk' && (F.phase === 'here' || (F.phase === 'in' && F.t > 0));
-      if (B.stacked && (fed || sits)) fedOnce = true;
-      const sgn = reduce || (B.stacked ? fedOnce : sits) ? 'on' : 'off';
-      if (sgn !== signal) { signal = sgn; B.scene.setAttribute('data-signal', sgn); }
+      setSignal(reduce || sits);
       const side = Math.abs(F.len - dStop.L) < 1.5 ? 0 : F.len < dStop.L ? -1 : 1;
       if (pcSide !== null && side !== pcSide && visB && !reduce) pcFlash = 0.9;
       pcSide = side;
       pcFlash = Math.max(0, pcFlash - dt);
       if (pcFlash > 0 !== pcLit) { pcLit = pcFlash > 0; B.pc.classList.toggle('is-rx', pcLit); }
       if (pcFlash > 0) ticking = true;
+    }
+    // Gerät (Handy): Kommt die Energie an, fährt es hoch (components/desktop/MonitorOS.tsx hört auf 'wackel:rx')
+    if (M.dev) {
+      const fed = reduce || F.len >= M.dev.L - 1.5;
+      if (fed !== devFed) { devFed = fed; if (fed && !reduce) emit('wackel:rx'); }
+      // Am Gerät sitzt keine Figur: Es läuft, sobald die Energie einmal angekommen ist, und bleibt an
+      if (fed) fedOnce = true;
+      setSignal(reduce || fedOnce);
     }
     // Sammelschiene der kleinen Karten: läuft mit der Zeit, sobald die Energie in der Brain-Food-Karte ist
     const bus = M.bus;
@@ -1656,17 +1654,10 @@ export function initStage(opts = {}) {
         put(el, `translate(${n1(p.x)}px, ${n1(p.y)}px) rotate(${n1((Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI)}deg)`);
       });
     }
-    // Die Energie ist in den Projekten angekommen: Die Sektion zeigt, in welcher Karte die Figur steckt
     // Dem Spiel sagen, ob die Figur gerade im Spielfeld ist
     if (M.G) {
       const v = reduce || (F.at === 'game' && (F.phase === 'in' || F.phase === 'here')) ? '1' : '0';
       if (M.G.el.dataset.figure !== v) M.G.el.dataset.figure = v;
-    }
-    const sec = C && F.len >= cStop.L - 2 ? C.sec : null;
-    if (sec !== charged) {
-      if (charged) charged.classList.remove('is-charged');
-      if (sec) sec.classList.add('is-charged');
-      charged = sec;
     }
 
     // ---- Wie geht es weiter? ----
@@ -1688,7 +1679,7 @@ export function initStage(opts = {}) {
   function beat() {
     if (document.hidden) return;
     // Ersetzt React Elemente, ohne dass sich das Layout ändert (Sprachwechsel), zeigen die Verweise ins Leere
-    if (lost(M.C && M.C.canvas) || lost(M.B && M.B.canvas) || lost(M.B && M.B.pc) || lost(M.probe) || lost(M.G && M.G.el)) dirty = true;
+    if (lost(M.C && M.C.canvas) || lost(M.B && M.B.canvas) || lost(M.B && M.B.pc) || lost(M.probe) || lost(M.G && M.G.el) || lost(M.dev && M.dev.el)) dirty = true;
     // Große Ansicht der Karte geöffnet oder geschlossen
     const c = document.querySelector('canvas.wst-view');
     if (c !== (view && view.canvas)) {
@@ -1745,8 +1736,8 @@ export function initStage(opts = {}) {
   last = performance.now();
   raf = requestAnimationFrame(frame);
   const beatTimer = setInterval(beat, 250);
-  // Scrollen weckt die Bühne, auch das Wischen in einer Reihe (capture: Scroll-Ereignisse steigen nicht auf)
-  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  // Scrollen der Seite weckt die Bühne. Scrollen in einem Fenster des Monitors oder in einer Liste geht sie nichts an.
+  window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', remeasure);
   window.addEventListener('load', remeasure);
   window.addEventListener('pointermove', onMove, { passive: true });
@@ -1760,7 +1751,7 @@ export function initStage(opts = {}) {
     clearTimeout(calmTimer); clearInterval(beatTimer);
     for (const t of powerTimers.values()) clearTimeout(t);
     ro.disconnect(); mo.disconnect();
-    document.removeEventListener('scroll', onScroll, { capture: true });
+    window.removeEventListener('scroll', onScroll);
     window.removeEventListener('resize', remeasure);
     window.removeEventListener('load', remeasure);
     window.removeEventListener('pointermove', onMove);
@@ -1770,9 +1761,8 @@ export function initStage(opts = {}) {
     window.removeEventListener('contact:sent', onSent);
     clearTimeout(wireTimer); clearTimeout(sentTimer);
     root.classList.remove('wst-on', 'wst-wired', 'wst-live');
-    for (const el of document.querySelectorAll('.wscene[data-signal]')) el.removeAttribute('data-signal');
+    for (const el of document.querySelectorAll('[data-signal]')) el.removeAttribute('data-signal');
     if (M.G) delete M.G.el.dataset.figure;
-    if (charged) charged.classList.remove('is-charged');
     for (const w of wires.values()) w.svg.remove();
     for (const el of nodes) el.remove();
     for (const el of dotEls) el.remove();

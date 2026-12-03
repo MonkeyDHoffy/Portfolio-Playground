@@ -74,6 +74,8 @@ export const DECK_FILE: Str = { de: 'ueber-mich.pptx', en: 'about-me.pptx' };
 export const DECK_NAME: Str = { de: 'Präsentation', en: 'Presentation' };
 /** Satz der Figur, wenn die Präsentation zum ersten Mal den Desktop freigibt */
 export const DECK_FOUND: Str = { de: 'Du hast meinen Desktop gefunden. Sieh dich ruhig um.', en: 'You found my desktop. Have a look around.' };
+/** Zeile auf dem Homescreen am Handy: Dort gibt es keine Figur, die den Satz sagen könnte */
+export const DECK_HOME: Str = { de: 'Du hast meinen Homescreen gefunden.', en: 'You found my home screen.' };
 /** leiser Hinweis auf der letzten Folie */
 export const DECK_CLOSE: Str = { de: 'Schließ mich ruhig.', en: 'Go ahead and close me.' };
 
