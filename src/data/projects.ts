@@ -51,7 +51,7 @@ export const projects: Project[] = [
     featured: true,
     clip: '/assets/clips/website-checks.mp4',
     poster: '/assets/clips/website-checks.jpg',
-    title: 'Website-Checks',
+    title: 'UATchdog',
     origin: 'own',
     tag: { de: 'Prüfplattform für den Go-live', en: 'Testing platform for go-live' },
     description: {
