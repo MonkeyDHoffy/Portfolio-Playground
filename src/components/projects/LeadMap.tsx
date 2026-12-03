@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { EMERALD, TANGERINE } from '../../styles/palette';
+import { EMERALD, PAPER, TANGERINE } from '../../styles/palette';
 import { useOnScreen } from './useOnScreen';
 
 /**
@@ -76,11 +76,13 @@ export function LeadMap({ color }: { color: string }) {
   const ref = useRef<SVGSVGElement>(null);
   const run = useOnScreen(ref);
 
-  const lead = color === EMERALD ? TANGERINE : EMERALD;
+  // Auf einer weißen Karte fährt das Fadenkreuz in Orange, sonst in der Farbe der Karte
+  const cross = color === PAPER ? TANGERINE : color;
+  const lead = cross === EMERALD ? TANGERINE : EMERALD;
   return (
     <svg
       ref={ref} className={`pm-fill lm${run ? ' is-run' : ''}`} viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"
-      aria-hidden focusable="false" style={{ ['--lm-cross' as string]: color, ['--lm-lead' as string]: lead }}
+      aria-hidden focusable="false" style={{ ['--lm-cross' as string]: cross, ['--lm-lead' as string]: lead }}
     >
       <g transform="translate(81.5 14) scale(1.06)">
         <path className="lm-land" d={OUTLINE} />

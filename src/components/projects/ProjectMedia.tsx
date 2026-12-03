@@ -4,6 +4,7 @@ import type { Project } from '../../data/projects';
 import { ProjectIcon } from '../ui/ProjectIcon';
 import { LeadMap, leadMapCss } from './LeadMap';
 import { DictationScene, dictationCss } from './DictationScene';
+import { ServerScene, serverCss } from './ServerScene';
 import { TANGERINE } from '../../styles/palette';
 
 type Props = {
@@ -57,6 +58,8 @@ export function ProjectMedia({ project: p, color, playing, ratio = '4 / 3', larg
         <LeadMap color={color} />
       ) : p.scene === 'dictation' ? (
         <DictationScene color={color} />
+      ) : p.scene === 'server' ? (
+        <ServerScene />
       ) : (
         <div className="pm-fill pm-icon">{p.icon && <ProjectIcon icon={p.icon} color={color} />}</div>
       )}
@@ -116,4 +119,5 @@ export const projectMediaCss = `
   .pm-bar > span { display: block; height: 100%; transform: scaleX(0); transform-origin: left; }
   ${leadMapCss}
   ${dictationCss}
+  ${serverCss}
 `;
