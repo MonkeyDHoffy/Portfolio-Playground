@@ -16,12 +16,14 @@ export const LIVE_URL = '/daten/github.json';
 /**
  * Ausgewählte Repos (Janniks Wahl vom 3.12.2026). `project` ist der Schlüssel des Projekts in data/projects.ts:
  * Von dort kommen Zeile und Stack, der Titel nur, wenn hier keiner steht. Ohne Projekt stehen die Angaben hier.
- * Private Repos haben keinen Link: Besucher bekämen auf GitHub nur „404“. Wird eins öffentlich, fällt `private` weg.
+ * Private Repos tragen ein Schloss mit „privat“. Einen Link bekommen sie nur, wenn ihr Projekt das Repo selbst
+ * verlinkt (`github` in data/projects.ts), denn Besucher ohne Zugang sehen auf GitHub nur „Seite nicht gefunden“.
+ * Wird ein Repo öffentlich, fällt `private` weg.
  */
 export type Picked = { repo: string; project?: string; title?: string; tag?: Str; stack?: string[]; private?: boolean };
 export const PICKED: Picked[] = [
   { repo: 'uatwatchdog', project: 'website-checks', private: true },
-  { repo: 'demolishion-acorns', project: 'demolishion-acorns', private: true },
+  { repo: 'demolition-acorns', project: 'demolishion-acorns', private: true },
   { repo: 'PollApp', project: 'pollapp' },
   {
     // Angaben aus README und package.json des Repos (dort heißt die App „ApplyHoff“)

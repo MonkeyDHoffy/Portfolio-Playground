@@ -223,7 +223,9 @@ function projectFolder(p: Project, card: string | null = p.key): Entry {
   if (p.github) {
     files.push({
       id: 'github', type: 'link', icon: 'link', name: same('github.url'), href: p.github,
-      say: { de: 'Der Code liegt auf GitHub.', en: 'The code is on GitHub.' },
+      ...(p.repoPrivate
+        ? { hint: { de: 'privat', en: 'private' }, say: { de: 'Der Code liegt auf GitHub. Das Repo ist privat.', en: 'The code is on GitHub. The repo is private.' } }
+        : { say: { de: 'Der Code liegt auf GitHub.', en: 'The code is on GitHub.' } }),
     });
   }
   if (card) {
