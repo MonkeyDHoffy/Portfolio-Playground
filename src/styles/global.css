@@ -1,3 +1,70 @@
+@font-face {
+  font-family: 'Archivo';
+  src: url('/assets/fonts/archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+/* Karla und Fira Code liegen wie Archivo auf dem eigenen Server: variable Schriften, je Zeichenbereich eine Datei.
+   Der Browser lädt nur die Dateien, deren Zeichen auf der Seite vorkommen. */
+@font-face {
+  font-family: 'Karla';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/assets/fonts/karla-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Karla';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/assets/fonts/karla-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Karla';
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/assets/fonts/karla-latin-wght-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Karla';
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/assets/fonts/karla-latin-ext-wght-italic.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fira Code';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/assets/fonts/fira-code-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Fira Code';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/assets/fonts/fira-code-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fira Code';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/assets/fonts/fira-code-symbols2-wght-normal.woff2') format('woff2');
+  unicode-range: U+2000-2001,U+2004-2008,U+200A,U+23B8-23BD,U+2500-259F;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -8,9 +75,6 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
-  --scrollbar-c1: var(--teal);
-  --scrollbar-c2: var(--lilac);
-  --scrollbar-c3: var(--peach);
   --scrollbar-glow: 0.16;
 }
 
@@ -20,12 +84,11 @@ body {
   color: var(--ink);
   line-height: 1.5;
   font-size: 17px;
-  --spotlight-prox: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
-  scrollbar-color: color-mix(in srgb, var(--scrollbar-c2) 88%, #fff 12%) rgba(255,255,255,0.08);
+  scrollbar-color: var(--tangerine) rgba(255,255,255,0.08);
   scrollbar-width: thin;
 }
 
@@ -47,31 +110,36 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background:
-    linear-gradient(180deg, var(--scrollbar-c1), var(--scrollbar-c2), var(--scrollbar-c3)),
-    repeating-linear-gradient(135deg, rgba(255,255,255,0.00) 0 8px, rgba(255,255,255,0.20) 8px 12px, rgba(255,255,255,0.00) 12px 20px);
-  background-size: 100% 100%, 260% 260%;
-  background-position: 0 0, 0 0;
+  background: var(--tangerine);
   border-radius: 999px;
   border: 2px solid rgba(15,15,15,0.9);
   box-shadow:
-    0 0 calc(10px + 14px * var(--scrollbar-glow)) color-mix(in srgb, var(--scrollbar-c2) 72%, transparent),
+    0 0 calc(10px + 14px * var(--scrollbar-glow)) color-mix(in srgb, var(--tangerine) 72%, transparent),
     inset 0 0 0 1px rgba(255,255,255,0.14);
   transition: box-shadow 220ms ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg,
-    color-mix(in srgb, var(--scrollbar-c1) 90%, #fff 10%),
-    color-mix(in srgb, var(--scrollbar-c2) 90%, #fff 10%),
-    color-mix(in srgb, var(--scrollbar-c3) 90%, #fff 10%)
-  );
+  background: color-mix(in srgb, var(--tangerine) 90%, #fff 10%);
 }
 
 /* Scrollbar trail effect - enhanced glow in scroll direction */
 html ::-webkit-scrollbar-thumb {
   box-shadow:
-    0 0 calc(10px + 14px * var(--scrollbar-glow)) color-mix(in srgb, var(--scrollbar-c2) 72%, transparent),
+    0 0 calc(10px + 14px * var(--scrollbar-glow)) color-mix(in srgb, var(--tangerine) 72%, transparent),
+    inset 0 0 0 1px rgba(255,255,255,0.14);
+}
+/* Beim Scrollen glüht die Leiste der Seite stärker, in zwei Stufen (fx/ScrollbarController.tsx). Die Stufe steht als
+   Attribut am <html> und trifft nur dessen eigene Leiste: Eine Variable am <html> würde bei jeder Änderung die
+   Styles der ganzen Seite neu rechnen. */
+html[data-sb="1"]::-webkit-scrollbar-thumb {
+  box-shadow:
+    0 0 16px color-mix(in srgb, var(--tangerine) 72%, transparent),
+    inset 0 0 0 1px rgba(255,255,255,0.14);
+}
+html[data-sb="2"]::-webkit-scrollbar-thumb {
+  box-shadow:
+    0 0 21px color-mix(in srgb, var(--tangerine) 72%, transparent),
     inset 0 0 0 1px rgba(255,255,255,0.14);
 }
 
@@ -81,17 +149,13 @@ html.has-scrollbar-trail ::-webkit-scrollbar-track {
       180deg,
       transparent 0%,
       transparent calc(var(--scrollbar-thumb-pos, 0) * 100% - 80px),
-      rgba(184, 164, 255, 0.4) calc(var(--scrollbar-thumb-pos, 0) * 100% - 20px),
-      rgba(184, 164, 255, 0.16) calc(var(--scrollbar-thumb-pos, 0) * 100% + 20px),
+      rgba(245,130,32, 0.4) calc(var(--scrollbar-thumb-pos, 0) * 100% - 20px),
+      rgba(245,130,32, 0.16) calc(var(--scrollbar-thumb-pos, 0) * 100% + 20px),
       transparent calc(var(--scrollbar-thumb-pos, 0) * 100% + 80px),
       transparent 100%
     ),
     linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.08));
   transition: background 120ms ease;
-}
-
-html.is-scrolling ::-webkit-scrollbar-thumb {
-  animation: vc-scrollbar-shimmer 780ms linear infinite;
 }
 
 img, svg, video {
@@ -125,18 +189,48 @@ h1, h2, h3, h4 {
 
 p { text-wrap: pretty; }
 
-::selection { background: var(--teal); color: #000; }
+/* Überschriften im Stil von second.hoffja.de */
+.reactive-heading {
+  font-family: var(--ff-head);
+  font-weight: 450;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  color: var(--paper);
+}
+.reactive-heading .wd { display: inline-block; white-space: nowrap; }
+.reactive-heading .ch { transition: color 0.35s ease, text-shadow 0.35s ease; }
+.reactive-heading .ch.is-near {
+  color: var(--tangerine);
+  text-shadow: 0 0 22px rgba(245, 130, 32, 0.45);
+  transition-duration: 0.08s;
+}
+
+::selection { background: var(--emerald); color: #000; }
+
+/* Spotlight (fx/Spotlight.tsx): drei Lichter am Cursor und ihre Kopien in dunklen Flächen.
+   Die Verläufe sind fertig weich gestuft, als lägen 14 px Weichzeichner darauf (ausgerechnet aus den alten Verläufen
+   mit vier Stopps). Ein echter Weichzeichner mit Mischmodus sieht gleich aus, zwingt den Browser beim Scrollen aber
+   in jedem Bild, die ganze Seite neu zu mischen. Das weiche Licht reicht über seine Fläche hinaus, deshalb liegt
+   der Verlauf auf einer um ein Viertel größeren Fläche (::before). */
+.spot-light { pointer-events: none; }
+.spot-light::before { content: ''; position: absolute; inset: -12.5%; }
+.spot-light--teal::before { background: radial-gradient(circle closest-side at center, #10B981c7 0%, #10B981c1 7%, #10B981b2 14%, #10B9819e 21%, #10B98189 28%, #10B98176 35%, #10B98164 42%, #10B98153 49%, #10B98142 56%, #10B98131 63%, #10B98121 70%, #10B98112 77%, #10B98108 84%, #10B98102 91%, transparent 100%); }
+/* Ring: die Mitte bleibt frei, damit der Button darunter scharf bleibt */
+.spot-light--ring::before { background: radial-gradient(circle closest-side at center, #F5822002 0%, #F5822005 7%, #F5822012 14%, #F5822031 21%, #F5822060 28%, #F5822089 35%, #F5822097 42%, #F5822088 49%, #F5822068 56%, #F5822046 63%, #F5822027 70%, #F5822011 77%, #F5822005 84%, #F5822001 91%, transparent 100%); }
+.spot-light--core::before { background: radial-gradient(circle closest-side at center, #F58220e8 0%, #F58220e4 7%, #F58220db 14%, #F58220cd 21%, #F58220bc 28%, #F58220a5 35%, #F582208a 42%, #F582206e 49%, #F5822052 56%, #F5822039 63%, #F5822023 70%, #F5822012 77%, #F5822007 84%, #F5822002 91%, transparent 100%); }
 
 /* Spotlight near interactive elements — buttons glow up (Idea 2) */
-.spotlight-near .cta-fx {
+.cta-fx[data-lit] {
   filter:
-    brightness(calc(1.02 + var(--spotlight-prox) * 0.22))
-    drop-shadow(0 0 calc(4px + var(--spotlight-prox) * 14px) rgba(255, 255, 255, calc(0.12 + var(--spotlight-prox) * 0.35)));
+    brightness(calc(1.02 + var(--spot-prox, 0) * 0.22))
+    drop-shadow(0 0 calc(4px + var(--spot-prox, 0) * 14px) rgba(255, 255, 255, calc(0.12 + var(--spot-prox, 0) * 0.35)));
   transition: filter 120ms linear;
 }
 
 :focus-visible {
-  outline: 2px solid var(--teal);
+  outline: 2px solid var(--emerald);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -162,11 +256,6 @@ p { text-wrap: pretty; }
   0%, 49%   { opacity: 1; }
   50%, 100% { opacity: 0; }
 }
-@keyframes vc-scrollbar-shimmer {
-  from { background-position: 0 0, 0 0; }
-  to   { background-position: 0 0, 180% 0; }
-}
-
 /* Scroll-reveal initial state (FadeIn sections) */
 .reveal {
   opacity: 0;
@@ -182,59 +271,95 @@ p { text-wrap: pretty; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-/* CTA button effects: glow + shimmer + scale */
-.cta-fx {
+/* Buttons: Schimmer-Rand. Rand: drehender Lichtstreifen. Innen bleibt der Button dunkel,
+   das Licht kommt vom Spotlight, das er in sich hineinzieht. Der Button selbst bleibt an seinem Platz. */
+@property --cta-ang { syntax: '<angle>'; initial-value: 0deg; inherits: true; }
+.cta-fx.cta-fx {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  transform: translateY(0) scale(1);
-  transition: transform 260ms cubic-bezier(.22,.9,.3,1), box-shadow 260ms cubic-bezier(.22,.9,.3,1), filter 260ms ease, background-color 260ms ease;
-  will-change: transform, box-shadow, filter;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #0f1713;
+  color: var(--paper);
+  box-shadow: none;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: box-shadow 300ms ease, color 200ms ease;
+  /* Farbverlauf des Lichtstreifens, einmal rundherum */
+  --cta-ring: rgba(16,185,129,0.28) 0 62%, var(--emerald) 78%, var(--paper) 86%, var(--tangerine) 93%, rgba(16,185,129,0.28) 100%;
 }
-
+.cta-fx.cta-tangerine {
+  --cta-ring: rgba(245,130,32,0.3) 0 62%, var(--tangerine) 78%, var(--paper) 86%, var(--emerald) 93%, rgba(245,130,32,0.3) 100%;
+}
+.cta-fx.cta-emerald { color: var(--emerald); }
+.cta-fx[hidden] { display: none; }
+/* Ohne Maus dreht sich der Streifen. Dafür dreht sich eine große Fläche mit dem Verlauf hinter dem Button, und eine
+   zweite Fläche in der Farbe des Buttons deckt alles bis auf den Rand ab. Eine Drehung spielt der Browser ab, ohne
+   neu zu zeichnen. Würde stattdessen der Winkel des Verlaufs animiert, müsste er jedes Bild neu malen. */
+.cta-fx::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  background: conic-gradient(from 0deg, var(--cta-ring));
+  transform: translate(-50%, -50%);
+  animation: cta-spin 3.2s linear infinite;
+  pointer-events: none;
+  z-index: -2;
+}
 .cta-fx::after {
   content: '';
   position: absolute;
-  top: -120%;
-  left: -40%;
-  width: 26%;
-  height: 340%;
-  background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.18) 45%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0.18) 55%, transparent 100%);
-  transform: rotate(18deg) translateX(-260%);
+  inset: 1.5px;
+  border-radius: 8.5px;
+  background: inherit;
   pointer-events: none;
+  z-index: -1;
 }
-
-.cta-fx:hover,
-.cta-fx:focus-visible {
-  transform: translateY(-2px) scale(1.03);
-  filter: saturate(1.08);
-}
-
-.cta-fx:hover::after,
-.cta-fx:focus-visible::after {
-  animation: vc-cta-shimmer 1100ms linear infinite;
-}
-
-.cta-teal:hover,
-.cta-teal:focus-visible {
-  background-color: #52dbc4;
-  box-shadow: 0 0 0 2px #000, 0 0 0 5px rgba(61, 207, 182, 0.35), 0 10px 24px rgba(61, 207, 182, 0.28);
-}
-
-.cta-peach:hover,
-.cta-peach:focus-visible {
-  background-color: #ffc091;
-  box-shadow: 0 0 0 2px #000, 0 0 0 5px rgba(255, 178, 122, 0.35), 0 10px 24px rgba(255, 178, 122, 0.28);
-}
-
-.cta-fx:disabled,
-.cta-fx[aria-disabled='true'] {
+/* Mit Maus: Streifen dreht nicht mehr, sondern zeigt zum Cursor (CtaAim setzt --cta-ang),
+   und wird heller, je näher der Cursor kommt (--cta-near). Er liegt dann als Rahmen auf dem Rand. */
+.cta-aim .cta-fx::before {
+  inset: 0;
+  width: auto;
+  aspect-ratio: auto;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--cta-ang), var(--cta-ring));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   transform: none;
-  filter: none;
+  animation: none;
+  z-index: 1;
+  opacity: calc(0.55 + var(--cta-near, 0) * 0.45);
+  filter: brightness(calc(1 + var(--cta-near, 0) * 0.5));
 }
-
-.cta-fx:disabled::after,
-.cta-fx[aria-disabled='true']::after {
-  display: none;
+.cta-aim .cta-fx::after { content: none; }
+.cta-emerald:hover,
+.cta-emerald:focus-visible { box-shadow: 0 0 28px -6px rgba(16,185,129,0.6); }
+.cta-tangerine:hover,
+.cta-tangerine:focus-visible { box-shadow: 0 0 28px -6px rgba(245,130,32,0.6); }
+.cta-fx:disabled,
+.cta-fx[aria-disabled='true'] { cursor: wait; }
+/* Handy (kein Cursor): Streifen dreht weiter, Button glüht dauerhaft wie beim Hover */
+@media (hover: none) {
+  .cta-emerald { box-shadow: 0 0 28px -6px rgba(16,185,129,0.6); }
+  .cta-tangerine { box-shadow: 0 0 28px -6px rgba(245,130,32,0.6); }
+}
+@keyframes cta-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+/* Spotlight shoots back out of the button: short tangerine pulse */
+.cta-fx.cta-release { animation: cta-release 520ms cubic-bezier(.2,.8,.2,1); }
+@keyframes cta-release {
+  0%   { box-shadow: 0 0 0 0 rgba(245,130,32,0.75), 0 0 26px -4px rgba(245,130,32,0.7); }
+  100% { box-shadow: 0 0 0 16px rgba(245,130,32,0), 0 0 26px -4px rgba(245,130,32,0); }
 }
 
 .cta-enter {
@@ -258,46 +383,1145 @@ p { text-wrap: pretty; }
   transform: translateX(0);
 }
 
-@keyframes vc-cta-shimmer {
-  from { transform: rotate(18deg) translateX(-260%); }
-  to   { transform: rotate(18deg) translateX(520%); }
+
+/* Hero: Abstände und Schriftgrößen. Am Handy gestrafft und die Buttons nebeneinander: So passt das Laufband mit der
+   Figur auf den ersten Bildschirm (geprüft ab 360 × 600, mit eingeblendeter Browserleiste). */
+.hero { padding: 80px clamp(20px, 5vw, 40px); }
+.hero-status { margin: 0 0 20px; font-size: 16px; }
+/* Hinweis hinter dem Status („Neue Seite, wird laufend optimiert“): leiser als dieser */
+.hero-note { font-weight: 400; color: rgba(244, 247, 245, 0.55); }
+.hero-title { margin: 0 0 28px; }
+.hero-blurb { margin: 0 auto 40px; font-size: 20px; line-height: 1.55; }
+.hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.cta-fx.hero-cta { padding: 14px 26px; font-size: 15px; }
+@media (max-width: 520px) {
+  .hero { padding: 26px 16px 80px; }
+  .hero-status { margin-bottom: 12px; font-size: 15px; }
+  /* am Handy in einer eigenen, kleineren Zeile: nebeneinander passt beides nicht */
+  .hero-note { display: block; margin-top: 1px; font-size: 13px; line-height: 1.35; }
+  .hero-note-sep { display: none; }
+  .hero-title { margin-bottom: 18px; }
+  .hero-blurb { margin-bottom: 24px; font-size: 17px; line-height: 1.5; }
+  .hero-ctas { gap: 10px; }
+  .cta-fx.hero-cta { padding: 14px 15px; font-size: 14.5px; }
+}
+/* Kurze Handys (unter 640 px Höhe mit Browserleiste): noch etwas enger */
+@media (max-width: 520px) and (max-height: 640px) {
+  .hero { padding: 10px 16px 72px; }
+  .hero-status { margin-bottom: 8px; }
+  .hero-title { margin-bottom: 14px; }
+  .hero-blurb { margin-bottom: 17px; font-size: 16px; }
 }
 
-@keyframes element-aura-breathe {
-  0%, 100% {
-    box-shadow:
-      0 0 0 1px rgba(255,178,122,0.18),
-      0 0 24px 4px rgba(255,178,122,0.22),
-      0 0 60px 12px rgba(255,178,122,0.1);
+/* Niedrige Fenster am PC (ab 521 px Breite): Abstände und Schrift schrumpfen stufenlos mit der Fensterhöhe, damit die
+   Figur am Band auch bei rund 600 px Höhe auf dem ersten Bildschirm steht. --hx läuft von 0 (560 px Höhe) bis 100 px
+   (900 px Höhe), ab dort gelten genau die Werte von oben. Die Überschrift bremst Hero.tsx (10vh), die Figur selbst
+   game/stage.js. Unten bleibt Platz für den Sender, der neben der Figur auf dem Band steht. */
+@media (min-width: 521px) {
+  .hero {
+    --hx: clamp(0px, calc((100vh - 560px) * 0.2941), 100px);
+    padding-top: calc(20px + var(--hx) * 0.6);
+    padding-bottom: calc(72px + var(--hx) * 0.08);
   }
-  50% {
-    box-shadow:
-      0 0 0 1px rgba(255,178,122,0.38),
-      0 0 44px 12px rgba(255,178,122,0.4),
-      0 0 100px 28px rgba(255,178,122,0.18);
-  }
+  .hero-status { margin-bottom: calc(10px + var(--hx) * 0.1); }
+  .hero-title { margin-bottom: calc(16px + var(--hx) * 0.12); }
+  .hero-blurb { margin-bottom: calc(20px + var(--hx) * 0.2); font-size: calc(17px + var(--hx) * 0.03); }
 }
 
+/* Laufband unter dem Hero (Variante 07) */
+.ticker-wrap {
+  position: relative;
+  z-index: 1;
+  margin: 40px -4vw;
+  transform: rotate(-1deg);
+}
+/* ---------- Bühnen-System der Wackelkopf-Figur (game/stage.js) ----------
+   Stationen liegen im Layout ihrer Sektion und scrollen mit. Ebenen: Sektionen (1) < Kabel (2) < Laufband mit
+   Figur und Sender sowie Projekte und Stimmen (3) < Header (30). */
+.wst--band { position: relative; z-index: 3; }
+.wst-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* Bis die Bühne ihre Zeichenfläche einpasst (fitCanvas), hat sie keine Größe: Sonst läge kurz die leere
+   Standardfläche (300 × 150) in der Ecke der Station und spränge dann an ihren Platz. Das zählt als Layout-Sprung. */
+.wst--band > .wst-canvas, .wstage > .wst-canvas { width: 0; height: 0; }
+/* Platzhalter für die nachgeladene Sektion „Über mich“ (App.tsx) */
+.lazy-hold { min-height: 100vh; }
+.wst--band .wst-canvas { z-index: 2; }
+.wst-cable { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
+/* Das Kabel ist eine Leiterbahn: flach, mit 45°-Knicken. Ohne Strom dunkles Emerald mit dunklem Rand gegen den
+   Hintergrund. Mit Strom: heller Kern, Tangerine und vier weiche Lichtsäume, die wie eine Leuchtröhre strahlen. */
+.wst-c { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.wst-c-edge { stroke: rgba(7, 11, 9, 0.72); stroke-width: 6.4; stroke-linejoin: miter; }
+.wst-c-base { stroke: #11573f; stroke-width: 3; stroke-linejoin: miter; }
+/* Lichtsaum: acht Striche von schmal und kräftig (h1) bis breit und kaum sichtbar (h8) */
+.wst-c-h { stroke: rgb(245, 130, 32); }
+.wst-c-h1 { stroke-width: 7; stroke-opacity: 0.42; }
+.wst-c-h2 { stroke-width: 11; stroke-opacity: 0.2; }
+.wst-c-h3 { stroke-width: 16; stroke-opacity: 0.12; }
+.wst-c-h4 { stroke-width: 22; stroke-opacity: 0.08; }
+.wst-c-h5 { stroke-width: 29; stroke-opacity: 0.055; }
+.wst-c-h6 { stroke-width: 37; stroke-opacity: 0.038; }
+.wst-c-h7 { stroke-width: 46; stroke-opacity: 0.026; }
+.wst-c-h8 { stroke-width: 56; stroke-opacity: 0.018; }
+.wst-c-energy { stroke: var(--tangerine); stroke-width: 3; stroke-linejoin: miter; }
+.wst-c-core { stroke: rgba(255, 238, 218, 0.95); stroke-width: 1.1; stroke-linejoin: miter; }
+/* Steckerleiste an Monitor, Szene und Karte: blanke Kontakte, der mittlere führt die Energie */
+.wst-c-plug rect, .wst-c-socket rect { fill: #59625d; transition: fill 0.2s ease; }
+.wst-c-pin.is-on { fill: var(--tangerine); filter: drop-shadow(0 0 4px rgba(245, 130, 32, 0.95)); }
+/* Querleitungen zu den Skills */
+.wst-cable--thin .wst-c-edge { stroke-width: 5; }
+.wst-cable--thin .wst-c-base { stroke-width: 2.2; }
+.wst-cable--thin .wst-c-h1 { stroke-width: 5.4; }
+.wst-cable--thin .wst-c-h2 { stroke-width: 8.5; }
+.wst-cable--thin .wst-c-h3 { stroke-width: 12; }
+.wst-cable--thin .wst-c-h4 { stroke-width: 16; }
+.wst-cable--thin .wst-c-h5 { stroke-width: 21; }
+.wst-cable--thin .wst-c-h6 { stroke-width: 27; }
+.wst-cable--thin .wst-c-h7, .wst-cable--thin .wst-c-h8 { display: none; }
+.wst-cable--thin .wst-c-energy { stroke-width: 2.2; }
+.wst-cable--thin .wst-c-core { stroke-width: 0.8; }
+/* Begleitbahnen neben dem Stamm: dünn, leuchten in Emerald */
+.wst-cable--aux .wst-c-edge { stroke-width: 4; }
+.wst-cable--aux .wst-c-base { stroke-width: 1.6; stroke: #0e4a37; }
+.wst-cable--aux .wst-c-h { stroke: rgb(16, 185, 129); }
+.wst-cable--aux .wst-c-h1 { stroke-width: 4.2; stroke-opacity: 0.4; }
+.wst-cable--aux .wst-c-h2 { stroke-width: 7; stroke-opacity: 0.16; }
+.wst-cable--aux .wst-c-h3 { stroke-width: 10.5; stroke-opacity: 0.09; }
+.wst-cable--aux .wst-c-h4 { stroke-width: 15; stroke-opacity: 0.05; }
+.wst-cable--aux .wst-c-h5, .wst-cable--aux .wst-c-h6, .wst-cable--aux .wst-c-h7, .wst-cable--aux .wst-c-h8 { display: none; }
+.wst-cable--aux .wst-c-energy { stroke-width: 1.6; stroke: var(--emerald); }
+.wst-cable--aux .wst-c-core { stroke-width: 0.6; stroke: rgba(214, 255, 240, 0.85); }
+/* Lötpunkte. ::before = Lötauge oder Lötpunkt, ::after = Steg zum Bauteil (Länge --stub, ab Mitte des Punkts) */
+.wst-node { position: absolute; z-index: 2; width: 0; height: 0; pointer-events: none; --stub: 0px; --cu: #17694f; --hot: var(--tangerine); --hot-rgb: 245, 130, 32; }
+.wst-node::before, .wst-node::after { content: ''; position: absolute; box-sizing: border-box; transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+.wst-node::before {
+  left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
+  border: 2.2px solid var(--cu);
+  background: radial-gradient(circle, rgba(244, 247, 245, 0.22) 0 1.1px, #0b0f0d 1.6px);
+}
+.wst-node::after { left: 4px; top: -1px; width: max(0px, calc(var(--stub) - 4px)); height: 2px; background-color: var(--cu); }
+.wst-node.is-on::before {
+  border-color: var(--hot);
+  background: radial-gradient(circle, #fff1de 0 1.3px, #0b0f0d 1.9px);
+  box-shadow: 0 0 5px 1px rgba(var(--hot-rgb), 0.95), 0 0 16px 4px rgba(var(--hot-rgb), 0.45);
+}
+.wst-node.is-on::after { background-color: var(--hot); box-shadow: 0 0 6px rgba(var(--hot-rgb), 0.75); }
+.wst-node--tap::before, .wst-node--dot::before { left: -3px; top: -3px; width: 6px; height: 6px; border: 0; background: var(--cu); }
+.wst-node--tap.is-on::before, .wst-node--dot.is-on::before { background: var(--hot); }
+.wst-node--tap::after { left: 2px; width: max(0px, calc(var(--stub) - 2px)); }
+.wst-node--via::before { left: -6.5px; top: -6.5px; width: 13px; height: 13px; border-width: 2.8px; }
+.wst-node--via.is-on::before { box-shadow: 0 0 7px 2px rgba(var(--hot-rgb), 0.95), 0 0 26px 8px rgba(var(--hot-rgb), 0.5); }
+.wst-node--dot::after, .wst-node--via::after { display: none; }
+/* Abgriff an einer Schiene der Projektkarten: Lötpunkt auf der Bahn, Steg senkrecht zum Fenster (Länge --stub) */
+.wst-node--tapd::before, .wst-node--tapu::before { left: -3px; top: -3px; width: 6px; height: 6px; border: 0; background: var(--cu); }
+.wst-node--tapd.is-on::before, .wst-node--tapu.is-on::before { background: var(--hot); }
+.wst-node--tapd::after { left: -1px; top: 2px; width: 2px; height: max(0px, calc(var(--stub) - 2px)); }
+.wst-node--tapu::after { left: -1px; top: auto; bottom: 2px; width: 2px; height: max(0px, calc(var(--stub) - 2px)); }
+/* Prüfpunkt am Ende einer Begleitbahn, mit Aufdruck */
+.wst-node--tp { --hot: var(--emerald); --hot-rgb: 16, 185, 129; --cu: #0e4a37; }
+.wst-node--tp::before { left: -4.5px; top: -4.5px; width: 9px; height: 9px; border-width: 2px; }
+.wst-node--tp::after {
+  content: attr(data-ref); left: 9px; top: -6px; width: auto; height: auto; background: none; box-shadow: none;
+  font: 500 8.5px/12px var(--ff-mono); letter-spacing: 0.04em; color: rgba(244, 247, 245, 0.32);
+}
+.wst-node--tp.is-on::after { background: none; box-shadow: none; }
+/* Punktraster hinter den Projektkarten, wie die Bohrungen einer Lochrasterplatine. Liegt unter allen Bahnen. */
+.wst-dots {
+  position: absolute; z-index: 2; pointer-events: none;
+  background-image: radial-gradient(rgba(16, 185, 129, 0.2) 1px, transparent 1.5px); background-size: 16px 16px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent), linear-gradient(transparent, #000 26px, #000 calc(100% - 26px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent), linear-gradient(transparent, #000 26px, #000 calc(100% - 26px), transparent);
+  mask-composite: intersect;
+}
+/* Nachricht verschickt: Der Abzweig am Kontaktformular blitzt einmal hell auf */
+.wst-cable.is-sent .wst-c-energy { animation: wst-sent 1.4s ease-out; }
+@keyframes wst-sent { 0%, 100% { stroke: var(--tangerine); stroke-width: 2.2px; } 12% { stroke: #fff6ea; stroke-width: 5px; } }
+/* Signale: kurze helle Striche auf der leuchtenden Bahn */
+.wst-sigs { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; pointer-events: none; display: none; }
+.wst-sigs.is-on { display: block; }
+.wst-sigs i {
+  position: absolute; left: -6px; top: -0.9px; width: 12px; height: 1.8px; border-radius: 1px; opacity: 0;
+  background: #fff3e2; box-shadow: 0 0 5px 1px rgba(255, 196, 132, 0.85); will-change: transform, opacity;
+}
+/* Spitze der Energie: heller Rhombus mit Lichthof, dahinter ein Schweif aus Pixeln */
+.wst-pulse { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; pointer-events: none; display: none; }
+.wst-pulse.is-on { display: block; }
+.wst-pulse b, .wst-pulse i { position: absolute; will-change: transform; }
+.wst-pulse b {
+  left: -48px;
+  top: -48px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 130, 32, 0.62) 0, rgba(245, 130, 32, 0.24) 30%, rgba(245, 130, 32, 0) 70%);
+  /* Die Spitze pulsiert von selbst: Die Lage setzt das Skript (transform), die Größe läuft hier (scale) */
+  animation: wst-tip 345ms ease-in-out infinite alternate;
+}
+@keyframes wst-tip { from { scale: 0.9; } to { scale: 1.1; } }
+.wst-pulse b::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  transform: rotate(45deg);
+  background: #fff6ea;
+  box-shadow: 0 0 8px 2px rgba(245, 130, 32, 0.95), 0 0 24px 7px rgba(245, 130, 32, 0.55);
+}
+.wst-pulse i { left: -2px; top: -2px; width: 4px; height: 4px; background: var(--tangerine); }
+.wst-pulse i:nth-of-type(even) { background: var(--emerald); }
+.wst-pulse i:nth-of-type(n + 4) { opacity: 0.6; }
+.wst-pulse i:nth-of-type(n + 6) { opacity: 0.35; }
+/* Skills hängen an der Bahn: Chips und Bauteile sind ohne Strom gedimmt und leuchten auf, sobald die Energie
+   vorbeiläuft. game/stage.js setzt .wst-wired am <html>, schon bevor die Sektion nachgeladen ist, damit beim Laden
+   mitten in der Liste nichts aufblitzt. Ohne das Skript oder mit „Bewegung reduzieren“ fehlt die Klasse und alles
+   leuchtet sofort. Weich geblendet wird erst ab .wst-live. Das Aussehen von Chip und Bauteil steht in Skills.tsx. */
+.wst-wired .skills-head:not(.is-on), .wst-wired .skills-list li:not(.is-on) { opacity: 0.24; }
+.wst-wired .skills-extras:not(.is-on) { opacity: 0; transform: translateY(8px); }
+.wst-wired .skills-head:not(.is-on) .skills-chip { border-color: #2c3a34; box-shadow: none; }
+.wst-wired .skills-head:not(.is-on) .skills-chip::before, .wst-wired .skills-head:not(.is-on) .skills-chip::after { color: #56605b; }
+.wst-wired .skills-list li:not(.is-on) .skills-pad { border-color: #26332d; box-shadow: none; }
+.wst-live .skills-head, .wst-live .skills-list li { transition: opacity 0.32s ease; }
+.wst-live .skills-extras { transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 0.9, 0.3, 1); }
+.wst-live .skills-chip, .wst-live .skills-pad { transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+.wst-wired .skills-list li.is-on svg { animation: wst-spark 0.55s ease-out; }
+.wst-wired .skills-list li.is-on .skills-pad { animation: wst-pad 0.6s ease-out; }
+@keyframes wst-spark {
+  0% { transform: scale(0.6); filter: drop-shadow(0 0 0 rgba(245, 130, 32, 0)); }
+  40% { transform: scale(1.28); filter: drop-shadow(0 0 7px rgba(245, 130, 32, 0.95)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(245, 130, 32, 0)); }
+}
+@keyframes wst-pad {
+  0% { outline: 1px solid rgba(255, 241, 222, 0.95); outline-offset: 0; }
+  100% { outline: 1px solid rgba(255, 241, 222, 0); outline-offset: 9px; }
+}
+.ticker {
+  position: relative;
+  overflow: hidden;
+  padding: 17px 0;
+  background: #0f1713;
+  box-shadow: 0 0 60px -10px rgba(16, 185, 129, 0.35);
+}
+.ticker::before,
+.ticker::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--emerald) 25%, var(--tangerine) 75%, transparent);
+}
+.ticker::before { top: 0; }
+.ticker::after { bottom: 0; opacity: 0.5; }
+.ticker-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(220px 120px at var(--mx, -999px) 50%, rgba(245, 130, 32, 0.18), transparent 70%);
+  pointer-events: none;
+}
+.ticker-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  z-index: 2;
+  background: radial-gradient(160px 6px at var(--mx, -999px) 50%, #fff, transparent 70%);
+  pointer-events: none;
+}
+.ticker .ch { transition: color 0.35s ease, text-shadow 0.35s ease; }
+.ticker .ch.is-near {
+  color: var(--tangerine);
+  text-shadow: 0 0 18px rgba(245, 130, 32, 0.5);
+  transition-duration: 0.08s;
+}
+.ticker-run {
+  position: relative;
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: vc-marquee 40s linear infinite;
+}
+.ticker-item { display: inline-flex; align-items: center; }
+.ticker-text {
+  padding: 0 36px;
+  font-family: var(--ff-head);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--paper);
+}
+.ticker-sep {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  border: 1.5px solid var(--emerald);
+  /* auf die Mitte der Großbuchstaben setzen, nicht auf die Mitte der Zeile */
+  transform: translateY(-1.5px);
+}
+@media (max-width: 640px) {
+  .ticker { padding: 13px 0; }
+  .ticker-text { font-size: 17px; padding: 0 26px; }
+}
+
+/* Leuchtender Rand am Cursor, überall gleich (Referenzkarten, Fenster, Kacheln).
+   ::before = feiner Rand, .edge-glow-halo = weicher Schein nach außen wie die alte Aura. */
+.edge-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 10;
+  /* aus, solange der Cursor nicht in Reichweite ist (ui/EdgeGlow.tsx): Sonst hielte jede Karte einen Weichzeichner vor */
+  display: none;
+}
+.edge-glow.is-near { display: block; }
+.edge-glow::before,
+.edge-glow-halo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.edge-glow::before {
+  padding: 1.5px;
+  background: radial-gradient(240px circle at var(--gx, -999px) var(--gy, -999px), var(--tangerine), rgba(16, 185, 129, 0.4) 45%, rgba(244, 247, 245, 0.07) 75%);
+}
+.edge-glow-halo {
+  position: absolute;
+  inset: -10px;
+  border-radius: inherit;
+  filter: blur(16px);
+  opacity: 1;
+}
+.edge-glow-halo::before {
+  padding: 14px;
+  background: radial-gradient(280px circle at calc(var(--gx, -999px) + 10px) calc(var(--gy, -999px) + 10px), rgba(245, 130, 32, 1), rgba(245, 130, 32, 0.45) 35%, rgba(16, 185, 129, 0.3) 55%, transparent 75%);
+}
+@media (hover: none) {
+  .edge-glow.edge-glow { display: none; }
+}
+
+/* Header: durchgehendes Band im Material des Laufbands (dunkles Grün, Kanten von Emerald zu Tangerine,
+   Emerald-Schein). Die Kanten stehen still. Erst mit dem Cursor im Header liegt Energie auf ihnen und folgt ihm
+   (--gx/--gy aus Header.tsx): weiß am Cursor, Tangerine drumherum, wie die Kante des Laufbands. Das Spotlight
+   zieht der Header dabei in sich hinein (data-spot, fx/Spotlight.tsx). */
+.site-nav {
+  background: rgba(15, 23, 19, 0.8);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 0 60px -10px rgba(16, 185, 129, 0.35);
+}
+.site-nav::before,
+.site-nav::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--emerald) 25%, var(--tangerine) 75%, transparent);
+  pointer-events: none;
+}
+/* Die Kante zum Inhalt trägt, die am Fensterrand ist gedämpft (beim Laufband ist es die untere) */
+.site-nav::before { top: 0; opacity: 0.5; }
+.site-nav::after { bottom: 0; }
+.site-nav-live {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+.site-nav.is-live .site-nav-live { opacity: 1; transition-duration: 180ms; }
+.site-nav-live::before,
+.site-nav-live i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.site-nav-live::before {
+  background: radial-gradient(210px circle at var(--gx, -999px) var(--gy, -999px), #fff 12%, var(--tangerine) 38%, rgba(245, 130, 32, 0) 78%);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 2px no-repeat, linear-gradient(#000 0 0) bottom / 100% 2px no-repeat;
+  mask: linear-gradient(#000 0 0) top / 100% 2px no-repeat, linear-gradient(#000 0 0) bottom / 100% 2px no-repeat;
+}
+/* weicher Schein um beide Kanten */
+.site-nav-live i {
+  position: absolute;
+  inset: -12px 0;
+  filter: blur(12px);
+}
+.site-nav-live i::before {
+  background: radial-gradient(250px circle at var(--gx, -999px) calc(var(--gy, -999px) + 12px), rgba(245, 130, 32, 0.95), rgba(245, 130, 32, 0.35) 42%, rgba(245, 130, 32, 0) 74%);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 22px no-repeat, linear-gradient(#000 0 0) bottom / 100% 22px no-repeat;
+  mask: linear-gradient(#000 0 0) top / 100% 22px no-repeat, linear-gradient(#000 0 0) bottom / 100% 22px no-repeat;
+}
+@media (hover: none) {
+  .site-nav-live { display: none; }
+}
+
+/* Das Spotlight verlässt Header oder Laufband: Von der Stelle läuft ein Puls über beide Kanten nach außen.
+   Spotlight.tsx setzt --rx/--ry und für die Dauer die Klasse spot-release. */
+@property --spot-r { syntax: '<length>'; initial-value: 0px; inherits: false; }
+.spot-pulse {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 11;
+  opacity: 0;
+  background: radial-gradient(circle at var(--rx, -999px) var(--ry, -999px), rgba(245, 130, 32, 0) calc(var(--spot-r) - 110px), var(--tangerine) calc(var(--spot-r) - 34px), #fff calc(var(--spot-r) - 10px), #fff var(--spot-r), rgba(245, 130, 32, 0) calc(var(--spot-r) + 16px));
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 2px no-repeat, linear-gradient(#000 0 0) bottom / 100% 2px no-repeat;
+  mask: linear-gradient(#000 0 0) top / 100% 2px no-repeat, linear-gradient(#000 0 0) bottom / 100% 2px no-repeat;
+}
+/* Das Laufband liegt schräg, darum zählt bei ihm nur die Stelle entlang des Bands */
+.ticker > .spot-pulse {
+  z-index: 2;
+  background: radial-gradient(circle at var(--rx, -999px) 50%, rgba(245, 130, 32, 0) calc(var(--spot-r) - 110px), var(--tangerine) calc(var(--spot-r) - 34px), #fff calc(var(--spot-r) - 10px), #fff var(--spot-r), rgba(245, 130, 32, 0) calc(var(--spot-r) + 16px));
+}
+.spot-release > .spot-pulse { animation: spot-pulse 760ms cubic-bezier(.3, .6, .3, 1); }
+@keyframes spot-pulse {
+  0% { --spot-r: 24px; opacity: 1; }
+  40% { opacity: 1; }
+  100% { --spot-r: 480px; opacity: 0; }
+}
+
+/* Menü-Sprung: Die Überschrift landet unter dem Header statt dahinter. In „Über mich“ liegt die Szene so knapp
+   darunter, dass die Figur sofort sitzt (Ankunftsschwelle in game/stage.js). */
+#about, #skills, #projects, #contact { scroll-margin-top: clamp(30px, calc(94px - 8vw), 46px); }
+/* ---------- Wackel-Szene in „Über mich“: Figur am Schreibtisch, daneben ihr Monitor ---------- */
+.wscene {
+  --floor: 40px;      /* Höhe des Bodenstreifens */
+  /* Die nächsten vier setzt game/stage.js passend zur Figur */
+  --u: 2.4px;         /* eine Figur-Einheit: Maß für Werkbank, Rechner und Schwenkarm */
+  --desk-h: 120px;    /* Oberkante der Tischplatte über dem Boden */
+  --desk-x: 62%;      /* linke Tischkante im Figurenfeld */
+  --pc-x: 300px;      /* Mitte des Rechners ab der linken Tischkante: Dort fällt das Kabel zu den Skills hinunter */
+  --bz: 9px;          /* Rahmen des Monitors */
+  --arm: calc(var(--u) * 8 + 9px);   /* So hoch hängt der Bildschirm am Schwenkarm über der Tischplatte */
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  padding: 26px 28px 0;
+  border-radius: 24px;
+  background: #0b0e0d;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(16, 185, 129, 0.12);
+}
+.wscene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.75), rgba(244, 247, 245, 0.06) 40%, rgba(245, 130, 32, 0.6));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  z-index: 5;
+  pointer-events: none;
+}
+.wscene-wall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(46% 62% at 22% 46%, #10261f 0%, #0c1210 62%, #0b0e0d 100%);
+}
+.wscene-wall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(16, 185, 129, 0.16) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+  -webkit-mask: radial-gradient(44% 58% at 22% 46%, #000, transparent 78%);
+  mask: radial-gradient(44% 58% at 22% 46%, #000, transparent 78%);
+}
+/* Abbild des Cursor-Spotlights (fx/Spotlight.tsx): liegt auf der Wand, hinter Möbeln, Figur und Monitor */
+.wscene-spot { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.wscene-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--floor);
+  z-index: 0;
+  background: linear-gradient(180deg, #121a17, #0d1210);
+}
+.wscene-floor::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--emerald) 20%, var(--tangerine) 80%, transparent);
+}
+
+/* Figurenfeld: Unterkante = Bodenlinie. Hier landet und sitzt die Figur. */
+.wstage {
+  position: relative;
+  z-index: 1;
+  min-height: 470px;
+  margin-bottom: var(--floor);
+}
+.wstage-cone {
+  position: absolute;
+  left: 36%;
+  top: -26px;
+  width: 78%;
+  height: calc(100% + 26px);
+  transform: translateX(-50%);
+  /* Warmes Licht: Jannik will an diesem Platz kein weißes Lampenlicht */
+  background: linear-gradient(180deg, rgba(245, 130, 32, 0.2), rgba(245, 130, 32, 0.045) 70%, transparent);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.wstage.is-lit .wstage-cone { opacity: 1; }
+.wstage-lamp {
+  position: absolute;
+  left: 36%;
+  top: -26px;
+  width: 54px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 0 0 10px 10px;
+  background: #1b2420;
+  border: 1px solid #2c3833;
+  border-top: 0;
+  z-index: 2;
+}
+.wstage-lamp::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 22px;
+  height: 3px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: #3a4741;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.wstage.is-lit .wstage-lamp::after { background: var(--tangerine); box-shadow: 0 0 14px 3px rgba(245, 130, 32, 0.55); }
+/* Werkbank: beginnt vor der Figur und läuft unter dem Monitor weiter bis kurz vor den Rand der Szene. Dicke Platte
+   auf einem Gestell mit Traverse, darunter der Rechner. Alle Maße in Figur-Einheiten (--u), damit sie zu Stuhl,
+   Tastatur und Antenne passt, die game/stage.js und game/antenna.js ins Canvas zeichnen. */
+.wstage .wst-canvas { z-index: 1; }
+/* Peilradar neben der Tastatur: eigene kleine Zeichenfläche unter der Figur (game/antenna.js setzt Lage und Größe) */
+.wst-ant { position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.wbench {
+  --ol: calc(var(--u) * 0.6);          /* Konturstärke */
+  position: absolute;
+  z-index: 2;
+  left: var(--desk-x);
+  right: calc(-156.41% - 16px);        /* Breite der Monitor-Spalte (1.22 / 0.78) plus ein Stück ihres Rands */
+  bottom: 0;
+  height: var(--desk-h);
+  pointer-events: none;
+}
+.wbench > * { position: absolute; box-sizing: border-box; }
+.wbench-top {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--u) * 6.4);
+  border-radius: calc(var(--u) * 1.2);
+  background: linear-gradient(180deg, #34413b, #27312c 25%, #19211d);
+  box-shadow: 0 0 0 var(--ol) #101714, inset 0 1px 0 rgba(244, 247, 245, 0.2), 0 calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * -2) rgba(0, 0, 0, 0.55);
+}
+/* Beine: oben fest, unten das ausziehbare Stück, darunter der Fuß */
+.wbench-leg {
+  left: calc(var(--u) * 43);
+  top: calc(var(--u) * 5.6);
+  bottom: calc(var(--u) * 4.4);
+  width: calc(var(--u) * 6.4);
+  background:
+    linear-gradient(#101714 0 0) 0 42% / 100% var(--ol) no-repeat,
+    linear-gradient(rgba(74, 88, 80, 0.5) 0 0) 50% 100% / 68% 58% no-repeat,
+    linear-gradient(90deg, #4a5850, #2c3731 45%, #171e1b);
+  box-shadow: 0 0 0 var(--ol) #101714;
+}
+.wbench-leg.is-r { left: auto; right: calc(var(--u) * 20); }
+.wbench-leg::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: calc(var(--u) * 27.4);
+  height: calc(var(--u) * 4.4);
+  margin-left: calc(var(--u) * -13.7);
+  border-radius: calc(var(--u) * 1.4);
+  background: #27312c;
+  box-shadow: 0 0 0 var(--ol) #101714, inset 0 1px 0 rgba(244, 247, 245, 0.12);
+}
+/* Traverse zwischen den Beinen: In ihr liegt das Kabel, das von rechts zum Rechner läuft (game/stage.js) */
+.wbench-bar {
+  left: calc(var(--u) * 49.4);
+  right: calc(var(--u) * 26.4);
+  top: calc(var(--u) * 28);
+  height: calc(var(--u) * 4);
+  border-radius: calc(var(--u) * 0.8);
+  background: #111714;
+  box-shadow: 0 0 0 var(--ol) #101714, inset 0 1px 0 rgba(244, 247, 245, 0.07);
+}
+/* Rechner: steht unter der Platte. Das Kabel der Seite steckt rechts in ihm, nach unten läuft es weiter. */
+.wbench-pc {
+  left: calc(var(--pc-x) - var(--u) * 17);
+  bottom: calc(var(--u) * 1.2);
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 31.8);
+  border-radius: calc(var(--u) * 2);
+  background: linear-gradient(140deg, #34413b, #1f2824 40%, #141a17);
+  box-shadow: 0 0 0 calc(var(--u) * 0.7) #101714, inset 0 1px 0 rgba(244, 247, 245, 0.1);
+  transition: box-shadow 0.5s ease;
+}
+/* Die Energie kommt an oder läuft weiter: Der Rechner leuchtet kurz auf wie der Monitor */
+.wbench-pc.is-rx {
+  box-shadow: 0 0 0 calc(var(--u) * 0.7) #101714, 0 0 0 calc(var(--u) * 1.2) rgba(245, 130, 32, 0.6), 0 0 calc(var(--u) * 16) calc(var(--u) * 2) rgba(245, 130, 32, 0.42);
+  transition-duration: 0.12s;
+}
+.wbench-pc::before,
+.wbench-pc::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: calc(var(--u) * 4.8);
+  height: calc(var(--u) * 1.2);
+  background: #101714;
+}
+.wbench-pc::before { left: calc(var(--u) * 1.6); }
+.wbench-pc::after { right: calc(var(--u) * 1.6); }
+/* Leuchtstreifen an der Front: dunkel, solange der Monitor aus ist */
+.wbench-pc i {
+  position: absolute;
+  left: calc(var(--u) * 3.6);
+  top: calc(var(--u) * 4);
+  bottom: calc(var(--u) * 4);
+  width: calc(var(--u) * 1.3);
+  border-radius: 99px;
+  background: #1c4033;
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+.wscene[data-power='on'] .wbench-pc i,
+.wscene[data-power='boot'] .wbench-pc i {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.3), var(--emerald) 50%, rgba(16, 185, 129, 0.3));
+  box-shadow: 0 0 calc(var(--u) * 5) calc(var(--u) * 0.5) rgba(16, 185, 129, 0.55);
+}
+/* Lüftungsschlitze und Einschaltknopf */
+.wbench-pc b {
+  position: absolute;
+  left: calc(var(--u) * 16);
+  right: calc(var(--u) * 4);
+  top: calc(var(--u) * 6.5);
+  height: calc(var(--u) * 20.25);
+  background: repeating-linear-gradient(180deg, #0d1210 0 calc(var(--u) * 1.05), transparent calc(var(--u) * 1.05) calc(var(--u) * 3.2));
+}
+.wbench-pc em {
+  position: absolute;
+  left: calc(var(--u) * 9.2);
+  top: calc(var(--u) * 5.9);
+  width: calc(var(--u) * 2.8);
+  height: calc(var(--u) * 2.8);
+  border-radius: 50%;
+  background: #0d1210;
+  box-shadow: 0 0 0 calc(var(--u) * 0.4) #3d4a44;
+}
+.wstage-tag {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5f6d66;
+}
+.wstage-tag i { width: 7px; height: 7px; border-radius: 50%; background: #3a4741; transition: background 0.3s, box-shadow 0.3s; }
+.wstage.is-lit .wstage-tag { color: rgba(244, 247, 245, 0.7); }
+.wstage.is-lit .wstage-tag i { background: var(--tangerine); box-shadow: 0 0 8px var(--tangerine); }
+/* Sprechblase: sitzt knapp über dem Kopf der Figur und wächst nach oben. game/stage.js setzt ihre Lage:
+   --talk-x = Kopfmitte, --talk-m = halbe Breite des Felds, in dem sie mittig über dem Kopf steht (längere Sätze
+   wachsen nach rechts darüber hinaus), --talk-max = größte Breite, --talk-b = Abstand zum Boden. */
+.wstage-talk {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--talk-x, 36%) - var(--talk-m, 36%));
+  width: calc(var(--talk-m, 36%) * 2);
+  bottom: var(--talk-b, 78%);
+  display: flex;
+  transform-origin: 50% calc(100% + 8px);
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.5));
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0s;
+}
+.wstage-talk.is-off {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.94) translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s 0.16s;
+}
+/* Papier mit feiner Lichtkante: Emerald oben links, Tangerine unten rechts, wie die Kanten der Szene */
+.wstage-bubble {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: var(--talk-max, 100%);
+  margin: 0 auto;
+  padding: 10px 15px 11px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, #fff, var(--paper)) padding-box,
+    linear-gradient(135deg, var(--emerald), rgba(16, 185, 129, 0) 34%, rgba(245, 130, 32, 0) 66%, var(--tangerine)) border-box,
+    linear-gradient(180deg, #fff, var(--paper)) border-box;
+  color: #101714;
+}
+/* Zipfel zum Kopf: Raute mit weicher Spitze, liegt unter der Blase und zeigt nur ihre untere Hälfte */
+.wstage-tail {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  z-index: -1;
+  width: 15px;
+  height: 15px;
+  margin-left: -7.5px;
+  border-radius: 0 0 4px 0;
+  background: var(--paper);
+  transform: rotate(45deg);
+}
+/* Der ganze Satz steht von Anfang an in der Blase, der noch nicht getippte Rest unsichtbar: So stehen Breite und
+   Umbrüche fest. Die Höhe setzt About.tsx auf die Zeile, in der gerade getippt wird; die Blase wächst nach oben. */
+.wstage-say {
+  height: 1.42em;
+  margin: 0;
+  overflow: hidden;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.42;
+  transition: height 0.2s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+@supports (overflow: clip) {
+  .wstage-say { overflow-x: visible; overflow-y: clip; }   /* die Schreibmarke darf rechts über den Text hinausstehen */
+}
+.wstage-say-in { display: block; }
+.wstage-say-rest { visibility: hidden; }
+/* Schreibmarke: hängt am zuletzt getippten Zeichen und nimmt selbst keinen Platz ein */
+.wstage-last { position: relative; }
+.wstage-last.is-typing::after {
+  content: '';
+  position: absolute;
+  left: calc(100% + 1px);
+  top: 50%;
+  width: 0.5ch;
+  height: 1.3em;
+  margin-top: -0.65em;
+  background: var(--tangerine);
+  animation: wstage-blink 1s steps(1) infinite;
+}
+/* Schreibmarke der Sprechblase im Spiel (sections/Flug.tsx) */
+.wstage-cursor { display: inline-block; width: 0.5ch; margin-left: 1px; background: var(--tangerine); animation: wstage-blink 1s steps(1) infinite; }
+@keyframes wstage-blink { 50% { opacity: 0; } }
+/* Überspringen: kleine Marke auf der Oberkante der Sprechblase, kommt der Figur nie in die Quere */
+.wstage-skip {
+  position: absolute;
+  right: 12px;
+  top: -14px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(244, 247, 245, 0.2);
+  background: #151a18;
+  color: rgba(244, 247, 245, 0.78);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wstage-skip:hover { color: var(--paper); border-color: rgba(244, 247, 245, 0.3); }
+.wstage-skip:focus-visible, .wterm-qbtn:focus-visible { outline: 2px solid var(--tangerine); outline-offset: 2px; }
+
+/* Monitor: hängt an einem Schwenkarm, der an der Tischplatte klemmt */
+.wscene-mon {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-bottom: var(--floor);
+  padding-bottom: var(--desk-h);
+}
+.wterm { position: relative; display: flex; flex-direction: column; align-items: center; }
+/* Gehäuse: Der Rahmen liegt außen um den Bildschirm, damit der Bildschirm seine Breite behält */
+.wterm-case { position: relative; z-index: 1; width: 100%; isolation: isolate; }
+.wterm-case::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--bz) * -1);
+  z-index: -1;
+  border-radius: calc(var(--bz) + 5px);
+  background: linear-gradient(150deg, #34413b, #1f2824 40%, #141a17);
+  box-shadow: 0 0 0 1.5px #0a0d0c, inset 0 1px 0 rgba(244, 247, 245, 0.16), 0 26px 70px -22px rgba(16, 185, 129, 0.5);
+  transition: box-shadow 0.5s ease;
+}
+/* Die Figur kommt an: Das Gehäuse leuchtet kurz in Tangerine */
+.wterm-case.is-rx::before {
+  box-shadow: 0 0 0 1.5px var(--tangerine), inset 0 1px 0 rgba(244, 247, 245, 0.16), 0 0 46px 6px rgba(245, 130, 32, 0.4);
+  transition-duration: 0.12s;
+}
+/* Betriebsleuchte unten rechts im Rahmen */
+.wterm-case::after {
+  content: '';
+  position: absolute;
+  right: calc(var(--bz) * 0.9);
+  bottom: calc(var(--bz) * -0.5 - 1.8px);
+  z-index: -1;
+  width: 3.6px;
+  height: 3.6px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 6px var(--emerald);
+}
+.wterm-screen {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #090c0b;
+  border: 1px solid #070909;
+  transition: border-color 0.5s ease;
+}
+.wterm-screen.is-rx { border-color: var(--tangerine); transition-duration: 0.12s; }
+/* Das kleine Licht, als das der Bildschirm das Spotlight in sich hineinzieht (fx/Spotlight.tsx bewegt es) */
+.wterm-spot { position: absolute; inset: 0; z-index: 85; overflow: hidden; pointer-events: none; }
+/* Verlässt das Spotlight den Bildschirm, läuft der Puls von der Stelle aus über seinen ganzen Rand */
+.wterm-screen > .spot-pulse {
+  z-index: 96;
+  border-radius: inherit;
+  padding: 2px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Schwenkarm: Säule hinter dem Gehäuse mit Manschette, Klemme auf und unter der Tischplatte */
+.wterm-arm { position: relative; z-index: 0; width: calc(var(--u) * 6.4); height: var(--arm); }
+.wterm-arm::before,
+.wterm-arm::after,
+.wterm-arm i,
+.wterm-arm i::after {
+  content: '';
+  position: absolute;
+  box-shadow: 0 0 0 calc(var(--u) * 0.6) #101714;
+}
+.wterm-arm::before { left: 0; right: 0; top: -44px; bottom: 0; background: linear-gradient(90deg, #4a5850, #2c3731 45%, #171e1b); }
+.wterm-arm::after {
+  left: 50%;
+  top: calc(var(--bz) + var(--u) * 2.4);
+  width: calc(var(--u) * 10.4);
+  height: calc(var(--u) * 2.6);
+  margin-left: calc(var(--u) * -5.2);
+  border-radius: 2px;
+  background: #3d4a44;
+}
+.wterm-arm i {
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--u) * 16);
+  height: calc(var(--u) * 2.6);
+  margin-left: calc(var(--u) * -8);
+  border-radius: 2px;
+  background: #3d4a44;
+}
+.wterm-arm i::after {
+  left: 50%;
+  top: calc(100% + var(--u) * 6.1);
+  width: calc(var(--u) * 11.2);
+  height: calc(var(--u) * 2.4);
+  margin-left: calc(var(--u) * -5.6);
+  border-radius: 1.5px;
+  background: #27312c;
+}
+/* Terminal: läuft als Fenster auf dem Desktop im Monitor (components/desktop) */
+.wterm-out {
+  padding: 10px 18px 4px;
+  overflow: hidden;
+  font-family: 'Fira Code', ui-monospace, monospace;
+  font-size: clamp(12.5px, 1.2vw, 14px);
+  line-height: 1.7;
+  color: #cfd8d3;
+}
+.wterm-out.is-scrolled { -webkit-mask: linear-gradient(180deg, transparent 2px, #000 22px); mask: linear-gradient(180deg, transparent 2px, #000 22px); }
+.wterm-pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wterm-out .t-p { color: var(--emerald); }
+.wterm-out .t-k { color: var(--tangerine); }
+.wterm-out .t-s { color: #9fe3c9; }
+.wterm-out .t-d { color: rgba(244, 247, 245, 0.5); }
+.wterm-cur { display: inline-block; width: 0.6em; height: 1.1em; vertical-align: -2px; background: var(--emerald); animation: wstage-blink 1s steps(1) infinite; }
+/* Karten, die während der Vorstellung aufploppen */
+.wterm-cards { display: grid; gap: 10px; margin: 4px 0 8px; font-family: var(--ff-sans, 'Karla', system-ui, sans-serif); }
+.wterm-cards.n1 { grid-template-columns: minmax(0, 1fr); }
+.wterm-cards.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wterm-cards.n3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); }
+.wterm-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 9px 12px 10px;
+  border-radius: 10px;
+  background: #121816;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  animation: wterm-pop 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+}
+.wterm-card.is-t { border-color: rgba(245, 130, 32, 0.55); }
+.wterm-card.is-w { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; border-color: rgba(244, 247, 245, 0.22); }
+.wterm-card-tag { font-family: 'Fira Code', ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--emerald); }
+.wterm-card.is-t .wterm-card-tag { color: var(--tangerine); }
+.wterm-card.is-w .wterm-card-tag { order: 3; margin-left: auto; color: rgba(244, 247, 245, 0.55); }
+.wterm-card b { font-family: var(--ff-head, 'Archivo', sans-serif); font-size: 14.5px; line-height: 1.25; color: var(--paper); }
+.wterm-card.is-w b { font-size: 17px; }
+.wterm-card small { font-size: 12.5px; line-height: 1.35; color: rgba(244, 247, 245, 0.68); }
+@keyframes wterm-pop { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: none; } }
+.wterm-status { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 6px; font-family: var(--ff-sans, 'Karla', system-ui, sans-serif); font-size: 13.5px; line-height: 1.4; color: rgba(244, 247, 245, 0.85); animation: wterm-pop 0.4s ease both; }
+.wterm-status span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.wterm-status span::before { content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%; background: rgba(244, 247, 245, 0.35); }
+.wterm-status span:first-child::before { width: 8px; height: 8px; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+.wterm-q { display: flex; gap: 9px; margin: 0 0 8px; padding: 7px 10px; border-radius: 8px; background: rgba(244, 247, 245, 0.06); color: var(--paper); font-family: var(--ff-sans, 'Karla', system-ui, sans-serif); font-size: 14.5px; animation: wterm-pop 0.3s ease both; }
+.wterm-q span { color: var(--tangerine); font-weight: 700; }
+/* Eingabe: Frage wählen, sie wird getippt und abgeschickt */
+.wterm-ask { padding: 10px 12px 12px; border-top: 1px solid rgba(244, 247, 245, 0.08); background: #0d1110; }
+.wterm-prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 10px 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(244, 247, 245, 0.14);
+  background: #090c0b;
+  font-family: 'Fira Code', ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--paper);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.wterm-prompt.is-sent { border-color: var(--tangerine); box-shadow: 0 0 0 3px rgba(245, 130, 32, 0.18); }
+.wterm-prompt-mark { color: var(--tangerine); font-weight: 700; }
+.wterm-enter { margin-left: auto; padding: 1px 7px; border-radius: 5px; border: 1px solid rgba(244, 247, 245, 0.16); color: rgba(244, 247, 245, 0.5); font-size: 12px; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+.wterm-prompt.is-sent .wterm-enter { color: #111; background: var(--tangerine); border-color: var(--tangerine); }
+.wterm-qs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.wterm-qs li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.wterm-qbtn {
+  width: 100%;
+  height: 100%;
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(244, 247, 245, 0.12);
+  background: rgba(244, 247, 245, 0.03);
+  color: rgba(244, 247, 245, 0.9);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+.wterm-qbtn:hover { border-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
+.wterm-qbtn:active { transform: scale(0.985); }
+.wterm-qbtn[aria-pressed='true'] { border-color: var(--tangerine); background: rgba(245, 130, 32, 0.08); }
+
+/* Bis 860 px gibt es keine Schreibtisch-Szene: hoffjaOS läuft dort auf einem Smartphone (desktop.css, .wphone) */
+@media (max-width: 860px) {
+  .wterm-cards.n3 { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .wterm-card { padding: 8px 12px 9px; }
+  .wterm-card.is-w { flex-direction: column; gap: 2px; }
+  .wterm-card.is-w .wterm-card-tag { order: 0; margin-left: 0; }
+}
+@media (max-width: 560px) {
+  .wterm-out { padding: 10px 14px 4px; font-size: 11.5px; }
+  /* Fragen als eine Reihe zum Wischen, die angeschnittene Frage rechts zeigt, dass es weitergeht */
+  .wterm-qs {
+    display: flex;
+    gap: 8px;
+    margin-right: -14px;
+    padding-right: 44px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+    mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+  }
+  .wterm-qs::-webkit-scrollbar { display: none; }
+  .wterm-qs li { flex: none; scroll-snap-align: start; }
+  .wterm-qbtn { white-space: nowrap; padding: 9px 12px; }
+}
+@media (max-width: 340px) {
+  .wterm-out { font-size: 10.2px; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- Außer Sicht ruht alles (lib/away.ts setzt .is-away an den Blöcken der Seite) ----------
+   Daueranimationen halten an, solange ihr Block nicht im Bild ist. Die Liste nennt jede einzeln: So muss der Browser
+   beim Wechsel nur diese Elemente neu berechnen, nicht den ganzen Block. Standby-Lichter der Fenster und die Schreib-
+   marken fallen ganz weg (none), damit sie außer Sicht keine eigene Ebene im Browser belegen. */
+.is-away .ticker-run,
+.is-away .cta-fx::before,
+.is-away .wos-power svg,
+.is-away .wos-power--wait i,
+.is-away .wsl-caret::after,
+.is-away .wsl-line::after,
+.is-away .wsl-node span::before,
+.is-away .wsl-node span::after,
+.is-away .wsl-node svg,
+.is-away .wsl-wire::after,
+.is-away .wsl-map-home circle,
+.is-away .wsl-tools li::after,
+.is-away .wsl-tools svg,
+.is-away .wsl-way li.is-now::after,
+.is-away .pt-window::before { animation-play-state: paused !important; }
+.is-away .pt-off b,
+.is-away .wstage-cursor,
+.is-away .wterm-cur { animation: none !important; }
+
+/* ---------- Tippziele und Formularfelder auf Touch-Geräten ----------
+   Apple empfiehlt Tippziele von mindestens 44 px. Die Trefferfläche wächst unsichtbar per ::after, die Optik bleibt.
+   Formularfelder haben dort 16 px Schrift: Darunter zoomt iOS Safari beim Antippen in die Seite hinein. */
+@media (pointer: coarse) {
+  .ct-field { font-size: 16px !important; }
+  .nav-logo, .menu-toggle, .ct-link, .footer-chip, .footer-legal-link, .wsl--story .wsl-nav:not(.sr-only), .wos--phone .wos-ctl { position: relative; }
+  .nav-logo::after, .menu-toggle::after, .ct-link::after, .footer-chip::after, .footer-legal-link::after,
+  .wsl--story .wsl-nav:not(.sr-only)::after, .wos--phone .wos-ctl::after { content: ''; position: absolute; }
+  .nav-logo::after { inset: -8px 0; }
+  .menu-toggle::after { inset: -3px; }
+  /* Die drei Kontaktwege stehen dort etwas weiter auseinander, damit jede Zeile ihre 44 px bekommt */
+  .ct-links { gap: 18px !important; }
+  .ct-link::after { inset: -9px 0; }
+  .footer-chip::after { inset: -11px 0 -5px; }
+  .footer-legal-link::after { inset: -5px -6px -21px; }
+  .wsl--story .wsl-nav:not(.sr-only)::after { inset: -2px; }
+  .wos--phone .wos-ctl::after { inset: -6px -2px; }
+}
+
+/* ---------- Weniger Bewegung (prefers-reduced-motion: reduce), siehe lib/motion.ts ----------
+   Auf Windows steht das oft aus Leistungsgründen an. Deshalb ruht dann nur, was große Flächen von selbst bewegt: das
+   Laufband, der Einflug der Buttons im Hero und die Fahrt beim Scrollen. Figur, Kabel, Monitor und alle kleinen
+   Übergänge laufen wie sonst. Das Laufband der Stimmen und das Wackeln des Spielfelds hält das Skript an
+   (sections/Voices.tsx, game/flug.js). Steht das Band, bleibt auch die Figur darauf stehen (game/stage.js liest sein
+   Tempo aus). */
 @media (prefers-reduced-motion: reduce) {
-  html.is-scrolling ::-webkit-scrollbar-thumb {
-    animation: none;
-  }
-  .cta-fx {
-    transition: box-shadow 200ms ease, filter 200ms ease, background-color 200ms ease;
-    transform: none;
-  }
-  .cta-fx::after {
-    display: none;
-  }
-  .cta-fx:hover,
-  .cta-fx:focus-visible {
-    transform: none;
-  }
-  .cta-enter,
-  .cta-enter-right,
-  .cta-enter.cta-in {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+  html { scroll-behavior: auto; }
+  .ticker-run { animation: none; }
+  .cta-enter, .cta-enter-right, .cta-enter.cta-in { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- Sparsame Fassung für schwache Geräte (lib/lite.ts setzt .is-lite am <html>) ----------
+   Ruckelt das Scrollen, fallen die Weichzeichner weg, die der Browser in jedem Bild neu rechnen muss: hinter dem
+   Header, hinter Abdeckungen und im Schein am Kartenrand. Formen, Farben und Abläufe bleiben. Spotlight und
+   Randlicht rechnen dort beim Scrollen nicht mit, die Bühne zeichnet höchstens 30 Bilder je Sekunde. */
+/* Der Header ist dort deckend: Ohne Weichzeichner stünde der Text darunter lesbar hinter den Verweisen */
+.is-lite .site-nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(14, 21, 18); }
+.is-lite .mobile-nav-backdrop, .is-lite .pd-back, .is-lite .flug-over { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.is-lite .mobile-nav-backdrop { background: rgba(6, 7, 8, 0.8); }
+.is-lite .pd-back { background: rgba(0, 0, 0, 0.86); }
+/* Der Schein am Kartenrand: zwei Schatten statt Weichzeichner, vom selben Lichtfleck am Cursor ausgeschnitten */
+.is-lite .edge-glow-halo {
+  inset: -64px;
+  filter: none;
+  -webkit-mask: radial-gradient(280px circle at calc(var(--gx, -999px) + 64px) calc(var(--gy, -999px) + 64px), #000, rgba(0, 0, 0, 0.45) 35%, rgba(0, 0, 0, 0.2) 55%, transparent 75%);
+  mask: radial-gradient(280px circle at calc(var(--gx, -999px) + 64px) calc(var(--gy, -999px) + 64px), #000, rgba(0, 0, 0, 0.45) 35%, rgba(0, 0, 0, 0.2) 55%, transparent 75%);
+}
+.is-lite .edge-glow-halo::before {
+  inset: 64px;
+  padding: 0;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+  box-shadow: 0 0 36px 14px rgba(245, 130, 32, 0.4), inset 0 0 32px 10px rgba(245, 130, 32, 0.38);
+}
+
+/* Zeile „Sparmodus aktiv · Volle Effekte“ (ui/LiteNote.tsx). Sie klebt am unteren Bildrand und nimmt im Seitenfluss
+   keinen Platz ein (Höhe 0). Am Seitenende bleibt sie über der Fußzeile stehen. Am PC links, weil unten rechts die
+   Meldungen erscheinen; am Handy mittig. */
+.lite-note { position: sticky; bottom: 0; z-index: 90; height: 0; pointer-events: none; }
+.lite-note-in {
+  position: absolute;
+  left: 20px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 13px 8px 12px;
+  border: 1px solid rgba(244, 247, 245, 0.14);
+  border-radius: var(--r-sm);
+  background: rgba(14, 21, 18, 0.94);
+  color: rgba(244, 247, 245, 0.7);
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 0.9, 0.3, 1), visibility 0s 0.3s;
+}
+.lite-note.is-on .lite-note-in { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
+.lite-note-msg { display: inline-flex; align-items: center; gap: 9px; }
+.lite-note-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--tangerine); }
+.lite-note-sep { color: rgba(244, 247, 245, 0.35); }
+.lite-note-btn {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--emerald);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(16, 185, 129, 0.4);
+  text-underline-offset: 3px;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+.lite-note-btn:hover { color: var(--paper); text-decoration-color: var(--paper); }
+.lite-note-btn:focus-visible { outline: 2px solid var(--tangerine); outline-offset: 4px; }
+/* Kreuz: blendet nur die Zeile aus */
+.lite-note-x {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: stretch;
+  margin: -8px -13px -8px 3px;
+  padding: 0 13px 0 12px;
+  border: 0;
+  border-left: 1px solid rgba(244, 247, 245, 0.14);
+  background: none;
+  color: rgba(244, 247, 245, 0.5);
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+.lite-note-x:hover { color: var(--paper); }
+.lite-note-x:focus-visible { outline: 2px solid var(--tangerine); outline-offset: -3px; }
+@media (max-width: 860px) {
+  .lite-note-in { left: 50%; width: max-content; transform: translate(-50%, 8px); }
+  .lite-note.is-on .lite-note-in { transform: translate(-50%, 0); }
+}
+@media (pointer: coarse) {
+  .lite-note-btn::after { content: ''; position: absolute; inset: -16px -6px -16px -12px; }
+  .lite-note-x::after { content: ''; position: absolute; inset: -9px -8px -9px 0; }
 }

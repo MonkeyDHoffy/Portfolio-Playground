@@ -4,7 +4,7 @@ const LINE = 'rgba(255,255,255,0.12)';
 
 export function Footer() {
   const { t, lang } = useLang();
-  const roleText = lang === 'de' ? 'Softwaredeveloper' : 'Software Developer';
+  const roleText = lang === 'de' ? 'Software Developer · KI & Automatisierung' : 'Software Developer · AI & Automation';
 
   return (
     <footer
@@ -57,7 +57,7 @@ export function Footer() {
         </div>
 
         <div className="footer-legal" style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          <span style={{ color: 'var(--teal)' }}>{t('footer.made')}</span>
+          <span style={{ color: 'var(--emerald)' }}>{t('footer.made')}</span>
           <a href="/datenschutz/index.html" className="footer-legal-link">
             {lang === 'de' ? 'Datenschutz' : 'Privacy'}
           </a>
@@ -85,13 +85,13 @@ export function Footer() {
         .footer-chip:hover {
           transform: translateY(-1px);
           color: #fff;
-          border-color: rgba(61,207,182,0.45);
+          border-color: rgba(16,185,129,0.45);
         }
         .footer-chip-icon {
           font-family: var(--ff-mono);
           font-size: 12px;
           font-weight: 700;
-          color: var(--teal);
+          color: var(--emerald);
         }
         .footer-legal-link {
           color: inherit;

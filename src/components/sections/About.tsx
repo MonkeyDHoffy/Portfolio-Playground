@@ -1,307 +1,238 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { SectionLabel } from '../ui/SectionLabel';
-import { useInView } from '../../hooks/useAnim';
+import { MonitorOS } from '../desktop/MonitorOS';
+import { useIsPhone } from '../../hooks/useIsPhone';
+import { SLIDES, TERMINAL } from '../../data/desktop';
 
-const TEAL  = '#3DCFB6';
-const PEACH = '#FFB27A';
-const LILAC = '#B8A4FF';
-const YELLOW = '#F4E06D';
-const LINE = 'rgba(255,255,255,0.12)';
-const FLIP_DURATION_MS = 700;
-
-let aboutAutoFlipDone = false;
-
+/**
+ * „Über mich“ als Szene: Die Wackelkopf-Figur sitzt am Schreibtisch und tippt, daneben steht ihr Monitor.
+ * Auf dem Monitor läuft zuerst eine Präsentation, in der Jannik sich vorstellt (components/desktop/Slides.tsx):
+ * Die Figur sagt zu jeder Folie einen Satz in ihrer Sprechblase. Hinter der Präsentation liegt ein kleiner Desktop
+ * (components/desktop): In den Ordnern liegen Projekte, Werdegang und Skills. Was man öffnet, kommentiert die Figur.
+ * Ohne Präsentation (data/desktop.ts: SLIDES) stellt sich die Figur selbst in der Sprechblase vor. Mit Terminal
+ * (TERMINAL, ruht gerade) erscheinen dazu die Stationen im Terminal, und dort stellt man der Figur Fragen.
+ * Überschrift und Text stehen für Screenreader und Suchmaschinen weiter im Dokument.
+ * Am Handy (bis 860 px Breite) gibt es weder Schreibtisch noch Figur: hoffjaOS läuft dort auf einem Smartphone
+ * (MonitorOS phone), die Präsentation als Stories. Das Kabel der Seite steckt oben im Gerät (game/stage.js,
+ * Station „Gerät“).
+ */
 export function About() {
   const { t } = useLang();
-  const sectionRef = useRef<HTMLElement>(null);
-  const sectionVisible = useInView(sectionRef);
-  const items = [
-    { emoji: '📍', color: TEAL,  text: t('about.location') },
-    { emoji: '🧠', color: LILAC, text: t('about.cognition') },
-    { emoji: '🛠', color: PEACH, text: t('about.releases') },
-  ];
+  const isPhone = useIsPhone();
   return (
-    <section id="about" ref={sectionRef} style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
+    <section id="about" style={{ padding: 'clamp(48px, 8vw, 64px) clamp(20px, 5vw, 40px)', position: 'relative', zIndex: 1 }}>
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
-        <SectionLabel n={t('about.index')} text={t('about.label')} />
-        <div
-          className="about-grid"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1.5fr',
-            gap: 80,
-            alignItems: 'start',
-          }}
-        >
-          <div style={{ position: 'relative' }}>
-            <div style={{
-              position: 'absolute', top: -20, right: -20, zIndex: 20,
-              width: 100, height: 100, borderRadius: '50%', background: YELLOW, color: '#000',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-              fontSize: 12, fontWeight: 700, lineHeight: 1.2,
-              transform: 'rotate(12deg)',
-              animation: 'vc-spin 12s linear infinite',
-              animationPlayState: sectionVisible ? 'running' : 'paused',
-              pointerEvents: 'none',
-            }}>
-              <span style={{ transform: 'rotate(-12deg)', padding: 8 }}>
-                {t('about.stickerA')}<br />{t('about.stickerB')}
-              </span>
-            </div>
-            <AboutPhotoFlip />
+        <h2 className="sr-only">{t('about.title')}</h2>
+        <p className="sr-only">{t('about.p1')}</p>
+        {isPhone ? (
+          <div className="wphone" data-station="device">
+            <MonitorOS phone />
           </div>
-          <div>
-            <h2 style={{
-              fontSize: 'clamp(40px, 6vw, 88px)', fontWeight: 800, lineHeight: 1,
-              letterSpacing: '-0.03em', margin: '0 0 32px',
-            }}>
-              {t('about.title')}
-            </h2>
-            <p
-              className="about-intro-hover"
-              style={{ fontSize: 19, lineHeight: 1.55, margin: '0 0 24px', color: 'rgba(255,255,255,0.85)' }}
-            >
-              {t('about.p1')}
-            </p>
-            <div style={{ display: 'grid', gap: 16, marginTop: 32 }}>
-              {items.map((it, i) => (
-                <div key={i} style={{
-                  display: 'flex', gap: 16, padding: 16,
-                  background: 'rgba(255,255,255,0.03)',
-                  border: `1px solid ${LINE}`, borderRadius: 14,
-                  transform: `rotate(${(i - 1) * 0.5}deg)`,
-                }}>
-                  <div style={{
-                    flexShrink: 0, width: 44, height: 44, borderRadius: 12,
-                    background: it.color, color: '#000',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22,
-                  }}>{it.emoji}</div>
-                  <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'rgba(255,255,255,0.85)' }}>{it.text}</p>
-                </div>
-              ))}
+        ) : (
+          <div className="wscene">
+            <div className="wscene-wall" />
+            {/* Abbild des Cursor-Spotlights auf der Wand: Die Szene ist deckend und würde es sonst verdecken */}
+            <div className="wscene-spot" data-spot-mirror="all" aria-hidden />
+            <WackelStage />
+            <div className="wscene-mon">
+              <MonitorOS />
             </div>
+            <div className="wscene-floor" />
           </div>
-        </div>
+        )}
       </div>
-      <style>{`
-        .about-intro-hover {
-          transition: color 220ms ease, transform 220ms ease;
-          transform-origin: left center;
-        }
-        .about-intro-hover:hover {
-          color: #fff;
-          transform: scale(1.015);
-        }
-        .about-photo-trigger {
-          width: 100%;
-          padding: 0;
-          border: 0;
-          background: transparent;
-          text-align: left;
-          perspective: 1200px;
-          cursor: pointer;
-          transition: none;
-          touch-action: manipulation;
-        }
-        .about-photo-trigger:focus-visible {
-          outline: 2px solid ${TEAL};
-          outline-offset: 8px;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .about-intro-hover,
-          .about-photo-trigger {
-            transition: none !important;
-          }
-        }
-        @media (max-width: 860px) {
-          .about-grid { grid-template-columns: 1fr !important; gap: 48px !important; }
-        }
-      `}</style>
     </section>
   );
 }
 
-function AboutPhotoFlip() {
+const say = (talking: boolean) => window.dispatchEvent(new CustomEvent('wackel:talk', { detail: talking }));
+/** Schlusssatz der Vorstellung: Ohne Terminal gibt es keine Fragen, dann lädt er nur auf den Desktop ein. */
+const OUTRO = TERMINAL ? 'about.intro2' : 'about.intro2Desk';
+const cue = (i: number) => window.dispatchEvent(new CustomEvent('wackel:cue', { detail: i }));
+/**
+ * Fragt die Präsentation im Monitor, ob sie die Vorstellung übernimmt (Slides.tsx hört auf 'wackel:intro' und sagt
+ * dann per 'wackel:slide' den Satz zur Folie an, die gerade zu sehen ist). `landed`: Die Figur ist gerade
+ * angekommen, sonst hat nur die Sprache gewechselt. true: Sie übernimmt, die Figur wartet auf ihren Satz.
+ */
+const handOver = (landed: boolean) => SLIDES && !window.dispatchEvent(new CustomEvent('wackel:intro', { cancelable: true, detail: landed }));
+
+/**
+ * Station „Schreibtisch“ der Figur (data-station="desk"). Figur, Stuhl und Tastatur zeichnet game/stage.js in das
+ * Canvas dieser Station; es liegt zwischen Lichtkegel und Werkbank. Die Antenne (Peilradar) zeichnet game/antenna.js
+ * in ein eigenes kleines Canvas darunter (.wst-ant). Darüber liegen Werkbank und Sprechblase.
+ * Die Werkbank (.wbench) läuft unter dem Monitor weiter: Platte auf Gestell, darunter der Rechner, in dem das Kabel
+ * der Seite steckt. Maße und Lage setzt game/stage.js passend zur Figur (--u, --desk-x, --pc-x), ebenso die Lage der
+ * Sprechblase über dem Kopf (--talk-*).
+ */
+/** So viele Zeichen vor dem getippten Text misst die Sprechblase ihre Höhe: gut 200 ms Tippen, so lange wächst sie. */
+const SAY_LEAD = 10;
+
+function WackelStage() {
   const { t } = useLang();
-  const cardRef = useRef<HTMLButtonElement | null>(null);
-  const [flipped, setFlipped] = useState(() => aboutAutoFlipDone);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [auraActive, setAuraActive] = useState(false);
-  const [desktopAuraEnabled, setDesktopAuraEnabled] = useState(false);
+  const [lit, setLit] = useState(false);
+  const [shown, setShown] = useState('');
+  // ganze Zeile, die gerade getippt wird: Sie hält die Sprechblase von Anfang an auf ihrer Größe
+  const [full, setFull] = useState('');
+  const [typing, setTyping] = useState(false);
+  const [running, setRunning] = useState(false);
+  const job = useRef(0);
+  const mounted = useRef(false);
+  const greeted = useRef(false);
+  const litRef = useRef(false);
+  // Was gerade läuft: alle Zeilen, aktuelle Zeile, ob der Monitor mitläuft (Vorstellung)
+  const run = useRef<{ lines: string[]; i: number; cues: boolean }>({ lines: [], i: 0, cues: false });
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setReducedMotion(media.matches);
-    sync();
-
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-
-    const media = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const sync = () => {
-      const enabled = media.matches;
-      setDesktopAuraEnabled(enabled);
-      if (!enabled) {
-        setAuraActive(false);
-        document.body.classList.remove('about-photo-hovered');
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    // skip: Der Knopf „Text sofort zeigen“ ist dabei. Für den kurzen Satz zu einer Folie entfällt er.
+    const play = async (lines: string[], cues = false, skip = true) => {
+      const id = ++job.current;
+      run.current = { lines, i: 0, cues };
+      setRunning(skip);
+      for (let n = 0; n < lines.length; n++) {
+        const line = lines[n];
+        run.current.i = n;
+        if (cues) cue(n);
+        setFull(line);
+        setTyping(true); say(true);
+        for (let i = 1; i <= line.length; i++) {
+          if (id !== job.current) return;
+          setShown(line.slice(0, i));
+          await wait(/[.,:?!]/.test(line[i - 1]) ? 140 : 26);
+        }
+        setTyping(false); say(false);
+        if (n === lines.length - 1) setRunning(false);
+        await wait(900);
+        if (id !== job.current) return;
       }
+      setRunning(false);
+      if (cues) greeted.current = true;
     };
-    sync();
-
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
-  }, []);
-
-  useEffect(() => {
+    const stop = () => { job.current++; setTyping(false); setRunning(false); say(false); };
+    // Vorstellung zählt erst als gehört, wenn sie durchgelaufen oder übersprungen ist; sonst beginnt sie neu.
+    // Mit Präsentation ist die Vorstellung kurz: Die liegt dann schon nicht mehr vorn, der Desktop ist offen.
+    const introduce = () => {
+      if (SLIDES) { greeted.current = true; return play([t('about.title'), t(OUTRO)]); }
+      return play([t('about.title'), ...t('about.p1').split(/(?<=[.!?])\s+/), t(OUTRO)], true);
+    };
+    const onLand = () => {
+      setLit(true); litRef.current = true;
+      if (handOver(true)) greeted.current = true;
+      else if (greeted.current) play([t('about.again')]);
+      else introduce();
+    };
+    // Satz der Präsentation zur Folie, die gerade zu sehen ist
+    const onSlide = (e: Event) => { if (litRef.current) { greeted.current = true; play([(e as CustomEvent<string>).detail], false, false); } };
+    const onLeave = () => { stop(); setLit(false); litRef.current = false; setShown(''); setFull(''); };
+    const onAsk = (e: Event) => { if (litRef.current) { greeted.current = true; play([(e as CustomEvent<string>).detail]); } };
+    // Kommentar zu etwas, das der Besucher auf dem Desktop geöffnet hat. Läuft die Vorstellung noch, kommt sie
+    // erst zu Ende wie beim Überspringen: Das Terminal zeigt dann alle Stationen.
+    const onSay = (e: Event) => {
+      if (!litRef.current) return;
+      if (run.current.cues && !greeted.current) window.dispatchEvent(new Event('wackel:skip'));
+      play([(e as CustomEvent<string>).detail]);
+    };
+    // Überspringen: letzte Zeile zeigen; bei der Vorstellung holt der Monitor die restlichen Stationen sofort nach
+    const onSkip = () => {
+      const { lines, i, cues } = run.current;
+      stop();
+      if (cues) { for (let n = i + 1; n < lines.length; n++) cue(n); greeted.current = true; }
+      setShown(lines[lines.length - 1] ?? '');
+      setFull(lines[lines.length - 1] ?? '');
+    };
+    window.addEventListener('wackel:land', onLand);
+    window.addEventListener('wackel:leave', onLeave);
+    window.addEventListener('wackel:ask', onAsk);
+    window.addEventListener('wackel:say', onSay);
+    window.addEventListener('wackel:slide', onSlide);
+    window.addEventListener('wackel:skip', onSkip);
+    // Sprache gewechselt, während die Figur am Schreibtisch sitzt: Liegt die Präsentation vorn, sagt sie ihren Satz
+    // neu an (dafür hört die Bühne hier schon wieder zu). Sonst geht die Szene in der neuen Sprache in den
+    // Ruhezustand, erst im nächsten Takt, damit der Monitor schon wieder zuhört.
+    let relang = 0;
+    if (mounted.current && litRef.current && !handOver(false)) {
+      if (greeted.current) { setShown(t(OUTRO)); setFull(t(OUTRO)); }
+      else { setShown(''); setFull(''); relang = window.setTimeout(introduce, 0); }
+    }
+    mounted.current = true;
     return () => {
-      document.body.classList.remove('about-photo-hovered');
+      window.clearTimeout(relang);
+      stop();
+      window.removeEventListener('wackel:land', onLand);
+      window.removeEventListener('wackel:leave', onLeave);
+      window.removeEventListener('wackel:ask', onAsk);
+      window.removeEventListener('wackel:say', onSay);
+      window.removeEventListener('wackel:slide', onSlide);
+      window.removeEventListener('wackel:skip', onSkip);
     };
-  }, []);
+  }, [t]);
 
+  // Die Blase kennt den ganzen Satz von Anfang an: Breite und Umbrüche stehen fest, kein Wort springt beim Tippen
+  // in die nächste Zeile. Der noch nicht getippte Rest ist unsichtbar, die Höhe folgt der Zeile, in der gerade
+  // getippt wird.
+  // Die Höhe richtet sich nach einem Zeichen ein Stück voraus (SAY_LEAD): Die Blase ist schon gewachsen, wenn der
+  // Text die neue Zeile erreicht, kein Buchstabe ist je abgeschnitten.
+  const text = shown;
+  const whole = full || shown;
+  const rest = whole.startsWith(text) ? whole.slice(text.length) : '';
+  const lead = Math.min(SAY_LEAD, rest.length);
+  const sayRef = useRef<HTMLParagraphElement>(null);
+  const lastRef = useRef<HTMLSpanElement>(null);
+  const leadRef = useRef<HTMLSpanElement>(null);
+  const fit = useRef(() => {
+    const p = sayRef.current;
+    if (!p) return;
+    const lh = parseFloat(getComputedStyle(p).lineHeight) || 22;
+    const mark = leadRef.current || lastRef.current;
+    const rows = mark ? Math.max(1, Math.round((mark.offsetTop - p.offsetTop) / lh) + 1) : 1;
+    p.style.height = `${(rows * lh).toFixed(2)}px`;
+  });
+  useLayoutEffect(() => { fit.current(); });
+  // Umbrüche ändern sich auch ohne neuen Text: Fensterbreite, nachgeladene Schrift
   useEffect(() => {
-    const card = cardRef.current;
-    if (!card || aboutAutoFlipDone) return;
-
-    const checkAutoFlip = () => {
-      if (aboutAutoFlipDone) return;
-
-      const rect = card.getBoundingClientRect();
-      const isVisible = rect.bottom > 0 && rect.top < window.innerHeight;
-      if (!isVisible) return;
-
-      const cardCenterY = rect.top + rect.height / 2;
-      const viewportCenterY = window.innerHeight / 2;
-      const centeredEnough = Math.abs(cardCenterY - viewportCenterY) <= 60;
-      if (!centeredEnough) return;
-
-      aboutAutoFlipDone = true;
-      setFlipped(true);
-      window.removeEventListener('scroll', checkAutoFlip);
-      window.removeEventListener('resize', checkAutoFlip);
-    };
-
-    window.addEventListener('scroll', checkAutoFlip, { passive: true });
-    window.addEventListener('resize', checkAutoFlip);
-    checkAutoFlip();
-
-    return () => {
-      window.removeEventListener('scroll', checkAutoFlip);
-      window.removeEventListener('resize', checkAutoFlip);
-    };
+    const inner = sayRef.current?.firstElementChild;
+    if (!inner || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => fit.current());
+    ro.observe(inner);
+    return () => ro.disconnect();
   }, []);
-
-  const toggleFlipped = () => setFlipped((value) => !value);
-
-  const activateAura = () => {
-    if (!desktopAuraEnabled) return;
-    setAuraActive(true);
-    document.body.classList.add('about-photo-hovered');
-  };
-
-  const deactivateAura = () => {
-    setAuraActive(false);
-    document.body.classList.remove('about-photo-hovered');
-  };
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    toggleFlipped();
-  };
-
   return (
-    <div
-      style={{
-        position: 'relative',
-        transform: 'rotate(-2deg)',
-      }}
-    >
-      <div
-        aria-hidden
-        style={{
-          position: 'absolute',
-          inset: -4,
-          borderRadius: 28,
-          pointerEvents: 'none',
-          zIndex: 1,
-          opacity: auraActive ? 1 : 0,
-          transition: 'opacity 400ms ease',
-          boxShadow: '0 0 0 1px rgba(255,178,122,0.25), 0 0 32px 8px rgba(255,178,122,0.3), 0 0 80px 20px rgba(255,178,122,0.14)',
-          animation: auraActive && !reducedMotion ? 'element-aura-breathe 3.2s ease-in-out infinite' : 'none',
-        }}
-      />
-      <button
-        ref={cardRef}
-        type="button"
-        className="about-photo-trigger"
-        aria-label={t('about.flipCard')}
-        aria-pressed={flipped}
-        onClick={toggleFlipped}
-        onKeyDown={handleKeyDown}
-        onMouseEnter={activateAura}
-        onMouseLeave={deactivateAura}
-        style={{
-          display: 'block',
-          position: 'relative',
-          zIndex: 2,
-        }}
-      >
-        <div style={{
-          position: 'relative',
-          width: '100%',
-          aspectRatio: '3/4',
-          transformStyle: 'preserve-3d',
-          transition: reducedMotion ? 'none' : `transform ${FLIP_DURATION_MS}ms cubic-bezier(0.3, 0.7, 0.2, 1)`,
-          transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-          borderRadius: 24,
-          boxShadow: `0 20px 60px ${TEAL}30`,
-        }}>
-          {/* Vorderseite: thedeveloper */}
-          <div style={{
-            position: 'absolute', inset: 0,
-            backfaceVisibility: 'hidden',
-            WebkitBackfaceVisibility: 'hidden',
-            borderRadius: 24, overflow: 'hidden',
-            border: `3px solid ${TEAL}`,
-          }}>
-            <img
-              src="/assets/aboutme/thedeveloper.jpg"
-              alt="Jannik"
-              loading="lazy"
-              style={{
-                width: '100%', height: '100%', objectFit: 'cover',
-                filter: 'grayscale(30%) contrast(1.05)', display: 'block',
-              }}
-            />
-          </div>
-          {/* Rückseite: Cartoon */}
-          <div style={{
-            position: 'absolute', inset: 0,
-            backfaceVisibility: 'hidden',
-            WebkitBackfaceVisibility: 'hidden',
-            transform: 'rotateY(180deg)',
-            borderRadius: 24, overflow: 'hidden',
-            border: `3px solid ${PEACH}`,
-          }}>
-            <img
-              src="/assets/aboutme/avatar.jpg"
-              alt="Jannik Cartoon"
-              loading="lazy"
-              style={{
-                width: '100%', height: '100%', objectFit: 'cover',
-                display: 'block',
-              }}
-            />
-          </div>
+    <div id="wackel-stage" data-station="desk" className={`wstage${lit ? ' is-lit' : ''}`} role="group" aria-label={t(TERMINAL ? 'about.stageLabel' : 'about.stageLabelDesk')}>
+      <div className="wstage-cone" />
+      <canvas className="wst-ant" aria-hidden />
+      <canvas className="wst-canvas" aria-hidden />
+      <div className="wstage-lamp" />
+      <div className="wbench" aria-hidden>
+        <i className="wbench-bar" />
+        <i className="wbench-leg" />
+        <i className="wbench-leg is-r" />
+        <div className="wbench-pc" data-station-pc><i /><b /><em /></div>
+        <i className="wbench-top" />
+      </div>
+      <div className="wstage-tag"><i />{t('about.live')}</div>
+      <div className={`wstage-talk${lit && text ? '' : ' is-off'}`}>
+        <div className="wstage-bubble">
+          <p className="wstage-say" aria-hidden ref={sayRef}>
+            <span className="wstage-say-in">
+              {text.slice(0, -1)}
+              {text && <span ref={lastRef} className={`wstage-last${typing ? ' is-typing' : ''}`}>{text.slice(-1)}</span>}
+              {rest && (
+                <span className="wstage-say-rest">
+                  {rest.slice(0, lead - 1)}
+                  <span ref={leadRef}>{rest.slice(lead - 1, lead)}</span>
+                  {rest.slice(lead)}
+                </span>
+              )}
+            </span>
+          </p>
+          {lit && running && (
+            <button type="button" className="wstage-skip" onClick={() => window.dispatchEvent(new Event('wackel:skip'))}>
+              {t('about.skip')} <span aria-hidden>»</span>
+            </button>
+          )}
         </div>
-      </button>
+        <i className="wstage-tail" />
+      </div>
     </div>
   );
 }

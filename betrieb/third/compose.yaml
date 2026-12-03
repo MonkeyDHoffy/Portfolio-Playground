@@ -1,0 +1,51 @@
+# Vorschau der überarbeiteten Seite unter https://third.hoffja.de
+# Liegt auf meinserver unter /opt/third (eigenes Compose-Projekt neben /opt/webserver, /opt/second und /opt/humpen).
+# TLS und Zertifikat kommen vom vorhandenen nginx-proxy + acme (Netz webserver_default), keine Host-Ports.
+name: third
+services:
+  web:
+    image: nginx:alpine
+    container_name: third-web
+    restart: unless-stopped
+    environment:
+      VIRTUAL_HOST: third.hoffja.de
+      LETSENCRYPT_HOST: third.hoffja.de
+    volumes:
+      - /opt/third/site:/usr/share/nginx/html:ro
+      - /opt/third/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - daten:/usr/share/nginx/daten:ro
+    mem_limit: 64m
+    pids_limit: 64
+    security_opt: ["no-new-privileges:true"]
+    networks: [webserver_default]
+    logging: {driver: json-file, options: {max-size: "5m", max-file: "2"}}
+  # Zahlen für das GitHub-Fenster im Monitor: holt alle sechs Stunden öffentliche Daten von GitHub (ohne Token) und
+  # schreibt sie als github.json in das Volume „daten“, das der Webserver oben nur lesend einbindet. Ausgeliefert wird
+  # daraus nur github.json (nginx.conf), nicht das Gedächtnis des Skripts daneben.
+  # Keine Ports, kein Zugriff auf Ordner des Servers außer dem Skript selbst (nur lesend), eigenes Netz nur nach außen.
+  # Rückweg: diesen Dienst und das Volume hier streichen, dann
+  #   docker compose -f /opt/third/compose.yaml up -d --remove-orphans && docker volume rm third_daten
+  github:
+    image: node:22-alpine
+    container_name: third-github
+    restart: unless-stopped
+    command: ["node", "/app/github-abruf.mjs"]
+    environment:
+      GITHUB_USER: MonkeyDHoffy
+      OUT: /daten/github.json
+      EVERY_HOURS: "6"
+      # Nur für diese Repos steht das Datum der letzten Änderung in der Datei (src/data/github.ts, PICKED)
+      LIST: "uatwatchdog,demolishion-acorns,PollApp,HireHoff"
+    volumes:
+      - /opt/third/github-abruf.mjs:/app/github-abruf.mjs:ro
+      - daten:/daten
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 96m
+    pids_limit: 64
+    security_opt: ["no-new-privileges:true"]
+    logging: {driver: json-file, options: {max-size: "2m", max-file: "2"}}
+volumes:
+  daten: {}
+networks:
+  webserver_default: {external: true}

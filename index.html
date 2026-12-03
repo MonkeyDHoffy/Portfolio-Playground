@@ -6,25 +6,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0F0F0F" />
 
-  <title>Jannik Hoff · Developer</title>
+  <title>Jannik Hoff · Software Developer, KI &amp; Automatisierung</title>
   <meta name="description"
-    content="Jannik Hoff — Developer aus Saarlouis. Ich baue schnelle, verspielte Web-Apps mit React, TypeScript und viel Liebe zum Detail." />
+    content="Jannik Hoff, Software Developer aus Saarlouis. Web-Apps und KI-Automatisierungen, vom Frontend bis zum Betrieb auf dem eigenen Server." />
   <meta name="author" content="Jannik Hoff" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Jannik Hoff · Developer" />
-  <meta property="og:description" content="Developer aus Saarlouis. React · TypeScript · Playful UIs." />
+  <meta property="og:title" content="Jannik Hoff · Software Developer, KI &amp; Automatisierung" />
+  <meta property="og:description" content="Software Developer aus Saarlouis. Web-Apps und KI-Automatisierungen." />
   <meta property="og:url" content="https://hoffja.de/" />
-  <meta property="og:image" content="/ogjannik.jpg" />
+  <meta property="og:image" content="https://hoffja.de/ogjannik.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="de_DE" />
   <meta property="og:locale:alternate" content="en_US" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Jannik Hoff · Developer" />
-  <meta name="twitter:description" content="Developer aus Saarlouis. React · TypeScript · Playful UIs." />
-  <meta name="twitter:image" content="/ogjannik.jpg" />
+  <meta name="twitter:title" content="Jannik Hoff · Software Developer, KI &amp; Automatisierung" />
+  <meta name="twitter:description" content="Software Developer aus Saarlouis. Web-Apps und KI-Automatisierungen." />
+  <meta name="twitter:image" content="https://hoffja.de/ogjannik.jpg" />
 
   <link rel="canonical" href="https://hoffja.de/" />
   <link rel="icon" type="image/png" href="/jhicon.png" />
@@ -32,11 +34,10 @@
   <link rel="alternate" hreflang="de" href="https://hoffja.de/" />
   <link rel="alternate" hreflang="en" href="https://hoffja.de/?lang=en" />
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,600;1,800&family=Fira+Code:wght@400;500;600&display=swap" />
+  <!-- Schriften liegen auf dem eigenen Server (src/styles/global.css). Die drei für den ersten Bildschirm früh laden. -->
+  <link rel="preload" href="/assets/fonts/karla-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/fira-code-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 
   <!-- JSON-LD person schema -->
   <script type="application/ld+json">
@@ -44,7 +45,7 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Jannik Hoff",
-        "jobTitle": "Developer",
+        "jobTitle": "Software Developer",
         "url": "https://hoffja.de",
         "email": "hoffjannik95@gmail.com",
         "address": { "@type": "PostalAddress", "addressLocality": "Saarlouis", "addressCountry": "DE" },

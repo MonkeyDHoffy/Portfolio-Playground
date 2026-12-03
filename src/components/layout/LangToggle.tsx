@@ -24,7 +24,7 @@ export function LangToggle() {
         <span style={{
           position: 'absolute', top: 1, left: lang === 'de' ? 1 : 11,
           width: 8, height: 8, borderRadius: 999,
-          background: 'var(--teal)', transition: 'left 200ms ease',
+          background: 'var(--emerald)', transition: 'left 200ms ease',
         }} />
       </span>
       <span style={{ opacity: lang === 'en' ? 1 : 0.4 }}>EN</span>

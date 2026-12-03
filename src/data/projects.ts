@@ -1,104 +1,177 @@
 import type { Lang } from '../i18n/translations';
 
-export type Project = {
-  key: string;
-  index: string;
-  title: string;
-  year: string;
-  tag: Record<Lang, string>;
-  description: Record<Lang, string>;
-  stack: string[];
-  image: string;
-  live?: string;
-  github: string;
+type Str = Record<Lang, string>;
+
+/** Woher ein Projekt kommt. Steht als Schild an jeder Karte. */
+export type ProjectOrigin = 'own' | 'job' | 'client' | 'team' | 'jam' | 'academy';
+
+export const projectOrigins: Record<ProjectOrigin, Str> = {
+  own:     { de: 'Eigenes Projekt', en: 'Own project' },
+  job:     { de: 'Im Job', en: 'On the job' },
+  client:  { de: 'Kundenauftrag', en: 'Client work' },
+  team:    { de: 'Team-Projekt', en: 'Team project' },
+  jam:     { de: 'Game-Jam-Projekt', en: 'Game jam project' },
+  academy: { de: 'Developer Akademie', en: 'Developer Akademie' },
 };
 
+export type ProjectIconKey =
+  | 'checks' | 'workflows' | 'gastro' | 'acorns' | 'bluff' | 'brainfood';
+
+export type Project = {
+  key: string;
+  title: string;
+  origin?: ProjectOrigin;
+  tag: Str;
+  description: Str;
+  stack: string[];
+  /** Screenshot. Projekte ohne Bild zeigen stattdessen ihr Symbol. */
+  image?: string;
+  icon?: ProjectIconKey;
+  /** Statt des Symbols eine kleine gezeichnete Animation (components/projects: LeadMap, DictationScene, ServerScene). */
+  scene?: 'leads' | 'dictation' | 'server';
+  live?: string;
+  github?: string;
+  /** Hinweis für Karten ohne Link und ohne Clip, zum Beispiel wenn ein Clip noch folgt. */
+  note?: Str;
+  /** Hauptprojekt: steht in der Galerie groß oben. */
+  featured?: boolean;
+  /** Kurzer Clip ohne Ton (MP4), läuft beim Überfahren der Karte und in der großen Ansicht. */
+  clip?: string;
+  /** Statt des Symbols ein Fenster, in dem die Wackelkopf-Figur auftaucht (Station „window“ in game/stage.js). */
+  window?: boolean;
+  /** Standbild zum Clip, falls es kein Screenshot unter `image` gibt. */
+  poster?: string;
+  /** Noch im Aufbau: Karte und große Ansicht sagen, dass der Clip nicht das fertige Produkt zeigt. */
+  wip?: boolean;
+};
+
+const clipNote: Str = { de: 'Clip folgt', en: 'Clip coming soon' };
+
+// Die Reihenfolge hier ist die Reihenfolge auf der Seite. Die vier großen Karten (featured) stehen oben, die kleinen
+// folgen in Reihen zu vier: erst Job, Team und eigene Projekte, dann die der Developer Akademie, dann der Rest.
+// Die Farbe einer Karte hängt an ihrem Platz in dieser Liste (sections/Projects.tsx).
 export const projects: Project[] = [
   {
-    key: 'join',
-    index: '01',
-    title: 'Join',
-    year: '2024',
-    tag: { de: 'Kanban Task Manager', en: 'Kanban Task Manager' },
+    key: 'website-checks',
+    featured: true,
+    clip: '/assets/clips/website-checks.mp4',
+    poster: '/assets/clips/website-checks.jpg',
+    title: 'UATchdog',
+    origin: 'own',
+    tag: { de: 'Prüft und überwacht Websites: Links, SEO, Barrierefreiheit, Datenschutz', en: 'Checks and monitors websites: links, SEO, accessibility, privacy' },
     description: {
-      de: 'Task-Manager, inspiriert vom Kanban-System. Erstelle und organisiere Aufgaben per Drag-and-Drop und weise Benutzer sowie Kategorien zu.',
-      en: 'Task manager inspired by Kanban. Create and organize tasks via drag-and-drop, assign users and categories.',
+      de: 'Eine Plattform, die Websites automatisch prüft und überwacht, immer nach denselben festen Regeln: Erreichbarkeit, Links, SEO, Barrierefreiheit, Cookie-Banner und Tracking. 23 Prüfmodule, über 11.000 automatisierte Tests und eine REST-API mit 20 Endpunkten. Ich baue sie gerade als eigenes Projekt neu auf.',
+      en: 'A platform that checks and monitors websites automatically, always by the same fixed rules: availability, links, SEO, accessibility, cookie banners and tracking. 23 check modules, more than 11,000 automated tests and a REST API with 20 endpoints. I am currently rebuilding it as my own project.',
     },
-    stack: ['Angular', 'TypeScript', 'HTML', 'CSS', 'Firebase'],
-    image: '/assets/projects/join.jpg',
-    live: 'https://join.hoffja.de',
-    github: 'https://github.com/MonkeyDHoffy/Join-a-project-management-tool',
+    stack: ['TypeScript', 'React', 'Node.js', 'Playwright', 'Vitest', 'Docker'],
+    icon: 'checks',
   },
   {
-    key: 'pollo',
-    index: '02',
-    title: 'El Pollo Loco',
-    year: '2024',
-    tag: { de: 'Jump & Run Browser-Spiel', en: 'Jump & Run Browser Game' },
+    key: 'ki-workflows',
+    featured: true,
+    clip: '/assets/clips/ki-workflows.mp4',
+    poster: '/assets/clips/ki-workflows.jpg',
+    title: 'KI-Workflows',
+    origin: 'job',
+    tag: { de: 'AI & Automation in einer Digitalagentur', en: 'AI & automation at a digital agency' },
     description: {
-      de: 'Jump-, Run- und Throw-Spiel auf objektorientierter Basis. Hilf Pepe, Münzen und Tabasco zu finden, um gegen die verrückte Henne zu kämpfen.',
-      en: 'Object-oriented jump, run and throw game. Help Pepe collect coins and Tabasco to fight the crazy hen.',
+      de: 'Sechs Monate lang habe ich in einer Digitalagentur KI-Workflows und Agenten geplant, gebaut und betreut. Ein Beispiel: Aus einem Meeting-Transkript wird ein fertiges Protokoll in der Firmenvorlage. Ein anderer Workflow sammelt Nachrichten und verteilt sie ans Team. Die Einzelheiten bleiben intern.',
+      en: 'For six months I planned, built and maintained AI workflows and agents at a digital agency. One example: a meeting transcript becomes finished minutes in the company template. Another workflow collects news and distributes it to the team. The details stay internal.',
     },
-    stack: ['HTML', 'CSS', 'JavaScript'],
-    image: '/assets/projects/pollo.jpg',
-    live: 'https://pollo.hoffja.de',
-    github: 'https://github.com/MonkeyDHoffy/El-Pollo-Loco',
+    stack: ['Langdock', 'n8n', 'Power Automate', 'REST-APIs', 'Webhooks'],
+    icon: 'workflows',
   },
   {
-    key: 'bubble',
-    index: '03',
-    title: 'Pokédex',
-    year: '2025',
-    tag: { de: 'React SPA mit PokéAPI', en: 'React SPA with PokéAPI' },
+    key: 'gastro-websites',
+    featured: true,
+    clip: '/assets/clips/gastro-websites.mp4',
+    poster: '/assets/clips/gastro-websites-karte.jpg',
+    title: 'Websites',
+    origin: 'client',
+    tag: { de: 'Kundenaufträge in Saarlouis', en: 'Client work in Saarlouis' },
     description: {
-      de: 'Single-Page-App mit React, React Router und Tailwind. Lädt PokéAPI-Daten dynamisch, cached sie und stellt gefilterte Views bereit.',
-      en: 'Single-page app built with React, React Router, and Tailwind. Consumes PokéAPI, caches responses, renders filterable data views.',
+      de: 'Websites für ein Café und eine Kneipe in Saarlouis. Beide Betriebe pflegen Getränkekarte, Öffnungszeiten und Veranstaltungen selbst. Dafür hat jede Seite eine eigene Verwaltung. Beide Seiten sind im Aufbau. Namen und Links folgen, sobald sie live sind.',
+      en: 'Websites for a café and a pub in Saarlouis. Both businesses maintain their drinks menu, opening hours and events themselves, so each site has its own admin area. Both sites are in progress. Names and links will follow once they are live.',
     },
-    stack: ['React', 'TypeScript', 'Tailwind', 'React Router'],
-    image: '/assets/projects/bubble.jpg',
-    live: 'https://pokedex.hoffja.de',
-    github: 'https://github.com/MonkeyDHoffy/Pok-dex',
+    stack: ['Next.js', 'TypeScript', 'Payload CMS', 'SQLite', 'Docker'],
+    icon: 'gastro',
   },
   {
-    key: 'github-profile',
-    index: '04',
-    title: 'GitHub Repository',
-    year: '2026',
-    tag: {
-      de: 'Viele Projekte und laufend neue Updates',
-      en: 'Many projects with frequent new updates',
-    },
+    key: 'brain-food',
+    title: 'Playable Presentation',
+    origin: 'job',
+    tag: { de: 'about Reverse Engineering', en: 'about Reverse Engineering' },
     description: {
-      de: 'Hier findest du eine Übersicht meiner Repositories mit unterschiedlichen Projekten. Ich erweitere mein GitHub-Profil laufend um neue Arbeiten und Verbesserungen.',
-      en: 'This profile gives an overview of my repositories across different project types. I continuously add new work and improvements to keep it growing.',
+      de: 'Für einen Vortrag über KI-gestütztes Reverse Engineering wollte ich keine normalen Folien. Also habe ich ein kleines Pixel-Jump’n’Run gebaut. Eine Figur führt in drei Räumen durch das Thema. Was sie auslöst, erscheint auf der Präsentationsfläche.',
+      en: 'For a talk about AI-assisted reverse engineering I did not want ordinary slides. So I built a small pixel jump and run. A character leads through the topic in three rooms. Whatever it triggers appears on the presentation area.',
     },
-    stack: ['GitHub', 'Open Source', 'TypeScript'],
-    image: '/assets/projects/gitprofile.jpg',
-    github: 'https://github.com/MonkeyDHoffy',
+    stack: ['JavaScript', 'Vite', 'Playwright'],
+    icon: 'brainfood',
+    window: true,
   },
   {
-    key: 'old-portfolio',
-    index: '05',
-    title: 'Altes Portfolio',
-    year: '2023',
-    tag: {
-      de: 'Portfolio in Angular und React',
-      en: 'Portfolio built in Angular and React',
-    },
+    // Auf der Seite heißt das Spiel „Demolition Acorns“ (Janniks Entscheidung vom 3.12.2026). Schlüssel, Repo und
+    // Dateinamen behalten die alte Schreibweise.
+    key: 'demolishion-acorns',
+    featured: true,
+    wip: true,
+    title: 'Demolition Acorns',
+    origin: 'own',
+    tag: { de: 'Online-Multiplayer auf eigenem Server', en: 'Online multiplayer on my own server' },
     description: {
-      de: 'Ein früheres Portfolio-Projekt, das ich in zwei Varianten umgesetzt habe: einmal mit Angular und einmal mit React. Die Live-Demo zeigt die Angular-Version.',
-      en: 'An earlier portfolio project that I built in two versions: one with Angular and one with React. The live demo currently shows the Angular version.',
+      de: 'Ein Online-Multiplayer-Game für Browser und Windows und mein Hauptprojekt bei den Spielen. Spieler treten in spaßigen PvP-Gefechten gegeneinander an. Gespielt wird online über meinen eigenen Server. Drin stecken Netzwerkcode, der Spielserver, Bots und ein Level-Editor. Meine Spiele zeige ich nur als Clip.',
+      en: 'An online multiplayer game for browser and Windows, and my main project when it comes to games. Players face each other in fun PvP battles. It is played online on my own server. It includes netcode, the game server, bots and a level editor. I only show my games as clips.',
     },
-    stack: ['Angular', 'React', 'TypeScript', 'SCSS'],
-    image: '/assets/projects/oldportfolio.jpg',
-    live: 'https://angular.hoffja.de',
-    github: 'https://github.com/MonkeyDHoffy',
+    stack: ['Godot 4', 'GDScript', 'Python', 'ElevenLabs-API'],
+    icon: 'acorns',
+    clip: '/assets/clips/demolishion-acorns.mp4',
+    poster: '/assets/clips/demolishion-acorns.jpg',
+    note: clipNote,
+  },
+  {
+    key: 'lead-finder',
+    title: 'Lead-Finder',
+    origin: 'team',
+    tag: { de: 'Vertriebstool im Team', en: 'Sales tool, built as a team' },
+    description: {
+      de: 'Mitarbeit an einem Vertriebstool im Netzwerk Performance Dudes. Es sammelt Gastrobetriebe nach Postleitzahl und bewertet sie per KI. Meine Rolle war Frontend und UX.',
+      en: 'Contribution to a sales tool within the Performance Dudes network. It collects restaurants and bars by postcode and rates them with AI. My role was frontend and UX.',
+    },
+    stack: ['Vue 3', 'FastAPI'],
+    scene: 'leads',
+  },
+  {
+    // Angaben aus betrieb/ (Compose-Datei und Ausspiel-Skripte) und aus Janniks früherem Text der Karte „Specials“
+    key: 'eigener-server',
+    title: 'Eigener Server',
+    origin: 'own',
+    tag: { de: 'Hosting mit Docker und nginx', en: 'Hosting with Docker and nginx' },
+    description: {
+      de: 'Meine Websites betreibe ich auf einem eigenen Server, den ich selbst eingerichtet habe. Sie laufen in Docker-Containern, ein nginx-Proxy davor verteilt die Anfragen und holt die Zertifikate automatisch. Neue Stände spiele ich per Skript zuerst auf eine Vorschau aus und prüfe sie dort, bevor sie live gehen. Der vorherige Stand bleibt als Rückweg liegen. Außerdem läuft dort ein kleiner Dienst, der die GitHub-Zahlen für diese Seite abruft. Auch mein Online-Spiel Demolition Acorns läuft über diesen Server.',
+      en: 'I run my websites on my own server, which I set up myself. They run in Docker containers, and an nginx proxy in front of them routes the requests and fetches the certificates automatically. I deploy new versions by script to a preview first and check them there before they go live. The previous version stays in place as a way back. A small service also runs there that fetches the GitHub numbers for this site. My online game Demolition Acorns runs on this server too.',
+    },
+    stack: ['Docker', 'nginx', 'Linux', "Let's Encrypt"],
+    scene: 'server',
+  },
+  {
+    // Angaben aus dem README des Repos
+    key: 'whisper-diktat',
+    title: 'Whisper-Diktat',
+    origin: 'own',
+    tag: { de: 'Lokales Diktieren für Windows', en: 'Local dictation for Windows' },
+    description: {
+      de: 'Taste halten, sprechen, loslassen: Der Text landet dort, wo der Cursor steht. Die Erkennung läuft mit faster-whisper komplett auf dem eigenen Rechner, ohne Cloud und ohne Abo. Neben dem Mauszeiger zeigt eine Sprachwelle schon beim Sprechen, was erkannt wurde. Dazu kommen Sprachbefehle für Enter, Löschen, Kopieren und Einfügen und ein Bedienfenster für Taste, Mikrofon und Modell.',
+      en: 'Hold a key, speak, release: the text lands wherever the cursor is. Recognition runs entirely on your own machine with faster-whisper, with no cloud and no subscription. Next to the mouse pointer a voice wave shows what has been recognised while you are still speaking. There are also voice commands for Enter, delete, copy and paste, and a control window for key, microphone and model.',
+    },
+    stack: ['Python', 'faster-whisper', 'Tkinter'],
+    github: 'https://github.com/MonkeyDHoffy/whisper-diktat',
+    scene: 'dictation',
   },
   {
     key: 'pollapp',
-    index: '06',
+    clip: '/assets/clips/pollapp.mp4',
     title: 'PollApp',
-    year: '2026',
+    origin: 'academy',
     tag: {
       de: 'Web-App für Umfragen und Sharing',
       en: 'Web app for creating and sharing polls',
@@ -113,10 +186,55 @@ export const projects: Project[] = [
     github: 'https://github.com/MonkeyDHoffy/PollApp',
   },
   {
+    key: 'join',
+    clip: '/assets/clips/join.mp4',
+    title: 'Join',
+    origin: 'academy',
+    tag: { de: 'Kanban Task Manager', en: 'Kanban Task Manager' },
+    description: {
+      de: 'Task-Manager, inspiriert vom Kanban-System. Erstelle und organisiere Aufgaben per Drag-and-Drop und weise Benutzer sowie Kategorien zu.',
+      en: 'Task manager inspired by Kanban. Create and organize tasks via drag-and-drop, assign users and categories.',
+    },
+    stack: ['JavaScript', 'HTML', 'CSS', 'Firebase'],
+    image: '/assets/projects/join.jpg',
+    live: 'https://join.hoffja.de',
+    github: 'https://github.com/MonkeyDHoffy/Join-a-project-management-tool',
+  },
+  {
+    key: 'pollo',
+    clip: '/assets/clips/pollo.mp4',
+    title: 'El Pollo Loco',
+    origin: 'academy',
+    tag: { de: 'Jump & Run Browser-Spiel', en: 'Jump & Run Browser Game' },
+    description: {
+      de: 'Jump-, Run- und Throw-Spiel auf objektorientierter Basis. Hilf Pepe, Münzen und Tabasco zu finden, um gegen die verrückte Henne zu kämpfen.',
+      en: 'Object-oriented jump, run and throw game. Help Pepe collect coins and Tabasco to fight the crazy hen.',
+    },
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    image: '/assets/projects/pollo.jpg',
+    live: 'https://pollo.hoffja.de',
+    github: 'https://github.com/MonkeyDHoffy/El-Pollo-Loco',
+  },
+  {
+    key: 'bubble',
+    clip: '/assets/clips/bubble.mp4',
+    title: 'Pokédex',
+    origin: 'academy',
+    tag: { de: 'JavaScript-App mit PokéAPI', en: 'JavaScript app using the PokéAPI' },
+    description: {
+      de: 'Ein Pokédex im Browser: Die Daten kommen aus der PokéAPI, jedes Pokémon steht als Karte mit Nummer, Bild und Typ da, dazu gibt es eine Suche. Gebaut mit JavaScript, HTML und CSS, ohne Framework.',
+      en: 'A Pokédex in the browser: the data comes from the PokéAPI, every Pokémon is shown as a card with number, image and type, and there is a search. Built with JavaScript, HTML and CSS, without a framework.',
+    },
+    stack: ['JavaScript', 'HTML', 'CSS', 'PokéAPI'],
+    image: '/assets/projects/bubble.jpg',
+    live: 'https://pokedex.hoffja.de',
+    github: 'https://github.com/MonkeyDHoffy/Pok-dex',
+  },
+  {
     key: 'memory',
-    index: '07',
+    clip: '/assets/clips/memory.mp4',
     title: 'Memory',
-    year: '2024',
+    origin: 'academy',
     tag: {
       de: 'Memory-Spiel als Webanwendung',
       en: 'Memory game as a web application',
@@ -131,20 +249,52 @@ export const projects: Project[] = [
     github: 'https://github.com/MonkeyDHoffy/Memory-with-angular',
   },
   {
-    key: 'misc-lab',
-    index: '08',
-    title: 'Specials',
-    year: '2026',
+    key: 'directors-bluff',
+    wip: true,
+    title: "Director's Bluff",
+    origin: 'jam',
+    tag: { de: 'Epic MegaJam', en: 'Epic MegaJam' },
+    description: {
+      de: 'Ein Strategiespiel, entstanden für den Epic MegaJam. Die Regisseure machen eine Filmszene abwechselnd gefährlicher und wetten darauf, wer sie noch schafft. Technisch stecken Unreal Engine mit C++ und ein Online-Modus über einen eigenen Relay-Server drin.',
+      en: 'A strategy game made for the Epic MegaJam. The directors take turns making a film scene more dangerous and bet on who can still pull it off. Under the hood: Unreal Engine with C++ and an online mode running on a dedicated relay server.',
+    },
+    stack: ['Unreal Engine 5', 'C++', 'Python', 'Docker'],
+    icon: 'bluff',
+    clip: '/assets/clips/directors-bluff.mp4',
+    poster: '/assets/clips/directors-bluff.jpg',
+    note: clipNote,
+  },
+  {
+    key: 'github-profile',
+    clip: '/assets/clips/github-profile.mp4',
+    title: 'GitHub Repository',
     tag: {
-      de: 'Specials',
-      en: 'Specials',
+      de: 'Viele Projekte und laufend neue Updates',
+      en: 'Many projects with frequent new updates',
     },
     description: {
-      de: 'Ich tüftel oft an privaten Projekten und experimentiere aktuell mit React-Native-Apps, zum Beispiel einem Habit-Tracker-Game und einer Bewerbungsapp. Außerdem habe ich bereits das Backend für meinen eigenen Server mit Docker-Containern aufgebaut, über den ich meine Websites verwalte. Hier entstehen oft neue Projekte, bevor sie offiziell live gehen. Wenn du sehen willst, woran ich gerade arbeite, schau am besten regelmäßig in mein GitHub-Repository.',
-      en: 'I often tinker with private projects and I am currently building React Native apps, including a habit tracker game and a job application app. I also built the backend for my own server using Docker containers to manage and host my websites. New projects often start here before they officially go live. If you want to see what I am currently working on, the best place to check is my GitHub repository.',
+      de: 'Hier findest du eine Übersicht meiner Repositories mit unterschiedlichen Projekten. Ich erweitere mein GitHub-Profil laufend um neue Arbeiten und Verbesserungen.',
+      en: 'This profile gives an overview of my repositories across different project types. I continuously add new work and improvements to keep it growing.',
     },
-    stack: ['React Native', 'TypeScript', 'Docker', 'Backend'],
-    image: '/assets/aboutme/thedeveloper.jpg',
+    stack: ['GitHub', 'Open Source', 'TypeScript'],
+    image: '/assets/projects/gitprofile.jpg',
+    github: 'https://github.com/MonkeyDHoffy',
+  },
+  {
+    key: 'old-portfolio',
+    clip: '/assets/clips/old-portfolio.mp4',
+    title: 'Altes Portfolio',
+    tag: {
+      de: 'Portfolio in Angular und React',
+      en: 'Portfolio built in Angular and React',
+    },
+    description: {
+      de: 'Ein früheres Portfolio-Projekt, das ich in zwei Varianten umgesetzt habe: einmal mit Angular und einmal mit React. Die Live-Demo zeigt die Angular-Version.',
+      en: 'An earlier portfolio project that I built in two versions: one with Angular and one with React. The live demo currently shows the Angular version.',
+    },
+    stack: ['Angular', 'React', 'TypeScript', 'JavaScript', 'Tailwind', 'SCSS'],
+    image: '/assets/projects/oldportfolio.jpg',
+    live: 'https://angular.hoffja.de',
     github: 'https://github.com/MonkeyDHoffy',
   },
 ];

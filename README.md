@@ -2,7 +2,7 @@
 
 Personal portfolio site. **Vite + React 18 + TypeScript**, zero runtime dependencies beyond React.
 
-Design direction — **"C Playground"**: dark canvas (`#0F0F0F`), teal / peach / lilac / yellow accents, Karla + Fira Code, sticker-style buttons with hard black shadows, a teal spotlight cursor, physics-driven orbs in the hero, a flippable bento grid of skills, a 3D carousel of projects, a social-feed of voices, and a mini parallax jump-runner game.
+Design direction: dark canvas (`#0F0F0F`) with three colours only (emerald, white, tangerine, see `src/styles/palette.ts`), Karla + Fira Code, sticker-style buttons with hard black shadows, a spotlight cursor, a flippable bento grid of skills grouped by area, a 3D carousel of projects with an origin badge on every card, a social-feed of voices, and the jetpack mini game "Jannik hebt ab" at the end.
 
 ---
 
@@ -28,7 +28,7 @@ Requires Node 18+ (Node 20+ recommended).
 | Styling      | Inline styles + CSS variables (token-driven) — no CSS framework, no runtime CSS-in-JS          |
 | i18n         | Custom context (`src/i18n/`) — DE / EN, persisted to `localStorage`, overridable via `?lang=`  |
 | Contact form | `POST https://api.hoffja.de/api/send-mail` (existing FastAPI deployment)                       |
-| Fonts        | Karla + Fira Code — Google Fonts, preconnected                                                 |
+| Fonts        | Archivo, Karla, Fira Code — self-hosted woff2 in `public/assets/fonts/`                        |
 
 No Tailwind, no UI kit, no animation library — every effect is hand-written to keep the bundle small.
 
@@ -61,15 +61,14 @@ src/
     │   ├── GradientBlobs.tsx   # fixed blurred color blobs
     │   └── Spotlight.tsx       # teal cursor follower (fine-pointer only)
     ├── ui/
-    │   └── SectionLabel.tsx    # "01 · WHO I AM" pill
     └── sections/
-        ├── Hero.tsx            # 12 floating orbs + "good vibes" headline
+        ├── Hero.tsx            # status pill, role line and headline
         ├── Ticker.tsx          # rotating teal marquee band
         ├── About.tsx           # polaroid + JUNIOR-DEV-2026 sticker + info cards
         ├── Skills.tsx          # bento flip tiles + growth tile
         ├── Projects.tsx        # 3D carousel + flip cards + prev/next + dots
         ├── Voices.tsx          # Twitter-style feed (like / repost / reply)
-        ├── Runner.tsx          # endless-runner mini game (parallax + coins + particles + best score)
+        ├── Flug.tsx            # jetpack mini game (canvas, logic in src/game/flug.js)
         └── Contact.tsx         # form + honeypot + toast
 ```
 
@@ -88,10 +87,10 @@ Each section keeps its visuals local (inline `style` + occasional scoped `<style
 ## Customization
 
 - **Palette:** `src/styles/tokens.css`. Teal / peach / lilac / yellow / pink / sky are defined once and reused everywhere.
-- **Fonts:** loaded in `index.html`. Swap the Google Fonts URL, then update `--ff-sans` / `--ff-mono` in `tokens.css`.
+- **Fonts:** self-hosted. `@font-face` rules in `src/styles/global.css`, files in `public/assets/fonts/`, preloads in `index.html`, families in `tokens.css` (`--ff-sans` / `--ff-head` / `--ff-mono`).
 - **Language default:** `detectInitialLang()` in `src/i18n/LanguageContext.tsx`. Order: URL `?lang=`, localStorage, browser `navigator.language`, then fallback `de`.
 - **API endpoint:** `API_ENDPOINT` constant at the top of `src/components/sections/Contact.tsx`.
-- **High-score key:** Runner persists its best score under `jh.runner.best` in localStorage.
+- **High-score key:** the game persists its best distance under `jh.flug` in localStorage. A new record is handed to the contact form through the `flug:record` event.
 
 ---
 
@@ -102,7 +101,7 @@ Each section keeps its visuals local (inline `style` + occasional scoped `<style
 - Spotlight cursor + background blobs are `aria-hidden`.
 - Contact form has associated placeholders, a honeypot field, and an `aria-live` toast.
 - `prefers-reduced-motion` globally shortens animations to 0.01ms (see `global.css`) and the Spotlight still renders but won't tween.
-- Runner is fully keyboard-accessible: Space / ↑ / W to jump and start, Enter to restart after Game Over.
+- The game is keyboard-accessible: start with the button, hold Space or ↑ to fly.
 
 ---
 

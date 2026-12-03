@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { spot, onSpotMove } from '../fx/spotlightState';
 
 type SpotlightReactiveTextProps = {
   text: string;
@@ -7,10 +8,10 @@ type SpotlightReactiveTextProps = {
   radius?: number;
 };
 
-const BASE_A = '#3DCFB6';
-const BASE_B = '#B8A4FF';
-const WARM_A = '#FFB27A';
-const WARM_B = '#FFC091';
+const BASE_A = '#10B981';
+const BASE_B = '#F4F7F5';
+const WARM_A = '#F58220';
+const WARM_B = '#FF9A44';
 
 function mixHex(a: string, b: string, t: number): string {
   const aNum = parseInt(a.slice(1), 16);
@@ -44,7 +45,7 @@ function glowFor(mix: number): string {
   const outer = 16 + mix * 36;
   const a = (0.05 + mix * 0.31).toFixed(3);
   const b = (0.025 + mix * 0.22).toFixed(3);
-  return `0 0 ${inner.toFixed(1)}px rgba(255, 178, 122, ${a}), 0 0 ${outer.toFixed(1)}px rgba(255, 207, 164, ${b})`;
+  return `0 0 ${inner.toFixed(1)}px rgba(245,130,32, ${a}), 0 0 ${outer.toFixed(1)}px rgba(255,154,68, ${b})`;
 }
 
 export function SpotlightReactiveText({
@@ -87,12 +88,19 @@ export function SpotlightReactiveText({
 
     let raf = 0;
     let measureRaf = 0;
+    // Zuletzt geschriebener Wert je Buchstabe
+    const shown: number[] = Array(chars.length).fill(0);
+    let loop: () => void = () => {};
+    const wake = () => {
+      if (!raf) raf = window.requestAnimationFrame(loop);
+    };
 
     const scheduleMeasure = () => {
       if (measureRaf) return;
       measureRaf = window.requestAnimationFrame(() => {
         measureRaf = 0;
         measure();
+        wake();
       });
     };
 
@@ -106,10 +114,13 @@ export function SpotlightReactiveText({
       if (node) ro.observe(node);
     }
 
-    const loop = () => {
-      const sx = parseFloat(getComputedStyle(document.body).getPropertyValue('--spotlight-x'));
-      const sy = parseFloat(getComputedStyle(document.body).getPropertyValue('--spotlight-y'));
-      const hasCursor = Number.isFinite(sx) && Number.isFinite(sy);
+    // Läuft nur, solange ein Buchstabe noch nachblendet. Geweckt wird, wenn sich das Spotlight bewegt
+    // (fx/spotlightState) oder die Buchstaben neu vermessen sind.
+    loop = () => {
+      raf = 0;
+      const sx = spot.x;
+      const sy = spot.y;
+      let moving = false;
 
       for (let i = 0; i < chars.length; i += 1) {
         const node = charRefs.current[i];
@@ -117,21 +128,20 @@ export function SpotlightReactiveText({
         if (!node || !center?.active) continue;
 
         const prev = mixRef.current[i] ?? 0;
-        let target = 0;
+        const dx = center.x - sx;
+        const dy = center.y - sy;
+        const d = Math.hypot(dx, dy);
+        const raw = Math.max(0, 1 - d / radius);
+        const smooth = raw * raw * (3 - 2 * raw);
+        const target = Math.min(1, smooth * 1.18);
 
-        if (hasCursor) {
-          const dx = center.x - sx;
-          const dy = center.y - sy;
-          const d = Math.hypot(dx, dy);
-          const raw = Math.max(0, 1 - d / radius);
-          const smooth = raw * raw * (3 - 2 * raw);
-          target = Math.min(1, smooth * 1.18);
-        }
-
-        const next = prev + (target - prev) * 0.24;
+        let next = prev + (target - prev) * 0.24;
+        const settled = Math.abs(target - next) < 0.004;
+        if (settled) next = target; else moving = true;
         mixRef.current[i] = next;
 
-        if (Math.abs(next - prev) > 0.01) {
+        if (Math.abs(next - shown[i]) > 0.01 || (settled && next !== shown[i])) {
+          shown[i] = next;
           node.style.backgroundImage = gradientFor(next);
           if (wordWidthRef.current > 0) {
             node.style.backgroundSize = `${wordWidthRef.current.toFixed(2)}px 100%`;
@@ -142,12 +152,14 @@ export function SpotlightReactiveText({
         }
       }
 
-      raf = window.requestAnimationFrame(loop);
+      if (moving) raf = window.requestAnimationFrame(loop);
     };
 
-    raf = window.requestAnimationFrame(loop);
+    const offSpot = onSpotMove(wake);
+    wake();
 
     return () => {
+      offSpot();
       window.cancelAnimationFrame(raf);
       if (measureRaf) window.cancelAnimationFrame(measureRaf);
       window.removeEventListener('resize', onViewportChange);

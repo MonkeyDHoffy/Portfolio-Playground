@@ -1,0 +1,169 @@
+// Kopf der Wackelkopf-Figur: Foto in zwei Teilen, der Oberkopf klappt beim Reden auf (wie im Brain-Food-Vortrag).
+// Augen und Brauen sind gezeichnet und haben Trägheit. Gezeichnet wird ins übergebene Canvas, Anker = Kinn.
+
+/**
+ * @param {string} ASSETS Ordner mit head_upper.webp und head_jaw.webp
+ */
+export function createHead(ASSETS) {
+  let g = null;
+  // ---------- Kopf (Foto in zwei Teilen, der Oberkopf klappt auf) ----------
+  const HW = 407, HH = 516, CUT = 397, CHIN = { x: 200.5, y: 500 }, PIVOT = { x: 60, y: 397 };
+  const ML = 75, MR = 326, EYES = [{ x: 136, y: 248 }, { x: 263, y: 254 }], ER = 33, IR = 19, PR = 9;
+  const BROWS = [{ x: 132, y: 197, out: -1 }, { x: 268, y: 202, out: 1 }];
+  const upper = new Image();
+  const jaw = new Image();
+  // Geschlossener Mund: beide Teile einmal in Originalgröße zusammensetzen, sonst bleibt beim Skalieren eine Naht.
+  // Darunter liegen dieselben Teile um 2 px versetzt, damit halbtransparente Schnittkanten Haut statt Grund zeigen.
+  let seamless = null;
+  const compose = () => {
+    if (!upper.naturalWidth || !jaw.naturalWidth) return;
+    const c = document.createElement('canvas');
+    c.width = HW; c.height = HH;
+    const x = c.getContext('2d');
+    x.drawImage(jaw, 0, -2, HW, HH); x.drawImage(upper, 0, 2, HW, HH);
+    x.drawImage(jaw, 0, 0, HW, HH); x.drawImage(upper, 0, 0, HW, HH);
+    seamless = c;
+  };
+  upper.addEventListener('load', compose);
+  jaw.addEventListener('load', compose);
+  upper.src = `${ASSETS}head_upper.webp`;
+  jaw.src = `${ASSETS}head_jaw.webp`;
+  const head = {
+    eyes: EYES.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 })), look: { x: 0.3, y: -0.15 },
+    blink: 0, nextBlink: 2.5, tilt: 0, tv: 0, brows: [{ l: 0, v: 0 }, { l: 0, v: 0 }], browT: 0,
+    open: 0, target: 0, squint: 0,
+  };
+
+  // So stark hat sich das Bild des Kopfs im letzten Schritt geändert (Summe der Wege in Bildpunkten des Fotos)
+  let moved = 0;
+  function updateHead(dt, bounce) {
+    const open0 = head.open, tilt0 = head.tilt;
+    let m = 0;
+    head.open += (head.target - head.open) * (1 - Math.exp(-dt * (head.target > head.open ? 30 : 18)));
+    const max = ER - IR - 5;
+    for (const e of head.eyes) {
+      const x0 = e.x, y0 = e.y;
+      e.vx += ((head.look.x * max - e.x) * 70 - e.vx * 7) * dt;
+      e.vy += ((head.look.y * max - e.y) * 70 - e.vy * 7 + 60 + bounce) * dt;
+      e.x += e.vx * dt;
+      e.y += e.vy * dt;
+      const d = Math.hypot(e.x, e.y);
+      if (d > max) { e.x *= max / d; e.y *= max / d; e.vx *= -0.4; e.vy *= -0.4; }
+      m += Math.abs(e.x - x0) + Math.abs(e.y - y0);
+    }
+    head.tv += (-head.tilt * 60 - head.tv * 5) * dt;
+    head.tilt += head.tv * dt;
+    head.browT = Math.max(0, head.browT - dt);
+    for (const b of head.brows) {
+      const goal = head.browT > 0 ? -30 : -head.open * 9, l0 = b.l;
+      b.v += ((goal - b.l) * 320 - b.v * 17) * dt;
+      b.l += b.v * dt;
+      m += Math.abs(b.l - l0);
+    }
+    // Neigung und Mund in Bildpunkte umgerechnet: 0,12 rad je Einheit Neigung über die Kopfhöhe, Mund klappt gut 100 px auf
+    moved = m + Math.abs(head.tilt - tilt0) * 62 + Math.abs(head.open - open0) * 100;
+    head.nextBlink -= dt;
+    if (head.nextBlink <= 0) { head.blink = 1e-4; head.nextBlink = 2.2 + Math.random() * 4; }
+    if (head.blink > 0) { head.blink += dt / 0.16; if (head.blink >= 1) head.blink = 0; }
+  }
+
+  function nudge(strength) {
+    head.tv += (Math.random() < 0.5 ? -1 : 1) * (1.2 + Math.random()) * strength;
+    for (const e of head.eyes) { e.vy -= 240 * strength; e.vx += (Math.random() - 0.5) * 200 * strength; }
+    head.browT = 0.5;
+  }
+
+  function drawHead(cx, chinY, height, facing = 1) {
+    if (!upper.complete || !upper.naturalWidth) return;
+    const k = height / HH;
+    g.save();
+    g.translate(cx, chinY);
+    g.rotate(head.tilt * 0.12);
+    g.scale(k * facing, k);
+    g.translate(-CHIN.x, -CHIN.y);
+    // Mund: Der Oberkopf klappt um den Hinterkopf auf (South-Park-Stil)
+    const a = head.open * 0.34, lift = head.open * 10;
+    const lp = (px, py) => {
+      const dx = px - PIVOT.x, dy = py - PIVOT.y, c = Math.cos(-a), s = Math.sin(-a);
+      return { x: PIVOT.x + dx * c - dy * s, y: PIVOT.y + dx * s + dy * c - lift };
+    };
+    const tl = lp(ML, CUT - 1), tr = lp(MR, CUT - 1);
+    const shutMouth = head.open <= 0.06 && seamless;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    if (shutMouth) g.drawImage(seamless, 0, 0, HW, HH);
+    else {
+      g.fillStyle = '#3a1416';
+      g.beginPath(); g.moveTo(ML, CUT + 8); g.lineTo(MR, CUT + 8); g.lineTo(tr.x, tr.y); g.lineTo(tl.x, tl.y); g.fill();
+    }
+    if (head.open > 0.06) {
+      g.fillStyle = '#a5464c';
+      g.beginPath(); g.ellipse(CHIN.x + 10, CUT + 4, 70, 10 + head.open * 8, 0, Math.PI, 0); g.fill();
+      const p1 = lp(ML + 34, CUT), p2 = lp(MR - 34, CUT), p3 = lp(MR - 34, CUT + 13), p4 = lp(ML + 34, CUT + 13);
+      g.fillStyle = '#f3eee4';
+      g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.lineTo(p3.x, p3.y); g.lineTo(p4.x, p4.y); g.fill();
+    }
+    if (!shutMouth && jaw.complete && jaw.naturalWidth) g.drawImage(jaw, 0, 0, HW, HH);
+    g.save();
+    g.translate(PIVOT.x, PIVOT.y - lift); g.rotate(-a); g.translate(-PIVOT.x, -PIVOT.y);
+    if (!shutMouth) g.drawImage(upper, 0, 0, HW, HH);
+    const shut = Math.max(head.blink > 0 ? Math.sin(head.blink * Math.PI) : 0, head.squint);
+    head.eyes.forEach((e, i) => {
+      const { x, y } = EYES[i];
+      g.fillStyle = 'rgba(40,25,15,0.25)';
+      g.beginPath(); g.arc(x + 2, y + 4, ER + 2, 0, Math.PI * 2); g.fill();
+      const grad = g.createRadialGradient(x - 8, y - 10, 4, x, y, ER);
+      grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.75, '#f4f2ec'); grad.addColorStop(1, '#d9d5cb');
+      g.fillStyle = grad;
+      g.beginPath(); g.arc(x, y, ER, 0, Math.PI * 2); g.fill();
+      // Freundliche Augen: grüne Iris, große Pupille, zwei Lichtpunkte, entspannte Lider
+      const px = x + e.x, py = y + e.y;
+      const iris = g.createRadialGradient(px, py, 4, px, py, IR);
+      iris.addColorStop(0, '#24452f'); iris.addColorStop(0.55, '#5f8f5a'); iris.addColorStop(1, '#2f5235');
+      g.fillStyle = iris;
+      g.beginPath(); g.arc(px, py, IR, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#120c08';
+      g.beginPath(); g.arc(px, py, PR, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.95)';
+      g.beginPath(); g.arc(px - 7, py - 7, 6, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(px + 6, py + 6, 2.6, 0, Math.PI * 2); g.fill();
+      g.save();
+      g.beginPath(); g.arc(x, y, ER, 0, Math.PI * 2); g.clip();
+      g.fillStyle = '#dcae8b';
+      const lid = Math.max(0.2, shut);
+      g.fillRect(x - ER, y - ER, ER * 2, ER * 2 * lid);
+      g.strokeStyle = '#5a3a28'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(x - ER, y - ER + ER * 2 * lid); g.lineTo(x + ER, y - ER + ER * 2 * lid); g.stroke();
+      if (shut < 0.95) {
+        // Unterlid als Bogen nach oben: lächelnde Augen
+        g.fillStyle = '#dcae8b';
+        g.beginPath(); g.arc(x, y + ER * 1.62, ER * 0.95, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
+      g.strokeStyle = '#1d1d1b'; g.lineWidth = 4;
+      g.beginPath(); g.arc(x, y, ER, 0, Math.PI * 2); g.stroke();
+    });
+    BROWS.forEach((b, i) => {
+      const ix = b.x - b.out * 39, ox = b.x + b.out * 39, iy = b.y + head.brows[i].l, oy = iy + 6;
+      const cx2 = b.x + b.out * 6, cy = Math.min(iy, oy) - 13;
+      g.lineCap = 'round';
+      // Dunkelblond wie das Haar auf dem Foto, Kontur im Schattenton des Haars statt Schwarz
+      for (const [w, c] of [[28, '#3f2a1c'], [20, '#80593d']]) {
+        g.strokeStyle = c; g.lineWidth = w;
+        g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(cx2, cy, ox, oy); g.stroke();
+      }
+    });
+    g.restore();
+    g.restore();
+  }
+
+  return {
+    state: head,
+    update: updateHead,
+    nudge,
+    ready: () => upper.complete && upper.naturalWidth > 0 && jaw.complete && jaw.naturalWidth > 0,
+    /** Bewegt sich am Kopf gerade sichtbar etwas (Augen, Brauen, Neigung, Mund, Lidschlag)? */
+    busy: () => moved > 0.1 || head.blink > 0 || head.browT > 0 || head.target > 0.01 || head.open > 0.01,
+    /** Kopf zeichnen: (cx, chinY) = Kinn, height = Kopfhöhe in den Einheiten des Canvas. */
+    draw(ctx, cx, chinY, height) { g = ctx; drawHead(cx, chinY, height); },
+  };
+}

@@ -3,6 +3,9 @@ import { useLang } from '../../i18n/LanguageContext';
 import { LangToggle } from './LangToggle';
 import { ConfirmPopup } from '../ui/ConfirmPopup';
 import { useIsPhone } from '../../hooks/useIsPhone';
+import { unlock } from '../../achievements/store';
+import { measureNext } from '../../lib/frame';
+import { CV_DOWNLOAD } from '../../data/cv';
 
 const LINE = 'rgba(255,255,255,0.12)';
 
@@ -36,7 +39,7 @@ const cvLink: React.CSSProperties = {
   fontSize: 12,
   fontWeight: 700,
   letterSpacing: '0.05em',
-  background: 'var(--teal)',
+  background: 'var(--emerald)',
   border: '1px solid rgba(0,0,0,0.7)',
   textDecoration: 'none',
   position: 'relative',
@@ -45,12 +48,12 @@ const cvLink: React.CSSProperties = {
 };
 
 export function Header() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const menuLabel = (open: boolean) => (lang === 'en' ? (open ? 'Close menu' : 'Open menu') : open ? 'Menü schließen' : 'Menü öffnen');
   const isCompact = useIsPhone();
   const cvDownloadHref = 'assets/cv/Hoff_Jannik_CV.pdf';
   const [activeNav, setActiveNav] = useState<string>('');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [navGlow, setNavGlow] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
   const [cvPopupOpen, setCvPopupOpen] = useState(false);
   const [cvAnchorEl, setCvAnchorEl] = useState<HTMLElement | null>(null);
@@ -60,9 +63,17 @@ export function Header() {
     setCvPopupOpen(true);
   };
 
-  useEffect(() => {
-    return () => { document.body.classList.remove('nav-hovered'); };
-  }, []);
+  // Energie an der Kante: nur solange der Cursor im Header ist, und nur dann folgt sie ihm (Regeln: .site-nav in global.css).
+  // Das Handy-Menü hängt im selben Element unter der Leiste und zählt nicht dazu.
+  const onNavPointer = (e: React.PointerEvent<HTMLElement>) => {
+    const nav = e.currentTarget;
+    const inBar = e.pointerType !== 'touch' && !(e.target as Element).closest?.('.mobile-nav-panel');
+    nav.classList.toggle('is-live', inBar);
+    if (!inBar) return;
+    const r = nav.getBoundingClientRect();
+    nav.style.setProperty('--gx', `${(e.clientX - r.left).toFixed(1)}px`);
+    nav.style.setProperty('--gy', `${(e.clientY - r.top).toFixed(1)}px`);
+  };
 
   useEffect(() => {
     const updateActive = () => {
@@ -78,12 +89,14 @@ export function Header() {
       setActiveNav(current);
     };
 
+    // höchstens einmal je Bild, und zusammen mit allen anderen Messungen (lib/frame)
+    const queue = () => measureNext(updateActive, updateActive);
     updateActive();
-    window.addEventListener('scroll', updateActive, { passive: true });
-    window.addEventListener('resize', updateActive);
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
     return () => {
-      window.removeEventListener('scroll', updateActive);
-      window.removeEventListener('resize', updateActive);
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
     };
   }, []);
 
@@ -120,40 +133,28 @@ export function Header() {
       {isCompact && menuOpen && (
         <button
           type="button"
-          aria-label="Menü schließen"
+          aria-label={menuLabel(true)}
           className="mobile-nav-backdrop"
           onClick={closeMenu}
         />
       )}
       <nav
         ref={navRef}
-        onMouseEnter={() => { setNavGlow(true); document.body.classList.add('nav-hovered'); }}
-        onMouseLeave={() => { setNavGlow(false); document.body.classList.remove('nav-hovered'); }}
+        className="site-nav"
+        data-spot="line"
+        onPointerEnter={onNavPointer}
+        onPointerMove={onNavPointer}
+        onPointerLeave={(e) => e.currentTarget.classList.remove('is-live')}
         style={{
-          position: 'sticky', top: 20, zIndex: 30, margin: '20px clamp(12px, 4vw, 24px) 0',
-          padding: isCompact ? '12px 14px' : '12px 20px',
+          position: 'sticky', top: 0, zIndex: 30,
+          padding: `13px calc(clamp(12px, 4vw, 24px) + ${isCompact ? 15 : 21}px)`,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          background: 'rgba(15,15,15,0.7)', backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          border: `1px solid ${LINE}`, borderRadius: 999,
           gap: 12,
         }}
       >
-        <div
-          aria-hidden
-          style={{
-            position: 'absolute',
-            inset: -6,
-            borderRadius: 1005,
-            pointerEvents: 'none',
-            zIndex: 10,
-            opacity: navGlow ? 1 : 0,
-            transition: 'opacity 0.4s ease',
-            boxShadow: '0 0 0 1px rgba(255,178,122,0.25), 0 0 32px 8px rgba(255,178,122,0.3), 0 0 80px 20px rgba(255,178,122,0.14)',
-            animation: navGlow ? 'element-aura-breathe 3.2s ease-in-out infinite' : 'none',
-          }}
-        />
-      <a href="#top" style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#fff', textDecoration: 'none', minWidth: 0 }}>
+        <span className="site-nav-live" aria-hidden><i /></span>
+        <span className="spot-pulse" aria-hidden />
+      <a href="#top" className="nav-logo" style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#fff', textDecoration: 'none', minWidth: 0 }}>
         <img
           src="/jhicon.png"
           alt="JH"
@@ -169,7 +170,7 @@ export function Header() {
       {isCompact ? (
         <button
           type="button"
-          aria-label={menuOpen ? 'Menü schließen' : 'Menü öffnen'}
+          aria-label={menuLabel(menuOpen)}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
           className="menu-toggle"
@@ -201,9 +202,11 @@ export function Header() {
             <a href="#contact" className={`nav-link${activeNav === 'contact' ? ' nav-link-active' : ''}`} style={navLink} aria-current={activeNav === 'contact' ? 'page' : undefined}>{t('nav.contact')}</a>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <button type="button" onClick={openCvPopup} className="cv-download" style={{ ...cvLink, cursor: 'pointer' }}>
-              CV ↓
-            </button>
+            {CV_DOWNLOAD && (
+              <button type="button" onClick={openCvPopup} className="cv-download" style={{ ...cvLink, cursor: 'pointer' }}>
+                CV ↓
+              </button>
+            )}
             <a href="https://github.com/MonkeyDHoffy" target="_blank" rel="noreferrer" aria-label="GitHub" className="social-link" style={iconLink}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.26.82-.577 0-.285-.01-1.04-.015-2.04-3.338.725-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.73.083-.73 1.205.085 1.84 1.238 1.84 1.238 1.07 1.835 2.807 1.305 3.492.998.108-.776.42-1.305.763-1.605-2.665-.3-5.467-1.332-5.467-5.93 0-1.31.47-2.38 1.236-3.22-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.29-1.552 3.297-1.23 3.297-1.23.654 1.652.243 2.873.12 3.176.77.84 1.233 1.91 1.233 3.22 0 4.61-2.807 5.625-5.48 5.92.43.37.814 1.102.814 2.222 0 1.606-.015 2.9-.015 3.293 0 .32.217.695.825.577C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/>
@@ -225,14 +228,16 @@ export function Header() {
           <a href="#skills" onClick={closeMenu} className={`mobile-nav-link${activeNav === 'skills' ? ' is-active' : ''}`}>{t('nav.skills')}</a>
           <a href="#projects" onClick={closeMenu} className={`mobile-nav-link${activeNav === 'projects' ? ' is-active' : ''}`}>{t('nav.projects')}</a>
           <a href="#contact" onClick={closeMenu} className={`mobile-nav-link${activeNav === 'contact' ? ' is-active' : ''}`}>{t('nav.contact')}</a>
-          <button
-            type="button"
-            className="mobile-nav-action mobile-nav-cv"
-            onClick={(e) => { openCvPopup(e); closeMenu(); }}
-            style={{ cursor: 'pointer' }}
-          >
-            CV herunterladen
-          </button>
+          {CV_DOWNLOAD && (
+            <button
+              type="button"
+              className="mobile-nav-action mobile-nav-cv"
+              onClick={(e) => { openCvPopup(e); closeMenu(); }}
+              style={{ cursor: 'pointer' }}
+            >
+              {t('popup.cvTitle')}
+            </button>
+          )}
           <div className="mobile-nav-actions">
             <a href="https://github.com/MonkeyDHoffy" target="_blank" rel="noreferrer" aria-label="GitHub" className="social-link" style={iconLink} onClick={closeMenu}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -276,7 +281,7 @@ export function Header() {
           bottom: -2px;
           height: 2px;
           border-radius: 999;
-          background: rgba(61, 207, 182, 0.9);
+          background: rgba(16,185,129, 0.9);
           transform: scaleX(0);
           transform-origin: left center;
           opacity: 0;
@@ -301,19 +306,19 @@ export function Header() {
         .social-link:focus-visible {
           transform: scale(1.14);
           opacity: 1;
-          background: rgba(61, 207, 182, 0.2) !important;
-          border-color: rgba(61, 207, 182, 0.7) !important;
-          box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 0 16px rgba(61, 207, 182, 0.6);
+          background: rgba(16,185,129, 0.2) !important;
+          border-color: rgba(16,185,129, 0.7) !important;
+          box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 0 16px rgba(16,185,129, 0.6);
         }
         .social-link:focus-visible {
-          outline: 2px solid rgba(61, 207, 182, 0.9);
+          outline: 2px solid rgba(16,185,129, 0.9);
           outline-offset: 2px;
         }
         .cv-download:hover,
         .cv-download:focus-visible {
           transform: translateY(-1px) scale(1.04);
           filter: saturate(1.08);
-          box-shadow: 0 0 0 1px rgba(0,0,0,0.75), 0 0 14px rgba(61, 207, 182, 0.45);
+          box-shadow: 0 0 0 1px rgba(0,0,0,0.75), 0 0 14px rgba(16,185,129, 0.45);
         }
         .cv-download::after {
           content: '';
@@ -334,7 +339,7 @@ export function Header() {
           animation: cv-shimmer 1280ms cubic-bezier(0.25, 0.7, 0.3, 1) infinite;
         }
         .cv-download:focus-visible {
-          outline: 2px solid rgba(61, 207, 182, 0.95);
+          outline: 2px solid rgba(16,185,129, 0.95);
           outline-offset: 2px;
         }
         .menu-toggle-bars {
@@ -364,7 +369,7 @@ export function Header() {
           position: absolute;
           top: calc(100% + 10px);
           left: auto;
-          right: 0;
+          right: clamp(12px, 4vw, 24px);
           width: min(92vw, 520px);
           display: grid;
           gap: 10px;
@@ -372,18 +377,22 @@ export function Header() {
           border-radius: 18px;
           border: 1px solid rgba(255,255,255,0.14);
           background:
-            radial-gradient(120% 140% at 0% 0%, rgba(61, 207, 182, 0.12), transparent 55%),
+            radial-gradient(120% 140% at 0% 0%, rgba(16,185,129, 0.12), transparent 55%),
             linear-gradient(180deg, rgba(14,14,16,0.98), rgba(10,10,12,0.98));
           box-shadow: 0 18px 40px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.45);
           opacity: 0;
           transform: translateY(-8px) scale(0.98);
           pointer-events: none;
-          transition: opacity 220ms ease, transform 220ms cubic-bezier(.22,.9,.3,1);
+          /* geschlossen auch für die Tabulatortaste weg, erst nach dem Ausblenden */
+          visibility: hidden;
+          transition: opacity 220ms ease, transform 220ms cubic-bezier(.22,.9,.3,1), visibility 0s linear 220ms;
         }
         .mobile-nav-panel.is-open {
           opacity: 1;
           transform: translateY(0) scale(1);
           pointer-events: auto;
+          visibility: visible;
+          transition-delay: 0s;
         }
         .mobile-nav-link {
           display: block;
@@ -400,8 +409,8 @@ export function Header() {
         .mobile-nav-link.is-active,
         .mobile-nav-link:hover,
         .mobile-nav-link:focus-visible {
-          border-color: rgba(61, 207, 182, 0.65);
-          background: rgba(61, 207, 182, 0.14);
+          border-color: rgba(16,185,129, 0.65);
+          background: rgba(16,185,129, 0.14);
           color: #ddfff8;
         }
         .mobile-nav-action {
@@ -417,7 +426,7 @@ export function Header() {
         }
         .mobile-nav-cv {
           height: 38px;
-          background: var(--teal);
+          background: var(--emerald);
           color: #000;
           border: 1px solid rgba(0,0,0,0.7);
         }
@@ -427,16 +436,6 @@ export function Header() {
           justify-content: center;
           gap: 14px;
           padding-top: 2px;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .nav-link,
-          .nav-link::after,
-          .social-link,
-          .cv-download,
-          .mobile-nav-panel,
-          .menu-toggle-bars span {
-            transition: none;
-          }
         }
         @keyframes cv-shimmer {
           0% {
@@ -459,8 +458,8 @@ export function Header() {
         }
         @media (max-width: 560px) {
           .mobile-nav-panel {
-            left: 0;
-            right: 0;
+            left: clamp(12px, 4vw, 24px);
+            right: clamp(12px, 4vw, 24px);
             width: auto;
           }
         }
@@ -477,7 +476,7 @@ export function Header() {
         cancelLabel={t('popup.cancel')}
         confirmHref={cvDownloadHref}
         confirmDownload
-        onConfirm={() => setCvPopupOpen(false)}
+        onConfirm={() => { setCvPopupOpen(false); unlock('cv'); }}
         onCancel={() => setCvPopupOpen(false)}
       />
     </>

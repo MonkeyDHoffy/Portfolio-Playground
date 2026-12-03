@@ -1,56 +1,18 @@
 import { useRef } from 'react';
 import { useLang } from '../../i18n/LanguageContext';
-import { useInViewOnce, useMousePos } from '../../hooks/useAnim';
-import { useIsPhone } from '../../hooks/useIsPhone';
+import { useInViewOnce } from '../../hooks/useAnim';
+import { EMERALD } from '../../styles/palette';
+import { ReactiveHeading } from '../ui/ReactiveHeading';
 
-const TEAL   = '#3DCFB6';
-const PEACH  = '#FFB27A';
-const LILAC  = '#B8A4FF';
-const YELLOW = '#F4E06D';
-const PINK   = '#FF6D8A';
-const SKY    = '#6EB3FF';
-
-type Orb = { label: string; color: string; x: string; y: string; size: number };
-
-const orbs: Orb[] = [
-  { label: 'Angular',  color: TEAL,   x: '6%',  y: '18%', size: 86 },
-  { label: 'React',    color: LILAC,  x: '88%', y: '14%', size: 74 },
-  { label: 'TS',       color: PEACH,  x: '14%', y: '72%', size: 64 },
-  { label: 'Firebase', color: YELLOW, x: '84%', y: '74%', size: 78 },
-  { label: 'n8n',      color: PINK,   x: '22%', y: '42%', size: 58 },
-  { label: 'Docker',   color: SKY,    x: '78%', y: '44%', size: 68 },
-  { label: 'Git',      color: PEACH,  x: '4%',  y: '52%', size: 52 },
-  { label: 'Scrum',    color: LILAC,  x: '94%', y: '54%', size: 48 },
-  { label: 'REST',     color: TEAL,   x: '30%', y: '14%', size: 54 },
-  { label: 'CSS',      color: YELLOW, x: '70%', y: '18%', size: 46 },
-  { label: '{ }',      color: TEAL,   x: '44%', y: '90%', size: 52 },
-  { label: '</>',      color: PINK,   x: '58%', y: '92%', size: 44 },
-];
-
-const btnPrimary: React.CSSProperties = {
-  padding: '14px 26px', background: TEAL, color: '#000',
-  borderRadius: 999, fontWeight: 700, textDecoration: 'none', fontSize: 15,
-  border: '2px solid #000',
-  boxShadow: '4px 4px 0 #000',
-  transition: 'transform 150ms ease, box-shadow 150ms ease',
-  display: 'inline-block',
-};
-const btnGhost: React.CSSProperties = {
-  padding: '14px 26px', background: PEACH, color: '#000',
-  borderRadius: 999, fontWeight: 700, textDecoration: 'none', fontSize: 15,
-  border: '2px solid #000',
-  boxShadow: '4px 4px 0 #000',
-  transition: 'transform 150ms ease, box-shadow 150ms ease',
-  display: 'inline-block',
-};
+// Abstände und Schriftgrößen stehen in global.css (.hero …): Am Handy ist der Hero gestrafft, damit das Laufband mit
+// der Figur auf den ersten Bildschirm passt.
 
 export function Hero() {
   const { t } = useLang();
-  const isPhone = useIsPhone();
   const ref = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
-  const mouse = useMousePos(ref);
-  const ctasInView = useInViewOnce(ctaRef, { rootMargin: '-20% 0px -20% 0px', threshold: 0.2 });
+  // Ohne Rand nach innen: In niedrigen Fenstern stehen die Buttons im unteren Fünftel und blieben sonst unsichtbar
+  const ctasInView = useInViewOnce(ctaRef, { rootMargin: '0px', threshold: 0.2 });
   const blurb = t('hero.blurb');
   const heroName = 'Jannik Hoff';
   const hasLeadingName = blurb.startsWith(heroName);
@@ -59,89 +21,50 @@ export function Hero() {
     <section
       id="top"
       ref={ref}
+      className="hero"
       style={{
         position: 'relative', zIndex: 1,
-        minHeight: 'clamp(380px, calc(100dvh - 240px), 85vh)', padding: '80px clamp(20px, 5vw, 40px)',
+        minHeight: 'clamp(380px, calc(100dvh - 240px), 85vh)',
         overflowX: 'clip',
         display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
         textAlign: 'center',
       }}
     >
-      {!isPhone && orbs.map((o, i) => {
-        const width  = ref.current?.offsetWidth  ?? 0;
-        const height = ref.current?.offsetHeight ?? 0;
-        const cx = width  * (parseFloat(o.x) / 100);
-        const cy = height * (parseFloat(o.y) / 100);
-        const dx = mouse.inside ? (mouse.x - cx) * 0.03 : 0;
-        const dy = mouse.inside ? (mouse.y - cy) * 0.03 : 0;
-        return (
-          <div
-            key={i}
-            style={{
-              position: 'absolute', top: o.y, left: o.x, width: o.size, height: o.size,
-              borderRadius: '50%',
-              background: o.color, color: '#000',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: 700, fontSize: o.size * 0.22,
-              fontFamily: 'var(--ff-mono)',
-              transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${i * 17 - 20}deg)`,
-              transition: 'transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1)',
-              boxShadow: `0 20px 50px ${o.color}40`,
-              animation: `vc-float ${4 + i * 0.6}s ease-in-out infinite ${i * 0.3}s`,
-            }}
-          >
-            {o.label}
-          </div>
-        );
-      })}
-
       <div style={{ position: 'relative', zIndex: 2, maxWidth: 1000 }}>
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: 10,
-          padding: '8px 16px', borderRadius: 999,
-          background: 'rgba(61,207,182,0.12)', border: `1px solid ${TEAL}33`,
-          fontSize: 13, color: TEAL, marginBottom: 32,
-        }}>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: TEAL, boxShadow: `0 0 8px ${TEAL}` }} />
+        <p className="hero-status" style={{ fontWeight: 600, color: EMERALD }}>
           {t('hero.status')}
-        </div>
+          {/* Hinweis in derselben Zeile, bewusst leiser als der Status: Die Seite ist neu und wird weiter verbessert */}
+          <span className="hero-note"><span className="hero-note-sep" aria-hidden> · </span>{t('hero.note')}</span>
+        </p>
 
-        <h1 style={{
-          fontFamily: 'var(--ff-sans)',
-          fontSize: 'clamp(72px, 13vw, 180px)',
-          fontWeight: 800, lineHeight: 0.95, letterSpacing: '-0.03em',
-          margin: '0 0 24px',
-        }}>
-          {t('hero.title1')}{' '}
-          <span style={{
-            display: 'inline-block', background: TEAL, color: '#000',
-            padding: '0 20px', borderRadius: 12, transform: 'rotate(-2deg)',
-          }}>{t('hero.titleAccent')}</span>
-          {t('hero.titleEnd')}
-        </h1>
+        <ReactiveHeading
+          as="h1"
+          className="hero-title"
+          text={`${t('hero.title1')} ${t('hero.titleAccent')}${t('hero.titleEnd')}`}
+          // Unter 450 px Breite skaliert die Schrift mit, damit das längste Wort der Überschrift in die Zeile passt.
+          // In niedrigen Fenstern bremst die Höhe sie (10vh), damit das Band mit der Figur im Bild bleibt.
+          style={{ fontSize: 'min(clamp(1.8rem, max(5.6vw, min(9.3vw, 2.6rem)), 4.9rem), max(2.2rem, 10vh))' }}
+        />
 
-        <p style={{
-          fontSize: 20, maxWidth: 640, margin: '0 auto 40px',
-          color: 'rgba(255,255,255,0.7)', lineHeight: 1.55,
-        }}>
+        <p className="hero-blurb" style={{ maxWidth: 640, color: 'rgba(255,255,255,0.7)' }}>
           {hasLeadingName ? (
             <>
               <span style={{
                 color: '#fff',
                 fontWeight: 800,
-                textShadow: `0 0 22px ${TEAL}33`,
+                textShadow: `0 0 22px ${EMERALD}33`,
               }}>{heroName}</span>
               {blurb.slice(heroName.length)}
             </>
           ) : blurb}
         </p>
 
-        <div ref={ctaRef} style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div ref={ctaRef} className="hero-ctas">
           <div className={`cta-enter cta-enter-left ${ctasInView ? 'cta-in' : ''}`}>
-            <a href="#projects" className="cta-fx cta-teal" style={btnPrimary}>{t('hero.workCta')} →</a>
+            <a href="#projects" className="cta-fx cta-emerald hero-cta">{t('hero.workCta')} <span aria-hidden>→</span></a>
           </div>
           <div className={`cta-enter cta-enter-right ${ctasInView ? 'cta-in' : ''}`}>
-            <a href="#contact" className="cta-fx cta-peach" style={btnGhost}>{t('hero.contactCta')}</a>
+            <a href="#contact" className="cta-fx cta-tangerine hero-cta">{t('hero.contactCta')}</a>
           </div>
         </div>
       </div>

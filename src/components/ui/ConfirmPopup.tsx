@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { EMERALD } from '../../styles/palette';
+import { EdgeGlow } from './EdgeGlow';
 
-const TEAL = '#3DCFB6';
 const POPUP_WIDTH = 296;
 const POPUP_GAP = 10;
 const MOBILE_BP = 860;
@@ -45,7 +46,6 @@ export function ConfirmPopup({
   onCancel,
 }: ConfirmPopupProps) {
   const popupRef = useRef<HTMLDivElement>(null);
-  const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -127,8 +127,8 @@ export function ConfirmPopup({
           aria-modal="true"
           aria-labelledby="cpop-title"
           tabIndex={-1}
-          onMouseEnter={() => { setHovered(true); document.body.classList.add('popup-hovered'); }}
-          onMouseLeave={() => { setHovered(false); document.body.classList.remove('popup-hovered'); }}
+          onMouseEnter={() => { document.body.classList.add('popup-hovered'); }}
+          onMouseLeave={() => { document.body.classList.remove('popup-hovered'); }}
           style={{
             position: 'relative',
             background: '#16161A',
@@ -140,25 +140,14 @@ export function ConfirmPopup({
             animation: 'cpop-in 170ms cubic-bezier(0.22, 0.9, 0.3, 1) both',
           }}
         >
-          {/* Element aura on hover */}
-          <div aria-hidden style={{
-            position: 'absolute',
-            inset: -6,
-            borderRadius: 24,
-            pointerEvents: 'none',
-            zIndex: 0,
-            opacity: hovered ? 1 : 0,
-            transition: 'opacity 0.4s ease',
-            boxShadow: '0 0 0 1px rgba(255,178,122,0.25), 0 0 32px 8px rgba(255,178,122,0.3), 0 0 80px 20px rgba(255,178,122,0.14)',
-            animation: hovered ? 'element-aura-breathe 3.2s ease-in-out infinite' : 'none',
-          }} />
+          <EdgeGlow radius={18} />
 
           {/* Decorative tape strip */}
           <div aria-hidden style={{
             position: 'absolute', top: -7, left: '50%',
             transform: 'translateX(-50%) rotate(-2deg)',
             width: 52, height: 13,
-            background: 'rgba(244,224,109,0.65)',
+            background: 'rgba(245,130,32,0.65)',
             border: '1px dashed rgba(0,0,0,0.25)',
             borderRadius: 3,
             pointerEvents: 'none',
@@ -182,7 +171,7 @@ export function ConfirmPopup({
 
           {/* Buttons */}
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-            <button onClick={onCancel} className="cpop-btn-cancel cta-fx cta-peach">
+            <button onClick={onCancel} className="cpop-btn-cancel cta-fx cta-tangerine">
               {cancelLabel}
             </button>
             {confirmHref ? (
@@ -192,12 +181,12 @@ export function ConfirmPopup({
                 target={confirmDownload ? undefined : '_blank'}
                 rel={confirmDownload ? undefined : 'noopener noreferrer'}
                 onClick={onConfirm}
-                className="cpop-btn-confirm cta-fx cta-teal"
+                className="cpop-btn-confirm cta-fx cta-emerald"
               >
                 {confirmLabel}
               </a>
             ) : (
-              <button onClick={onConfirm} className="cpop-btn-confirm cta-fx cta-teal">
+              <button onClick={onConfirm} className="cpop-btn-confirm cta-fx cta-emerald">
                 {confirmLabel}
               </button>
             )}
@@ -217,7 +206,7 @@ export function ConfirmPopup({
           border-radius: 999px;
           border: 2px solid #000;
           box-shadow: 3px 3px 0 #000;
-          background: #FFB27A;
+          background: #F58220;
           color: #000;
           font-size: 13px;
           font-weight: 700;
@@ -233,7 +222,7 @@ export function ConfirmPopup({
           border-radius: 999px;
           border: 2px solid #000;
           box-shadow: 3px 3px 0 #000;
-          background: ${TEAL};
+          background: ${EMERALD};
           color: #000;
           font-size: 13px;
           font-weight: 700;
@@ -241,9 +230,6 @@ export function ConfirmPopup({
           text-decoration: none;
           transition: transform 150ms ease, box-shadow 150ms ease;
           font-family: inherit;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .cpop-in { animation: none !important; }
         }
       `}</style>
     </>,

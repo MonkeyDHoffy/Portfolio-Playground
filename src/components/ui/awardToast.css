@@ -1,0 +1,111 @@
+/* Einblendung für einen neuen Erfolg (AwardToast.tsx). Gleiche Machart wie die Meldung des Kontaktformulars:
+   dunkle Karte, schwarzer Rand, harter Schatten, farbiger Streifen links. */
+.awt-wrap {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 300;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.awt {
+  position: relative;
+  pointer-events: auto;
+  background: #16161A;
+  border: 2px solid #000;
+  border-left: 6px solid var(--tangerine);
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 #000;
+  animation: awt-in 0.42s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+.awt.is-out { animation: awt-out 0.2s ease-in both; }
+.awt-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 44px 14px 14px;
+  border: 0;
+  border-radius: 0 12px 12px 0;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.awt-main:hover .awt-text b { color: var(--tangerine); }
+.awt-main:focus-visible, .awt-x:focus-visible { outline: 2px solid var(--tangerine); outline-offset: -3px; }
+.awt-ico {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(245, 130, 32, 0.12);
+  border: 1px solid rgba(245, 130, 32, 0.55);
+  color: var(--tangerine);
+  animation: awt-pop 0.55s 0.18s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+/* Abgehakt: kleiner Haken an der Ecke, kommt kurz nach dem Pokal */
+.awt-tick {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 2px solid #16161A;
+  border-radius: 50%;
+  background: var(--emerald);
+  color: #06140f;
+  animation: awt-tick 0.4s 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.awt-tick svg { stroke-width: 2.6; }
+.awt-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.awt-text small {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tangerine);
+}
+.awt-text small i { font-style: normal; }
+.awt-text b { font-family: var(--ff-head); font-size: 17px; line-height: 1.2; color: #fff; transition: color 0.16s ease; }
+.awt-text > span { font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, 0.72); }
+.awt-x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+}
+.awt-x:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+@keyframes awt-in { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes awt-out { to { opacity: 0; transform: translateY(10px); } }
+@keyframes awt-tick { from { transform: scale(0); } to { transform: none; } }
+@keyframes awt-pop { from { transform: scale(0.5) rotate(-14deg); } to { transform: none; } }
+
+/* Handy: oben über dem Header. Unten läge die Einblendung auf dem Monitor oder dem Spielfeld, in dem gerade gespielt wird. */
+@media (max-width: 560px) {
+  .awt-wrap { top: max(10px, env(safe-area-inset-top)); bottom: auto; left: 10px; right: 10px; width: auto; }
+  .awt { box-shadow: 4px 4px 0 #000; animation-name: awt-in-top; }
+  .awt.is-out { animation-name: awt-out-top; }
+  .awt-main { gap: 12px; padding: 11px 40px 11px 11px; }
+  .awt-ico { width: 40px; height: 40px; border-radius: 10px; }
+  .awt-text b { font-size: 16px; }
+}
+@media (max-width: 360px) { .awt-text small { font-size: 10.5px; letter-spacing: 0.04em; } }
+@keyframes awt-in-top { from { opacity: 0; transform: translateY(-22px); } to { opacity: 1; transform: none; } }
+@keyframes awt-out-top { to { opacity: 0; transform: translateY(-10px); } }
