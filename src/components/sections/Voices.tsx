@@ -11,6 +11,11 @@ const INERTIA_FALLOFF = 3.2;
 const SWIPE_DIRECTION_MIN_VELOCITY = 40;
 /** So oft steht die Kartenreihe hintereinander, damit das Laufband auch sehr breite Fenster lückenlos füllt. */
 const COPIES = 4;
+/** So viele Durchläufe hat die Animation des Laufbands. Sie startet in der Mitte und reicht in jede Richtung für Tage. */
+const LAPS = 20000;
+/** Zugriff der Zeiger-Ereignisse auf das Laufband (siehe Effekt in Voices). */
+type Band = { read: () => void; place: () => void; sync: () => void };
+const IDLE_BAND: Band = { read: () => {}, place: () => {}, sync: () => {} };
 
 export function Voices() {
   const { t, lang } = useLang();
@@ -33,6 +38,7 @@ export function Voices() {
   const suppressClickUntilRef = useRef(0);
   const sectionRef = useRef<HTMLElement>(null);
   const isVisibleRef = useRef(true);
+  const bandRef = useRef<Band>(IDLE_BAND);
   const [isDragging, setIsDragging] = useState(false);
   const marqueeVoices = Array.from({ length: COPIES }, () => voices).flat();
 
@@ -49,38 +55,102 @@ export function Voices() {
     const track = trackRef.current;
     if (!track) return;
 
+    // Das Laufband ist eine Animation, die der Browser selbst abspielt (transform, ohne Arbeit im Haupt-Thread).
+    // Von Hand bewegt wird es nur beim Ziehen und im Nachlauf danach. Die Stelle steckt in der Zeit der Animation:
+    // ein Durchlauf (loopWidth) dauert `dur`. Sie startet in der Mitte von LAPS Durchläufen, damit sie in beide
+    // Richtungen laufen kann, ohne ans Ende zu kommen.
+    let anim: Animation | null = null;
+    // Länge eines Durchlaufs: vom Anfang der ersten Reihe bis zum Anfang ihrer ersten Wiederholung
+    let loopWidth = 0;
+    let dur = 0;
     let raf = 0;
 
+    /** Stelle aus der Animation lesen (px, 0 … loopWidth). */
+    const read = () => {
+      if (!anim || !dur) return;
+      const t = Number(anim.currentTime) || 0;
+      offsetRef.current = ((((t % dur) + dur) % dur) / dur) * loopWidth;
+    };
+    /** Stelle in die Animation schreiben. */
+    const place = () => {
+      if (!anim || !loopWidth) return;
+      offsetRef.current = ((offsetRef.current % loopWidth) + loopWidth) % loopWidth;
+      anim.currentTime = dur * (LAPS / 2) + (offsetRef.current / loopWidth) * dur;
+    };
+    const stopLoop = () => { cancelAnimationFrame(raf); raf = 0; lastFrameRef.current = 0; };
+
+    /** Nachlauf nach dem Ziehen: läuft Bild für Bild, bis der Schwung weg ist, dann übernimmt wieder die Animation. */
     const loop = (time: number) => {
+      raf = 0;
       if (!lastFrameRef.current) lastFrameRef.current = time;
       const dt = Math.min((time - lastFrameRef.current) / 1000, 0.032);
       lastFrameRef.current = time;
-
-      if (isVisibleRef.current) {
-        // Länge eines Durchlaufs: vom Anfang der ersten Reihe bis zum Anfang ihrer ersten Wiederholung
-        const first = track.children[0] as HTMLElement | undefined;
-        const again = track.children[voices.length] as HTMLElement | undefined;
-        const loopWidth = first && again ? again.offsetLeft - first.offsetLeft : 0;
-        if (loopWidth > 0 && !isDraggingRef.current) {
-          offsetRef.current += (autoplaySpeedRef.current + inertiaVelocityRef.current) * dt;
-          inertiaVelocityRef.current *= Math.exp(-INERTIA_FALLOFF * dt);
-          if (Math.abs(inertiaVelocityRef.current) < 4) inertiaVelocityRef.current = 0;
-        }
-
-        if (loopWidth > 0) {
-          if (offsetRef.current >= loopWidth) offsetRef.current -= loopWidth;
-          if (offsetRef.current < 0) offsetRef.current += loopWidth;
-        }
-
-        track.style.transform = `translateX(${-offsetRef.current}px)`;
-      }
-      raf = requestAnimationFrame(loop);
+      offsetRef.current += (autoplaySpeedRef.current + inertiaVelocityRef.current) * dt;
+      inertiaVelocityRef.current *= Math.exp(-INERTIA_FALLOFF * dt);
+      if (Math.abs(inertiaVelocityRef.current) < 4) inertiaVelocityRef.current = 0;
+      place();
+      if (inertiaVelocityRef.current !== 0) raf = requestAnimationFrame(loop);
+      else sync();
     };
 
-    raf = requestAnimationFrame(loop);
+    /** Stellt ein, wer das Laufband gerade bewegt: niemand, der Nachlauf oder die Animation. */
+    const sync = () => {
+      if (!anim) return;
+      const speed = autoplaySpeedRef.current;
+      const swing = inertiaVelocityRef.current;
+      // Es steht: außer Sicht, beim Ziehen und unter dem Cursor
+      if (!isVisibleRef.current || isDraggingRef.current || (speed === 0 && swing === 0)) {
+        stopLoop();
+        if (anim.playState !== 'paused') anim.pause();
+        return;
+      }
+      if (swing !== 0) {
+        if (anim.playState !== 'paused') { anim.pause(); read(); }
+        if (!raf) raf = requestAnimationFrame(loop);
+        return;
+      }
+      stopLoop();
+      const rate = speed < 0 ? -1 : 1;
+      if (anim.playbackRate !== rate) anim.playbackRate = rate;
+      if (anim.playState !== 'running') anim.play();
+    };
+
+    const build = () => {
+      const first = track.children[0] as HTMLElement | undefined;
+      const again = track.children[voices.length] as HTMLElement | undefined;
+      const width = first && again ? again.offsetLeft - first.offsetLeft : 0;
+      if (anim && width === loopWidth) return;
+      // Bei neuer Breite an derselben Stelle weitermachen (anteilig)
+      read();
+      const part = loopWidth > 0 ? offsetRef.current / loopWidth : 0;
+      stopLoop();
+      anim?.cancel();
+      anim = null;
+      loopWidth = width;
+      if (width <= 0) return;
+      dur = (width / AUTOPLAY_SPEED) * 1000;
+      offsetRef.current = part * width;
+      anim = track.animate(
+        [{ transform: 'translateX(0)' }, { transform: `translateX(${-width}px)` }],
+        { duration: dur, iterations: LAPS, easing: 'linear' },
+      );
+      anim.pause();
+      anim.onfinish = () => { place(); sync(); };
+      place();
+      sync();
+    };
+
+    build();
+    const sizeWatch = new ResizeObserver(build);
+    sizeWatch.observe(track);
+    bandRef.current = { read, place, sync };
+
     return () => {
-      cancelAnimationFrame(raf);
-      lastFrameRef.current = 0;
+      bandRef.current = IDLE_BAND;
+      sizeWatch.disconnect();
+      stopLoop();
+      anim?.cancel();
+      anim = null;
     };
   }, []);
 
@@ -88,7 +158,7 @@ export function Voices() {
     const section = sectionRef.current;
     if (!section) return;
     const obs = new IntersectionObserver(
-      ([entry]) => { isVisibleRef.current = entry.isIntersecting; },
+      ([entry]) => { isVisibleRef.current = entry.isIntersecting; bandRef.current.sync(); },
       { threshold: 0 }
     );
     obs.observe(section);
@@ -102,6 +172,8 @@ export function Voices() {
     pointerIdRef.current = e.pointerId;
     didDragRef.current = false;
     inertiaVelocityRef.current = 0;
+    bandRef.current.read();
+    bandRef.current.sync();
     dragStartXRef.current = e.clientX;
     dragStartYRef.current = e.clientY;
     dragStartOffsetRef.current = offsetRef.current;
@@ -120,10 +192,12 @@ export function Voices() {
       isDraggingRef.current = true;
       setIsDragging(true);
       e.currentTarget.setPointerCapture(e.pointerId);
+      bandRef.current.sync();
     }
 
     if (didDragRef.current) {
       offsetRef.current = dragStartOffsetRef.current - dx;
+      bandRef.current.place();
       const dt = (e.timeStamp - lastPointerTimeRef.current) / 1000;
       if (dt > 0) {
         const pointerDx = e.clientX - lastPointerXRef.current;
@@ -154,13 +228,17 @@ export function Voices() {
       }
 
       if (direction !== 0) {
-        autoplaySpeedRef.current = direction * Math.abs(AUTOPLAY_SPEED);
+        // Unter der Maus steht das Band: Dann gilt die neue Richtung, sobald die Maus es wieder freigibt
+        const speed = direction * Math.abs(AUTOPLAY_SPEED);
+        if (isHoveringRef.current) hoverResumeSpeedRef.current = speed;
+        else autoplaySpeedRef.current = speed;
       }
 
       suppressClickUntilRef.current = Date.now() + 260;
     } else {
       inertiaVelocityRef.current = 0;
     }
+    bandRef.current.sync();
 
     pointerIdRef.current = null;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
@@ -178,6 +256,7 @@ export function Voices() {
     setIsDragging(false);
     pointerIdRef.current = null;
     inertiaVelocityRef.current = 0;
+    bandRef.current.sync();
   };
 
   const pauseAutoplayOnHover = () => {
@@ -186,12 +265,14 @@ export function Voices() {
     hoverResumeSpeedRef.current = autoplaySpeedRef.current === 0 ? AUTOPLAY_SPEED : autoplaySpeedRef.current;
     autoplaySpeedRef.current = 0;
     inertiaVelocityRef.current = 0;
+    bandRef.current.sync();
   };
 
   const resumeAutoplayAfterHover = () => {
     if (!isHoveringRef.current) return;
     isHoveringRef.current = false;
     autoplaySpeedRef.current = hoverResumeSpeedRef.current || AUTOPLAY_SPEED;
+    bandRef.current.sync();
   };
 
   return (

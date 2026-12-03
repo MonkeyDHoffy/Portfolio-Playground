@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ElementType } from 'react';
+import { measureNext, mutate } from '../../lib/frame';
 
 type ReactiveHeadingProps = {
   as?: ElementType;
@@ -27,33 +28,33 @@ export function ReactiveHeading({ as: Tag = 'h2', text, className, style, id }: 
     let x = 0;
     let y = 0;
     let lit = false;
-    let queued = false;
+    // Erst mit der ersten echten Mausbewegung gibt es einen Cursor, auf den die Buchstaben reagieren können
+    let seen = false;
 
+    // Erst alle Buchstaben messen, dann alle Klassen setzen (lib/frame)
     const react = () => {
-      queued = false;
       const r = head.getBoundingClientRect();
       const close = x > r.left - RADIUS && x < r.right + RADIUS && y > r.top - RADIUS && y < r.bottom + RADIUS;
       if (!close) {
-        if (lit) chars.forEach((c) => c.classList.remove('is-near'));
+        if (lit) mutate(() => chars.forEach((c) => c.classList.remove('is-near')));
         lit = false;
         return;
       }
       lit = true;
-      for (const c of chars) {
+      const near = chars.map((c) => {
         const b = c.getBoundingClientRect();
         const dx = b.left + b.width / 2 - x;
         const dy = b.top + b.height / 2 - y;
-        c.classList.toggle('is-near', dx * dx + dy * dy < RADIUS * RADIUS);
-      }
+        return dx * dx + dy * dy < RADIUS * RADIUS;
+      });
+      mutate(() => chars.forEach((c, i) => c.classList.toggle('is-near', near[i])));
     };
     const queue = () => {
-      if (!queued) {
-        queued = true;
-        requestAnimationFrame(react);
-      }
+      if (seen) measureNext(react, react);
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
+      seen = true;
       x = e.clientX;
       y = e.clientY;
       queue();

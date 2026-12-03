@@ -92,6 +92,7 @@ export function DictationScene({ color }: { color: string }) {
               <rect className="dk-key-base" y="4" width={w} height="34" rx="8" />
               <g className="dk-key">
                 <rect width={w} height="34" rx="8" />
+                <rect className="dk-key-lit" width={w} height="34" rx="8" />
                 <text x={w / 2} y="22">{label}</text>
               </g>
             </g>
@@ -120,6 +121,9 @@ export const dictationCss = `
   .dk-blink { fill: var(--dk-mark); }
   .dk-key-base { fill: rgba(244, 247, 245, 0.1); }
   .dk-key rect { fill: #1d1d1d; stroke: rgba(244, 247, 245, 0.3); stroke-width: 1; }
+  /* Der farbige Rand der gedrückten Tasten liegt als eigener Rahmen darüber und wird eingeblendet: Deckkraft spielt
+     der Browser ohne Neuzeichnen ab, ein Farbwechsel am Rand nicht. */
+  .dk-key rect.dk-key-lit { fill: none; stroke: var(--dk-wave); opacity: 0; }
   .dk-key text { fill: rgba(244, 247, 245, 0.86); font-family: var(--ff-mono); font-size: 12.5px; font-weight: 500; text-anchor: middle; }
   .dk-pointer { fill: ${PAPER}; stroke: #0F0F0F; stroke-width: 1; stroke-linejoin: round; }
   .dk-pill { fill: #1a1a1a; stroke: rgba(244, 247, 245, 0.2); stroke-width: 1; }
@@ -130,9 +134,9 @@ export const dictationCss = `
     ${at(UP + 0.12)}, 100% { transform: translateY(0); }
   }
   @keyframes dk-keys-lit {
-    0%, ${at(DOWN)} { stroke: rgba(244, 247, 245, 0.3); }
-    ${at(DOWN + 0.1)}, ${at(UP)} { stroke: var(--dk-wave); }
-    ${at(UP + 0.2)}, 100% { stroke: rgba(244, 247, 245, 0.3); }
+    0%, ${at(DOWN)} { opacity: 0; }
+    ${at(DOWN + 0.1)}, ${at(UP)} { opacity: 1; }
+    ${at(UP + 0.2)}, 100% { opacity: 0; }
   }
   @keyframes dk-wave {
     0%, ${at(DOWN)} { opacity: 0; }
@@ -146,13 +150,14 @@ export const dictationCss = `
   ${typing('en')}
   @media (prefers-reduced-motion: no-preference) {
     .dk-key { animation: dk-keys ${TOTAL}s ease-out infinite; }
-    .dk-key rect { animation: dk-keys-lit ${TOTAL}s ease-out infinite; }
+    .dk-key-lit { animation: dk-keys-lit ${TOTAL}s ease-out infinite; }
     .dk-wave { animation: dk-wave ${TOTAL}s ease-out infinite; }
     .dk-text { animation: dk-text ${TOTAL}s linear infinite; }
     .dk-cover, .dk-mark { animation-duration: ${TOTAL}s; animation-timing-function: linear; animation-iteration-count: infinite; }
     .dk-bar { animation: dk-bar 0.6s ease-in-out infinite alternate; }
     .dk-blink { animation: dk-blink ${TOTAL}s linear infinite; }
-    .dk:not(.is-run) * { animation-play-state: paused; }
+    /* Außer Sicht läuft nichts: Die Szene zeigt ihr Endbild und belegt keine eigenen Ebenen im Browser */
+    .dk:not(.is-run) * { animation: none !important; }
   }
   @media (prefers-reduced-motion: reduce) {
     .dk-cover, .dk-mark { animation: none !important; }

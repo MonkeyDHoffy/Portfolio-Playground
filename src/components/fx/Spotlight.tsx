@@ -4,7 +4,8 @@ import { spot, emitSpotMove } from './spotlightState';
 /**
  * Emerald spotlight that sits exactly on the mouse: no smoothing, the light is where the cursor is.
  * The loop only runs while something changes (cursor, scroll, a fade still in progress) and sleeps otherwise.
- * – Near clickable elements a tangerine ring shows up (`spotlight-near` on body).
+ * – Near clickable elements a tangerine ring shows up and the buttons glow (`data-lit` and `--spot-prox` on each
+ *   `.cta-fx`, not on body: a variable on body would recalculate the styles of the whole page on every change).
  * – Over a button the light shrinks, turns tangerine and flows into the button's
  *   centre until it is gone. On leaving it shoots back out to the cursor
  *   (spring with a little overshoot) and the button gives off a short pulse.
@@ -105,8 +106,21 @@ export function Spotlight() {
       return false;
     };
 
+    // Buttons, die in der Nähe des Lichts aufleuchten (global.css). Der Wert steht an jedem Button selbst.
+    let ctaNodes: HTMLElement[] = [];
+    const lit = new WeakMap<HTMLElement, string>();
+    const setLit = (v: string) => {
+      for (const el of ctaNodes) {
+        if (lit.get(el) === v) continue;
+        lit.set(el, v);
+        if (v === '0') { el.removeAttribute('data-lit'); el.style.removeProperty('--spot-prox'); }
+        else { el.setAttribute('data-lit', ''); el.style.setProperty('--spot-prox', v); }
+      }
+    };
+
     const refreshNodes = () => {
       interactiveNodes = Array.from(document.querySelectorAll<HTMLElement>(INTERACTIVE_SELECTOR)).slice(0, 180);
+      ctaNodes = Array.from(document.querySelectorAll<HTMLElement>('.cta-fx'));
       refreshMirrors();
     };
 
@@ -169,9 +183,12 @@ export function Spotlight() {
 
     let raf = 0;
     let lastInput = 0;
+    let slowTimer = 0;
+    let lastLoop = 0;
     let loop: (now: number) => void = () => {};
     const wake = () => {
       lastInput = performance.now();
+      if (slowTimer) { window.clearTimeout(slowTimer); slowTimer = 0; }
       if (!raf) raf = requestAnimationFrame(loop);
     };
 
@@ -209,8 +226,6 @@ export function Spotlight() {
 
     refreshNodes();
     refreshRects();
-    let near = false;
-    let prox = '';
 
     loop = (now: number) => {
       raf = 0;
@@ -236,9 +251,12 @@ export function Spotlight() {
       p.p += (p.tp - p.p) * 0.1;
       const influenceTarget = Math.max(p.h, p.p * 0.92);
       p.tc = influenceTarget * (1 - p.a);
-      // Color: shift to orange fast, back to emerald slow
+      // Color: shift to orange fast, back to emerald slow. The way back runs at a calm pace (see below), so it
+      // catches up on the frames it skipped.
       const colorRate = p.tc > p.c ? 0.08 : 0.008;
-      p.c += (p.tc - p.c) * colorRate;
+      const frames = lastLoop ? Math.max(1, Math.min(8, Math.round((now - lastLoop) / 16.7))) : 1;
+      lastLoop = now;
+      p.c += (p.tc - p.c) * (1 - (1 - colorRate) ** frames);
 
       // Size as a spring: smooth pull in, small overshoot when shooting back out
       const ts = absorbing ? ABSORB_SCALE : 1;
@@ -312,12 +330,8 @@ export function Spotlight() {
         }
       }
 
-      // Nähe zu Buttons für ihr Aufleuchten (global.css). Nur schreiben, wenn sich der Wert sichtbar ändert:
-      // Jede Änderung am body rechnet die Styles der ganzen Seite neu.
-      const nowNear = p.c > 0.03;
-      const nowProx = nowNear ? p.c.toFixed(2) : '0';
-      if (nowProx !== prox) { prox = nowProx; document.body.style.setProperty('--spotlight-prox', prox); }
-      if (nowNear !== near) { near = nowNear; document.body.classList.toggle('spotlight-near', near); }
+      // Nähe zu Buttons für ihr Aufleuchten (global.css). Geschrieben wird nur, wenn sich der Wert sichtbar ändert.
+      setLit(p.c > 0.03 ? p.c.toFixed(2) : '0');
 
       if (moved) {
         spot.x = p.x;
@@ -329,22 +343,25 @@ export function Spotlight() {
       const busy = moved
         || Math.abs((absorbing ? 1 : 0) - p.a) > 0.002
         || Math.abs(ts - p.scale) > 0.002 || Math.abs(p.vs) > 0.0005
-        || Math.abs(p.th - p.h) > 0.004 || Math.abs(p.tp - p.p) > 0.004 || Math.abs(p.tc - p.c) > 0.004
+        || Math.abs(p.th - p.h) > 0.004 || Math.abs(p.tp - p.p) > 0.004 || p.tc - p.c > 0.004
         || Math.abs(rfTarget - hoverFadeRef.current) > 0.004;
       if (busy || now - lastInput < 300) raf = requestAnimationFrame(loop);
+      // Nur noch die Farbe wandert langsam zurück zu Emerald (gut zehn Sekunden): dafür reichen zwölf Bilder je Sekunde
+      else if (p.c - p.tc > 0.004) slowTimer = window.setTimeout(() => { slowTimer = 0; if (!raf) raf = requestAnimationFrame(loop); }, 80);
+      else lastLoop = 0;
     };
 
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(slowTimer);
       window.removeEventListener('mousemove', onMove);
       document.documentElement.removeEventListener('mouseleave', onLeaveWindow);
       releaseTimers.forEach((t, el) => { window.clearTimeout(t); el.classList.remove('cta-release', 'spot-release'); });
       for (const m of mirrors) for (const light of m.lights) light.remove();
       window.removeEventListener('scroll', onScrollOrResize);
       window.removeEventListener('resize', onScrollOrResize);
-      document.body.classList.remove('spotlight-near');
-      document.body.style.removeProperty('--spotlight-prox');
+      setLit('0');
     };
   }, []);
 

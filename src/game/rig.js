@@ -191,7 +191,12 @@ export function createRig() {
     g.restore();
   }
 
-  return { update, stand, sit, chair, keyboard, sender, state: st };
+  // Läuft gerade ein Übergang (Arm hebt oder senkt sich, Schritt läuft aus)? Dauerzustände meldet der Aufrufer selbst.
+  const mid = (v) => v > 0.004 && v < 0.996;
+  const busy = () => !st.still && (mid(st.walk) || mid(st.wave) || mid(st.flail) || mid(st.type) || mid(st.gest) || st.knock > 0.004
+    || Math.abs(st.phase - Math.round(st.phase / Math.PI) * Math.PI) > 0.004);
+
+  return { update, stand, sit, chair, keyboard, sender, busy, state: st };
 }
 
 /** Maße, die Bühne und Kabel brauchen (Figur-Einheiten). */

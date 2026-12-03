@@ -34,25 +34,34 @@ export function createHead(ASSETS) {
     open: 0, target: 0, squint: 0,
   };
 
+  // So stark hat sich das Bild des Kopfs im letzten Schritt geändert (Summe der Wege in Bildpunkten des Fotos)
+  let moved = 0;
   function updateHead(dt, bounce) {
+    const open0 = head.open, tilt0 = head.tilt;
+    let m = 0;
     head.open += (head.target - head.open) * (1 - Math.exp(-dt * (head.target > head.open ? 30 : 18)));
     const max = ER - IR - 5;
     for (const e of head.eyes) {
+      const x0 = e.x, y0 = e.y;
       e.vx += ((head.look.x * max - e.x) * 70 - e.vx * 7) * dt;
       e.vy += ((head.look.y * max - e.y) * 70 - e.vy * 7 + 60 + bounce) * dt;
       e.x += e.vx * dt;
       e.y += e.vy * dt;
       const d = Math.hypot(e.x, e.y);
       if (d > max) { e.x *= max / d; e.y *= max / d; e.vx *= -0.4; e.vy *= -0.4; }
+      m += Math.abs(e.x - x0) + Math.abs(e.y - y0);
     }
     head.tv += (-head.tilt * 60 - head.tv * 5) * dt;
     head.tilt += head.tv * dt;
     head.browT = Math.max(0, head.browT - dt);
     for (const b of head.brows) {
-      const goal = head.browT > 0 ? -30 : -head.open * 9;
+      const goal = head.browT > 0 ? -30 : -head.open * 9, l0 = b.l;
       b.v += ((goal - b.l) * 320 - b.v * 17) * dt;
       b.l += b.v * dt;
+      m += Math.abs(b.l - l0);
     }
+    // Neigung und Mund in Bildpunkte umgerechnet: 0,12 rad je Einheit Neigung über die Kopfhöhe, Mund klappt gut 100 px auf
+    moved = m + Math.abs(head.tilt - tilt0) * 62 + Math.abs(head.open - open0) * 100;
     head.nextBlink -= dt;
     if (head.nextBlink <= 0) { head.blink = 1e-4; head.nextBlink = 2.2 + Math.random() * 4; }
     if (head.blink > 0) { head.blink += dt / 0.16; if (head.blink >= 1) head.blink = 0; }
@@ -152,6 +161,8 @@ export function createHead(ASSETS) {
     update: updateHead,
     nudge,
     ready: () => upper.complete && upper.naturalWidth > 0 && jaw.complete && jaw.naturalWidth > 0,
+    /** Bewegt sich am Kopf gerade sichtbar etwas (Augen, Brauen, Neigung, Mund, Lidschlag)? */
+    busy: () => moved > 0.1 || head.blink > 0 || head.browT > 0 || head.target > 0.01 || head.open > 0.01,
     /** Kopf zeichnen: (cx, chinY) = Kinn, height = Kopfhöhe in den Einheiten des Canvas. */
     draw(ctx, cx, chinY, height) { g = ctx; drawHead(cx, chinY, height); },
   };

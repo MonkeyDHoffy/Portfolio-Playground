@@ -28,19 +28,23 @@ export function Ticker() {
     let raf = 0;
     let lit = false;
 
+    const chars = Array.from(band.querySelectorAll<HTMLSpanElement>('.ch'));
     const tick = () => {
+      // Erst alles messen, dann schreiben: Sonst rechnet der Browser nach jedem Buchstaben die Styles neu
       const r = band.getBoundingClientRect();
       const near = y > r.top - RADIUS && y < r.bottom + RADIUS && r.bottom > 0 && r.top < window.innerHeight;
-      band.style.setProperty('--mx', near ? `${x - r.left}px` : '-999px');
-      const chars = band.querySelectorAll<HTMLSpanElement>('.ch');
-      if (near) {
-        lit = true;
-        chars.forEach((c) => {
+      const hot = near
+        ? chars.map((c) => {
           const b = c.getBoundingClientRect();
           const dx = b.left + b.width / 2 - x;
           const dy = b.top + b.height / 2 - y;
-          c.classList.toggle('is-near', dx * dx + dy * dy < RADIUS * RADIUS);
-        });
+          return dx * dx + dy * dy < RADIUS * RADIUS;
+        })
+        : null;
+      band.style.setProperty('--mx', near ? `${(x - r.left).toFixed(1)}px` : '-999px');
+      if (hot) {
+        lit = true;
+        chars.forEach((c, i) => c.classList.toggle('is-near', hot[i]));
       } else if (lit) {
         chars.forEach((c) => c.classList.remove('is-near'));
         lit = false;
@@ -59,7 +63,7 @@ export function Ticker() {
       window.removeEventListener('pointermove', onMove);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [items.join('|')]);
 
   return (
     <div className="wst wst--band" data-station="sender">

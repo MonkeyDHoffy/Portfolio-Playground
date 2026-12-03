@@ -87,16 +87,22 @@ export function Slides({ front, on }: Props) {
   useEffect(() => {
     if (!live || !started || paused || done) return;
     const total = lasts(DECK[i], lang);
-    let raf = 0, prev = performance.now();
-    const step = (at: number) => {
-      elapsed.current += Math.min(100, at - prev);
+    // Die Leiste wird neunmal je Sekunde gesetzt und gleitet dazwischen per CSS (desktop.css, .wsl-seg): So muss
+    // die Seite nicht für jedes Bild neu rechnen. Der Stand greift deshalb um einen Schritt vor.
+    const STEP = 110;
+    let prev = performance.now();
+    const timer = window.setInterval(() => {
+      const at = performance.now();
+      // Im Hintergrund-Tab steht die Uhr
+      if (document.hidden) { prev = at; return; }
+      elapsed.current += Math.min(2 * STEP, at - prev);
       prev = at;
-      paint(elapsed.current / total);
-      if (elapsed.current < total) { raf = requestAnimationFrame(step); return; }
+      paint((elapsed.current + STEP) / total);
+      if (elapsed.current < total) return;
+      window.clearInterval(timer);
       if (i < LAST) go(i + 1); else setDone(true);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
+    }, STEP);
+    return () => window.clearInterval(timer);
   }, [live, started, paused, done, i, lang, go, paint]);
 
   const toggle = () => {
@@ -201,7 +207,12 @@ function FlowArt() {
         <Fragment key={node.id}>
           {n > 0 && <i className="wsl-wire" style={k(n - 1)} />}
           <div className={`wsl-node is-${node.id}`} style={k(n)}>
-            <span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{FLOW_ICON[node.id]}</svg></span>
+            <span>
+              {/* Das Zeichen liegt zweimal übereinander: Die Smaragd-Fassung blendet beim Aufleuchten ein (desktop.css) */}
+              {['', 'wsl-node-em'].map((cls) => (
+                <svg key={cls} className={cls || undefined} width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{FLOW_ICON[node.id]}</svg>
+              ))}
+            </span>
             <b>{node.label[lang]}</b>
           </div>
         </Fragment>
@@ -239,7 +250,9 @@ function ToolsArt() {
         const [x, y, r] = FLY[n % FLY.length];
         return (
           <li key={icon} style={{ '--k': n, '--fx': `${x}px`, '--fy': `${y}px`, '--fr': `${r}deg` } as CSSProperties}>
+            {/* zweimal übereinander: Die orange Fassung blendet ein, wenn das Leuchten vorbeikommt (desktop.css) */}
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d={path} fillRule={evenOdd ? 'evenodd' : undefined} /></svg>
+            <svg className="wsl-tool-hot" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d={path} fillRule={evenOdd ? 'evenodd' : undefined} /></svg>
           </li>
         );
       })}

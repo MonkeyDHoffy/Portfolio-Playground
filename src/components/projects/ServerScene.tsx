@@ -33,7 +33,10 @@ const phase = (name: string, start: number, dur: number, off: string, on: string
 /** Wie `phase`, bleibt aber bis zum Schluss stehen und springt erst zurück, wenn die Gruppe darüber ausgeblendet ist. */
 const enter = (name: string, start: number, dur: number, off: string, on: string) =>
   `@keyframes ${name} { 0%, ${at(start)} { ${off} } ${at(start + dur)}, ${at(BACK)} { ${on} } ${at(BACK + 0.05)}, 100% { ${off} } }`;
-const draw = (name: string, start: number, dur: number) => enter(name, start, dur, 'stroke-dashoffset: 1;', 'stroke-dashoffset: 0;');
+/** Eine gerade Leitung zeichnet sich von ihrem Anfang aus: als Streckung, die der Browser ohne Neuzeichnen abspielt. */
+const draw = (name: string, start: number, dur: number, axis: 'X' | 'Y') => enter(name, start, dur, `transform: scale${axis}(0);`, `transform: scale${axis}(1);`);
+/** Abstand der Punkte, die über das Kabel wandern: Die Strecke geht glatt auf, der letzte Punkt endet an der Ecke. */
+const DOT = (COLS[2] - BUS_FROM) / 12;
 
 // Inhalt der drei Fenster: [x ab Spaltenmitte, y, Breite, Höhe, Stärke]. Die ersten beiden sind Seiten, das dritte zeigt Zahlen.
 type Piece = [number, number, number, number, 'a' | 'b' | 'c'];
@@ -46,15 +49,15 @@ const frames = [
   ...COLS.flatMap((_, k) => [
     `@keyframes sv-box${k} { 0%, ${at(built(k))} { opacity: 0; transform: translateY(5px); } ${at(built(k) + 0.25)}, ${at(FADE)} { opacity: 1; transform: translateY(0); } ${at(BACK)} { opacity: 0; transform: translateY(0); } ${at(BACK + 0.05)}, 100% { opacity: 0; transform: translateY(5px); } }`,
     ...[0, 1, 2].map((j) => enter(`sv-layer${k}${j}`, built(k) + 0.25 + j * 0.2, 0.18, 'opacity: 0; transform: translateY(-6px);', 'opacity: 1; transform: translateY(0);')),
-    draw(`sv-riser${k}`, lit(k) - 0.1, 0.1),
+    draw(`sv-riser${k}`, lit(k) - 0.1, 0.1, 'Y'),
     phase(`sv-led${k}`, lit(k), 0.14, 'opacity: 0;', 'opacity: 1;'),
-    draw(`sv-link${k}`, lit(k) + 0.12, 0.32),
+    draw(`sv-link${k}`, lit(k) + 0.12, 0.32, 'Y'),
     phase(`sv-win${k}`, live(k), 0.2, 'opacity: 0.36;', 'opacity: 1;'),
     phase(`sv-on${k}`, live(k), 0.12, 'opacity: 0;', 'opacity: 1;'),
     `@keyframes sv-ping${k} { 0%, ${at(live(k))} { opacity: 0; transform: scale(1); } ${at(live(k) + 0.06)} { opacity: 0.85; } ${at(live(k) + 0.7)}, 100% { opacity: 0; transform: scale(3.2); } }`,
     ...[0, 1, 2, 3, 4].map((i) => enter(`sv-piece${k}${i}`, live(k) + 0.12 + i * 0.09, 0.26, `transform: scale${k === 2 ? 'Y' : 'X'}(0);`, `transform: scale${k === 2 ? 'Y' : 'X'}(1);`)),
   ]),
-  draw('sv-bus', POWER, (COLS[2] - BUS_FROM) / SPEED),
+  draw('sv-bus', POWER, (COLS[2] - BUS_FROM) / SPEED, 'X'),
   // Gruppen, die am Ende als Ganzes verschwinden (Energie, Inhalt der Fenster). Ihr Inneres springt dann unsichtbar zurück.
   `@keyframes sv-out { 0%, ${at(FADE)} { opacity: 1; } ${at(BACK)}, ${at(BACK + 0.1)} { opacity: 0; } ${at(BACK + 0.2)}, 100% { opacity: 1; } }`,
   `@keyframes sv-flow { 0%, ${at(lit(2))} { opacity: 0; } ${at(lit(2) + 0.4)}, ${at(FADE)} { opacity: 1; } ${at(BACK)}, 100% { opacity: 0; } }`,
@@ -77,18 +80,18 @@ export function ServerScene() {
 
         <path className="sv-wire" d={`M${BUS_FROM} ${BUS}H${COLS[2]}${COLS.map((cx) => `M${cx} ${BUS}V172`).join('')}`} />
         <g className="sv-out">
-          <path className="sv-power" pathLength={1} d={`M${BUS_FROM} ${BUS}H${COLS[2]}`} style={{ animationName: 'sv-bus' }} />
+          <path className="sv-power" d={`M${BUS_FROM} ${BUS}H${COLS[2]}`} style={{ animationName: 'sv-bus', transformOrigin: `${BUS_FROM}px ${BUS}px` }} />
           {COLS.map((cx, k) => (
-            <path key={cx} className="sv-power" pathLength={1} d={`M${cx} ${BUS}V172`} style={{ animationName: `sv-riser${k}` }} />
+            <path key={cx} className="sv-power" d={`M${cx} ${BUS}V172`} style={{ animationName: `sv-riser${k}`, transformOrigin: `${cx}px ${BUS}px` }} />
           ))}
-          <path className="sv-flow" d={`M${BUS_FROM} ${BUS}H${COLS[2]}`} />
+          <path className="sv-flow" d={`M${BUS_FROM} ${BUS}H${(COLS[2] - DOT + 0.02).toFixed(2)}`} />
         </g>
 
         {COLS.map((cx, k) => (
           <g key={cx}>
             <path className="sv-wire sv-wire-up" d={`M${cx} 126V72`} />
             <g className="sv-out">
-              <path className="sv-link" pathLength={1} d={`M${cx} 126V72`} style={{ animationName: `sv-link${k}` }} />
+              <path className="sv-link" d={`M${cx} 126V72`} style={{ animationName: `sv-link${k}`, transformOrigin: `${cx}px 126px` }} />
             </g>
 
             <rect className="sv-slot" x={cx - 35} y="126" width="70" height="46" rx="7" />
@@ -143,16 +146,17 @@ export const serverCss = `
   .sv-wire { fill: none; stroke: rgba(244, 247, 245, 0.2); stroke-width: 2; }
   .sv-wire-up { stroke-width: 1.4; stroke-dasharray: 2.5 3.5; }
   .sv-vent { fill: none; stroke: rgba(244, 247, 245, 0.2); stroke-width: 1.6; stroke-linecap: round; }
-  .sv-power { fill: none; stroke: ${TANGERINE}; stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 0; }
-  .sv-link { fill: none; stroke: ${EMERALD}; stroke-width: 1.8; stroke-dasharray: 1; stroke-dashoffset: 0; }
-  .sv-flow { fill: none; stroke: ${PAPER}; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.01 30; opacity: 0; }
+  .sv-power { fill: none; stroke: ${TANGERINE}; stroke-width: 2.4; }
+  .sv-link { fill: none; stroke: ${EMERALD}; stroke-width: 1.8; }
+  .sv-flow { fill: none; stroke: ${PAPER}; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.01 ${(DOT - 0.01).toFixed(3)}; opacity: 0; }
   .sv-slot { fill: none; stroke: rgba(244, 247, 245, 0.16); stroke-width: 1; stroke-dasharray: 3 3.5; }
   .sv-box-frame { fill: #1f1f1f; stroke: rgba(244, 247, 245, 0.32); stroke-width: 1; }
   .sv-layer { fill: rgba(244, 247, 245, 0.42); }
   .sv-led-off { fill: #2e2e2e; }
   .sv-led-on { fill: ${EMERALD}; }
   .sv-halo { fill: ${EMERALD}; opacity: 0.22; }
-  .sv-ping { fill: none; stroke: ${EMERALD}; stroke-width: 1; opacity: 0; vector-effect: non-scaling-stroke; }
+  /* Der Ring wächst als Ganzes, die Linie also mit: Nur so spielt der Browser die Bewegung ohne Neuzeichnen ab */
+  .sv-ping { fill: none; stroke: ${EMERALD}; stroke-width: 0.6; opacity: 0; }
   .sv-win-frame { fill: #171717; stroke: rgba(244, 247, 245, 0.3); stroke-width: 1; }
   .sv-win-rule { fill: none; stroke: rgba(244, 247, 245, 0.16); stroke-width: 1; }
   .sv-win-url { fill: none; stroke: rgba(244, 247, 245, 0.16); stroke-width: 3.4; stroke-linecap: round; }
@@ -160,15 +164,16 @@ export const serverCss = `
   .sv-b { fill: rgba(244, 247, 245, 0.46); }
   .sv-c { fill: rgba(244, 247, 245, 0.22); }
   ${frames}
-  @keyframes sv-dots { to { stroke-dashoffset: -30.01; } }
+  @keyframes sv-dots { to { transform: translateX(${DOT.toFixed(3)}px); } }
   @keyframes sv-halo { from { opacity: 0.1; transform: scale(0.8); } to { opacity: 0.3; transform: scale(1.1); } }
   @media (prefers-reduced-motion: no-preference) {
     .sv-box, .sv-layer, .sv-led, .sv-win, .sv-on, .sv-ping, .sv-piece { animation-duration: ${TOTAL}s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
     .sv-power, .sv-link { animation-duration: ${TOTAL}s; animation-timing-function: linear; animation-iteration-count: infinite; }
     .sv-out { animation: sv-out ${TOTAL}s linear infinite; }
-    .sv-flow { animation: sv-flow ${TOTAL}s linear infinite, sv-dots 0.5s linear infinite; }
+    .sv-flow { animation: sv-flow ${TOTAL}s linear infinite, sv-dots ${(DOT / 60.02).toFixed(3)}s linear infinite; }
     .sv-halo { animation: sv-halo 1.5s ease-in-out infinite alternate; }
-    .sv:not(.is-run) * { animation-play-state: paused; }
+    /* Außer Sicht läuft nichts: Die Szene zeigt ihr Endbild und belegt keine eigenen Ebenen im Browser */
+    .sv:not(.is-run) * { animation: none !important; }
   }
   @media (prefers-reduced-motion: reduce) {
     .sv * { animation: none !important; }

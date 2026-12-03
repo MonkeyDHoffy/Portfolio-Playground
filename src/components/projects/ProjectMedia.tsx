@@ -32,16 +32,26 @@ export function ProjectMedia({ project: p, color, playing, ratio = '4 / 3', larg
     if (!video || !playing) return;
     video.currentTime = 0;
     video.play().catch(() => { /* Autoplay gesperrt: das Standbild bleibt stehen */ });
-    let raf = 0;
-    const tick = () => {
-      if (barRef.current && video.duration) {
-        barRef.current.style.transform = `scaleX(${video.currentTime / video.duration})`;
-      }
-      raf = requestAnimationFrame(tick);
+    // Fortschritt des Clips: fünfmal je Sekunde gesetzt, dazwischen gleitet der Balken per CSS (.pm-bar > span).
+    // So bestellt ein laufender Clip nicht selbst jedes Bild der Seite.
+    const bar = barRef.current;
+    let shown = 0;
+    const set = (v: number, glide: boolean) => {
+      if (!bar) return;
+      bar.style.transition = glide ? '' : 'none';
+      bar.style.transform = `scaleX(${v.toFixed(4)})`;
+      shown = v;
     };
-    raf = requestAnimationFrame(tick);
+    set(0, false);
+    const tick = () => {
+      if (!video.duration) return;
+      const v = Math.min(1, (video.currentTime + 0.2 * (video.paused ? 0 : 1)) / video.duration);
+      // läuft der Clip von vorn los, springt der Balken zurück statt rückwärts zu gleiten
+      set(v, v >= shown);
+    };
+    const timer = window.setInterval(tick, 200);
     return () => {
-      cancelAnimationFrame(raf);
+      window.clearInterval(timer);
       video.pause();
       setRunning(false);
     };
@@ -116,7 +126,7 @@ export const projectMediaCss = `
     background: rgba(0,0,0,0.72); color: #fff; font-size: 11px; border-radius: 50%;
   }
   .pm-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.18); transition: opacity 200ms ease; }
-  .pm-bar > span { display: block; height: 100%; transform: scaleX(0); transform-origin: left; }
+  .pm-bar > span { display: block; height: 100%; transform: scaleX(0); transform-origin: left; transition: transform 200ms linear; }
   ${leadMapCss}
   ${dictationCss}
   ${serverCss}
