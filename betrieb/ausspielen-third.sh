@@ -22,11 +22,12 @@ tar -czf - -C dist . | ssh meinserver 'set -eu
   cp -a /opt/third/site /opt/third/site.alt
   find /opt/third/site -mindepth 1 -delete
   cp -a /opt/third/neu/. /opt/third/site/'
-scp -q betrieb/third/compose.yaml betrieb/third/nginx.conf meinserver:/opt/third/
+# github-abruf.mjs: Skript des Containers third-github, der die Zahlen für das GitHub-Fenster holt (compose.yaml)
+scp -q betrieb/third/compose.yaml betrieb/third/nginx.conf betrieb/third/github-abruf.mjs meinserver:/opt/third/
 ssh meinserver 'set -eu
   docker compose -f /opt/third/compose.yaml up -d --force-recreate
   sleep 3
   docker exec third-web nginx -t
-  docker ps --filter name=third-web --format "{{.Names}} {{.Status}}"
+  docker ps --filter name=third- --format "{{.Names}} {{.Status}}"
   docker exec nginx-proxy nginx -t 2>&1 | tail -2'
 echo "Fertig. Prüfen: https://third.hoffja.de (das Zertifikat braucht beim ersten Mal ein bis zwei Minuten)"
