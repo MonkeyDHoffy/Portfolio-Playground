@@ -23,8 +23,13 @@ export const PAL = {
 
 /** Figur-Einheiten je Körper-Pixel. */
 export const PX = 2;
-/** Kinn-Anker in Körper-Pixeln über dem Fußpunkt: Dort setzt der Kopf an. */
+/** Oberkante des Rumpfs (Kragen) in Körper-Pixeln über dem Fußpunkt. */
 export const CHIN = 44;
+/**
+ * So viele Körper-Pixel sitzt der Kopf im Rumpf. Die Figur hat keinen Hals: Das Kinn liegt vor Kragen und Brust, die
+ * Schultern kommen links und rechts hinter dem Kiefer hervor. Darunter wirft der Kopf einen Schatten auf den Rumpf.
+ */
+export const SINK = 6;
 
 /**
  * Größe so runden, dass ein Körper-Pixel auf ganze Canvas-Pixel fällt.
@@ -41,13 +46,13 @@ export function snapK(k, d = 1, max = Infinity) {
 // Zeichenfläche in Körper-Pixeln, Fußpunkt bei (OX, OY)
 const AW = 68, AH = 74, OX = 30, OY = 70;
 
-// Ein Buchstabe je Farbton: Hemd L S s d (hell nach dunkel), hinterer Ärmel F f e, T-Shirt W w, Hose P p q,
+// Ein Buchstabe je Farbton: Hemd L S s d (hell nach dunkel), hinterer Ärmel F f e, T-Shirt W w v, Hose P p q,
 // hinteres Hosenbein G g x, Haut H h k, hintere Hand J j, Schuh B b, hinterer Schuh c, Sohle n, o = Kontur
 const TONE = {
   o: '#101714',
   L: '#687d72', S: PAL.shirt[0], s: PAL.shirt[1], d: PAL.shirt[2],
   F: PAL.shirtFar[0], f: PAL.shirtFar[1], e: PAL.shirtFar[2],
-  W: '#ffffff', w: PAL.tee[2],
+  W: '#ffffff', w: PAL.tee[2], v: '#a9b5ae',
   P: PAL.pants[0], p: PAL.pants[1], q: PAL.pants[2],
   G: PAL.pantsFar[0], g: PAL.pantsFar[1], x: PAL.pantsFar[2],
   H: PAL.skin[0], h: PAL.skin[1], k: PAL.skin[2], J: PAL.skinFar[0], j: PAL.skinFar[1],
@@ -63,6 +68,9 @@ KEYS.forEach((ch, i) => {
   RGBA[i + 1] = (255 << 24) | (parseInt(h.slice(5, 7), 16) << 16) | (parseInt(h.slice(3, 5), 16) << 8) | parseInt(h.slice(1, 3), 16);
 });
 const INK = IDX.o;
+// Schatten des Kopfs: Jeder Ton fällt eine Stufe dunkler aus. Was schon der dunkelste seiner Reihe ist, bleibt.
+const DARK = new Uint8Array(KEYS.length + 1).map((_, i) => i);
+for (const [from, to] of Object.entries({ L: 'S', S: 's', s: 'd', F: 'f', f: 'e', W: 'w', w: 'v', H: 'h', h: 'k', J: 'j', E: 'e' })) DARK[IDX[from]] = IDX[to];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // Zwei-Knochen-Gelenk: Anfang (sx, sy), Ziel (tx, ty), Längen a und b. bend = ±1 wählt die Knickrichtung.
@@ -253,6 +261,17 @@ export function createBody() {
     R(x, top + 4, 1, 12, 'L');                                   // Rücken im Licht
     put(x + 15, top + 7, IDX.E); put(x + 15, top + 13, IDX.N); put(x + 15, top + 19, IDX.N);
   };
+  // Schatten des Kopfs auf dem Rumpf: ein flacher Bogen, der zwei Pixel unter dem Kinn endet. cx = Mitte des Kopfs.
+  // Den oberen Teil verdeckt der Kopf selbst, zu sehen bleibt ein schmaler Rand entlang des Kiefers.
+  const headShadow = (cx) => {
+    const cy = SINK - CHIN - 4, rx = 11.5, ry = 6;
+    for (let y = Math.floor(cy); y < cy + ry; y++) {
+      for (let x = Math.floor(cx - rx); x < cx + rx; x++) {
+        const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry, i = (y + OY) * AW + x + OX;
+        if (dx * dx + dy * dy < 1 && x + OX >= 0 && x + OX < AW && y + OY >= 0 && y + OY < AH) art[i] = DARK[art[i]];
+      }
+    }
+  };
   // Fuß beim Gehen relativ zur Hüfte: Im Stand wandert er gleichmäßig nach hinten (so rutscht er nicht über den
   // Boden), im Schwung hebt er sich und holt nach vorn aus.
   const stepAt = (p) => {
@@ -272,6 +291,7 @@ export function createBody() {
     M(-8, -17, FRONT_LEGS);
     M(-14, -44, FRONT_TOP);
     M(-9, -39, FRONT_BODY);
+    headShadow(0);
     if (flail > 0.5) {
       part(() => armFlail(-1, fp));
       part(() => armFlail(1, fp + Math.PI));
@@ -309,6 +329,7 @@ export function createBody() {
     leg(false);
     part(() => leg(true));
     part(() => torsoQ(-10, -18));
+    headShadow(0);
     part(() => arm(true));
   }
 
@@ -328,11 +349,12 @@ export function createBody() {
       M(4, -3, SHOE_SIDE);
     });
     part(() => torsoQ(-11, -20));
+    headShadow(0.5);
     // vorderer Arm: Oberarm nach unten, Unterarm zur Tastatur oder beim Reden erhoben
     part(() => {
       limb(-6, -38, -3, -31.5, 5, ['L', 'S', 'd']);
       if (gest > 0.45) {
-        const wx = 12 + gx, wy = -35 + gy;
+        const wx = 15 + gx, wy = -35 + gy;
         limb(-2, -31, wx, wy, 4, ['L', 'S', 'd']);
         R(wx - 2, wy - 3, 4, 1, 'd');
         M(wx - 4, wy - 10, HAND_OPEN);

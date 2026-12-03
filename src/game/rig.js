@@ -1,9 +1,9 @@
 // Wackelkopf-Figur: Zustand der Bewegung, dazu Stuhl, Tastatur und Sender als Vektorformen.
 // Der Körper selbst ist ein Pixelkörper (game/body.js), der Kopf ein Foto (game/head.js).
 // Gezeichnet wird in Figur-Einheiten: Ursprung = Fußpunkt, x nach rechts, y nach unten (oben ist negativ).
-// Die stehende Figur ist 166 hoch (davon 82 Kopf). Der Kopf sitzt ohne Hals direkt auf dem Rumpf, das Kinn liegt
-// vor dem Kragen. Der Aufrufer skaliert das Canvas.
-import { PAL, PX, CHIN, STRIDE, createBody } from './body';
+// Die stehende Figur ist 155 hoch (davon 82 Kopf). Der Kopf sitzt ohne Hals tief im Rumpf: Kinn und Kiefer liegen vor
+// Kragen und Brust, die Schultern stehen links und rechts daneben. Der Aufrufer skaliert das Canvas.
+import { PAL, PX, CHIN, SINK, STRIDE, createBody } from './body';
 
 export { PAL };
 
@@ -48,8 +48,8 @@ export function createRig() {
   // hit = 0…1 Schlag der klopfenden Faust, fist = ihre Lage relativ zum Fußpunkt (für die Ringe auf der Scheibe)
   const st = { t: 0, walk: 0, wave: 0, flail: 0, type: 0, gest: 0, phase: 0, knock: 0, kph: 0, hit: 0, fist: { x: 0, y: 0 }, still: false };
   const pix = createBody();
-  // Kinn über dem Fußpunkt. Der Kopf überdeckt die oberste Reihe des Kragens um eine Einheit.
-  const chinY = 1 - CHIN * PX;
+  // Kinn über dem Fußpunkt: SINK Körper-Pixel unter der Oberkante des Kragens
+  const chinY = (SINK - CHIN) * PX;
 
   /** Zustand weich nachführen. speed = Laufgeschwindigkeit in Figur-Einheiten je Sekunde. */
   function update(dt, { walking = false, waving = false, flailing = false, knocking = false, typing = false, talking = false, speed = 0, still = false } = {}) {
@@ -201,9 +201,9 @@ export function createRig() {
 
 /** Maße, die Bühne und Kabel brauchen (Figur-Einheiten). */
 export const RIG = {
-  height: 166,      // Sohle bis Scheitel, stehend
+  height: 166,      // Höhe, nach der die Bühne die Figur bemisst (Sohle bis Scheitel sind 155, darüber bleibt Luft)
   head: 82,         // Kopfhöhe
-  chinY: 79,        // Kinn der sitzenden Figur über dem Boden
+  chinY: 68,        // Kinn der sitzenden Figur über dem Boden
   deskY: 50,        // Oberkante der Tischplatte über dem Boden
   deskX: 12,        // linke Tischkante rechts vom Fußpunkt
   // Im Sender sitzt der Empfänger der Schüssel hier (relativ zum Fußpunkt des Senders)
