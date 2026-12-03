@@ -505,6 +505,12 @@ button.wos-power:hover { color: var(--paper); }
 .wfx-btn.is-main { border-color: var(--emerald); background: var(--emerald); color: #06140f; }
 .wfx-btn.is-main:hover { background: var(--emerald); filter: brightness(1.1); }
 .wfx-btn.is-main svg { color: inherit; }
+/* Privates Repo: Schloss und „privat“ stehen im Knopf */
+.wfx-lock {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; padding-left: 8px; border-left: 1px solid rgba(244, 247, 245, 0.2);
+  font-family: var(--ff-mono); font-size: 11px; font-weight: 500; color: rgba(244, 247, 245, 0.66);
+}
+.wfx-btn .wfx-lock svg { color: inherit; }
 .wfx-media { overflow: hidden; border: 1px solid rgba(244, 247, 245, 0.1); border-radius: 9px; background: #060807; }
 .wfx-media video, .wfx-media img { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: calc(100cqh - 26px); object-fit: contain; background: #060807; }
 .wfx-note { margin: 8px 0 0; padding-left: 9px; border-left: 3px solid var(--tangerine); font-size: 12.5px; line-height: 1.45; color: rgba(244, 247, 245, 0.75); }
@@ -1167,7 +1173,7 @@ button.wterm-enter { background: none; font: inherit; font-size: 12px; cursor: p
 .wgh [data-n='4'] { background: rgba(245, 130, 32, 0.5); }
 .wgh [data-n='5'] { background: rgba(244, 247, 245, 0.28); }
 
-/* Ausgewählte Repos: Öffentliche Zeilen sind Links, private stehen ohne Link da */
+/* Ausgewählte Repos: Zeilen mit Link führen zu GitHub, private tragen ein Schloss (mit oder ohne Link) */
 .wgh-repos { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .wgh-row {
   display: flex; align-items: center; gap: 11px; padding: 9px 11px 10px 12px;
@@ -1196,6 +1202,8 @@ a.wgh-row:hover .wgh-go { color: var(--emerald); translate: 1px -1px; }
   .wgh-head .wfx-btn { padding: 8px 9px; }
   .wgh-open { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .wgh-row.is-locked { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .wgh-row.has-lock { flex-wrap: wrap; row-gap: 6px; }
+  .wgh-row.has-lock .wgh-lock { order: 1; flex-basis: 100%; }
 }
 
 /* ---------- Handy: hoffjaOS auf einem Smartphone (sections/About.tsx: .wphone, MonitorOS phone) ----------

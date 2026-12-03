@@ -227,7 +227,13 @@ function ProjectInfo({ p, onClip }: { p: Project; onClip?: () => void }) {
         <p className="wfx-acts">
           {onClip && <button type="button" className="wfx-btn is-main" onClick={onClip}>{t('os.watchClip')}</button>}
           {p.live && <a className="wfx-btn" href={p.live} target="_blank" rel="noopener noreferrer">{t('projects.liveDemo')}<span className="sr-only"> ({t('os.newTab')})</span></a>}
-          {p.github && <a className="wfx-btn" href={p.github} target="_blank" rel="noopener noreferrer">GitHub<span className="sr-only"> ({t('os.newTab')})</span></a>}
+          {p.github && (
+            <a className="wfx-btn" href={p.github} target="_blank" rel="noopener noreferrer" title={p.repoPrivate ? t('projects.repoPrivateHint') : undefined}>
+              GitHub{' '}
+              {p.repoPrivate && <span className="wfx-lock"><OsIcon icon="lock" size={14} />{t('projects.repoPrivate')}</span>}
+              <span className="sr-only"> ({t('os.newTab')})</span>
+            </a>
+          )}
         </p>
       )}
     </article>

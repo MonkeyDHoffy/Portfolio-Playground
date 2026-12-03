@@ -29,8 +29,15 @@ export type Project = {
   icon?: ProjectIconKey;
   /** Statt des Symbols eine kleine gezeichnete Animation (components/projects: LeadMap, DictationScene, ServerScene). */
   scene?: 'leads' | 'dictation' | 'server';
+  /** Adresse einer Live-Vorschau. Steht sie da, zeigen große Ansicht und hoffjaOS den Knopf dafür vor dem Repo-Link. */
   live?: string;
   github?: string;
+  /**
+   * Das Repo unter `github` ist privat. Der Link steht trotzdem da (Janniks Wunsch vom 3.12.2026) und trägt überall
+   * ein Schloss mit „privat“: Wer keinen Zugang hat, sieht auf GitHub nur „Seite nicht gefunden“. Wird das Repo
+   * öffentlich, fällt die Zeile weg.
+   */
+  repoPrivate?: boolean;
   /** Hinweis für Karten ohne Link und ohne Clip, zum Beispiel wenn ein Clip noch folgt. */
   note?: Str;
   /** Hauptprojekt: steht in der Galerie groß oben. */
@@ -65,6 +72,8 @@ export const projects: Project[] = [
     },
     stack: ['TypeScript', 'React', 'Node.js', 'Playwright', 'Vitest', 'Docker'],
     icon: 'checks',
+    github: 'https://github.com/MonkeyDHoffy/uatwatchdog',
+    repoPrivate: true,
   },
   {
     key: 'ki-workflows',
@@ -107,11 +116,12 @@ export const projects: Project[] = [
     },
     stack: ['JavaScript', 'Vite', 'Playwright'],
     icon: 'brainfood',
+    github: 'https://github.com/MonkeyDHoffy/brain-food',
     window: true,
   },
   {
-    // Auf der Seite heißt das Spiel „Demolition Acorns“ (Janniks Entscheidung vom 3.12.2026). Schlüssel, Repo und
-    // Dateinamen behalten die alte Schreibweise.
+    // Auf der Seite heißt das Spiel „Demolition Acorns“ (Janniks Entscheidung vom 3.12.2026). Schlüssel und
+    // Dateinamen behalten die alte Schreibweise, das Repo heißt inzwischen „demolition-acorns“.
     key: 'demolishion-acorns',
     featured: true,
     wip: true,
