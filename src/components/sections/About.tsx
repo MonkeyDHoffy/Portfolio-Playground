@@ -54,8 +54,6 @@ function WackelStage() {
   const [shown, setShown] = useState('');
   // ganze Zeile, die gerade getippt wird: Sie hält die Sprechblase von Anfang an auf ihrer Größe
   const [full, setFull] = useState('');
-  // Zwischenruf der Figur (Cursor blendet sie): liegt über dem, was sie gerade sagt
-  const [quip, setQuip] = useState('');
   const [typing, setTyping] = useState(false);
   const [running, setRunning] = useState(false);
   const job = useRef(0);
@@ -108,7 +106,7 @@ function WackelStage() {
       else { setShown(''); setFull(''); relang = window.setTimeout(introduce, 0); }
     }
     mounted.current = true;
-    const onLeave = () => { stop(); setLit(false); litRef.current = false; setShown(''); setFull(''); setQuip(''); };
+    const onLeave = () => { stop(); setLit(false); litRef.current = false; setShown(''); setFull(''); };
     const onAsk = (e: Event) => { if (litRef.current) { greeted.current = true; play([(e as CustomEvent<string>).detail]); } };
     // Kommentar zu etwas, das der Besucher auf dem Desktop geöffnet hat. Läuft die Vorstellung noch, kommt sie
     // erst zu Ende wie beim Überspringen: Das Terminal zeigt dann alle Stationen.
@@ -125,13 +123,11 @@ function WackelStage() {
       setShown(lines[lines.length - 1] ?? '');
       setFull(lines[lines.length - 1] ?? '');
     };
-    const onQuip = (e: Event) => setQuip((e as CustomEvent<string>).detail || '');
     window.addEventListener('wackel:land', onLand);
     window.addEventListener('wackel:leave', onLeave);
     window.addEventListener('wackel:ask', onAsk);
     window.addEventListener('wackel:say', onSay);
     window.addEventListener('wackel:skip', onSkip);
-    window.addEventListener('wackel:quip', onQuip);
     return () => {
       window.clearTimeout(relang);
       stop();
@@ -140,7 +136,6 @@ function WackelStage() {
       window.removeEventListener('wackel:ask', onAsk);
       window.removeEventListener('wackel:say', onSay);
       window.removeEventListener('wackel:skip', onSkip);
-      window.removeEventListener('wackel:quip', onQuip);
     };
   }, [t]);
 
@@ -149,8 +144,8 @@ function WackelStage() {
   // getippt wird.
   // Die Höhe richtet sich nach einem Zeichen ein Stück voraus (SAY_LEAD): Die Blase ist schon gewachsen, wenn der
   // Text die neue Zeile erreicht, kein Buchstabe ist je abgeschnitten.
-  const text = quip || shown;
-  const whole = quip || full || shown;
+  const text = shown;
+  const whole = full || shown;
   const rest = whole.startsWith(text) ? whole.slice(text.length) : '';
   const lead = Math.min(SAY_LEAD, rest.length);
   const sayRef = useRef<HTMLParagraphElement>(null);
@@ -191,7 +186,7 @@ function WackelStage() {
           <p className="wstage-say" aria-hidden ref={sayRef}>
             <span className="wstage-say-in">
               {text.slice(0, -1)}
-              {text && <span ref={lastRef} className={`wstage-last${typing && !quip ? ' is-typing' : ''}`}>{text.slice(-1)}</span>}
+              {text && <span ref={lastRef} className={`wstage-last${typing ? ' is-typing' : ''}`}>{text.slice(-1)}</span>}
               {rest && (
                 <span className="wstage-say-rest">
                   {rest.slice(0, lead - 1)}
@@ -201,7 +196,7 @@ function WackelStage() {
               )}
             </span>
           </p>
-          {lit && running && !quip && (
+          {lit && running && (
             <button type="button" className="wstage-skip" onClick={() => window.dispatchEvent(new Event('wackel:skip'))}>
               {t('about.skip')} <span aria-hidden>»</span>
             </button>
