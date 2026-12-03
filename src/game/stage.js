@@ -1,7 +1,9 @@
 // Bühnen-System der Wackelkopf-Figur. Fester Teil der Seite, keine Ebene, die über der Seite schwebt.
 //
 // Sektionen melden Stationen an, das System verbindet sie mit einem Kabel:
-//   [data-station="sender"]  Laufband unter dem Hero. Die Figur läuft herein, winkt und steht neben dem Sender.
+//   [data-station="sender"]  Laufband unter dem Hero. Die Figur läuft herein, winkt und bleibt neben dem Sender. Das
+//                            Band läuft unter ihr nach links weg: Sie geht dagegen an, also auf der Stelle. Bleibt
+//                            sie stehen (geblendet), nimmt das Band sie mit, danach holt sie wieder auf.
 //   [data-station="desk"]    Schreibtisch in „Über mich“. Die Figur sitzt und tippt. Das Kabel steckt im Rechner
 //                            unter dem Tisch ([data-station-pc]) und läuft von dort weiter. Vom Rechner geht es
 //                            zum Monitor ([data-station-port]) und zur Antenne neben der Tastatur: Aus ihr setzt
@@ -40,7 +42,10 @@
 //                                  Aussehen: components/projects/ProjectTile.tsx
 //
 // Ereignisse auf window:
-//   raus:  'wackel:land' (sitzt am Schreibtisch), 'wackel:leave' (hat ihn verlassen), 'wackel:rx' (kommt am Monitor an)
+//   raus:  'wackel:rx' (die Energie kommt am Monitor an), 'wackel:land' (die Figur sitzt am Schreibtisch),
+//          'wackel:leave' (sie hat ihn verlassen)
+// Der Monitor läuft nur, solange die Figur am Schreibtisch sitzt: Dafür steht an der Szene (.wscene) data-signal
+// ('on' oder 'off', siehe step). desktop/MonitorOS.tsx liest es und fährt hoch oder geht aus.
 //   rein:  'wackel:talk' (detail: true/false, Mund klappt), 'wackel:typing' (tippt), 'wackel:nudge' (Kopf wackelt),
 //          'contact:sent' (Nachricht verschickt: Der Abzweig am Formular blitzt auf)
 // Unter den React-Teilen der Szene laufen zusätzlich 'wackel:cue', 'wackel:skip', 'wackel:ask' und 'wackel:say'
@@ -48,7 +53,7 @@
 
 import { createHead } from './head';
 import { createRig, RIG } from './rig';
-import { snapK } from './body';
+import { snapK, PX, STEP, STEP_MAX } from './body';
 
 const SEEN_KEY = 'jh.walker';
 const NS = 'http://www.w3.org/2000/svg';
@@ -78,6 +83,9 @@ const SIGS = 7;          // Signale: so viele kurze Striche laufen auf der leuch
 const SIG_GAP = 210;     // Abstand zwischen zwei Signalen (px)
 const SIG_SPEED = 170;   // Tempo der Signale (px/s)
 const DAZZLE_TEXT = { de: 'Hey, das blendet!', en: 'Hey, that’s blinding!' };
+const CADENCE = 2.3;     // Laufband: mehr Schritte je Sekunde sollen es auf der Stelle nicht sein, sonst werden die Schritte länger
+const DRIFT = 80;        // Laufband: so weit (px) nimmt das Band die Figur höchstens mit, wenn sie stehen bleibt
+const STROLL_MS = 40;    // Gehtakt: Geht die Figur nur auf der Stelle, wird sie etwa zwanzigmal je Sekunde gezeichnet (schwache Geräte: zehnmal)
 const CALM_MS = 170;     // Ruhiger Takt: Steht die Figur nur da, wird sie etwa sechsmal je Sekunde gezeichnet
 const REST_MS = 3200;    // So lange nach der letzten Bewegung laufen die Signale auf der Bahn noch weiter
 const BOOT_MS = 1800;    // Danach ist das Anspringen eines Fensters vorbei (längste Folge: 780 ms Runde + 690 ms Bild)
@@ -129,6 +137,8 @@ export function initStage(opts = {}) {
   if (!layer) return () => {};
   const ASSETS = opts.assets || '/assets/game/';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Signal für den Monitor am Schreibtisch (data-signal an der Szene, siehe step): 'on', solange die Figur dort sitzt
+  let signal = reduce ? 'on' : 'off';
   let seen = false;
   try { seen = sessionStorage.getItem(SEEN_KEY) === '1'; } catch { /* ohne Speicher weiter */ }
   const markSeen = () => { try { sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* egal */ } };
@@ -565,8 +575,15 @@ export function initStage(opts = {}) {
       const ks = Math.max(H, 150) * 0.0094;                      // Sender: auf dem Handy nicht kleiner als erkennbar
       const sx = restX + H * 0.42 + 16 * ks;
       const x1 = Math.min(W, sx + 16 * ks + 64);
+      // Tempo des Bands in px je Sekunde: Die Zeile läuft in einem Durchgang um ihre halbe Breite nach links
+      const runEl = band.querySelector('.ticker-run'), runCs = runEl && getComputedStyle(runEl);
+      const lap = runCs && runCs.animationName !== 'none' ? parseFloat(runCs.animationDuration) || 0 : 0;
+      const v = lap > 0 && !reduce ? runEl.offsetWidth / 2 / lap : 0;
       const A = {
-        el: aEl, canvas: aCanvas, top, k, H, bh,
+        el: aEl, canvas: aCanvas, top, k, H, bh, v,
+        // Schrittlänge auf der Stelle (kleine Figur: längere Schritte statt hastiger) und Weg, den das Band sie mitnimmt
+        step: v > 0 ? clamp(v / (CADENCE * 2 * PX * k), STEP, STEP_MAX) : STEP,
+        drift: clamp(restX - 52 * k, 0, DRIFT),
         rest: { x: restX, y: top(restX) + 1 },
         sender: { x: sx, y: top(sx) + 1, ks },
         box: { x: 0, y: Math.floor(top(x1) - H - 72), w: Math.ceil(x1), h: 0 },
@@ -650,7 +667,7 @@ export function initStage(opts = {}) {
         const port = { x: ant.x + RIG.feed.x * ant.ks, y: ant.y + RIG.feed.y * ant.ks };
         const x0 = Math.max(sr.x, st.x - 30), y0 = Math.max(sr.y, st.y - 26);
         const x1 = Math.min(sr.r, Math.max(st.r, port.x + 110)), y1 = Math.min(sr.b, st.b + 16 * k);
-        const B = { el: bEl, canvas: bCanvas, pc: pcEl, k, foot, port, ant, stacked, box: { x: Math.floor(x0), y: Math.floor(y0), w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0) }, st, sr, mr, pr };
+        const B = { el: bEl, scene, canvas: bCanvas, pc: pcEl, k, foot, port, ant, stacked, box: { x: Math.floor(x0), y: Math.floor(y0), w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0) }, st, sr, mr, pr };
         fitCanvas(B, bEl);
         next.B = B;
 
@@ -694,17 +711,28 @@ export function initStage(opts = {}) {
         chain.max = Math.max(chain.tMon, chain.tAnt) + 0.05;
         next.chain = chain;
 
-        // Scroll-Strecke der Reise: Abfahrt spätestens, wenn der Kopf den Header erreicht; Ankunft, sobald man
-        // den Rechner unter dem Tisch sieht oder die Szene am Header anliegt. So sieht man die Energie ankommen.
+        // Scroll-Strecke der Reise: Abfahrt, sobald die Szene von unten ins Bild kommt, spätestens wenn der Kopf den
+        // Header erreicht. Ankunft im Rechner, wenn die Szene gut ein Drittel des Fensters füllt (oder man den Rechner
+        // schon sieht oder sie am Header anliegt). Der Monitor geht an, sobald die Energie von dort bei ihm ankommt.
         const headerRule = abs(A.rest.y) - A.H - hb - 40;
-        const arrive = Math.min(abs(st.b) - vh + 24, abs(sr.y) - hb - 30);
-        const ya = Math.max(30, Math.min(headerRule, arrive - 240)), yb = Math.max(arrive, ya + 240), R = yb - ya;
+        const arrive = Math.min(abs(sr.y) - 0.62 * vh, abs(st.b) - vh + 24, abs(sr.y) - hb - 30);
+        const ya = Math.max(30, Math.min(headerRule, abs(sr.y) - 0.94 * vh, arrive - 240)), yb = Math.max(arrive, ya + 240), R = yb - ya;
         pushKey(ya, 0);
-        next.stops.push({ id: 'sender', st: A, pose: 'stand', L: 0, yArr: -Infinity, yDep: ya, up: 0, down: 0.12 * R, slack: 0.02 * R });
-        desk = { id: 'desk', st: B, pose: 'sit', L: seg.len, yArr: pushKey(yb, seg.len), yDep: Infinity, up: 0.6 * R, down: 24, slack: 0 };
+        next.stops.push({ id: 'sender', st: A, pose: 'stand', L: 0, yArr: -Infinity, yDep: ya, up: 0, down: 0.08 * R, slack: 0.02 * R });
+        const yArr = pushKey(yb, seg.len);
+        // Die Figur setzt sich zusammen, sobald die Energie da ist, auch wenn ihr Platz noch unter dem Bildrand liegt:
+        // Der Monitor läuft nur, solange sie dort sitzt. Scrollt man zurück, zerfällt sie, kurz nachdem ihr Kinn unten
+        // aus dem Bild ist, spätestens nach gut der Hälfte der Strecke.
+        const seeY = abs(foot.y) - RIG.chinY * k - vh + 16;
+        desk = { id: 'desk', st: B, pose: 'sit', L: seg.len, yArr, yDep: Infinity, up: clamp(yArr - seeY + 80, 60, 0.6 * R), down: 24, slack: 0 };
         next.stops.push(desk);
         next.inView = { top: abs(st.y), bottom: abs(st.b) };
       }
+    }
+    // data-signal an der Szene: Der Monitor hängt am Kabel und läuft nur mit Signal. Den Wert führt step() nach.
+    if (scene) {
+      if (!desk) scene.removeAttribute('data-signal');
+      else if (scene.getAttribute('data-signal') !== signal) scene.setAttribute('data-signal', signal);
     }
     if (next.A && !desk) next.stops.push({ id: 'sender', st: next.A, pose: 'stand', L: 0, yArr: -Infinity, yDep: Infinity, up: 0, down: 0, slack: 0 });
 
@@ -1152,22 +1180,22 @@ export function initStage(opts = {}) {
   // phase: wait → walk → wave (Auftritt am Sender) · here (steht oder sitzt am Halt F.at) · out (zerfällt) ·
   //        wire (als Energie im Kabel) · in (setzt sich zusammen)
   const F = { phase: reduce || seen ? 'here' : 'wait', at: 'sender', t: 0, x: -50, speed: 95, len: 0, dir: 1, run: 0, low: false, burst: null, glow: 0 };
-  let raf = 0, last = 0, talking = false, typing = false, seatDip = 0, seatV = 0, dazzle = 0, landed = false, charged = null, live = false;
+  let raf = 0, last = 0, talking = false, typing = false, seatDip = 0, seatV = 0, dazzle = 0, swept = false, quipT = 0, landed = false, charged = null, live = false;
   // Takt: pace = Ergebnis des letzten Schritts (siehe step), calmTimer = Wecker des ruhigen Takts, paintedAt = letztes
   // gezeichnetes Bild, actAt = letzte Bewegung der Figur, wasActing = im letzten Schritt galt sie als bewegt, figOn = sie steht sichtbar im Bild,
   // flow = Stärke der Signale (0…1), flowAt = letzte Bewegung der Energie oder der Seite, headOk = Kopfbilder geladen
   let pace = 2, calmTimer = 0, paintedAt = 0, actAt = 0, wasActing = false, figOn = false, flow = 1, flowAt = performance.now(), headOk = false;
   // Lage des Kopfs im zuletzt gezeichneten Bild (für das Spotlight auf dem Kopf)
   let headBox = null, headIn = null;
-  // Schreibtisch: Uhr der Stücke vom Rechner zu Monitor und Antenne (Sekunden), Monitor wartet auf die Energie,
-  // Seite des Rechners, auf der die Energie steht, Rest seines Aufleuchtens, Zwischenruf in der Sprechblase
-  let deskC = 0, rxDue = false, pcSide = null, pcFlash = 0, pcLit = false;
+  // Schreibtisch: Uhr der Stücke vom Rechner zu Monitor und Antenne (Sekunden), die Energie ist am Monitor angekommen
+  // (fedOnce: war es schon einmal), Seite des Rechners, auf der die Energie steht, Rest seines Aufleuchtens
+  let deskC = 0, monFed = false, fedOnce = false, pcSide = null, pcFlash = 0, pcLit = false;
   const rings = [];
   const ptr = { x: -9999, y: -9999, fine: matchMedia('(hover: hover) and (pointer: fine)').matches };
   const emit = (name) => window.dispatchEvent(new Event(name));
   const setLanded = (on) => { if (on !== landed) { landed = on; emit(on ? 'wackel:land' : 'wackel:leave'); } };
   function setPhase(p) {
-    F.phase = p; F.t = 0;
+    F.phase = p; F.t = 0; swept = false;
     if (!reduce) setLanded(p === 'here' && F.at === 'desk');
   }
   const nudge = (s) => { if (!reduce) head.nudge(s); };
@@ -1182,6 +1210,7 @@ export function initStage(opts = {}) {
 
   // Die Bühne rechnet nur, solange sich etwas bewegt. step() meldet, wie es weitergeht:
   //   2 = jedes Bild (Energie läuft, Figur bewegt sich, etwas blendet)
+  //   3 = Gehtakt: Die Figur geht auf dem Band auf der Stelle, sonst tut sich nichts (alle STROLL_MS)
   //   1 = ruhiger Takt: Die Figur steht sichtbar da, atmet und blinzelt (alle CALM_MS)
   //   0 = Ruhe, bis kick() weckt: Scrollen, Maus bei sichtbarer Figur, neues Layout, Ereignisse der Szene
   // Schwache Geräte: Kommt die Bühne im vollen Takt eine Weile nicht mit (Bilder knapp zu spät, also unter etwa
@@ -1206,7 +1235,7 @@ export function initStage(opts = {}) {
       // Ein Ereignis aus dem Schritt selbst kann schon geweckt haben: nie zwei Bilder zugleich bestellen
       if (!raf && !calmTimer) {
         if (next === 2) raf = requestAnimationFrame(frame);
-        else if (next === 1) calmTimer = setTimeout(() => { calmTimer = 0; if (!raf) raf = requestAnimationFrame(frame); }, CALM_MS);
+        else if (next) calmTimer = setTimeout(() => { calmTimer = 0; if (!raf) raf = requestAnimationFrame(frame); }, next === 1 ? CALM_MS : lite ? STROLL_MS * 2 : STROLL_MS);
       }
     }
   }
@@ -1215,7 +1244,8 @@ export function initStage(opts = {}) {
     if (!raf) raf = requestAnimationFrame(frame);
   }
   function step(now) {
-    const raw = (now - last) / 1000 || 0, dt = Math.min(0.05, raw);
+    // Im Gehtakt liegen die Bilder weiter auseinander: Die Schritte müssen trotzdem zum Band passen
+    const raw = (now - last) / 1000 || 0, dt = Math.min(pace === 3 ? 0.14 : 0.05, raw);
     // Im ruhigen Takt liegen die Bilder weit auseinander: Atmen, Lidschlag und Pausen laufen mit der echten Zeit weiter
     const lag = pace === 1 ? Math.min(0.4, raw) - dt : 0;
     last = now;
@@ -1275,6 +1305,10 @@ export function initStage(opts = {}) {
     };
 
     let walking = false, waving = false, knocking = false;
+    // Laufband: Es läuft unter der Figur nach links weg. gait = ihr Tempo gegenüber dem Band (px je Sekunde), daran
+    // hängen die Schritte. stroll = sie geht ruhig auf der Stelle.
+    const band = A.v > 0 && !reduce;
+    let gait = 0, stroll = false;
     let figure = null;      // { st, x, y, k, pose }
     let burst = null;       // { st, x, y, tx, ty, t, fade, k, pose }
     let senderOn = 0, antOn = 0, pulse = false;
@@ -1296,24 +1330,41 @@ export function initStage(opts = {}) {
         if (target > 2) { F.len = Math.max(0, target - 260); F.x = A.rest.x; markSeen(); setPhase('wire'); }
         // sonst läuft sie los, sobald man das Band sieht
         else if (F.t > 0.7 && M.top + A.rest.y - sy < vh - 24) {
-          F.x = -40 * A.k; F.speed = Math.max(95, (A.rest.x - F.x) / 2.4);
+          // F.speed = Tempo gegenüber dem Band: Über den Bildschirm kommt sie um das Tempo des Bands langsamer voran
+          F.x = -40 * A.k; F.speed = Math.max(95, (A.rest.x - F.x) / 2.4, A.v + 45);
           F.at = 'sender'; at = stopOf('sender');
           setPhase('walk');
         }
       }
       if (F.phase === 'walk') {
-        walking = true;
-        F.x += F.speed * dt;
+        walking = true; gait = F.speed;
+        F.x += (F.speed - A.v) * dt;
         if (F.x >= A.rest.x) { F.x = A.rest.x; setPhase('wave'); nudge(0.6); markSeen(); }
       } else if (F.phase === 'wave') {
-        waving = true;
+        // Auf dem laufenden Band winkt sie im Gehen
+        waving = true; walking = band; gait = A.v;
         if (F.t > 1.7) setPhase('here');
       }
       if (F.phase === 'walk' || F.phase === 'wave' || F.phase === 'here') {
         if (!at) { F.len = target; setPhase('wire'); }
         else {
           F.len = at.L;
-          if (at.id === 'sender' && F.phase === 'here') F.x = A.rest.x;
+          if (at.id === 'sender' && F.phase === 'here') {
+            F.x = Math.min(F.x, A.rest.x);
+            if (!band || F.x < A.rest.x - A.drift - 1) { F.x = A.rest.x; swept = false; }
+            if (band) {
+              // Geblendet bleibt sie stehen und zappelt: Das Band nimmt sie ein Stück mit (swept), so lange beschwert
+              // sie sich. Danach holt sie auf, doppelt so schnell wie das Band.
+              if (!swept && dazzle > 0.3 && A.drift > 24 && F.x > A.rest.x - A.drift / 2) swept = true;
+              if (swept) {
+                F.x -= A.v * dt; dazzle = Math.max(dazzle, 0.6);
+                if (F.x <= A.rest.x - A.drift) { F.x = A.rest.x - A.drift; swept = false; }
+              } else {
+                walking = true; gait = A.v; stroll = F.x >= A.rest.x;
+                if (!stroll) { F.x = Math.min(A.rest.x, F.x + A.v * dt); gait = A.v * 2; }
+              }
+            }
+          } else swept = false;
           const gone = sy > at.yDep + at.down ? 1 : sy < at.yArr - at.up ? -1 : 0;
           if (gone || (at.id === 'desk' && pastB)) {
             markSeen();
@@ -1332,6 +1383,8 @@ export function initStage(opts = {}) {
         if (!at) { F.burst = null; F.len = target; setPhase('wire'); }
         else {
           const leaving = F.phase === 'out';
+          // Am Sender zerfällt und entsteht sie mitten im Schritt
+          if (at.id === 'sender' && band) walking = true;
           // Am Schreibtisch läuft die Energie erst vom Rechner über den Monitor zur Antenne. So lange bleibt der Stuhl leer.
           const held = !leaving && at.id === 'desk' && !!M.chain && deskC < M.chain.tAnt;
           if (held) F.t = 0;
@@ -1370,8 +1423,8 @@ export function initStage(opts = {}) {
         if (s) {
           F.at = s.id; F.x = A.rest.x; F.len = s.L;
           F.low = F.dir < 0;
+          rig.pose(s.id === 'sender' && band);
           F.burst = s.st.ext ? null : sample(s.pose, s.st.k);
-          if (s.id === 'desk') rxDue = true;
           setPhase('in');
           pulse = false;
         }
@@ -1381,10 +1434,17 @@ export function initStage(opts = {}) {
     // Körper, Mund und Trägheit der Augen
     const seated = !!figure && figure.pose === 'sit';
     // Geblendet (siehe unten, Stand des letzten Bildes) zappelt die Figur mit den Armen
-    rig.update(dt, { walking, waving, flailing: dazzle > 0.3, knocking, typing: typing && seated, talking: talking && seated, speed: F.speed / A.k, still: reduce });
-    hs.target = talking && !reduce ? mouth(dt) : 0;
+    rig.update(dt, { walking, waving, flailing: dazzle > 0.3, knocking, typing: typing && seated, talking: talking && seated, speed: gait / A.k, step: A.step, still: reduce });
+    // Den Satz über ihrem Kopf (geblendet, siehe unten) spricht sie auch: gut eine Sekunde lang. Bleibt er stehen,
+    // sagt sie ihn nach einer Pause noch einmal.
+    quipT = dazzle > 0.3 ? quipT + dt : 0;
+    const saying = dazzle > 0.3 && quipT % 2.7 < 1.15;
+    hs.target = (talking || saying) && !reduce ? mouth(dt) : 0;
     if (!reduce) {
-      head.update(dt, walking ? Math.sin(rig.state.phase * 2) * 700 : 0);
+      // Die Pupillen hüpfen mit den Schritten, auf der Stelle nur leicht. Die Federn im Kopf vertragen nur kurze
+      // Zeitschritte: Im Gehtakt wird ein Schritt deshalb geteilt.
+      const bounce = walking && gait > 0 ? Math.sin(rig.state.phase * 2) * (stroll ? 240 : 700) : 0, parts = Math.ceil(dt / 0.034) || 1;
+      for (let i = 0; i < parts; i++) head.update(dt / parts, bounce);
       rig.state.t += lag; hs.nextBlink -= lag;
     }
 
@@ -1506,7 +1566,17 @@ export function initStage(opts = {}) {
       else deskC = clamp(deskC + (want ? dt : -3 * dt), 0, ch.max);
       if (deskC !== c0) ticking = true;
       for (const f of ch.fills) fillWire(f.w, (deskC - f.t0) * CHAIN_SPEED);
-      if (rxDue && deskC >= ch.tMon) { rxDue = false; emit('wackel:rx'); }
+      // Die Energie kommt am Monitor an: Sein Rahmen leuchtet kurz auf (desktop/MonitorOS.tsx)
+      const fed = deskC >= ch.tMon;
+      if (fed && !monFed && !reduce) emit('wackel:rx');
+      monFed = fed;
+      // Signal für den Monitor: an, solange die Figur am Schreibtisch sitzt oder sich dort gerade zusammensetzt. So
+      // fährt er mit ihr hoch und geht aus, sobald sie zerfällt. Steht er unter ihr (Handy, Tablet), passen beide
+      // nicht zusammen ins Bild: Dort bleibt er an, sobald die Energie einmal bei ihm war.
+      const sits = F.at === 'desk' && (F.phase === 'here' || (F.phase === 'in' && F.t > 0));
+      if (B.stacked && (fed || sits)) fedOnce = true;
+      const sgn = reduce || (B.stacked ? fedOnce : sits) ? 'on' : 'off';
+      if (sgn !== signal) { signal = sgn; B.scene.setAttribute('data-signal', sgn); }
       const side = Math.abs(F.len - dStop.L) < 1.5 ? 0 : F.len < dStop.L ? -1 : 1;
       if (pcSide !== null && side !== pcSide && visB && !reduce) pcFlash = 0.9;
       pcSide = side;
@@ -1605,7 +1675,8 @@ export function initStage(opts = {}) {
     if (F.phase === 'wait') return M.top + A.rest.y - sy < vh - 24 ? 2 : 0;
     if (F.phase !== phase0 || F.phase === 'walk' || F.phase === 'wave' || F.phase === 'out' || F.phase === 'in') return 2;
     if (moving || F.run > 0 || (F.phase === 'wire' && Math.abs(target - F.len) > 0.05)) return 2;
-    if (ticking || sig || (acting && figOn) || (M.wired && !root.classList.contains('wst-live'))) return 2;
+    if (ticking || sig || (M.wired && !root.classList.contains('wst-live'))) return 2;
+    if (acting && figOn) return stroll && !waving && dazzle === 0 && hs.squint <= 0.01 && senderOn === 0 ? 3 : 2;
     return figOn ? 1 : 0;
   }
 
@@ -1696,6 +1767,7 @@ export function initStage(opts = {}) {
     window.removeEventListener('contact:sent', onSent);
     clearTimeout(wireTimer); clearTimeout(sentTimer);
     root.classList.remove('wst-on', 'wst-wired', 'wst-live');
+    for (const el of document.querySelectorAll('.wscene[data-signal]')) el.removeAttribute('data-signal');
     if (M.G) delete M.G.el.dataset.figure;
     if (charged) charged.classList.remove('is-charged');
     for (const w of wires.values()) w.svg.remove();

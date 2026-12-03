@@ -168,9 +168,9 @@ const SHOE_SIDE_FAR = ['cccccc....', 'cccccccccb', 'nnnnnnnnnn'];
 
 const TAU = Math.PI * 2;
 /** Halbe Schrittlänge in Körper-Pixeln: So weit steht der Fuß beim Gehen vor und hinter der Hüfte. */
-const STEP = 5.5;
-/** Schrittlänge in Figur-Einheiten je halbem Umlauf der Phase. Daran hängt, wie schnell die Phase laufen muss. */
-export const STRIDE = STEP * 2 * PX;
+export const STEP = 5.5;
+/** Weiter als so reichen die Beine nicht (gestreckt, Fuß am Boden). */
+export const STEP_MAX = 6.5;
 
 export function createBody() {
   const art = new Uint8Array(AW * AH), lay = new Uint8Array(AW * AH);
@@ -233,6 +233,16 @@ export function createBody() {
     R(hx, -56, 4, 1, 'd');
     M(hx - 3, -63, HAND_OPEN);
   };
+  // Hinterer Arm winkt im Gehen: derselbe Schwung wie von vorn, der Ärmel liegt im Schatten des Körpers
+  // Der Unterarm zeigt schräg nach außen: So steht die Hand frei neben dem Kopf.
+  const armWaveFar = (f) => {
+    const ex = 12, ey = -41, wx = 19 + f * 2.6, wy = -50;
+    limb(5, -39, ex, ey, 5, ['F', 'f', 'e']);
+    limb(ex, ey, wx, wy, 4, ['F', 'f', 'e']);
+    const hx = Math.round(wx - 2);
+    R(hx, wy - 3, 4, 1, 'e');
+    M(hx - 3, wy - 10, HAND_OPEN);
+  };
   // Arm zappelt: wie beim Winken erhoben, der Unterarm schlägt hin und her und hebt und senkt sich dabei.
   // side = −1 links, +1 rechts, p = Phase
   const armFlail = (side, p) => {
@@ -274,13 +284,13 @@ export function createBody() {
   };
   // Fuß beim Gehen relativ zur Hüfte: Im Stand wandert er gleichmäßig nach hinten (so rutscht er nicht über den
   // Boden), im Schwung hebt er sich und holt nach vorn aus.
-  const stepAt = (p) => {
+  const stepAt = (p, step) => {
     p = ((p % TAU) + TAU) % TAU;
     if (p < Math.PI) {
       const u = p / Math.PI;
-      return { x: -STEP + STEP * (1 - Math.cos(u * Math.PI)), lift: Math.sin(u * Math.PI) * 3.2 };
+      return { x: -step + step * (1 - Math.cos(u * Math.PI)), lift: Math.sin(u * Math.PI) * 3.2 };
     }
-    return { x: STEP - 2 * STEP * ((p - Math.PI) / Math.PI), lift: 0 };
+    return { x: step - 2 * step * ((p - Math.PI) / Math.PI), lift: 0 };
   };
 
   // ---------- Haltungen ----------
@@ -303,11 +313,12 @@ export function createBody() {
     else armDown(1);
   }
 
-  /** Geht nach rechts. ph = Phase des Schritts: Ein halber Umlauf ist ein Schritt. */
-  function side(ph) {
+  /** Geht nach rechts. ph = Phase des Schritts: Ein halber Umlauf ist ein Schritt. step = halbe Schrittlänge,
+   *  wave 0…1 = der hintere Arm winkt dabei (f = Neigung des Unterarms). */
+  function side(ph, { step = STEP, wave = 0, f = 0 } = {}) {
     const hipY = -17;
     const leg = (near) => {
-      const s = stepAt(ph + (near ? 0 : Math.PI)), hx = near ? -2 : 2;
+      const s = stepAt(ph + (near ? 0 : Math.PI), step), hx = near ? -2 : 2;
       const k = ik(hx, hipY, hx + 1 + s.x, -3 - s.lift, 7.8, 7.8, -1);
       const tones = near ? ['P', 'p', 'q'] : ['G', 'g', 'x'];
       limb(hx, hipY + 1, k.ex, k.ey, 6, tones);
@@ -325,7 +336,7 @@ export function createBody() {
       R(wx - 2, wy + 1, 4, 1, near ? 'd' : 'e');
       M(wx - 2, wy + 2, near ? HAND_SIDE : HAND_SIDE_FAR);
     };
-    arm(false);
+    if (wave > 0.5) armWaveFar(f); else arm(false);
     leg(false);
     part(() => leg(true));
     part(() => torsoQ(-10, -18));
@@ -411,7 +422,7 @@ export function createBody() {
 
   return {
     front: (g, o) => render(g, () => front(o)),
-    side: (g, ph) => render(g, () => side(ph)),
+    side: (g, ph, o) => render(g, () => side(ph, o)),
     seat: (g, o) => render(g, () => seat(o)),
   };
 }

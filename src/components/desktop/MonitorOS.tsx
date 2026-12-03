@@ -20,7 +20,11 @@ import { CursorFx } from './CursorFx';
 import './desktop.css';
 
 // Monitor der Wackelkopf-Figur als kleiner Desktop: Symbole, Fenster und eine Taskleiste im Stil der Seite.
-// Der Monitor fährt hoch, wenn die Figur durchs Kabel ankommt ('wackel:rx'), spätestens kurz nachdem er im Bild ist.
+// Der Monitor läuft nur, solange die Figur am Schreibtisch sitzt: Die Bühne (game/stage.js) schreibt dafür data-signal
+// an die Szene. Mit 'on' fährt er hoch (während sie sich zusammensetzt), mit 'off' geht er aus (sie zerfällt). Fenster
+// und Stand bleiben dabei erhalten. Kommt die Energie durchs Kabel bei ihm an ('wackel:rx'), leuchtet sein Rahmen
+// kurz auf. Hängt er an keinem Kabel (kein data-signal, die Bühne läuft nicht), geht er von allein an, kurz nachdem
+// er im Bild ist, und hat einen Knopf zum Einschalten.
 // Ab 600 px Breite liegen die Fenster frei auf dem Desktop und lassen sich verschieben, darunter füllen sie ihn aus.
 // Was der Besucher öffnet, kommentiert die Figur ('wackel:say', components/sections/About.tsx). Steht sie über dem
 // Monitor (Handy, Tablet), erscheint ihr Satz zusätzlich als Zeile über der Taskleiste; die Fenster rücken dafür zusammen.
@@ -108,6 +112,8 @@ export function MonitorOS() {
   // Wer weniger Bewegung möchte, bekommt kein Hochfahren: Der Desktop ist von Anfang an da
   const [power, setPower] = useState<'off' | 'boot' | 'on'>(() => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'on' : 'off'));
   const [rx, setRx] = useState(false);
+  // Die Szene hängt am Kabel der Bühne (data-signal): Dann schaltet nur die Figur den Monitor. null = noch offen
+  const [cabled, setCabled] = useState<boolean | null>(null);
   const [file, setFile] = useState('jannik.ts');
   const [said, setSaid] = useState('');
   const [toast, setToast] = useState(false);
@@ -131,11 +137,13 @@ export function MonitorOS() {
   const guest = useRef<WinId | null>(null);      // Fenster, das von außerhalb des Monitors geöffnet wurde ('desktop:open')
 
   // ---------- Einschalten ----------
+  const signal = useCallback(() => screenRef.current?.closest('.wscene')?.getAttribute('data-signal') ?? null, []);
   const boot = useCallback((now = false) => {
+    if (signal() === 'off') return;                // am Kabel ohne Signal: Die Figur sitzt nicht am Platz
     if (powerRef.current !== 'off') { if (now) setPower('on'); return; }
     const quick = now || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setPower(quick ? 'on' : 'boot');
-  }, []);
+  }, [signal]);
   useEffect(() => {
     if (power !== 'boot') return;
     const id = window.setTimeout(() => setPower('on'), BOOT_MS);
@@ -146,9 +154,20 @@ export function MonitorOS() {
 
   useEffect(() => {
     let rxTimer = 0, seenTimer = 0;
-    // Figur kommt durchs Kabel an: Bildschirm leuchtet kurz auf und fährt hoch
-    const onRx = () => { boot(); setRx(true); window.clearTimeout(rxTimer); rxTimer = window.setTimeout(() => setRx(false), 900); };
-    const onLand = () => boot();
+    const el = screenRef.current, scene = el?.closest('.wscene') ?? null;
+    // Die Energie kommt durchs Kabel an: Der Rahmen leuchtet kurz auf
+    const onRx = () => { setRx(true); window.clearTimeout(rxTimer); rxTimer = window.setTimeout(() => setRx(false), 900); };
+    // Signal der Bühne: an = die Figur setzt sich an den Platz, aus = sie hat ihn verlassen
+    const sync = () => {
+      const s = signal();
+      setCabled((c) => (s !== null ? true : c === null ? null : false));
+      if (s === 'on') boot(); else if (s === 'off') setPower('off');
+    };
+    const wire = scene && 'MutationObserver' in window ? new MutationObserver(sync) : null;
+    wire?.observe(scene as Element, { attributes: true, attributeFilter: ['data-signal'] });
+    sync();
+    // Bis hierhin kein Signal: Der Monitor steht für sich und bekommt seinen Knopf
+    const lone = window.setTimeout(() => setCabled((c) => c ?? false), 1200);
     // Die Vorstellung beginnt: Das Terminal gehört nach vorn, der Desktop ist dann sofort da. Ausnahme: Der Besucher
     // hat gerade von außen ein Fenster geholt (Klick auf die Einblendung eines Erfolgs) und die Figur kommt erst
     // dabei an. Dann bleibt sein Fenster vorn und das Terminal geht dahinter auf.
@@ -160,10 +179,9 @@ export function MonitorOS() {
       if (TERMINAL) dispatch({ type: 'open', id: 'terminal', back: !!win && win.open && !win.min });
     };
     window.addEventListener('wackel:rx', onRx);
-    window.addEventListener('wackel:land', onLand);
     window.addEventListener('wackel:cue', onCue);
-    // Ohne Figur (sie wartet noch im Kabel oder die Bühne läuft nicht) geht der Monitor von allein an
-    const el = screenRef.current;
+    // Ohne Kabel (die Bühne läuft nicht oder hat den Schreibtisch nicht angeschlossen) geht der Monitor von allein an,
+    // kurz nachdem er im Bild ist. Am Kabel bleibt boot() ohne Signal wirkungslos.
     const watch = el && 'IntersectionObserver' in window
       ? new IntersectionObserver(([entry]) => {
         window.clearTimeout(seenTimer);
@@ -172,13 +190,12 @@ export function MonitorOS() {
       : null;
     if (watch && el) watch.observe(el); else boot(true);
     return () => {
-      window.clearTimeout(rxTimer); window.clearTimeout(seenTimer);
-      watch?.disconnect();
+      window.clearTimeout(rxTimer); window.clearTimeout(seenTimer); window.clearTimeout(lone);
+      watch?.disconnect(); wire?.disconnect();
       window.removeEventListener('wackel:rx', onRx);
-      window.removeEventListener('wackel:land', onLand);
       window.removeEventListener('wackel:cue', onCue);
     };
-  }, [boot]);
+  }, [boot, signal]);
 
   // Solange der Monitor aus ist, ist der Desktop weder klickbar noch per Tabulatortaste erreichbar
   useEffect(() => { deskRef.current?.toggleAttribute('inert', power !== 'on'); }, [power]);
@@ -263,8 +280,9 @@ export function MonitorOS() {
       const id = (e as CustomEvent<unknown>).detail;
       if (!isWin(id) || (id === 'terminal' && !TERMINAL)) return;
       guest.current = id;
+      // Sitzt die Figur noch nicht am Platz, geht der Monitor erst mit ihr an: Sie kommt, sobald er im Bild ist
       boot(true);
-      deskRef.current?.removeAttribute('inert');      // sofort, damit der Fokus gleich ins Fenster kann
+      if (signal() !== 'off') deskRef.current?.removeAttribute('inert');      // sofort, damit der Fokus gleich ins Fenster kann
       const el = screenRef.current;
       if (el) {
         // Monitor in die Bildmitte, aber nie unter den Header: Auf kleinen Handys ist er fast so hoch wie das Bild
@@ -277,7 +295,7 @@ export function MonitorOS() {
     };
     window.addEventListener('desktop:open', onOpen);
     return () => window.removeEventListener('desktop:open', onOpen);
-  }, [boot, openWin, openApp]);
+  }, [boot, signal, openWin, openApp]);
 
   // Neuer Erfolg: Der Zähler in der Taskleiste leuchtet kurz auf
   useEffect(() => {
@@ -468,12 +486,15 @@ export function MonitorOS() {
         </div>
         {power !== 'on' && (
           <div className="wos-boot">
-            {power === 'off' ? (
+            {power === 'off' ? (cabled === null ? null : cabled ? (
+              // Am Kabel schaltet nur die Figur: kein Knopf, der Monitor wartet auf das Signal
+              <p className="wos-power wos-power--wait"><i aria-hidden /><span>{t('os.noSignal')}</span></p>
+            ) : (
               <button type="button" className="wos-power" onClick={() => boot()}>
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M12 3.5v7.5M7 6.3a7.5 7.5 0 1 0 10 0" /></svg>
                 <span>{t('os.power')}</span>
               </button>
-            ) : (
+            )) : (
               <div className="wos-booting" role="status">
                 <b>hoffja<i>OS</i></b>
                 <span className="wos-boot-bar"><i /></span>

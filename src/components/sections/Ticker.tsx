@@ -9,7 +9,8 @@ const RADIUS = 120;
  * Wo die Maus ist, glüht das Band orange, die Kante leuchtet weiß auf
  * und die Buchstaben werden orange. Mit dem Cursor im Band zieht es das Spotlight in sich hinein
  * (data-spot, siehe fx/Spotlight.tsx), beim Verlassen läuft ein Puls über beide Kanten (.spot-pulse).
- * Auf dem Band läuft einmal die Wackelkopf-Figur rein und winkt (siehe game/stage.js).
+ * Auf dem Band läuft die Wackelkopf-Figur rein, winkt und geht dann auf der Stelle gegen das Band an: Die Bühne
+ * (game/stage.js) liest dafür das Tempo der Zeile (.ticker-run) aus.
  */
 export function Ticker() {
   const { t } = useLang();
