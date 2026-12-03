@@ -5,6 +5,7 @@
 // Vor der ersten Runde kommt die Figur als Energie aus dem Kabel der Seite (game/stage.js) ins Spielfeld.
 
 import { PAL } from './rig';
+import { calmMotion } from '../lib/motion';
 
 /**
  * Richtet das Spiel auf den übergebenen Elementen ein.
@@ -15,7 +16,6 @@ import { PAL } from './rig';
 export function initFlug(els, opts) {
   const { stage, canvas, over, titleEl, textEl, startBtn, goLink, mEl, modEl, bestEl } = els;
   let g = canvas.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MONO = opts.font || '"Fira Code", ui-monospace, monospace';
   const ASSETS = opts.assets || '/assets/game/';
 
@@ -357,7 +357,7 @@ export function initFlug(els, opts) {
   const BEAM = 0.85; // Dauer in Sekunden, wie auf der Bühne
   const PORT = { x: 0, y: FLOOR - 52 }; // Anschluss: linker Rand, Brusthöhe der Figur
   stage.dataset.portY = (PORT.y / H).toFixed(4);
-  const wired = !reduce && document.documentElement.classList.contains('wst-on');
+  const wired = document.documentElement.classList.contains('wst-on');
   const beamBy = performance.now() + 3500; // meldet sich die Bühne bis dahin nicht, kommt die Figur von allein
   const fig = { t: wired ? 0 : 1, parts: null, told: null }; // t: 0 = im Kabel, 1 = steht im Spielfeld
   function figWanted() {
@@ -500,7 +500,7 @@ export function initFlug(els, opts) {
   const BUBBLE_RY = 60;
   function drawBubble(cx, cy) {
     const px = 4;
-    const k = 1 + (reduce ? 0 : Math.sin(time * 2.6) * 0.04);
+    const k = 1 + Math.sin(time * 2.6) * 0.04;
     const rx = BUBBLE_RX * k;
     const ry = BUBBLE_RY * k;
     g.globalAlpha = 0.1;
@@ -646,7 +646,7 @@ export function initFlug(els, opts) {
       const rows = BUG[Math.floor(time * 5 + t.ph) % 2];
       const x0 = t.x - (rows[0].length * px) / 2;
       const y0 = t.y - (rows.length * px) / 2;
-      if (!reduce && Math.sin(time * 7 + t.ph * 3) > 0.86) {
+      if (Math.sin(time * 7 + t.ph * 3) > 0.86) {
         sprite(rows, { x: 'rgba(16,185,129,0.85)', a: C.leg, e: C.white, w: C.white }, x0 - 5, y0, px);
         sprite(rows, { x: 'rgba(245,130,32,0.85)', a: C.leg, e: C.white, w: C.white }, x0 + 5, y0 + 2, px);
         g.fillStyle = C.night;
@@ -858,7 +858,7 @@ export function initFlug(els, opts) {
   }
 
   function jolt(amount, light = 0) {
-    if (reduce) return;
+    if (calmMotion()) return;      // „weniger Bewegung“: Das Spielfeld wackelt und blitzt nicht (lib/motion.ts)
     shake = Math.max(shake, amount);
     flash = Math.max(flash, light);
   }
@@ -1017,7 +1017,7 @@ export function initFlug(els, opts) {
       if ((hold || boost > 0) && Math.random() < 0.7) {
         puffs.push({ x: p.x - 16, y: p.y - 2, vx: -speed * 0.5 + rand(-30, 30), vy: rand(60, 170), s: rand(5, 10), life: 1, colour: Math.random() < 0.3 ? C.tang : '#51605a' });
       }
-      if (!reduce && (boost > 0 || speed > 430) && Math.random() < (boost > 0 ? 0.9 : 0.25)) {
+      if ((boost > 0 || speed > 430) && Math.random() < (boost > 0 ? 0.9 : 0.25)) {
         streaks.push({ x: W + 10, y: rand(CEIL + 10, FLOOR - 10), len: rand(40, 120) });
       }
 
@@ -1170,9 +1170,9 @@ export function initFlug(els, opts) {
       fig.told = waiting;
       if (opts.onFigure) opts.onFigure(waiting);
     }
-    if (state === 'crash' && crashT > 0.72 && !reduce) dt *= 0.35;
+    if (state === 'crash' && crashT > 0.72) dt *= 0.35;
     if (live) {
-      if (!(reduce && state !== 'run' && state !== 'crash')) update(dt);
+      update(dt);
       draw();
     }
     calm = false;
@@ -1181,9 +1181,7 @@ export function initFlug(els, opts) {
       || (state === 'ready' && fig.t >= 1 && !!opts.talking && opts.talking())
       || shake > 0.3 || flash > 0.01 || puffs.length > 0 || pops.length > 0;
     if (quick) raf = requestAnimationFrame(frame);
-    else if (!reduce) { calm = true; calmTimer = setTimeout(() => { calmTimer = 0; if (!raf) raf = requestAnimationFrame(frame); }, CALM_MS); }
-    // ohne Bewegung: Das Standbild bleibt, bis sich der Zustand ändert (alle 400 ms nachsehen)
-    else calmTimer = setTimeout(() => { calmTimer = 0; if (!raf) raf = requestAnimationFrame(frame); }, 400);
+    else { calm = true; calmTimer = setTimeout(() => { calmTimer = 0; if (!raf) raf = requestAnimationFrame(frame); }, CALM_MS); }
   }
 
   let result = null; // letzte Runde: { m, record, wrote }
@@ -1252,7 +1250,7 @@ export function initFlug(els, opts) {
     stage.classList.add('is-running');
     canvas.focus({ preventScroll: true });
     const r = stage.getBoundingClientRect();
-    if (r.top < 64 || r.bottom > innerHeight) stage.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    if (r.top < 64 || r.bottom > innerHeight) stage.scrollIntoView({ block: 'center', behavior: calmMotion() ? 'auto' : 'smooth' });
     wake();
   }
 

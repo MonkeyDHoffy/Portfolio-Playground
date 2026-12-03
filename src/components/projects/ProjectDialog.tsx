@@ -64,7 +64,6 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
   if (index === null) return null;
   const p = projects[index];
   const color = colorOf(index);
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   return createPortal(
     <div className="pd-back" onClick={onClose}>
@@ -77,7 +76,7 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
         <button type="button" className="pd-close" onClick={onClose} aria-label={t('projects.close')}>✕</button>
         <div className="pd-grid">
           <div className="pd-media">
-            <ProjectMedia key={p.key} project={p} color={color} playing={!reduce} ratio="16 / 10" large />
+            <ProjectMedia key={p.key} project={p} color={color} playing ratio="16 / 10" large />
           </div>
           <div className="pd-text">
             {p.origin && <p className="pd-origin" style={{ color }}>{projectOrigins[p.origin][lang]}</p>}
@@ -150,9 +149,6 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
         @media (max-width: 860px) {
           .pd-grid { grid-template-columns: 1fr; }
           .pd-text { padding: 20px 20px 16px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .pd-back, .pd-panel { animation: none; }
         }
       `}</style>
     </div>,

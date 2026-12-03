@@ -174,12 +174,6 @@ export const projectTileCss = `
     box-shadow: inset 0 0 0 1px rgba(245, 130, 32, 0.4), inset 0 0 30px rgba(245, 130, 32, 0.2), inset 0 0 44px rgba(0, 0, 0, 0.35);
   }
   @keyframes pt-breathe { 50% { opacity: 0.66; } }
-  @media (prefers-reduced-motion: reduce) {
-    .pt-off, .pt-lap { display: none; }
-    .pt-window[data-power="on"]::before { animation: none; }
-    .pt[data-boot] .pt-text, .pt[data-power="off"] .pt-text { transition: none; }
-    .pt[data-power="on"][data-boot] .pm { animation: none; }
-  }
 
   /* ---------- Lichtkante ---------- */
   /* Der Textteil hängt unter einer leuchtenden Linie statt unter einem schwarzen Strich: Smaragd läuft in Orange,

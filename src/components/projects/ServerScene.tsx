@@ -8,7 +8,7 @@ import { useOnScreen } from './useOnScreen';
  * Bildfläche der Karte „Eigener Server“: Im Server bauen sich drei Container Schicht für Schicht auf, über das Kabel
  * kommt Energie an, und sobald ein Container läuft, geht darüber seine Seite an. Der dritte Container ist der kleine
  * Dienst, der die Zahlen für das GitHub-Fenster im Monitor holt (betrieb/third/compose.yaml).
- * Gezeichnet als SVG, bewegt über CSS. Bei reduzierter Bewegung steht das Endbild: alles läuft.
+ * Gezeichnet als SVG, bewegt über CSS.
  */
 
 const NAMES: Record<Lang, [string, string, string]> = {
@@ -166,16 +166,11 @@ export const serverCss = `
   ${frames}
   @keyframes sv-dots { to { transform: translateX(${DOT.toFixed(3)}px); } }
   @keyframes sv-halo { from { opacity: 0.1; transform: scale(0.8); } to { opacity: 0.3; transform: scale(1.1); } }
-  @media (prefers-reduced-motion: no-preference) {
-    .sv-box, .sv-layer, .sv-led, .sv-win, .sv-on, .sv-ping, .sv-piece { animation-duration: ${TOTAL}s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
-    .sv-power, .sv-link { animation-duration: ${TOTAL}s; animation-timing-function: linear; animation-iteration-count: infinite; }
-    .sv-out { animation: sv-out ${TOTAL}s linear infinite; }
-    .sv-flow { animation: sv-flow ${TOTAL}s linear infinite, sv-dots ${(DOT / 60.02).toFixed(3)}s linear infinite; }
-    .sv-halo { animation: sv-halo 1.5s ease-in-out infinite alternate; }
-    /* Außer Sicht läuft nichts: Die Szene zeigt ihr Endbild und belegt keine eigenen Ebenen im Browser */
-    .sv:not(.is-run) * { animation: none !important; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .sv * { animation: none !important; }
-  }
+  .sv-box, .sv-layer, .sv-led, .sv-win, .sv-on, .sv-ping, .sv-piece { animation-duration: ${TOTAL}s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
+  .sv-power, .sv-link { animation-duration: ${TOTAL}s; animation-timing-function: linear; animation-iteration-count: infinite; }
+  .sv-out { animation: sv-out ${TOTAL}s linear infinite; }
+  .sv-flow { animation: sv-flow ${TOTAL}s linear infinite, sv-dots ${(DOT / 60.02).toFixed(3)}s linear infinite; }
+  .sv-halo { animation: sv-halo 1.5s ease-in-out infinite alternate; }
+  /* Außer Sicht läuft nichts: Die Szene zeigt ihr Endbild und belegt keine eigenen Ebenen im Browser */
+  .sv:not(.is-run) * { animation: none !important; }
 `;

@@ -299,6 +299,7 @@ export const translations = {
     on:    { de: 'Sparmodus aktiv', en: 'Lite mode active' },
     full:  { de: 'Volle Effekte', en: 'Full effects' },
     label: { de: 'Volle Effekte einschalten', en: 'Turn on full effects' },
+    hide:  { de: 'Hinweis ausblenden', en: 'Hide note' },
   },
   footer: {
     copyright: { de: '© Jannik Hoff 2026', en: '© Jannik Hoff 2026' },

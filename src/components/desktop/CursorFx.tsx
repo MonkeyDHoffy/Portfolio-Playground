@@ -6,7 +6,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 //  – hinein: Ein Ring zieht sich um den Zeiger zusammen, ein größeres Abbild des Zeigers fällt in ihn hinein.
 //    Beides läuft mit der Maus mit.
 //  – hinaus: Der grüne Zeiger bleibt dort stehen, wo er im Bildschirm zuletzt war, und löst sich auf.
-// Nur für die Maus. Bei „weniger Bewegung“ wechselt der Zeiger ohne Übergang.
+// Nur für die Maus.
 
 type Shape = 'arrow' | 'hand' | 'text';
 // gleiche Aufteilung wie in desktop.css
@@ -33,7 +33,6 @@ export function CursorFx({ screen, on }: Props) {
   useEffect(() => {
     const el = screen.current, box = layer.current;
     if (!el || !box) return;
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     const timers = new Set<number>();
     let ring: HTMLElement | null = null;      // Ring, der gerade mit dem Zeiger läuft
 
@@ -53,7 +52,6 @@ export function CursorFx({ screen, on }: Props) {
       return fx;
     };
     const enter = (x: number, y: number, shape: Shape) => {
-      if (calm.matches) return;
       ring?.remove();
       ring = show('in', x, y, shape);
     };
@@ -81,7 +79,7 @@ export function CursorFx({ screen, on }: Props) {
       last.current = null;
       ring?.remove();
       ring = null;
-      if (was && on && !calm.matches) show('out', was.x, was.y, was.shape);
+      if (was && on) show('out', was.x, was.y, was.shape);
     };
 
     el.addEventListener('pointerenter', onEnter);

@@ -82,7 +82,6 @@ function WackelStage() {
   const run = useRef<{ lines: string[]; i: number; cues: boolean }>({ lines: [], i: 0, cues: false });
 
   useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     // skip: Der Knopf „Text sofort zeigen“ ist dabei. Für den kurzen Satz zu einer Folie entfällt er.
     const play = async (lines: string[], cues = false, skip = true) => {
@@ -94,7 +93,6 @@ function WackelStage() {
         run.current.i = n;
         if (cues) cue(n);
         setFull(line);
-        if (reduce) { setShown(line); await wait(1400); if (id !== job.current) return; continue; }
         setTyping(true); say(true);
         for (let i = 1; i <= line.length; i++) {
           if (id !== job.current) return;

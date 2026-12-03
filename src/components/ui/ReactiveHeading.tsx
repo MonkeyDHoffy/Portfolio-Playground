@@ -22,7 +22,6 @@ export function ReactiveHeading({ as: Tag = 'h2', text, className, style, id }: 
   useEffect(() => {
     const head = ref.current;
     if (!head) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const chars = Array.from(head.querySelectorAll<HTMLSpanElement>('.ch'));
     let x = 0;

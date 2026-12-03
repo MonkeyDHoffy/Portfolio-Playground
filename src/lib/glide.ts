@@ -5,6 +5,8 @@
  * Die Fahrt hat ein festes Tempo mit sanftem Anlauf und Auslauf, ihre Dauer hängt an der Strecke. Mausrad, Finger,
  * Taste oder ein Griff in die Seite brechen sie ab. Wer weniger Bewegung möchte, springt sofort ans Ziel.
  */
+import { calmMotion } from './motion';
+
 const SHORT = 700;      // bis zu dieser Strecke (px) wächst die Dauer mit der Strecke …
 const BASE_MS = 1500;   // … bis hierhin, danach langsamer weiter
 const MAX_MS = 4200;
@@ -60,7 +62,7 @@ export function watchGlide(): () => void {
       if (!el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '-1'); el.style.outline = 'none'; }
       el.focus({ preventScroll: true });
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { jump(goal(el)); halt(); return; }
+    if (calmMotion()) { jump(goal(el)); halt(); return; }
     glide(el);
   };
   const onKey = (e: KeyboardEvent) => { if (KEYS.has(e.key)) halt(); };

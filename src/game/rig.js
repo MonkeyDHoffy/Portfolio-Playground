@@ -47,16 +47,14 @@ const SHELL_SHINE = new Path2D('M-38.6 -106 C-37.2 -90 -36.6 -66 -34 -48');
 export function createRig() {
   // hit = 0…1 Schlag der klopfenden Faust, fist = ihre Lage relativ zum Fußpunkt (für die Ringe auf der Scheibe)
   // step = halbe Schrittlänge in Körper-Pixeln
-  const st = { t: 0, walk: 0, wave: 0, flail: 0, type: 0, gest: 0, phase: 0, step: STEP, knock: 0, kph: 0, hit: 0, fist: { x: 0, y: 0 }, still: false };
+  const st = { t: 0, walk: 0, wave: 0, flail: 0, type: 0, gest: 0, phase: 0, step: STEP, knock: 0, kph: 0, hit: 0, fist: { x: 0, y: 0 } };
   const pix = createBody();
   // Kinn über dem Fußpunkt: SINK Körper-Pixel unter der Oberkante des Kragens
   const chinY = (SINK - CHIN) * PX;
 
   /** Zustand weich nachführen. speed = Laufgeschwindigkeit gegenüber dem Boden in Figur-Einheiten je Sekunde (0 = sie
    *  hält mitten im Schritt inne), step = halbe Schrittlänge in Körper-Pixeln. */
-  function update(dt, { walking = false, waving = false, flailing = false, knocking = false, typing = false, talking = false, speed = 0, step = STEP, still = false } = {}) {
-    st.still = still;
-    if (still) { st.walk = walking ? 1 : 0; st.wave = waving ? 1 : 0; st.flail = 0; st.type = 0; st.gest = 0; st.knock = 0; st.hit = 0; return; }
+  function update(dt, { walking = false, waving = false, flailing = false, knocking = false, typing = false, talking = false, speed = 0, step = STEP } = {}) {
     st.t += dt;
     // Klopfen: Arm heben, dann drei, vier Schläge
     if (knocking && st.knock < 0.05) st.kph = -Math.PI;
@@ -185,7 +183,7 @@ export function createRig() {
     if (lit) { g.shadowColor = glow; g.shadowBlur = 6; }
     g.fillStyle = glow; g.beginPath(); g.arc(-7.4, 0, 1.7, 0, TAU); g.fill();
     g.restore();
-    if (lit && !st.still) {
+    if (lit) {
       g.strokeStyle = PAL.tangerine; g.lineWidth = 1.1; g.lineCap = 'round';
       for (let i = 0; i < 3; i++) {
         const ph = (now / 420 + i / 3) % 1;
@@ -199,8 +197,8 @@ export function createRig() {
 
   // Läuft gerade ein Übergang (Arm hebt oder senkt sich, Schritt läuft aus)? Dauerzustände meldet der Aufrufer selbst.
   const mid = (v) => v > 0.004 && v < 0.996;
-  const busy = () => !st.still && (mid(st.walk) || mid(st.wave) || mid(st.flail) || mid(st.type) || mid(st.gest) || st.knock > 0.004
-    || Math.abs(st.phase - Math.round(st.phase / Math.PI) * Math.PI) > 0.004);
+  const busy = () => mid(st.walk) || mid(st.wave) || mid(st.flail) || mid(st.type) || mid(st.gest) || st.knock > 0.004
+    || Math.abs(st.phase - Math.round(st.phase / Math.PI) * Math.PI) > 0.004;
 
   return { update, pose, stand, sit, chair, keyboard, sender, busy, state: st };
 }

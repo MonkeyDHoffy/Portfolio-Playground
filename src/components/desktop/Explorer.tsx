@@ -89,7 +89,6 @@ export function Explorer({ root, path, onNav, onProject, onApp, say }: Props) {
       lock.getAnimations().forEach((a) => a.cancel());
       lock.animate([{ color: TANGERINE }, { color: TANGERINE, offset: 0.6 }, { color: getComputedStyle(lock).color }], { duration: 900 });
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     el.getAnimations().forEach((a) => { if (!(a instanceof CSSTransition)) a.cancel(); });
     el.animate({ transform: ['none', 'translateX(-4px)', 'translateX(4px)', 'translateX(-2px)', 'none'] }, { duration: 320, easing: 'ease-out' });
   };
@@ -235,13 +234,13 @@ function ProjectInfo({ p, onClip }: { p: Project; onClip?: () => void }) {
   );
 }
 
-/** Clip eines Projekts: läuft ohne Ton los, außer der Besucher möchte weniger Bewegung. */
+/** Clip eines Projekts: läuft ohne Ton los. */
 function Clip({ p }: { p: Project }) {
   const { t } = useLang();
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
-    if (!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!v) return;
     v.play().catch(() => { /* Autoplay gesperrt: Das Standbild bleibt stehen, die Bedienleiste ist da */ });
   }, []);
   return (

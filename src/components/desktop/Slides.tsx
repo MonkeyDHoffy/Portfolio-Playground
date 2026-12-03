@@ -28,8 +28,7 @@ const HOLD_MS = 350;
 
 /**
  * Präsentation im Monitor: Jannik stellt sich in fünf Folien vor (data/slides.ts). Sie läuft von allein, sobald sie
- * zu sehen ist, etwa sechs Sekunden je Folie, und lässt sich durchklicken, anhalten und neu starten. Wer weniger
- * Bewegung möchte, blättert selbst.
+ * zu sehen ist, etwa sechs Sekunden je Folie, und lässt sich durchklicken, anhalten und neu starten.
  * Die Figur am Schreibtisch sagt zu jeder Folie einen Satz ('wackel:slide', gehört von About.tsx). Kommt sie an
  * oder wechselt die Sprache, fragt sie mit 'wackel:intro' nach: Liegt die Präsentation vorn, übernimmt sie die
  * Vorstellung und nennt den Satz der Folie, die gerade zu sehen ist.
@@ -38,10 +37,9 @@ const HOLD_MS = 350;
  */
 export function Slides({ front, on, stories = false, onEnd }: Props) {
   const { t, lang } = useLang();
-  const [calm] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [i, setI] = useState(0);
   const [round, setRound] = useState(0);          // Neustart: Die erste Folie spielt ihre Bewegung noch einmal
-  const [paused, setPaused] = useState(calm);
+  const [paused, setPaused] = useState(false);
   const [done, setDone] = useState(false);
   const [seen, setSeen] = useState(false);        // im Bild
   const [hosted, setHosted] = useState(false);    // Die Figur sitzt am Schreibtisch und erzählt mit
@@ -154,7 +152,7 @@ export function Slides({ front, on, stories = false, onEnd }: Props) {
     <article key={`${slide.id}:${round}`} className={`wsl-slide wsl-slide--${slide.id}`} aria-roledescription={t('os.slides.slide')} aria-label={count(i)}>
       <div className="wsl-copy">
         {slide.kicker && <p className="wsl-kicker">{slide.kicker[lang]}</p>}
-        <h3 className="wsl-title">{slide.id === 'hello' ? <Typed text={slide.title[lang]} still={calm} /> : slide.title[lang]}</h3>
+        <h3 className="wsl-title">{slide.id === 'hello' ? <Typed text={slide.title[lang]} /> : slide.title[lang]}</h3>
         {slide.id === 'hello' && <i className="wsl-line" aria-hidden />}
         {slide.text && <p className="wsl-text">{slide.text[lang]}</p>}
       </div>
@@ -165,7 +163,7 @@ export function Slides({ front, on, stories = false, onEnd }: Props) {
       {slide.id === 'build' && !stories && <p className="wsl-close">{DECK_CLOSE[lang]}</p>}
     </article>
   );
-  const state = `${paused ? ' is-paused' : ''}${done ? ' is-done' : ''}${calm ? ' is-calm' : ''}`;
+  const state = `${paused ? ' is-paused' : ''}${done ? ' is-done' : ''}`;
   if (stories) {
     return (
       <div className={`wsl wsl--story${state}`} ref={rootRef} tabIndex={-1} data-autofocus onKeyDown={onKey}>
@@ -225,19 +223,17 @@ function Glyph({ d, size = 16 }: { d: string; size?: number }) {
 
 /**
  * Überschrift, die sich tippt. Der ganze Satz steht von Anfang an unsichtbar da, damit nichts umbricht oder springt.
- * `still`: ohne Tippen, der Satz steht sofort.
  */
-function Typed({ text, still }: { text: string; still: boolean }) {
-  const [n, setN] = useState(still ? text.length : 0);
+function Typed({ text }: { text: string }) {
+  const [n, setN] = useState(0);
   useEffect(() => {
-    if (still) { setN(text.length); return; }
     setN(0);
     let k = 0, tick = 0;
     const wait = window.setTimeout(() => {
       tick = window.setInterval(() => { k += 1; setN(k); if (k >= text.length) window.clearInterval(tick); }, 58);
     }, 320);
     return () => { window.clearTimeout(wait); window.clearInterval(tick); };
-  }, [text, still]);
+  }, [text]);
   return (
     <>
       <span aria-hidden>

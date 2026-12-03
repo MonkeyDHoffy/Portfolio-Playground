@@ -138,9 +138,8 @@ export function initStage(opts = {}) {
   const layer = document.querySelector('.content-layer');
   if (!layer) return () => {};
   const ASSETS = opts.assets || '/assets/game/';
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Signal für den Monitor am Schreibtisch (data-signal an der Szene, siehe step): 'on', solange die Figur dort sitzt
-  let signal = reduce ? 'on' : 'off';
+  let signal = 'off';
   let seen = false;
   try { seen = sessionStorage.getItem(SEEN_KEY) === '1'; } catch { /* ohne Speicher weiter */ }
   const markSeen = () => { try { sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* egal */ } };
@@ -155,7 +154,7 @@ export function initStage(opts = {}) {
   const root = document.documentElement;
   const wireBy = performance.now() + WIRE_WAIT;
   root.classList.add('wst-on');
-  if (!reduce) root.classList.add('wst-wired');
+  root.classList.add('wst-wired');
 
   // ---------- Spitze der Energie: leuchtender Punkt mit Schweif, als eigene Elemente über den Kabelstücken ----------
   const pulseEl = document.createElement('div');
@@ -567,7 +566,7 @@ export function initStage(opts = {}) {
       // Tempo des Bands in px je Sekunde: Die Zeile läuft in einem Durchgang um ihre halbe Breite nach links
       const runEl = band.querySelector('.ticker-run'), runCs = runEl && getComputedStyle(runEl);
       const lap = runCs && runCs.animationName !== 'none' ? parseFloat(runCs.animationDuration) || 0 : 0;
-      const v = lap > 0 && !reduce ? runEl.offsetWidth / 2 / lap : 0;
+      const v = lap > 0 ? runEl.offsetWidth / 2 / lap : 0;
       const A = {
         el: aEl, canvas: aCanvas, top, k, H, bh, v,
         // Schrittlänge auf der Stelle (kleine Figur: längere Schritte statt hastiger) und Weg, den das Band sie mitnimmt
@@ -976,7 +975,7 @@ export function initStage(opts = {}) {
     for (const el of M.tiles) if (!next.tiles.has(el)) { delete el.dataset.power; delete el.dataset.boot; el.style.removeProperty('--tap'); }
     for (const el of next.tiles) if (!M.tiles.has(el)) booted = false;
     // Skills bleiben nur versteckt, wenn das Kabel sie auch einblenden kann
-    root.classList.toggle('wst-wired', !reduce && (!!next.wired || performance.now() < wireBy));
+    root.classList.toggle('wst-wired', !!next.wired || performance.now() < wireBy);
     const keep = new Set(next.reveals.map((r) => r.el));
     for (const r of M.reveals) if (!keep.has(r.el)) r.el.classList.remove('is-on');
     M = next;
@@ -1151,12 +1150,10 @@ export function initStage(opts = {}) {
     sizeCanvas(view, w, h);
     const { body, face } = viewKit, g = view.ctx, kFit = (h * 0.97) / BUST, k = crisp(kFit, kFit * 1.04), fx = w / 2, fy = h + BUST_CUT * k;
     view.t += dt;
-    body.update(dt, reduce ? { waving: true, still: true } : windowAct(view.t));
-    if (!reduce) {
-      face.state.look.x = hs.look.x; face.state.look.y = hs.look.y;
-      face.update(dt, 0);
-      if (knock(view.rings, body, fx, fy, k, dt)) face.nudge(0.22);
-    }
+    body.update(dt, windowAct(view.t));
+    face.state.look.x = hs.look.x; face.state.look.y = hs.look.y;
+    face.update(dt, 0);
+    if (knock(view.rings, body, fx, fy, k, dt)) face.nudge(0.22);
     g.setTransform(view.d, 0, 0, view.d, 0, 0);
     g.clearRect(0, 0, w, h);
     drawFigure(g, fx, fy, k, false, body, face);
@@ -1166,7 +1163,7 @@ export function initStage(opts = {}) {
   // ---------- Ablauf ----------
   // phase: wait → walk → wave (Auftritt am Sender) · here (steht oder sitzt am Halt F.at) · out (zerfällt) ·
   //        wire (als Energie im Kabel) · in (setzt sich zusammen)
-  const F = { phase: reduce || seen ? 'here' : 'wait', at: 'sender', t: 0, x: -50, speed: 95, len: 0, dir: 1, run: 0, low: false, burst: null, glow: 0 };
+  const F = { phase: seen ? 'here' : 'wait', at: 'sender', t: 0, x: -50, speed: 95, len: 0, dir: 1, run: 0, low: false, burst: null, glow: 0 };
   let raf = 0, last = 0, talking = false, typing = false, seatDip = 0, seatV = 0, dazzle = 0, swept = false, quipT = 0, landed = false, live = false;
   // Takt: pace = Ergebnis des letzten Schritts (siehe step), calmTimer = Wecker des ruhigen Takts, paintedAt = letztes
   // gezeichnetes Bild, actAt = letzte Bewegung der Figur, wasActing = im letzten Schritt galt sie als bewegt, figOn = sie steht sichtbar im Bild,
@@ -1190,9 +1187,9 @@ export function initStage(opts = {}) {
   const setLanded = (on) => { if (on !== landed) { landed = on; emit(on ? 'wackel:land' : 'wackel:leave'); } };
   function setPhase(p) {
     F.phase = p; F.t = 0; swept = false;
-    if (!reduce) setLanded(p === 'here' && F.at === 'desk');
+    setLanded(p === 'here' && F.at === 'desk');
   }
-  const nudge = (s) => { if (!reduce) head.nudge(s); };
+  const nudge = (s) => { head.nudge(s); };
 
   // Sprechrhythmus ohne Ton: Silben unterschiedlicher Länge
   let syl = 0, sylLen = 0.17, amp = 0.7;
@@ -1269,7 +1266,7 @@ export function initStage(opts = {}) {
     // Das Fenster kann seitlich aus dem Bild gewischt oder unter der Maus vergrößert sein: Lage frisch lesen,
     // aber nur, solange die Figur dort ist oder gleich ankommt
     let visC = false, landC = false;
-    if (C && (reduce || F.at === 'window' || Math.abs(F.len - cStop.L) < 2)) {
+    if (C && (F.at === 'window' || Math.abs(F.len - cStop.L) < 2)) {
       const r = C.canvas.getBoundingClientRect();
       C.rect = r;
       visC = r.width > 0 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < window.innerWidth;
@@ -1306,153 +1303,139 @@ export function initStage(opts = {}) {
     let walking = false, waving = false, knocking = false;
     // Laufband: Es läuft unter der Figur nach links weg. gait = ihr Tempo gegenüber dem Band (px je Sekunde), daran
     // hängen die Schritte. stroll = sie geht ruhig auf der Stelle.
-    const band = A.v > 0 && !reduce;
+    const band = A.v > 0;
     let gait = 0, stroll = false;
     let figure = null;      // { st, x, y, k, pose }
     let burst = null;       // { st, x, y, tx, ty, t, fade, k, pose }
     let senderOn = 0, antOn = 0, pulse = false;
 
-    if (reduce) {
-      // Ohne Bewegung: Die Figur sitzt am Schreibtisch und schaut aus dem Fenster der Karte, das Kabel leuchtet fest.
-      F.len = M.total; waving = true;
-      if (B) {
-        F.at = 'desk';
-        figure = anchor(stopOf('desk'));
-        const top = M.inView.top - sy, bottom = M.inView.bottom - sy;
-        const share = (Math.min(vh, bottom) - Math.max(0, top)) / Math.max(1, bottom - top);
-        if (share > 0.45) setLanded(true); else if (share <= 0) setLanded(false);
-      } else { F.x = A.rest.x; figure = anchor(stopOf('sender')); }
-    } else {
-      let at = stopOf(F.at);
-      if (F.phase === 'wait') {
-        // Seite weiter unten geladen: Die Figur ist schon unterwegs und kommt gleich an
-        if (target > 2) { F.len = Math.max(0, target - 260); F.x = A.rest.x; markSeen(); setPhase('wire'); }
-        // sonst läuft sie los, sobald man das Band sieht
-        else if (F.t > 0.7 && bandSeen) {
-          // F.speed = Tempo gegenüber dem Band: Über den Bildschirm kommt sie um das Tempo des Bands langsamer voran
-          F.x = -40 * A.k; F.speed = Math.max(95, (A.rest.x - F.x) / 2.4, A.v + 45);
-          F.at = 'sender'; at = stopOf('sender');
-          setPhase('walk');
+    let at = stopOf(F.at);
+    if (F.phase === 'wait') {
+      // Seite weiter unten geladen: Die Figur ist schon unterwegs und kommt gleich an
+      if (target > 2) { F.len = Math.max(0, target - 260); F.x = A.rest.x; markSeen(); setPhase('wire'); }
+      // sonst läuft sie los, sobald man das Band sieht
+      else if (F.t > 0.7 && bandSeen) {
+        // F.speed = Tempo gegenüber dem Band: Über den Bildschirm kommt sie um das Tempo des Bands langsamer voran
+        F.x = -40 * A.k; F.speed = Math.max(95, (A.rest.x - F.x) / 2.4, A.v + 45);
+        F.at = 'sender'; at = stopOf('sender');
+        setPhase('walk');
+      }
+    }
+    if (F.phase === 'walk') {
+      walking = true; gait = F.speed;
+      F.x += (F.speed - A.v) * dt;
+      if (F.x >= A.rest.x) { F.x = A.rest.x; setPhase('wave'); nudge(0.6); markSeen(); }
+    } else if (F.phase === 'wave') {
+      // Auf dem laufenden Band winkt sie im Gehen
+      waving = true; walking = band; gait = A.v;
+      if (F.t > 1.7) setPhase('here');
+    }
+    if (F.phase === 'walk' || F.phase === 'wave' || F.phase === 'here') {
+      if (!at) { F.len = target; setPhase('wire'); }
+      else {
+        F.len = at.L;
+        if (at.id === 'sender' && F.phase === 'here') {
+          F.x = Math.min(F.x, A.rest.x);
+          if (!band || F.x < A.rest.x - A.drift - 1) { F.x = A.rest.x; swept = false; }
+          if (band) {
+            // Geblendet bleibt sie stehen und zappelt: Das Band nimmt sie ein Stück mit (swept), so lange beschwert
+            // sie sich. Danach holt sie auf, doppelt so schnell wie das Band.
+            if (!swept && dazzle > 0.3 && A.drift > 24 && F.x > A.rest.x - A.drift / 2) swept = true;
+            if (swept) {
+              F.x -= A.v * dt; dazzle = Math.max(dazzle, 0.6);
+              if (F.x <= A.rest.x - A.drift) { F.x = A.rest.x - A.drift; swept = false; }
+            } else {
+              walking = true; gait = A.v; stroll = F.x >= A.rest.x;
+              if (!stroll) { F.x = Math.min(A.rest.x, F.x + A.v * dt); gait = A.v * 2; }
+            }
+          }
+        } else swept = false;
+        const gone = sy > at.yDep + at.down ? 1 : sy < at.yArr - at.up ? -1 : 0;
+        if (gone || (at.id === 'desk' && pastB)) {
+          markSeen();
+          F.low = gone > 0;
+          if (gone) F.dir = gone;
+          // Halt nicht im Bild (Sprung, Direktlink, weitergescrollt): gleich ins Kabel
+          if (gone && shows(at)) { F.burst = at.st.ext ? null : sample(at.pose, at.st.k); setPhase('out'); if (at.id === 'sender') nudge(1.2); }
+          else setPhase('wire');
+        } else {
+          if (!at.st.ext) figure = anchor(at);
+          if (at.id === 'window') ({ knocking, waving } = windowAct(F.t));
         }
       }
-      if (F.phase === 'walk') {
-        walking = true; gait = F.speed;
-        F.x += (F.speed - A.v) * dt;
-        if (F.x >= A.rest.x) { F.x = A.rest.x; setPhase('wave'); nudge(0.6); markSeen(); }
-      } else if (F.phase === 'wave') {
-        // Auf dem laufenden Band winkt sie im Gehen
-        waving = true; walking = band; gait = A.v;
-        if (F.t > 1.7) setPhase('here');
-      }
-      if (F.phase === 'walk' || F.phase === 'wave' || F.phase === 'here') {
-        if (!at) { F.len = target; setPhase('wire'); }
-        else {
-          F.len = at.L;
-          if (at.id === 'sender' && F.phase === 'here') {
-            F.x = Math.min(F.x, A.rest.x);
-            if (!band || F.x < A.rest.x - A.drift - 1) { F.x = A.rest.x; swept = false; }
-            if (band) {
-              // Geblendet bleibt sie stehen und zappelt: Das Band nimmt sie ein Stück mit (swept), so lange beschwert
-              // sie sich. Danach holt sie auf, doppelt so schnell wie das Band.
-              if (!swept && dazzle > 0.3 && A.drift > 24 && F.x > A.rest.x - A.drift / 2) swept = true;
-              if (swept) {
-                F.x -= A.v * dt; dazzle = Math.max(dazzle, 0.6);
-                if (F.x <= A.rest.x - A.drift) { F.x = A.rest.x - A.drift; swept = false; }
-              } else {
-                walking = true; gait = A.v; stroll = F.x >= A.rest.x;
-                if (!stroll) { F.x = Math.min(A.rest.x, F.x + A.v * dt); gait = A.v * 2; }
-              }
-            }
-          } else swept = false;
-          const gone = sy > at.yDep + at.down ? 1 : sy < at.yArr - at.up ? -1 : 0;
-          if (gone || (at.id === 'desk' && pastB)) {
-            markSeen();
-            F.low = gone > 0;
-            if (gone) F.dir = gone;
-            // Halt nicht im Bild (Sprung, Direktlink, weitergescrollt): gleich ins Kabel
-            if (gone && shows(at)) { F.burst = at.st.ext ? null : sample(at.pose, at.st.k); setPhase('out'); if (at.id === 'sender') nudge(1.2); }
-            else setPhase('wire');
-          } else {
-            if (!at.st.ext) figure = anchor(at);
-            if (at.id === 'window') ({ knocking, waving } = windowAct(F.t));
+    }
+    if (F.phase === 'out' || F.phase === 'in') {
+      if (!at) { F.burst = null; F.len = target; setPhase('wire'); }
+      else {
+        const leaving = F.phase === 'out';
+        // Am Sender zerfällt und entsteht sie mitten im Schritt
+        if (at.id === 'sender' && band) walking = true;
+        // Am Schreibtisch läuft die Energie erst vom Rechner über den Monitor zur Antenne. So lange bleibt der Stuhl leer.
+        const held = !leaving && at.id === 'desk' && !!M.chain && deskC < M.chain.tAnt;
+        if (held) F.t = 0;
+        const t = Math.min(1, F.t / DUR);
+        // Im Spielfeld zeichnet das Spiel Zerfall und Auftritt selbst, die Bühne wartet nur die Dauer ab
+        if (!at.st.ext && !held) burst = leaving ? { ...anchor(at), t, fade: 1 - t * 7 } : { ...anchor(at), t: 1 - t, fade: (t - 0.86) / 0.14 };
+        F.len = at.L;
+        if (at.id === 'sender') senderOn = leaving ? Math.min(1, t * 3) : Math.max(0, 1 - t * 1.2);
+        else if (at.id === 'desk' && !held) { F.glow = 1; antOn = leaving ? Math.min(1, t * 3) : Math.max(0, 1 - t * 1.2); }
+        if (t >= 1) {
+          F.burst = null; burst = null;
+          if (leaving) setPhase('wire');
+          else {
+            setPhase('here');
+            if (!at.st.ext) { figure = anchor(at); nudge(at.id === 'sender' ? 1 : 1.2); }
+            if (at.id === 'desk') seatV = 60;
           }
         }
       }
-      if (F.phase === 'out' || F.phase === 'in') {
-        if (!at) { F.burst = null; F.len = target; setPhase('wire'); }
-        else {
-          const leaving = F.phase === 'out';
-          // Am Sender zerfällt und entsteht sie mitten im Schritt
-          if (at.id === 'sender' && band) walking = true;
-          // Am Schreibtisch läuft die Energie erst vom Rechner über den Monitor zur Antenne. So lange bleibt der Stuhl leer.
-          const held = !leaving && at.id === 'desk' && !!M.chain && deskC < M.chain.tAnt;
-          if (held) F.t = 0;
-          const t = Math.min(1, F.t / DUR);
-          // Im Spielfeld zeichnet das Spiel Zerfall und Auftritt selbst, die Bühne wartet nur die Dauer ab
-          if (!at.st.ext && !held) burst = leaving ? { ...anchor(at), t, fade: 1 - t * 7 } : { ...anchor(at), t: 1 - t, fade: (t - 0.86) / 0.14 };
-          F.len = at.L;
-          if (at.id === 'sender') senderOn = leaving ? Math.min(1, t * 3) : Math.max(0, 1 - t * 1.2);
-          else if (at.id === 'desk' && !held) { F.glow = 1; antOn = leaving ? Math.min(1, t * 3) : Math.max(0, 1 - t * 1.2); }
-          if (t >= 1) {
-            F.burst = null; burst = null;
-            if (leaving) setPhase('wire');
-            else {
-              setPhase('here');
-              if (!at.st.ext) { figure = anchor(at); nudge(at.id === 'sender' ? 1 : 1.2); }
-              if (at.id === 'desk') seatV = 60;
-            }
-          }
-        }
+    }
+    if (F.phase === 'wire') {
+      // Energie folgt der Scrollposition, mit etwas Trägheit, damit man sie auch bei Sprüngen laufen sieht
+      const gap = target - F.len;
+      let step = clamp(gap, -1, 1) * Math.min(Math.abs(gap), Math.max(420 * dt, Math.abs(gap) * Math.min(1, dt * 7)));
+      const z = M.zone;
+      if (z && z.y0 - sy < vh && z.y1 - sy > 0) {
+        // in den sichtbaren Skills nicht schneller, als man zusehen kann
+        const lo = Math.min(F.len, F.len + step), hi = Math.max(F.len, F.len + step);
+        if (hi > z.a && lo < z.b) step = clamp(step, -ZONE_SPEED * dt, ZONE_SPEED * dt);
       }
-      if (F.phase === 'wire') {
-        // Energie folgt der Scrollposition, mit etwas Trägheit, damit man sie auch bei Sprüngen laufen sieht
-        const gap = target - F.len;
-        let step = clamp(gap, -1, 1) * Math.min(Math.abs(gap), Math.max(420 * dt, Math.abs(gap) * Math.min(1, dt * 7)));
-        const z = M.zone;
-        if (z && z.y0 - sy < vh && z.y1 - sy > 0) {
-          // in den sichtbaren Skills nicht schneller, als man zusehen kann
-          const lo = Math.min(F.len, F.len + step), hi = Math.max(F.len, F.len + step);
-          if (hi > z.a && lo < z.b) step = clamp(step, -ZONE_SPEED * dt, ZONE_SPEED * dt);
-        }
-        if (step) F.dir = step > 0 ? 1 : -1;
-        F.len += step;
-        F.run += (Math.min(1, Math.abs(step) / (dt || 0.016) / 140) - F.run) * Math.min(1, dt * 8);
-        pulse = true;
-        // Im Gerät (Handy) ruht die Spitze: Die Bahn geht erst an seiner Unterkante weiter
-        if (M.dev && Math.abs(F.len - M.dev.L) < 0.6 && Math.abs(target - M.dev.L) < 0.6) pulse = false;
-        const s = M.stops.find((q) => Math.abs(F.len - q.L) <= 1 && sy >= q.yArr - 0.5 && sy <= q.yDep + q.slack && canLand(q));
-        if (s) {
-          F.at = s.id; F.x = A.rest.x; F.len = s.L;
-          F.low = F.dir < 0;
-          rig.pose(s.id === 'sender' && band);
-          F.burst = s.st.ext ? null : sample(s.pose, s.st.k);
-          setPhase('in');
-          pulse = false;
-        }
+      if (step) F.dir = step > 0 ? 1 : -1;
+      F.len += step;
+      F.run += (Math.min(1, Math.abs(step) / (dt || 0.016) / 140) - F.run) * Math.min(1, dt * 8);
+      pulse = true;
+      // Im Gerät (Handy) ruht die Spitze: Die Bahn geht erst an seiner Unterkante weiter
+      if (M.dev && Math.abs(F.len - M.dev.L) < 0.6 && Math.abs(target - M.dev.L) < 0.6) pulse = false;
+      const s = M.stops.find((q) => Math.abs(F.len - q.L) <= 1 && sy >= q.yArr - 0.5 && sy <= q.yDep + q.slack && canLand(q));
+      if (s) {
+        F.at = s.id; F.x = A.rest.x; F.len = s.L;
+        F.low = F.dir < 0;
+        rig.pose(s.id === 'sender' && band);
+        F.burst = s.st.ext ? null : sample(s.pose, s.st.k);
+        setPhase('in');
+        pulse = false;
       }
     }
 
     // Körper, Mund und Trägheit der Augen
     const seated = !!figure && figure.pose === 'sit';
     // Geblendet (siehe unten, Stand des letzten Bildes) zappelt die Figur mit den Armen
-    rig.update(dt, { walking, waving, flailing: dazzle > 0.3, knocking, typing: typing && seated, talking: talking && seated, speed: gait / A.k, step: A.step, still: reduce });
+    rig.update(dt, { walking, waving, flailing: dazzle > 0.3, knocking, typing: typing && seated, talking: talking && seated, speed: gait / A.k, step: A.step });
     // Den Satz über ihrem Kopf (geblendet, siehe unten) spricht sie auch: gut eine Sekunde lang. Bleibt er stehen,
     // sagt sie ihn nach einer Pause noch einmal.
     quipT = dazzle > 0.3 ? quipT + dt : 0;
     const saying = dazzle > 0.3 && quipT % 2.7 < 1.15;
-    hs.target = (talking || saying) && !reduce ? mouth(dt) : 0;
-    if (!reduce) {
-      // Die Pupillen hüpfen mit den Schritten, auf der Stelle nur leicht. Die Federn im Kopf vertragen nur kurze
-      // Zeitschritte: Im Gehtakt wird ein Schritt deshalb geteilt.
-      const bounce = walking && gait > 0 ? Math.sin(rig.state.phase * 2) * (stroll ? 240 : 700) : 0, parts = Math.ceil(dt / 0.034) || 1;
-      for (let i = 0; i < parts; i++) head.update(dt / parts, bounce);
-      rig.state.t += lag; hs.nextBlink -= lag;
-    }
+    hs.target = talking || saying ? mouth(dt) : 0;
+    // Die Pupillen hüpfen mit den Schritten, auf der Stelle nur leicht. Die Federn im Kopf vertragen nur kurze
+    // Zeitschritte: Im Gehtakt wird ein Schritt deshalb geteilt.
+    const bounce = walking && gait > 0 ? Math.sin(rig.state.phase * 2) * (stroll ? 240 : 700) : 0, parts = Math.ceil(dt / 0.034) || 1;
+    for (let i = 0; i < parts; i++) head.update(dt / parts, bounce);
+    rig.state.t += lag; hs.nextBlink -= lag;
 
     // Stuhl federt beim Hinsetzen nach
     seatV += (-seatDip * 260 - seatV * 14) * dt; seatDip += seatV * dt;
     if (Math.abs(seatDip) < 0.004 && Math.abs(seatV) < 0.05) { seatDip = 0; seatV = 0; }
-    const dip = seated && !reduce ? clamp(seatDip, -1, 2.4) : 0;
+    const dip = seated ? clamp(seatDip, -1, 2.4) : 0;
 
     // Fenster: Schläge an die Scheibe und ihre Ringe laufen mit, auch wenn gerade nicht gezeichnet wird
     if (C && figure && figure.st === C && knock(rings, rig, C.foot.x, C.foot.y, C.k, dt)) nudge(0.22);
@@ -1462,7 +1445,7 @@ export function initStage(opts = {}) {
     // Eine Feder steht im Umkehrpunkt kurz still: Deshalb gilt die Figur noch einen Moment als bewegt.
     if (walking || waving || knocking || burst || (seated && (typing || talking)) || rig.busy() || head.busy()
       || seatDip !== 0 || senderOn > 0 || antOn > 0 || F.glow > 0 || rings.length > 0 || dazzle > 0 || hs.squint > 0.01) actAt = now;
-    const acting = !reduce && now - actAt < 220;
+    const acting = now - actAt < 220;
     const due = acting || wasActing || ok !== headOk || now - paintedAt >= CALM_MS - 10;
     wasActing = acting; headOk = ok;
     if (due) paintedAt = now;
@@ -1514,14 +1497,12 @@ export function initStage(opts = {}) {
     }
     F.glow = Math.max(0, F.glow - dt * 2.2);
     if (C) {
-      // Im Fenster: Figur hinter Glas. Ohne Bewegung steht sie fest darin.
-      const who = reduce ? { st: C, x: C.foot.x, y: C.foot.y, k: C.k } : null;
-      const busy = who || (figure && figure.st === C) || (burst && burst.st === C);
+      // Im Fenster: Figur hinter Glas
+      const busy = (figure && figure.st === C) || (burst && burst.st === C);
       if (busy) {
         C.used = true;
         paint(C, visC, (g) => {
-          if (who) drawFigure(g, who.x, who.y, who.k, false);
-          else paintWho(g, C);
+          paintWho(g, C);
           drawRings(g, rings, C.k);
         });
       } else if (C.used) {
@@ -1538,7 +1519,7 @@ export function initStage(opts = {}) {
     // Kopf im Canvas. Nur ganz am Anfang der Seite, auf dem Band (Station A): An den späteren Stationen reagiert sie
     // nicht auf das Spotlight.
     const px = ptr.x - M.left + window.scrollX, py = ptr.y + sy - M.top;
-    const hovering = ptr.fine && headBox && headIn === A && !reduce && px > headBox.x && px < headBox.x + headBox.w && py > headBox.y && py < headBox.y + headBox.h;
+    const hovering = ptr.fine && headBox && headIn === A && px > headBox.x && px < headBox.x + headBox.w && py > headBox.y && py < headBox.y + headBox.h;
     dazzle = hovering ? Math.min(1.6, dazzle + dt) : Math.max(0, dazzle - dt * 2);
     hs.squint += ((dazzle > 0.2 ? 1 : 0) - hs.squint) * Math.min(1, dt * 14);
     if (paintedA && headBox && headIn === A && dazzle > 0.3) {
@@ -1561,22 +1542,22 @@ export function initStage(opts = {}) {
     // Der Monitor leuchtet auf, wenn sie bei ihm ankommt. Der Rechner blitzt, wenn die Spitze durch ihn läuft.
     const ch = M.chain, dStop = ch && stopOf('desk');
     if (dStop) {
-      const want = reduce || F.len >= dStop.L - 1.5;
+      const want = F.len >= dStop.L - 1.5;
       const c0 = deskC;
-      if (reduce || !visB) deskC = want ? ch.max : 0;           // außer Sicht: gleich am Ziel
+      if (!visB) deskC = want ? ch.max : 0;           // außer Sicht: gleich am Ziel
       else deskC = clamp(deskC + (want ? dt : -3 * dt), 0, ch.max);
       if (deskC !== c0) ticking = true;
       for (const f of ch.fills) fillWire(f.w, (deskC - f.t0) * CHAIN_SPEED);
       // Die Energie kommt am Monitor an: Sein Rahmen leuchtet kurz auf (desktop/MonitorOS.tsx)
       const fed = deskC >= ch.tMon;
-      if (fed && !monFed && !reduce) emit('wackel:rx');
+      if (fed && !monFed) emit('wackel:rx');
       monFed = fed;
       // Signal für den Monitor: an, solange die Figur am Schreibtisch sitzt oder sich dort gerade zusammensetzt. So
       // fährt er mit ihr hoch und geht aus, sobald sie zerfällt.
       const sits = F.at === 'desk' && (F.phase === 'here' || (F.phase === 'in' && F.t > 0));
-      setSignal(reduce || sits);
+      setSignal(sits);
       const side = Math.abs(F.len - dStop.L) < 1.5 ? 0 : F.len < dStop.L ? -1 : 1;
-      if (pcSide !== null && side !== pcSide && visB && !reduce) pcFlash = 0.9;
+      if (pcSide !== null && side !== pcSide && visB) pcFlash = 0.9;
       pcSide = side;
       pcFlash = Math.max(0, pcFlash - dt);
       if (pcFlash > 0 !== pcLit) { pcLit = pcFlash > 0; B.pc.classList.toggle('is-rx', pcLit); }
@@ -1584,31 +1565,29 @@ export function initStage(opts = {}) {
     }
     // Gerät (Handy): Kommt die Energie an, fährt es hoch (components/desktop/MonitorOS.tsx hört auf 'wackel:rx')
     if (M.dev) {
-      const fed = reduce || F.len >= M.dev.L - 1.5;
-      if (fed !== devFed) { devFed = fed; if (fed && !reduce) emit('wackel:rx'); }
+      const fed = F.len >= M.dev.L - 1.5;
+      if (fed !== devFed) { devFed = fed; if (fed) emit('wackel:rx'); }
       // Am Gerät sitzt keine Figur: Es läuft, sobald die Energie einmal angekommen ist, und bleibt an
       if (fed) fedOnce = true;
-      setSignal(reduce || fedOnce);
+      setSignal(fedOnce);
     }
     // Sammelschiene der kleinen Karten: läuft mit der Zeit, sobald die Energie in der Brain-Food-Karte ist
     const bus = M.bus;
     if (bus) {
-      const want = reduce || (!!cStop && F.len >= cStop.L - 1.5);
+      const want = !!cStop && F.len >= cStop.L - 1.5;
       const seen = bus.y0 - sy < vh && bus.y1 - sy > 0;
       // Läuft die Energie auf der Hauptbahn schon weiter, ist die Schiene mindestens so weit wie ihre Spitze
       const lead = bus.lead && cStop && F.len > cStop.L + 1 ? Math.min(bus.max, BUS_LEAD + (F.len - cStop.L) / BUS_SPEED) : 0;
       let c0 = busC[0] || 0;
       const sum0 = busC.reduce((a, v) => a + (v || 0), 0);
-      if (reduce) c0 = bus.max;
-      else if (!seen) c0 = want ? bus.max : 0;         // außer Sicht: gleich am Ziel
+      if (!seen) c0 = want ? bus.max : 0;              // außer Sicht: gleich am Ziel
       else c0 = Math.max(lead, clamp(c0 + (want ? dt : -3 * dt), 0, bus.max));
       busC[0] = c0;
       for (let i = 1; i < bus.groups.length; i++) {
         const g = bus.groups[i];
         g.on = g.on ? sy > g.off : sy >= g.arm;
         let c = busC[i] || 0;
-        if (reduce) c = bus.max;
-        else if (want && g.on) c = seen ? Math.min(c0, Math.max(c, g.t0) + dt) : c0;
+        if (want && g.on) c = seen ? Math.min(c0, Math.max(c, g.t0) + dt) : c0;
         else c = Math.max(0, Math.min(c0, c) - 3 * dt);
         busC[i] = Math.max(c, lead);
       }
@@ -1641,12 +1620,12 @@ export function initStage(opts = {}) {
     }
     const moving = Math.abs(F.len - len0) > 0.01;
     if (!pulse || (!moving && F.run < 0.004)) F.run = 0;
-    setPulse(pulse && !reduce, F.len, F.dir, now, F.run);
+    setPulse(pulse, F.len, F.dir, now, F.run);
     // Signale: kurze helle Striche laufen auf dem leuchtenden Teil der Hauptbahn zur Spitze. Sie laufen nur, solange
     // sich etwas tut: Stehen Energie und Seite eine Weile still, blenden sie aus, und die Bühne kann ruhen.
     if (moving || F.phase !== phase0) flowAt = now;
     flow = clamp(flow + (now - flowAt < REST_MS ? dt / 0.35 : -dt / 0.7), 0, 1);
-    const sig = !reduce && F.len > 30 && M.spine.length > 0 && flow > 0;
+    const sig = F.len > 30 && M.spine.length > 0 && flow > 0;
     if (sig !== sigOn) { sigOn = sig; sigEl.classList.toggle('is-on', sig); }
     if (sig) {
       const range = SIGS * SIG_GAP, base = (now / 1000) * SIG_SPEED;
@@ -1661,15 +1640,14 @@ export function initStage(opts = {}) {
     }
     // Dem Spiel sagen, ob die Figur gerade im Spielfeld ist
     if (M.G) {
-      const v = reduce || (F.at === 'game' && (F.phase === 'in' || F.phase === 'here')) ? '1' : '0';
+      const v = F.at === 'game' && (F.phase === 'in' || F.phase === 'here') ? '1' : '0';
       if (M.G.el.dataset.figure !== v) M.G.el.dataset.figure = v;
     }
 
     // ---- Wie geht es weiter? ----
     const who = figure || burst;
-    figOn = !reduce && !!who && (who.st === A ? visA : who.st === B ? visB : visC);
+    figOn = !!who && (who.st === A ? visA : who.st === B ? visB : visC);
     if (dirty || view) return 2;
-    if (reduce) return 0;
     // Die Figur wartet auf ihren Auftritt: nur wach bleiben, wenn man das Band sieht
     if (F.phase === 'wait') return bandSeen ? 2 : 0;
     if (F.phase !== phase0 || F.phase === 'walk' || F.phase === 'wave' || F.phase === 'out' || F.phase === 'in') return 2;
@@ -1712,7 +1690,7 @@ export function initStage(opts = {}) {
   let sentTimer = 0;
   const onSent = () => {
     const w = M.ct;
-    if (!w || reduce) return;
+    if (!w) return;
     clearTimeout(sentTimer);
     w.svg.classList.remove('is-sent');
     void w.svg.getBoundingClientRect();
