@@ -4,6 +4,7 @@ import { Board } from './Board';
 import { INK, clamp, fit, hold, keyDir, pill, runLoop, type GameProps, type Phase, type View } from './loop';
 import { createSnake, pace, tickSnake, turn, type Dir, type SnakeState } from './snakeCore';
 import { snakeLines } from './lines';
+import { keepPainted } from '../../../lib/repaint';
 
 const BEST_KEY = 'jh.snake';
 const readBest = () => { try { return Number(window.localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } };
@@ -119,10 +120,12 @@ export function Snake({ say, active }: GameProps) {
       draw();
     };
     measure();
-    if (!('ResizeObserver' in window)) return;
+    // steht das Spiel (Pause, Ende), zeichnet sonst niemand neu, wenn der Browser die Fläche geleert hat
+    const release = keepPainted(canvas, draw);
+    if (!('ResizeObserver' in window)) return release;
     const ro = new ResizeObserver(measure);
     ro.observe(field);
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); release(); };
   }, [draw, fresh]);
 
   useEffect(() => { tell(snakeLines.open[lang]); }, [lang, tell]);

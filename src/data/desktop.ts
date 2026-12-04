@@ -89,8 +89,8 @@ const PROJECT_SAY: Record<string, Str> = {
     en: 'My most extensive project technically: 23 check modules and more than 11,000 automated tests.',
   },
   'ki-workflows': {
-    de: 'Das war in der Agentur. Aus einem Meeting-Transkript wird ein fertiges Protokoll.',
-    en: 'That was at the agency. A meeting transcript becomes finished minutes.',
+    de: 'Das war im Job. Aus einem Meeting-Transkript wird ein fertiges Protokoll.',
+    en: 'That was on the job. A meeting transcript becomes finished minutes.',
   },
   'whisper-diktat': {
     de: 'Taste halten, sprechen, loslassen. Die Erkennung läuft komplett auf dem eigenen Rechner.',

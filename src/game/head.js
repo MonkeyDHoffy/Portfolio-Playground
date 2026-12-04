@@ -1,6 +1,14 @@
 // Kopf der Wackelkopf-Figur: Foto in zwei Teilen, der Oberkopf klappt beim Reden auf (wie im Brain-Food-Vortrag).
 // Augen und Brauen sind gezeichnet und haben Trägheit. Gezeichnet wird ins übergebene Canvas, Anker = Kinn.
 
+// So oft ist die Seite aus dem Hintergrund zurückgekommen. Danach baut jeder Kopf seinen Zwischenspeicher neu (siehe
+// compose). Ein Zähler für alle Köpfe, damit nicht jeder Kopf eigene Lauscher am Dokument hinterlässt.
+let returns = 0;
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) returns++; });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) returns++; });
+}
+
 /**
  * @param {string} ASSETS Ordner mit head_upper.webp und head_jaw.webp
  */
@@ -16,18 +24,53 @@ export function createHead(ASSETS) {
   const jaw = new Image();
   // Geschlossener Mund: beide Teile einmal in Originalgröße zusammensetzen, sonst bleibt beim Skalieren eine Naht.
   // Darunter liegen dieselben Teile um 2 px versetzt, damit halbtransparente Schnittkanten Haut statt Grund zeigen.
-  let seamless = null;
+  //
+  // Dieser Zwischenspeicher darf nie leer gezeichnet werden: Sonst stehen Augen und Brauen ohne Kopf da, bis die Seite
+  // neu geladen wird (gemeldet vom Handy am 4.12.2026). Verliert der Browser seinen Zeichenkontext, auf dem Handy
+  // etwa nach einer Pause im Hintergrund, leert er jedes Canvas (nachgestellt mit beendetem GPU-Prozess). Sichtbare
+  // Flächen zeichnet die Bühne danach von selbst neu, ein einmal gefüllter Speicher bliebe leer. Deshalb:
+  //   1. Meldet der Browser den Verlust (contextlost, isContextLost), gilt der Speicher sofort als leer.
+  //   2. Kommt die Seite aus dem Hintergrund zurück (returns), wird er neu gebaut, auch ohne Meldung.
+  //   3. Nach jedem Zusammensetzen wird einmal nachgesehen, ob wirklich etwas drin ist (PROBE). Wenn nicht: später
+  //      noch einmal, mit wachsendem Abstand.
+  //   4. Solange der Speicher fehlt, zeichnet drawHead beide Teile direkt aus den Bildern.
+  // Beim Zeichnen kostet das nichts: Der Speicher bleibt ein gewöhnliches Canvas, ausgelesen wird einmal je Aufbau.
+  const PROBE = { x: 200, y0: 300, y1: 450 };   // Spalte von der Nase (Oberkopf) zum Kinn (Kiefer): beide Enden deckend
+  let seamless = null, lost = () => false, seen = returns, retryAt = 0, fails = 0;
+  const filled = (x) => {
+    try {
+      const d = x.getImageData(PROBE.x, PROBE.y0, 1, PROBE.y1 - PROBE.y0 + 1).data;
+      return d[3] > 200 && d[d.length - 1] > 200;
+    } catch { return true; }   // Auslesen gesperrt: nicht prüfbar, dem Speicher trauen
+  };
   const compose = () => {
     if (!upper.naturalWidth || !jaw.naturalWidth) return;
+    seamless = null; seen = returns;
     const c = document.createElement('canvas');
     c.width = HW; c.height = HH;
     const x = c.getContext('2d');
-    x.drawImage(jaw, 0, -2, HW, HH); x.drawImage(upper, 0, 2, HW, HH);
-    x.drawImage(jaw, 0, 0, HW, HH); x.drawImage(upper, 0, 0, HW, HH);
-    seamless = c;
+    if (x) {
+      x.drawImage(jaw, 0, -2, HW, HH); x.drawImage(upper, 0, 2, HW, HH);
+      x.drawImage(jaw, 0, 0, HW, HH); x.drawImage(upper, 0, 0, HW, HH);
+      if (filled(x)) {
+        c.addEventListener('contextlost', () => { if (seamless === c) { seamless = null; retryAt = 0; } });
+        c.addEventListener('contextrestored', () => { if (!seamless) compose(); });
+        seamless = c; fails = 0;
+        lost = () => typeof x.isContextLost === 'function' && x.isContextLost();
+        return;
+      }
+    }
+    // Leer geblieben: später noch einmal, mit wachsendem Abstand (1 s, 2 s, 4 s … höchstens 1 min)
+    retryAt = performance.now() + Math.min(60000, 1000 * 2 ** fails++);
   };
-  upper.addEventListener('load', compose);
-  jaw.addEventListener('load', compose);
+  // Vor jedem Zeichnen: Ist der Speicher noch zu gebrauchen? Wenn nicht, neu bauen.
+  const guard = () => {
+    if (seamless && (seen !== returns || lost())) { seamless = null; retryAt = 0; }
+    if (!seamless && performance.now() >= retryAt) compose();
+  };
+  const loaded = () => { if (!seamless) compose(); };
+  upper.addEventListener('load', loaded);
+  jaw.addEventListener('load', loaded);
   upper.src = `${ASSETS}head_upper.webp`;
   jaw.src = `${ASSETS}head_jaw.webp`;
   const head = {
@@ -95,6 +138,7 @@ export function createHead(ASSETS) {
 
   function drawHead(cx, chinY, height, facing = 1) {
     if (!upper.complete || !upper.naturalWidth) return;
+    guard();
     const k = height / HH;
     g.save();
     g.translate(cx, chinY);
