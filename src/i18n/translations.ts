@@ -18,8 +18,8 @@ export const translations = {
     titleAccent: { de: 'KI-Automatisierungen', en: 'AI automations' },
     titleEnd:    { de: '.', en: '.' },
     blurb: {
-      de: 'Jannik Hoff, Software Developer aus Saarlouis. Web-Apps baue ich vom Frontend bis zum Betrieb auf dem eigenen Server. In einer Digitalagentur habe ich KI-Workflows geplant, gebaut und betreut.',
-      en: 'Jannik Hoff, software developer based in Saarlouis, Germany. I build web apps from the frontend to running them on my own server. At a digital agency I planned, built and maintained AI workflows.',
+      de: 'Jannik Hoff, Software Developer aus Saarlouis. Web-Apps baue ich vom Frontend bis zum Betrieb auf dem eigenen Server. Dazu plane, baue und betreue ich KI-Workflows.',
+      en: 'Jannik Hoff, software developer based in Saarlouis, Germany. I build web apps from the frontend to running them on my own server. I also plan, build and maintain AI workflows.',
     },
     workCta:    { de: 'Meine Projekte', en: 'Check my work' },
     contactCta: { de: 'Kontaktier mich', en: 'Contact Me' },
