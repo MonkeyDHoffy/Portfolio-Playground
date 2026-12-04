@@ -40,8 +40,8 @@ export const voices: Voice[] = [
     profileUrl: 'https://www.linkedin.com/in/till-ganster-179854197/',
     when: { de: 'vor 4h', en: '4h' },
     text: {
-      de: 'Strukturiert, präzise und lösungsorientiert. Jannik kombiniert saubere Architektur mit solider UX. Ich bin Janniks größter Fan, ich glaub ich bin verliebt.',
-      en: "Structured, precise, solution-oriented. Jannik combines clean architecture with solid UX. I'm Jannik's biggest fan, I think I'm in love.",
+      de: 'Strukturiert, präzise und lösungsorientiert. Jannik kombiniert saubere Architektur mit solider UX. Ich bin Janniks größter Fan. ❤️',
+      en: "Structured, precise, solution-oriented. Jannik combines clean architecture with solid UX. I'm Jannik's biggest fan. ❤️",
     },
     likes: 203, reposts: 44, replies: 15,
   },
