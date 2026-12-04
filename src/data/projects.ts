@@ -82,10 +82,10 @@ export const projects: Project[] = [
     poster: '/assets/clips/ki-workflows.jpg',
     title: 'KI-Workflows',
     origin: 'job',
-    tag: { de: 'AI & Automation in einer Digitalagentur', en: 'AI & automation at a digital agency' },
+    tag: { de: 'AI & Automation im Betrieb', en: 'AI & automation in daily operations' },
     description: {
-      de: 'Sechs Monate lang habe ich in einer Digitalagentur KI-Workflows und Agenten geplant, gebaut und betreut. Ein Beispiel: Aus einem Meeting-Transkript wird ein fertiges Protokoll in der Firmenvorlage. Ein anderer Workflow sammelt Nachrichten und verteilt sie ans Team. Die Einzelheiten bleiben intern.',
-      en: 'For six months I planned, built and maintained AI workflows and agents at a digital agency. One example: a meeting transcript becomes finished minutes in the company template. Another workflow collects news and distributes it to the team. The details stay internal.',
+      de: 'Sechs Monate lang habe ich beruflich KI-Workflows und Agenten geplant, gebaut und betreut. Ein Beispiel: Aus einem Meeting-Transkript wird ein fertiges Protokoll in der Firmenvorlage. Ein anderer Workflow sammelt Nachrichten und verteilt sie ans Team. Die Einzelheiten bleiben intern.',
+      en: 'For six months I planned, built and maintained AI workflows and agents on the job. One example: a meeting transcript becomes finished minutes in the company template. Another workflow collects news and distributes it to the team. The details stay internal.',
     },
     stack: ['Langdock', 'n8n', 'Power Automate', 'REST-APIs', 'Webhooks'],
     icon: 'workflows',
