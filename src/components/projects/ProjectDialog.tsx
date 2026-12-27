@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLang } from '../../i18n/LanguageContext';
 import { projectOrigins, projects } from '../../data/projects';
@@ -21,6 +21,7 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
   const { t, lang } = useLang();
   const panelRef = useRef<HTMLDivElement>(null);
   const open = index !== null;
+  const [long, setLong] = useState(false);
   const count = projects.length;
 
   useEffect(() => {
@@ -36,6 +37,9 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
       before?.focus({ preventScroll: true });
     };
   }, [open]);
+
+  // jedes Projekt beginnt wieder mit seinem kurzen Clip
+  useEffect(() => setLong(false), [index]);
 
   useEffect(() => {
     if (index === null) return;
@@ -65,6 +69,13 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
   if (index === null) return null;
   const p = projects[index];
   const color = colorOf(index);
+  const showLong = long && !!p.longClip;
+  // am Handy steht das Video über dem Knopf außerhalb des Bildes, deshalb nach oben
+  const toggleLong = () => {
+    setLong(!showLong);
+    panelRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const shown = showLong ? { ...p, clip: p.longClip!.src } : p;
 
   return createPortal(
     <div className="pd-back" onClick={onClose}>
@@ -77,7 +88,7 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
         <button type="button" className="pd-close" onClick={onClose} aria-label={t('projects.close')}>✕</button>
         <div className="pd-grid">
           <div className="pd-media">
-            <ProjectMedia key={p.key} project={p} color={color} playing ratio="16 / 10" large />
+            <ProjectMedia key={showLong ? `${p.key}-long` : p.key} project={shown} color={color} playing ratio="16 / 10" large />
           </div>
           <div className="pd-text">
             {p.origin && <p className="pd-origin" style={{ color }}>{projectOrigins[p.origin][lang]}</p>}
@@ -87,6 +98,11 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
             <p className="pd-desc">{p.description[lang]}</p>
             <p className="pd-stack">{p.stack.join(' · ')}</p>
             <div className="pd-links">
+              {p.longClip && (
+                <button type="button" className="pd-link" onClick={toggleLong}>
+                  {showLong ? t('projects.backToTrailer') : `▶ ${t('projects.longClip')} (${p.longClip.length})`}
+                </button>
+              )}
               {p.live && (
                 <a href={p.live} target="_blank" rel="noreferrer" className="pd-link" style={{ background: color, color: '#000', borderColor: '#000' }}>
                   {t('projects.liveDemo')} ↗
@@ -140,6 +156,7 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
         .pd-link {
           display: inline-flex; align-items: center; gap: 10px;
           padding: 10px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.3);
+          background: none; cursor: pointer; font-family: inherit;
           color: #fff; font-weight: 700; font-size: 14px; text-decoration: none;
         }
         .pd-link:hover { border-color: #fff; }

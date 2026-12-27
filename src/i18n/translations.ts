@@ -114,6 +114,8 @@ export const translations = {
     wip:       { de: 'Im Aufbau', en: 'In progress' },
     wipNote:   { de: 'Noch im Aufbau. Der Clip zeigt einen Zwischenstand, nichts Fertiges.', en: 'Still in progress. The clip shows an interim state, not a finished game.' },
     liveDemo:  { de: 'Live Demo', en: 'Live Demo' },
+    longClip:  { de: 'Längeres Gameplay', en: 'Longer gameplay' },
+    backToTrailer: { de: 'Zurück zum Trailer', en: 'Back to the trailer' },
     imageAlt:  { de: 'Vorschau von {p}', en: 'Preview of {p}' },
     repoPrivate:     { de: 'privat', en: 'private' },
     repoPrivateHint: { de: 'Privates Repo: Ohne Zugang zeigt GitHub „Seite nicht gefunden“.', en: 'Private repo: without access GitHub shows “Page not found”.' },
