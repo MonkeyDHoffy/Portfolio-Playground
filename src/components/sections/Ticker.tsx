@@ -9,8 +9,8 @@ const RADIUS = 120;
  * Wo die Maus ist, glüht das Band orange, die Kante leuchtet weiß auf
  * und die Buchstaben werden orange. Mit dem Cursor im Band zieht es das Spotlight in sich hinein
  * (data-spot, siehe fx/Spotlight.tsx), beim Verlassen läuft ein Puls über beide Kanten (.spot-pulse).
- * Auf dem Band läuft die Wackelkopf-Figur rein, winkt und geht dann auf der Stelle gegen das Band an: Die Bühne
- * (game/stage.js) liest dafür das Tempo der Zeile (.ticker-run) aus.
+ * Auf dem Band läuft die Wackelkopf-Figur mit Bauhelm rein, winkt und hämmert dann am Peilradar (game/stage.js).
+ * Über ihr steht das Schild „Seite im Umbau“.
  */
 export function Ticker() {
   const { t } = useLang();
@@ -86,6 +86,14 @@ export function Ticker() {
     </div>
     {/* Station der Wackelkopf-Figur: Sie steht hier neben dem Sender, einem Peilradar mit eigener Zeichenfläche
         (game/stage.js, game/antenna.js) */}
+    {/* Schild über der Figur: Die Seite ist im Umbau. Seinen Platz setzt die Bühne (.is-set), vorher ist es unsichtbar */}
+    <div className="wst-sign">
+      <span className="wst-sign-post" aria-hidden />
+      <p className="wst-sign-board">
+        <strong>{t('hero.signTitle')}</strong>
+        <span>{t('hero.signText')}</span>
+      </p>
+    </div>
     <canvas className="wst-ant" aria-hidden />
     <canvas className="wst-canvas" aria-hidden />
     </div>

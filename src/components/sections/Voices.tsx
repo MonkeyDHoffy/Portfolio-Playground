@@ -44,11 +44,11 @@ export function Voices() {
   const marqueeVoices = Array.from({ length: COPIES }, () => voices).flat();
 
   const [liPopup, setLiPopup] = useState<{
-    open: boolean; url: string; name: string; anchorEl: HTMLElement | null;
-  }>({ open: false, url: '', name: '', anchorEl: null });
+    open: boolean; url: string; name: string; company: boolean; anchorEl: HTMLElement | null;
+  }>({ open: false, url: '', name: '', company: false, anchorEl: null });
 
-  const openLiPopup = (url: string, name: string, el: HTMLElement) => {
-    setLiPopup({ open: true, url, name, anchorEl: el });
+  const openLiPopup = (url: string, name: string, company: boolean, el: HTMLElement) => {
+    setLiPopup({ open: true, url, name, company, anchorEl: el });
   };
   const closeLiPopup = () => setLiPopup(s => ({ ...s, open: false }));
 
@@ -319,13 +319,13 @@ export function Voices() {
                 onClick={(e) => {
                   if (!v.profileUrl || v.wink) return;
                   if (Date.now() < suppressClickUntilRef.current) return;
-                  openLiPopup(v.profileUrl, v.sender, e.currentTarget as HTMLElement);
+                  openLiPopup(v.profileUrl, v.sender, !!v.avatar.logo, e.currentTarget as HTMLElement);
                 }}
               >
                 <EdgeGlow />
                 <blockquote className="voice-quote">{v.text[lang]}</blockquote>
                 <figcaption className="voice-who">
-                  <span className="voice-avatar" style={{ background: v.avatar.color }}>
+                  <span className={`voice-avatar${v.avatar.logo ? ' is-logo' : ''}`} style={v.avatar.logo ? undefined : { background: v.avatar.color }}>
                     {v.avatar.image ? (
                       <img src={v.avatar.image} alt="" loading="lazy" />
                     ) : (
@@ -338,7 +338,7 @@ export function Voices() {
                       {v.wink && <span className="voice-wink" title="AI-generated">😉</span>}
                     </span>
                     <span className={`voice-src${v.profileUrl && !v.wink ? ' is-li' : ''}`}>
-                      {v.profileUrl && !v.wink ? 'LinkedIn ↗' : t('voices.wink')}
+                      {v.source ? v.source[lang] : v.profileUrl && !v.wink ? 'LinkedIn ↗' : t('voices.wink')}
                     </span>
                   </span>
                 </figcaption>
@@ -400,6 +400,8 @@ export function Voices() {
           box-shadow: 0 0 0 2px var(--emerald);
         }
         .voice-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .voice-avatar.is-logo { width: 96px; border-radius: 0; box-shadow: none; }
+        .voice-avatar.is-logo img { object-fit: contain; }
         .voice-name { display: block; font-weight: 700; font-size: 15px; line-height: 1.2; }
         .voice-wink { margin-left: 6px; font-size: 13px; }
         .voice-src {
@@ -440,13 +442,17 @@ export function Voices() {
         isOpen={liPopup.open}
         anchorEl={liPopup.anchorEl}
         icon="💼"
-        title={t('popup.liTitle')}
+        title={t(liPopup.company ? 'popup.siteTitle' : 'popup.liTitle')}
         message={
-          lang === 'de'
+          liPopup.company
+            ? lang === 'de'
+              ? `Du wirst zur Website von ${liPopup.name} weitergeleitet.`
+              : `You'll be redirected to the ${liPopup.name} website.`
+            : lang === 'de'
             ? `Du wirst zum LinkedIn-Profil von ${liPopup.name} weitergeleitet.`
             : `You'll be redirected to ${liPopup.name}'s LinkedIn profile.`
         }
-        confirmLabel={t('popup.liConfirmBtn')}
+        confirmLabel={t(liPopup.company ? 'popup.siteConfirmBtn' : 'popup.liConfirmBtn')}
         cancelLabel={t('popup.cancel')}
         confirmHref={liPopup.url}
         onConfirm={closeLiPopup}
