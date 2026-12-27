@@ -8,6 +8,9 @@ import { PAL, PX, CHIN, SINK, STEP, createBody } from './body';
 export { PAL };
 
 const TAU = Math.PI * 2;
+const BLOW = 0.44;       // Hämmern: Dauer eines Schlags in Sekunden
+const BLOWS = 6;         // so viele Schläge am Stück, danach eine kurze Pause
+const BREAK = 0.75;      // Länge der Pause
 const OUT = '#101714';   // Kontur
 const LW = 1.1;          // Konturstärke in Figur-Einheiten
 
@@ -41,20 +44,33 @@ const SHELL_SHINE = new Path2D('M-38.6 -106 C-37.2 -90 -36.6 -66 -34 -48');
 export function createRig() {
   // hit = 0…1 Schlag der klopfenden Faust, fist = ihre Lage relativ zum Fußpunkt (für die Ringe auf der Scheibe)
   // step = halbe Schrittlänge in Körper-Pixeln
-  const st = { t: 0, walk: 0, wave: 0, flail: 0, type: 0, gest: 0, phase: 0, step: STEP, knock: 0, kph: 0, hit: 0, fist: { x: 0, y: 0 } };
+  const st = { t: 0, walk: 0, wave: 0, flail: 0, type: 0, gest: 0, phase: 0, step: STEP, knock: 0, kph: 0, hit: 0, fist: { x: 0, y: 0 },
+    // Hämmern: work = steht an der Arbeit, wt = Uhr der Schläge, u = Lage des Hammers (0 ausgeholt, 1 getroffen),
+    // blows = Zahl der Treffer bisher, top = Höhe der getroffenen Kante (Körper-Pixel), tool = Hammer in der Hand
+    work: false, wt: 0, u: 0, blows: 0, top: 28, tool: false };
   const pix = createBody();
   // Kinn über dem Fußpunkt: SINK Körper-Pixel unter der Oberkante des Kragens
   const chinY = (SINK - CHIN) * PX;
 
   /** Zustand weich nachführen. speed = Laufgeschwindigkeit gegenüber dem Boden in Figur-Einheiten je Sekunde (0 = sie
    *  hält mitten im Schritt inne), step = halbe Schrittlänge in Körper-Pixeln. */
-  function update(dt, { walking = false, waving = false, flailing = false, knocking = false, typing = false, talking = false, speed = 0, step = STEP } = {}) {
+  function update(dt, { walking = false, waving = false, flailing = false, knocking = false, typing = false, talking = false, speed = 0, step = STEP, working = false, striking = false } = {}) {
     st.t += dt;
     // Klopfen: Arm heben, dann drei, vier Schläge
     if (knocking && st.knock < 0.05) st.kph = -Math.PI;
     st.knock = ease(st.knock, knocking ? 1 : 0, 10, dt);
     if (st.knock > 0.02) st.kph += dt * 17;
     st.hit = Math.max(0, Math.sin(st.kph)) * st.knock;
+    st.work = working;
+    if (striking) {
+      const len = BLOW * BLOWS + BREAK, t0 = st.wt;
+      st.wt = (st.wt + dt) % len;
+      const i = Math.min(BLOWS - 1, Math.floor(st.wt / BLOW)), q = Math.min(1, st.wt / BLOW - i);
+      // ausholen (weich), zuschlagen (immer schneller), kurz liegen lassen. In der Pause ruht der Hammer auf der Kante.
+      st.u = q < 0.5 ? 1 - (1 - Math.cos(q * TAU)) / 2 : q < 0.78 ? ((q - 0.5) / 0.28) ** 2 : 1;
+      const done = (t) => Math.min(BLOWS, Math.floor(t / BLOW + 0.22));
+      if (st.wt >= t0 && done(st.wt) > done(t0)) st.blows++;
+    } else { st.wt = 0; st.u = ease(st.u, 1, 9, dt); }
     st.walk = ease(st.walk, walking ? 1 : 0, 9, dt);
     st.wave = ease(st.wave, waving ? 1 : 0, 9, dt);
     st.flail = ease(st.flail, flailing ? 1 : 0, 14, dt);
@@ -69,20 +85,25 @@ export function createRig() {
   }
 
   /** Haltung ohne Übergang setzen: geht (true) oder steht von vorn (false). */
-  function pose(walking) { st.walk = walking ? 1 : 0; }
+  function pose(walking) { st.walk = walking ? 1 : 0; st.work = false; }
 
   // ---------- stehend von vorn (winkt, klopft) oder gehend nach rechts (winkt dabei mit dem hinteren Arm) ----------
   function stand(g) {
     const { t, walk, wave, flail, phase, knock, hit } = st;
     const sh = -Math.sin(t * 1.7) * 0.28;                 // Atmen: Der Kopf hebt sich kaum merklich
+    if (st.work && flail < 0.5) {
+      // Der Kopf geht im Schlag mit: etwas nach vorn und nach unten
+      pix.work(g, { u: st.u, top: st.top });
+      return { x: st.u * 2.4, y: chinY + sh + st.u * 1.8 };
+    }
     if (walk > 0.5) {
       // Der Körper bleibt beim Gehen auf seiner Höhe, nur der Kopf wippt weich mit: Er sinkt, wenn beide Füße stehen
-      pix.side(g, phase, { step: st.step, wave, f: Math.sin(t * 10) });
+      pix.side(g, phase, { step: st.step, wave, f: Math.sin(t * 10), tool: st.tool });
       return { x: 0, y: chinY + (1 - Math.abs(Math.sin(phase))) * 0.9 };
     }
     const big = hit > 0.5;
     if (knock > 0.5) { st.fist.x = 32; st.fist.y = big ? -99 : -95; }
-    pix.front(g, { wave, f: Math.sin(t * 10), knock, hit, flail, fp: t * 17 });
+    pix.front(g, { wave, f: Math.sin(t * 10), knock, hit, flail, fp: t * 17, tool: st.tool });
     return { x: 0, y: chinY + sh };
   }
 

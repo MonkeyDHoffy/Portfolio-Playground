@@ -20,8 +20,8 @@ export type Head = {
   nudge: (strength: number) => void;
   /** Beide Bilder sind geladen. */
   ready: () => boolean;
-  /** Kopf zeichnen: (cx, chinY) = Kinn, height = Kopfhöhe in den Einheiten des Canvas. */
-  draw: (ctx: CanvasRenderingContext2D, cx: number, chinY: number, height: number) => void;
+  /** Kopf zeichnen: (cx, chinY) = Kinn, height = Kopfhöhe in den Einheiten des Canvas, helmet = mit Bauhelm. */
+  draw: (ctx: CanvasRenderingContext2D, cx: number, chinY: number, height: number, helmet?: boolean) => void;
 };
 
 /** @param assets Ordner mit head_upper.webp und head_jaw.webp, mit Schrägstrich am Ende. */

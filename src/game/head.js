@@ -136,7 +136,36 @@ export function createHead(ASSETS) {
     head.browT = 0.5;
   }
 
-  function drawHead(cx, chinY, height, facing = 1) {
+  // Bauhelm: sitzt auf dem Oberkopf und klappt mit ihm. Gezeichnet in Bildpunkten des Fotos. Er deckt die Haare oben
+  // ab, an den Schläfen schauen sie unter der Krempe hervor.
+  const DOME = new Path2D('M20 150 C10 20 88 -62 206 -62 C324 -62 400 20 390 150 Z');
+  const RIDGE = new Path2D('M166 146 C160 60 166 -20 178 -70 C190 -80 224 -80 236 -70 C248 -20 254 60 248 146 Z');
+  const BRIM = new Path2D('M-2 150 C-2 128 14 120 36 124 C140 104 272 104 374 124 C398 120 414 128 414 150 C414 166 402 172 386 168 C276 142 136 142 26 168 C10 172 -2 166 -2 150 Z');
+  function drawHelmet() {
+    g.save();
+    g.lineJoin = 'round';
+    // Schatten der Krempe auf der Stirn
+    g.fillStyle = 'rgba(30, 14, 4, 0.28)';
+    g.beginPath(); g.moveTo(44, 158); g.quadraticCurveTo(206, 128, 366, 158); g.lineTo(358, 178); g.quadraticCurveTo(206, 152, 52, 178); g.fill();
+    g.strokeStyle = '#101714'; g.lineWidth = 14;
+    for (const p of [DOME, RIDGE, BRIM]) g.stroke(p);
+    const shell = g.createLinearGradient(20, -40, 390, 130);
+    shell.addColorStop(0, '#ffb066'); shell.addColorStop(0.35, '#F58220'); shell.addColorStop(1, '#a9500c');
+    g.fillStyle = shell; g.fill(DOME);
+    // Glanz auf der Lichtseite
+    g.strokeStyle = 'rgba(255, 255, 255, 0.5)'; g.lineWidth = 11; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(58, 74); g.quadraticCurveTo(70, 18, 112, -16); g.stroke();
+    const ridge = g.createLinearGradient(160, 0, 254, 0);
+    ridge.addColorStop(0, '#ffc48c'); ridge.addColorStop(0.4, '#f98f33'); ridge.addColorStop(1, '#c4610f');
+    g.fillStyle = ridge; g.fill(RIDGE);
+    g.strokeStyle = 'rgba(80, 34, 4, 0.45)'; g.lineWidth = 5; g.stroke(RIDGE);
+    const brim = g.createLinearGradient(0, 112, 0, 172);
+    brim.addColorStop(0, '#ffa553'); brim.addColorStop(0.5, '#F58220'); brim.addColorStop(1, '#b45a10');
+    g.fillStyle = brim; g.fill(BRIM);
+    g.restore();
+  }
+
+  function drawHead(cx, chinY, height, facing = 1, helmet = false) {
     if (!upper.complete || !upper.naturalWidth) return;
     guard();
     const k = height / HH;
@@ -216,6 +245,7 @@ export function createHead(ASSETS) {
         g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(cx2, cy, ox, oy); g.stroke();
       }
     });
+    if (helmet) drawHelmet();
     g.restore();
     g.restore();
   }
@@ -228,7 +258,7 @@ export function createHead(ASSETS) {
     ready: () => upper.complete && upper.naturalWidth > 0 && jaw.complete && jaw.naturalWidth > 0,
     /** Bewegt sich am Kopf gerade sichtbar etwas (Augen, Brauen, Neigung, Mund, Lidschlag)? */
     busy: () => moved > 0.1 || head.blink > 0 || head.browT > 0 || head.target > 0.01 || head.open > 0.01,
-    /** Kopf zeichnen: (cx, chinY) = Kinn, height = Kopfhöhe in den Einheiten des Canvas. */
-    draw(ctx, cx, chinY, height) { g = ctx; drawHead(cx, chinY, height); },
+    /** Kopf zeichnen: (cx, chinY) = Kinn, height = Kopfhöhe in den Einheiten des Canvas, helmet = mit Bauhelm. */
+    draw(ctx, cx, chinY, height, helmet = false) { g = ctx; drawHead(cx, chinY, height, 1, helmet); },
   };
 }

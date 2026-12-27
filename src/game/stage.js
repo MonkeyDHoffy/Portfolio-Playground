@@ -5,6 +5,8 @@
 //                            Peilradar, game/antenna.js, dasselbe wie auf dem Schreibtisch). Das
 //                            Band läuft unter ihr nach links weg: Sie geht dagegen an, also auf der Stelle. Bleibt
 //                            sie stehen (geblendet), nimmt das Band sie mit, danach holt sie wieder auf.
+//                            Seite im Umbau: Sie trägt hier einen Bauhelm und hämmert am Peilradar, über ihr steht
+//                            das Schild (.wst-sign, sections/Ticker.tsx). Den Platz bekommt es in measure().
 //   [data-station="desk"]    Schreibtisch in „Über mich“. Die Figur sitzt und tippt. Das Kabel steckt im Rechner
 //                            unter dem Tisch ([data-station-pc]) und läuft von dort weiter. Vom Rechner geht es
 //                            zum Monitor ([data-station-port]) und zur Antenne neben der Tastatur: Aus ihr setzt
@@ -58,7 +60,7 @@
 import { createHead } from './head';
 import { createRig, RIG } from './rig';
 import { createAntenna, ANT } from './antenna';
-import { snapK, PX, STEP, STEP_MAX } from './body';
+import { snapK, PX, STEP, STEP_MAX, HIT_X } from './body';
 import { isLite, goLite } from '../lib/lite';
 
 const SEEN_KEY = 'jh.walker';
@@ -91,7 +93,9 @@ const SIG_SPEED = 170;   // Tempo der Signale (px/s)
 const DAZZLE_TEXT = { de: 'Hey, das blendet!', en: 'Hey, that’s blinding!' };
 const CADENCE = 2.3;     // Laufband: mehr Schritte je Sekunde sollen es auf der Stelle nicht sein, sonst werden die Schritte länger
 const DRIFT = 80;        // Laufband: so weit (px) nimmt das Band die Figur höchstens mit, wenn sie stehen bleibt
-const STROLL_MS = 40;    // Gehtakt: Geht die Figur nur auf der Stelle, wird sie etwa zwanzigmal je Sekunde gezeichnet (schwache Geräte: zehnmal)
+const SIGN_GAP = 172;    // Schild: so viele Figur-Einheiten über dem Band endet die Tafel (Scheitel des Helms plus Luft)
+const SIGN_POST = 40;    // Schild: so viele Figur-Einheiten links von der Figur steht der Pfosten
+const STROLL_MS = 40;    // Gehtakt: Arbeitet die Figur nur auf der Stelle, wird sie etwa zwanzigmal je Sekunde gezeichnet (schwache Geräte: zehnmal)
 const CALM_MS = 170;     // Ruhiger Takt: Steht die Figur nur da, wird sie etwa sechsmal je Sekunde gezeichnet
 const REST_MS = 3200;    // So lange nach der letzten Bewegung laufen die Signale auf der Bahn noch weiter
 const BOOT_MS = 1800;    // Danach ist das Anspringen eines Fensters vorbei (längste Folge: 780 ms Runde + 690 ms Bild)
@@ -565,9 +569,12 @@ export function initStage(opts = {}) {
       // Größe der Figur: wächst mit der Breite. In niedrigen Fenstern (alte Laptops, rund 600 px Höhe) bremst die Höhe
       // sie, damit sie samt Hero auf den ersten Bildschirm passt (Abstände dazu: .hero in global.css).
       const S = clamp(Math.min(W / 360, vh / 220), 1.8, 4), k = crisp((UNITS * S) / RIG.height), H = k * RIG.height;
-      const restX = Math.max(60, Math.min(W * 0.26, W / 2 - 160));
+      // Das Schild steht über ihrem Kopf. In breiten Fenstern liegt es links neben dem Text des Heros (640 px breit),
+      // sonst darunter: Den Platz dafür lässt .hero in global.css.
+      const sign = aEl.querySelector('.wst-sign'), signW = sign ? sign.offsetWidth : 0;
+      const restX = Math.max(60, Math.min(W * 0.26, W / 2 - (W >= 1200 ? 344 : 205) - signW / 2));
       const ks = Math.max(H, 150) * 0.0094;                      // Sender: auf dem Handy nicht kleiner als erkennbar
-      const sx = restX + H * 0.42 + 16 * ks;
+      const sx = restX + (HIT_X - 2) * PX * k - ANT.edge.x * ks;   // so nah, dass der Hammer den Reflektor trifft
       const x1 = Math.min(W, sx + 16 * ks + 64);
       // Tempo des Bands in px je Sekunde: Die Zeile läuft in einem Durchgang um ihre halbe Breite nach links
       const runEl = band.querySelector('.ticker-run'), runCs = runEl && getComputedStyle(runEl);
@@ -580,6 +587,7 @@ export function initStage(opts = {}) {
         drift: clamp(restX - 52 * k, 0, DRIFT),
         rest: { x: restX, y: top(restX) + 1 },
         sender: { x: sx, y: top(sx) + 1, ks },
+        sign,
         box: { x: 0, y: Math.floor(top(x1) - H - 72), w: Math.ceil(x1), h: 0 },
       };
       A.box.h = Math.ceil(top(0) + 14 - A.box.y);
@@ -587,6 +595,16 @@ export function initStage(opts = {}) {
       next.A = A;
       const beEl = aEl.querySelector('canvas.wst-ant'), ar = rel(aEl);
       if (beEl) beacon.place(beEl, sx - ar.x, A.sender.y - ar.y, ks);
+      // Höhe der Kante, auf die sie hämmert, über ihrem Fußpunkt (Körper-Pixel)
+      rig.state.top = (A.rest.y - A.sender.y - ANT.edge.y * ks) / (PX * k);
+      if (sign) {
+        const left = Math.max(10, restX - signW / 2), low = A.rest.y - SIGN_GAP * k, postX = Math.max(left + 12, restX - SIGN_POST * k);
+        const sh = sign.offsetHeight;
+        sign.style.left = `${n1(left - ar.x)}px`; sign.style.top = `${n1(low - sh - ar.y)}px`;
+        sign.style.setProperty('--post-x', `${n1(postX - left)}px`);
+        sign.style.setProperty('--post-h', `${n1(top(postX) - low + 2)}px`);
+        sign.classList.add('is-set');
+      }
     }
 
     // Skills: Spalten nach Reihen. Schon hier, weil der Rechner unter dem Schreibtisch dort steht, wo der Stamm in
@@ -1036,11 +1054,13 @@ export function initStage(opts = {}) {
   }
 
   // ---------- Figur zeichnen (x, y = Fußpunkt, k = Bildschirm-px je Figur-Einheit) ----------
-  function drawFigure(g, x, y, k, seated, body = rig, face = head) {
+  // gear = Bauhelm und Hammer (nur am Band)
+  function drawFigure(g, x, y, k, seated, body = rig, face = head, gear = false) {
     g.save();
     g.translate(x, y); g.scale(k, k);
+    body.state.tool = gear;
     const chin = seated ? body.sit(g) : body.stand(g);
-    face.draw(g, chin.x, chin.y, RIG.head);
+    face.draw(g, chin.x, chin.y, RIG.head, gear);
     g.restore();
     const hh = RIG.head * k;
     return { x: x + chin.x * k - hh * 0.4, y: y + chin.y * k - hh, w: hh * 0.8, h: hh };
@@ -1054,7 +1074,7 @@ export function initStage(opts = {}) {
     const W = Math.ceil(156 * k), Hh = Math.ceil(196 * k), ox = Math.round(W * 0.45), oy = Hh - Math.ceil(12 * k);
     off.width = W; off.height = Hh;
     offCtx.clearRect(0, 0, W, Hh);
-    drawFigure(offCtx, ox, oy, k, pose === 'sit');
+    drawFigure(offCtx, ox, oy, k, pose === 'sit', rig, head, pose === 'stand');
     const cell = Math.max(3, Math.round(Hh / 84));
     const yEnd = pose === 'bust' ? Math.round(oy - BUST_CUT * k) : Hh;       // im Fenster gibt es keine Beine
     const data = offCtx.getImageData(0, 0, W, Hh).data;
@@ -1186,6 +1206,9 @@ export function initStage(opts = {}) {
   // (Handy), fedOnce: Sie war schon einmal dort.
   let deskC = 0, monFed = false, fedOnce = false, pcSide = null, pcFlash = 0, pcLit = false, devFed = null;
   const rings = [];
+  // Hämmern: Funken, zuletzt gezählter Treffer, letzte Mausbewegung, Blick vor der Arbeit
+  const sparks = [];
+  let blows = 0, lookAt = -1e9, look0 = null;
   const ptr = { x: -9999, y: -9999, fine: matchMedia('(hover: hover) and (pointer: fine)').matches };
   const emit = (name) => window.dispatchEvent(new Event(name));
   const setSignal = (on) => {
@@ -1211,7 +1234,7 @@ export function initStage(opts = {}) {
 
   // Die Bühne rechnet nur, solange sich etwas bewegt. step() meldet, wie es weitergeht:
   //   2 = jedes Bild (Energie läuft, Figur bewegt sich, etwas blendet)
-  //   3 = Gehtakt: Die Figur geht auf dem Band auf der Stelle, sonst tut sich nichts (alle STROLL_MS)
+  //   3 = Gehtakt: Die Figur hämmert auf der Stelle, sonst tut sich nichts (alle STROLL_MS)
   //   1 = ruhiger Takt: Die Figur steht sichtbar da, atmet und blinzelt (alle CALM_MS)
   //   0 = Ruhe, bis kick() weckt: Scrollen, Maus bei sichtbarer Figur, neues Layout, Ereignisse der Szene
   // Schwache Geräte: Kommt die Bühne im vollen Takt eine Weile nicht mit (Bilder knapp zu spät, also unter etwa
@@ -1315,9 +1338,11 @@ export function initStage(opts = {}) {
 
     let walking = false, waving = false, knocking = false;
     // Laufband: Es läuft unter der Figur nach links weg. gait = ihr Tempo gegenüber dem Band (px je Sekunde), daran
-    // hängen die Schritte. stroll = sie geht ruhig auf der Stelle.
+    // hängen die Schritte. stroll = sie arbeitet ruhig auf der Stelle.
     const band = A.v > 0;
     let gait = 0, stroll = false;
+    // working = sie steht am Peilradar, striking = sie hämmert gerade
+    let working = false, striking = false;
     let figure = null;      // { st, x, y, k, pose }
     let burst = null;       // { st, x, y, tx, ty, t, fade, k, pose }
     let senderOn = 0, antOn = 0, pulse = false;
@@ -1358,10 +1383,11 @@ export function initStage(opts = {}) {
               F.x -= A.v * dt; dazzle = Math.max(dazzle, 0.6);
               if (F.x <= A.rest.x - A.drift) { F.x = A.rest.x - A.drift; swept = false; }
             } else {
-              walking = true; gait = A.v; stroll = F.x >= A.rest.x;
-              if (!stroll) { F.x = Math.min(A.rest.x, F.x + A.v * dt); gait = A.v * 2; }
+              if (F.x >= A.rest.x) { working = true; striking = dazzle <= 0.3; }
+              else { walking = true; F.x = Math.min(A.rest.x, F.x + A.v * dt); gait = A.v * 2; }
             }
-          }
+          } else { working = true; striking = dazzle <= 0.3; }
+          stroll = striking;
         } else swept = false;
         const gone = sy > at.yDep + at.down ? 1 : sy < at.yArr - at.up ? -1 : 0;
         if (gone || (at.id === 'desk' && pastB)) {
@@ -1381,8 +1407,8 @@ export function initStage(opts = {}) {
       if (!at) { F.burst = null; F.len = target; setPhase('wire'); }
       else {
         const leaving = F.phase === 'out';
-        // Am Sender zerfällt und entsteht sie mitten im Schritt
-        if (at.id === 'sender' && band) walking = true;
+        // Am Sender zerfällt und entsteht sie an der Arbeit
+        if (at.id === 'sender') working = true;
         // Am Schreibtisch läuft die Energie erst vom Rechner über den Monitor zur Antenne, und die Antenne muss auf
         // den Stuhl zeigen. So lange bleibt der Stuhl leer. Auch am Band wartet der Auftritt, bis das Peilradar steht.
         const held = !leaving && ((at.id === 'desk' && ((!!M.chain && deskC < M.chain.tAnt) || !antenna.locked())) || (at.id === 'sender' && !beacon.locked()));
@@ -1429,7 +1455,8 @@ export function initStage(opts = {}) {
       if (s) {
         F.at = s.id; F.x = A.rest.x; F.len = s.L;
         F.low = F.dir < 0;
-        rig.pose(s.id === 'sender' && band);
+        rig.pose(false);
+        if (s.id === 'sender') { rig.state.work = true; rig.state.u = 1; }
         F.burst = s.st.ext ? null : sample(s.pose, s.st.k);
         setPhase('in');
         pulse = false;
@@ -1459,12 +1486,29 @@ export function initStage(opts = {}) {
       const back = !!sS && F.phase === 'wire' && F.len > 1 && target <= 1 && sy <= sS.yDep + sS.slack && visA;
       beacon.aim(coming || going || back, 0, going);
       beacon.send(senderOn);
+      beacon.work(working);
     }
 
     // Körper, Mund und Trägheit der Augen
     const seated = !!figure && figure.pose === 'sit';
     // Geblendet (siehe unten, Stand des letzten Bildes) zappelt die Figur mit den Armen
-    rig.update(dt, { walking, waving, flailing: dazzle > 0.3, knocking, typing: typing && seated, talking: talking && seated, speed: gait / A.k, step: A.step });
+    rig.update(dt, { walking, waving, flailing: dazzle > 0.3, knocking, typing: typing && seated, talking: talking && seated, speed: gait / A.k, step: A.step, working, striking });
+    // Treffer: Das Peilradar wackelt, Funken fliegen, die Pupillen hüpfen
+    if (rig.state.blows !== blows) {
+      blows = rig.state.blows;
+      beacon.hit();
+      for (const e of hs.eyes) e.vy -= 70;
+      for (let i = 0; i < 7; i++) {
+        const a = -Math.PI * (0.12 + Math.random() * 0.76), v = (50 + Math.random() * 90) * A.k;
+        sparks.push({ x: F.x + HIT_X * PX * A.k, y: A.sender.y + ANT.edge.y * A.sender.ks, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, c: i % 3 ? '#F58220' : '#F4F7F5' });
+      }
+    }
+    for (const p of sparks) { p.t += dt / 0.42; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * A.k * dt; }
+    while (sparks.length && sparks[0].t >= 1) sparks.shift();
+    // Beim Hämmern schaut sie auf die Arbeit. Bewegt sich die Maus, folgen die Augen ihr wie sonst auch.
+    const eyesOnJob = striking && now - lookAt > 1600;
+    if (eyesOnJob) { look0 = look0 || { ...hs.look }; hs.look.x = 0.85; hs.look.y = 0.55; }
+    else if (look0) { if (!striking) Object.assign(hs.look, look0); look0 = null; }
     // Den Satz über ihrem Kopf (geblendet, siehe unten) spricht sie auch: gut eine Sekunde lang. Bleibt er stehen,
     // sagt sie ihn nach einer Pause noch einmal.
     quipT = dazzle > 0.3 ? quipT + dt : 0;
@@ -1472,7 +1516,7 @@ export function initStage(opts = {}) {
     hs.target = talking || saying ? mouth(dt) : 0;
     // Die Pupillen hüpfen mit den Schritten, auf der Stelle nur leicht. Die Federn im Kopf vertragen nur kurze
     // Zeitschritte: Im Gehtakt wird ein Schritt deshalb geteilt.
-    const bounce = walking && gait > 0 ? Math.sin(rig.state.phase * 2) * (stroll ? 240 : 700) : 0, parts = Math.ceil(dt / 0.034) || 1;
+    const bounce = walking && gait > 0 ? Math.sin(rig.state.phase * 2) * 700 : 0, parts = Math.ceil(dt / 0.034) || 1;
     for (let i = 0; i < parts; i++) head.update(dt / parts, bounce);
     rig.state.t += lag; hs.nextBlink -= lag;
 
@@ -1487,7 +1531,7 @@ export function initStage(opts = {}) {
     // Bewegt sich die Figur oder ihre Umgebung? Dann wird jedes Bild gezeichnet, sonst nur im ruhigen Takt.
     const ok = head.ready();
     // Eine Feder steht im Umkehrpunkt kurz still: Deshalb gilt die Figur noch einen Moment als bewegt.
-    if (walking || waving || knocking || burst || (seated && (typing || talking)) || rig.busy() || head.busy()
+    if (walking || waving || knocking || striking || sparks.length > 0 || burst || (seated && (typing || talking)) || rig.busy() || head.busy()
       || seatDip !== 0 || senderOn > 0 || antOn > 0 || F.glow > 0 || rings.length > 0 || dazzle > 0 || hs.squint > 0.01) actAt = now;
     const acting = now - actAt < 220;
     const due = acting || wasActing || ok !== headOk || now - paintedAt >= CALM_MS - 10;
@@ -1509,12 +1553,12 @@ export function initStage(opts = {}) {
     };
     const paintWho = (g, st) => {
       if (burst && burst.st === st && F.burst) {
-        if (burst.fade > 0) { g.save(); g.globalAlpha = Math.min(1, burst.fade); drawFigure(g, burst.x, burst.y, burst.k, burst.pose === 'sit'); g.restore(); }
+        if (burst.fade > 0) { g.save(); g.globalAlpha = Math.min(1, burst.fade); drawFigure(g, burst.x, burst.y, burst.k, burst.pose === 'sit', rig, head, burst.pose === 'stand'); g.restore(); }
         if (burst.fade < 1) drawBurst(g, F.burst, burst.x, burst.y, burst.tx, burst.ty, burst.t);
         return true;
       }
       if (figure && figure.st === st) {
-        headBox = drawFigure(g, figure.x, figure.y + (st === B ? dip * figure.k : 0), figure.k, figure.pose === 'sit');
+        headBox = drawFigure(g, figure.x, figure.y + (st === B ? dip * figure.k : 0), figure.k, figure.pose === 'sit', rig, head, figure.pose === 'stand');
         headIn = st;
         return true;
       }
@@ -1523,6 +1567,12 @@ export function initStage(opts = {}) {
 
     const paintedA = paint(A, visA, (g) => {
       paintWho(g, A);
+      for (const p of sparks) {
+        const s = Math.max(2, PX * A.k * (1 - p.t * 0.5));
+        g.globalAlpha = Math.min(1, (1 - p.t) * 2); g.fillStyle = p.c;
+        g.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+      }
+      g.globalAlpha = 1;
     });
     if (B) {
       paint(B, visB, (g) => {
@@ -1569,6 +1619,9 @@ export function initStage(opts = {}) {
       g.setTransform(A.d, 0, 0, A.d, 0, 0); g.translate(-A.box.x, -A.box.y);
       drawQuip(g, A.box, headBox, DAZZLE_TEXT[document.documentElement.lang === 'en' ? 'en' : 'de'], Math.min(1, (dazzle - 0.3) * 4));
     }
+
+    // Ihr Zwischenruf steht dort, wo das Schild hängt: So lange tritt es zurück
+    if (A.sign) A.sign.classList.toggle('is-quiet', dazzle > 0.3);
 
     // Kabel, Skills und Spitze der Energie
     let ticking = false;    // eine der Uhren (Schreibtisch, Sammelschiene) läuft noch
@@ -1722,6 +1775,7 @@ export function initStage(opts = {}) {
   // ---------- Eingaben ----------
   const onMove = (e) => {
     if (e.pointerType === 'mouse') { ptr.x = e.clientX; ptr.y = e.clientY; }
+    lookAt = performance.now();
     hs.look.x = clamp((e.clientX / window.innerWidth - 0.3) * 2, -1, 1);
     hs.look.y = clamp((e.clientY / window.innerHeight - 0.4) * 2, -1, 1);
     // Die Augen folgen der Maus: Nur dafür wecken, wenn die Figur gerade zu sehen ist
