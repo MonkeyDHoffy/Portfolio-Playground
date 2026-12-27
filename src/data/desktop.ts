@@ -101,8 +101,8 @@ const PROJECT_SAY: Record<string, Str> = {
     en: 'Websites for a café and a pub in Saarlouis. Both maintain their content themselves.',
   },
   videospiele: {
-    de: 'Zwei Fußballspiele für Roblox: eins mit Hämmern, eins mit Bazooka.',
-    en: 'Two football games for Roblox: one with hammers, one with a bazooka.',
+    de: 'Ich baue gerade an mehreren Spielen. Hier siehst du zwei davon.',
+    en: 'I am working on several games right now. Here are two of them.',
   },
   'demolishion-acorns': {
     de: 'Spaßige PvP-Gefechte, online über meinen eigenen Server.',
