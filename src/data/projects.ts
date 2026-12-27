@@ -133,7 +133,8 @@ export const projects: Project[] = [
     },
     stack: ['Roblox Studio', 'Luau', 'Godot 4', 'Blender'],
     icon: 'games',
-    note: { de: 'Trailer folgt', en: 'Trailer coming soon' },
+    clip: '/assets/clips/videospiele.mp4',
+    poster: '/assets/clips/videospiele.jpg',
   },
   {
     key: 'lead-finder',
