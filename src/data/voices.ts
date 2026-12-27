@@ -74,4 +74,17 @@ export const voices: Voice[] = [
     },
     likes: 176, reposts: 33, replies: 4,
   },
+  {
+    id: 'artus',
+    sender: 'ARTUS Interactive',
+    handle: '@artus',
+    avatar: { initials: 'A', color: '#0f1713', image: '/assets/voices/artus.webp', logo: true },
+    source: { de: 'Referenz', en: 'Reference' },
+    when: { de: '', en: '' },
+    text: {
+      de: 'Jannik hat sich sehr gut in Prozesse eingearbeitet (diese sogar hinterfragt), KI-basierte Workflows gebaut und das Team damit spürbar unterstützt.',
+      en: 'Jannik familiarised himself with processes very well (and even questioned them), built AI-based workflows and noticeably supported the team with them.',
+    },
+    likes: 0, reposts: 0, replies: 0,
+  },
 ];
