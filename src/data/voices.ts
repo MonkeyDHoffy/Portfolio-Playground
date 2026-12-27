@@ -6,7 +6,10 @@ export type Voice = {
   sender: string;
   /** Displayed as a subdued username below the sender name. */
   handle: string;
-  avatar: { initials: string; color: string; image?: string };
+  /** `logo: true` zeigt das Bild als freistehendes Firmenlogo statt im runden Rahmen. */
+  avatar: { initials: string; color: string; image?: string; logo?: boolean };
+  /** Zeile unter dem Namen, z. B. wer für eine Firma spricht. Ohne Angabe steht dort „LinkedIn“ oder der Augenzwinker-Hinweis. */
+  source?: Record<Lang, string>;
   /** URL to a LinkedIn profile. When present, clicking the card opens a confirmation popup. */
   profileUrl?: string;
   when: Record<Lang, string>;
