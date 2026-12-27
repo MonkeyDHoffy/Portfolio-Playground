@@ -126,10 +126,10 @@ export const projects: Project[] = [
     wip: true,
     title: 'Videospiele',
     origin: 'own',
-    tag: { de: 'Online-Games mit verschiedenen Engines', en: 'Online games in different engines' },
+    tag: { de: 'Online-Games mit KI, Blender und verschiedenen Engines', en: 'Online games with AI, Blender and different engines' },
     description: {
-      de: 'Ich entwickle zurzeit viele Online-Games, KI-gestützt und mit verschiedenen Engines, darunter Roblox und Godot. Dazu gehören Multiplayer, Spiellogik, Bots und 3D-Modelle. Der Trailer ist nur ein kurzer Einblick, es sind mehrere Projekte in Arbeit.',
-      en: 'I am currently developing a lot of online games, with AI support and in different engines, including Roblox and Godot. That covers multiplayer, game logic, bots and 3D models. The trailer is just a brief look, several projects are in the works.',
+      de: 'Ich entwickle zurzeit viele Online-Games und arbeite mich dafür mit KI in verschiedene Systeme ein: Engines wie Roblox und Godot, dazu Blender für die 3D-Modelle. Der Trailer ist nur ein kurzer Einblick, es sind mehrere Projekte in Arbeit.',
+      en: 'I am currently developing a lot of online games and use AI to work my way into different systems: engines such as Roblox and Godot, plus Blender for the 3D models. The trailer is just a brief look, several projects are in the works.',
     },
     stack: ['Roblox Studio', 'Luau', 'Godot 4', 'Blender'],
     icon: 'games',
