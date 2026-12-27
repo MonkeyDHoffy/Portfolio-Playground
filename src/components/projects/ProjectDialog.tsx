@@ -22,6 +22,7 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
   const open = index !== null;
   const [long, setLong] = useState(false);
+  const [muted, setMuted] = useState(true);
   const count = projects.length;
 
   useEffect(() => {
@@ -39,7 +40,10 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
   }, [open]);
 
   // jedes Projekt beginnt wieder mit seinem kurzen Clip
-  useEffect(() => setLong(false), [index]);
+  useEffect(() => {
+    setLong(false);
+    setMuted(true);
+  }, [index]);
 
   useEffect(() => {
     if (index === null) return;
@@ -88,7 +92,7 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
         <button type="button" className="pd-close" onClick={onClose} aria-label={t('projects.close')}>✕</button>
         <div className="pd-grid">
           <div className="pd-media">
-            <ProjectMedia key={showLong ? `${p.key}-long` : p.key} project={shown} color={color} playing ratio="16 / 10" large />
+            <ProjectMedia key={showLong ? `${p.key}-long` : p.key} project={shown} color={color} playing ratio="16 / 10" large muted={muted} onMuted={setMuted} />
           </div>
           <div className="pd-text">
             {p.origin && <p className="pd-origin" style={{ color }}>{projectOrigins[p.origin][lang]}</p>}
@@ -101,6 +105,11 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
               {p.longClip && (
                 <button type="button" className="pd-link" onClick={toggleLong}>
                   {showLong ? t('projects.backToTrailer') : `▶ ${t('projects.longClip')} (${p.longClip.length})`}
+                </button>
+              )}
+              {p.sound && (
+                <button type="button" className="pd-link" onClick={() => setMuted(!muted)}>
+                  {t(muted ? 'projects.soundOn' : 'projects.soundOff')}
                 </button>
               )}
               {p.live && (

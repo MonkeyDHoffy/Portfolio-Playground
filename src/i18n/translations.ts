@@ -115,6 +115,8 @@ export const translations = {
     wipNote:   { de: 'Noch im Aufbau. Der Clip zeigt einen Zwischenstand, nichts Fertiges.', en: 'Still in progress. The clip shows an interim state, not a finished game.' },
     liveDemo:  { de: 'Live Demo', en: 'Live Demo' },
     longClip:  { de: 'Längeres Gameplay', en: 'Longer gameplay' },
+    soundOn:   { de: 'Ton an', en: 'Sound on' },
+    soundOff:  { de: 'Ton aus', en: 'Sound off' },
     backToTrailer: { de: 'Zurück zum Trailer', en: 'Back to the trailer' },
     imageAlt:  { de: 'Vorschau von {p}', en: 'Preview of {p}' },
     repoPrivate:     { de: 'privat', en: 'private' },

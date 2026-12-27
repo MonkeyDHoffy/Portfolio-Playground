@@ -16,10 +16,13 @@ type Props = {
   ratio?: string;
   /** Große Ansicht: Clip unbeschnitten und mit Bedienleiste. */
   large?: boolean;
+  muted?: boolean;
+  /** Meldet, wenn jemand den Ton über die Bedienleiste des Videos umstellt. */
+  onMuted?: (muted: boolean) => void;
 };
 
 /** Bildfläche einer Projektkarte: Standbild, gezeichnete Szene oder Symbol, darüber der Clip, sobald er laufen soll. */
-export function ProjectMedia({ project: p, color, playing, ratio = '4 / 3', large = false }: Props) {
+export function ProjectMedia({ project: p, color, playing, ratio = '4 / 3', large = false, muted = true, onMuted }: Props) {
   const { t } = useLang();
   const videoRef = useRef<HTMLVideoElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
@@ -79,10 +82,11 @@ export function ProjectMedia({ project: p, color, playing, ratio = '4 / 3', larg
           className="pm-fill"
           src={p.clip}
           poster={still}
-          muted loop playsInline preload="none"
+          muted={muted} loop playsInline preload="none"
           controls={large}
           aria-label={`${p.title}: ${t('projects.clip')}`}
           onPlaying={() => setRunning(true)}
+          onVolumeChange={(e) => onMuted?.(e.currentTarget.muted)}
           style={{ objectFit: large ? 'contain' : 'cover', opacity: running || (large && !playing) ? 1 : 0 }}
         />
       )}

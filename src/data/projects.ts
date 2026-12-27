@@ -46,6 +46,8 @@ export type Project = {
   clip?: string;
   /** Längere Aufnahme, nur in der großen Ansicht. Wird erst geladen, wenn jemand den Knopf drückt. */
   longClip?: { src: string; length: string };
+  /** Clip und längere Aufnahme haben eine Tonspur: Die große Ansicht zeigt einen Ton-Knopf, die Karte bleibt stumm. */
+  sound?: boolean;
   /** Statt des Symbols ein Fenster, in dem die Wackelkopf-Figur auftaucht (Station „window“ in game/stage.js). */
   window?: boolean;
   /** Standbild zum Clip, falls es kein Screenshot unter `image` gibt. */
