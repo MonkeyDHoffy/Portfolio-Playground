@@ -18,9 +18,10 @@ export const translations = {
     title1:      { de: 'Ich baue Web-Apps und', en: 'I build web apps and' },
     titleAccent: { de: 'KI-Automatisierungen', en: 'AI automations' },
     titleEnd:    { de: '.', en: '.' },
+    // \u2060 hält „Web-Apps“ in einer Zeile zusammen
     blurb: {
-      de: 'Jannik Hoff, Software Developer aus Saarlouis. Web-Apps baue ich vom Frontend bis zum Betrieb auf dem eigenen Server. Dazu plane, baue und betreue ich KI-Workflows.',
-      en: 'Jannik Hoff, software developer based in Saarlouis, Germany. I build web apps from the frontend to running them on my own server. I also plan, build and maintain AI workflows.',
+      de: 'Jannik Hoff, Software Developer aus Saarlouis. Ich entwickle Web-\u2060Apps, bringe sie online und halte sie am Laufen. Dazu plane, baue und betreue ich KI-Workflows.',
+      en: 'Jannik Hoff, software developer based in Saarlouis, Germany. I develop web apps, get them online and keep them running. I also plan, build and maintain AI workflows.',
     },
     workCta:    { de: 'Meine Projekte', en: 'Check my work' },
     contactCta: { de: 'Kontaktier mich', en: 'Contact Me' },
@@ -111,8 +112,10 @@ export const translations = {
     close:     { de: 'Schließen', en: 'Close' },
     clip:      { de: 'Clip', en: 'clip' },
     wip:       { de: 'Im Aufbau', en: 'In progress' },
-    wipNote:   { de: 'Dieses Spiel ist noch im Aufbau. Der Clip zeigt einen Zwischenstand und nicht das fertige Spiel.', en: 'This game is still in progress. The clip shows work in progress, not the finished game.' },
+    wipNote:   { de: 'Noch im Aufbau. Der Clip zeigt einen Zwischenstand, nichts Fertiges.', en: 'Still in progress. The clip shows an interim state, not a finished game.' },
     liveDemo:  { de: 'Live Demo', en: 'Live Demo' },
+    longClip:  { de: 'Längeres Gameplay', en: 'Longer gameplay' },
+    backToTrailer: { de: 'Zurück zum Trailer', en: 'Back to the trailer' },
     imageAlt:  { de: 'Vorschau von {p}', en: 'Preview of {p}' },
     repoPrivate:     { de: 'privat', en: 'private' },
     repoPrivateHint: { de: 'Privates Repo: Ohne Zugang zeigt GitHub „Seite nicht gefunden“.', en: 'Private repo: without access GitHub shows “Page not found”.' },
@@ -173,6 +176,7 @@ export const translations = {
   contact: {
     titleA: { de: "Lass uns", en: "Let's" },
     titleB: { de: 'zusammenarbeiten', en: 'work together' },
+    // \u2060 hält „Web-Apps“ in einer Zeile zusammen
     blurb: {
       de: 'Erzähl mir kurz von deinem Projekt, deinem Team oder der Rolle. Ich arbeite mich schnell in neue Themen ein, denke pragmatisch mit und freue mich darauf, mich in einem starken Team weiterzuentwickeln.',
       en: 'Tell me a bit about your project, team, or role. I ramp up quickly in new areas, think pragmatically, and look forward to growing within a strong team.',
@@ -299,6 +303,8 @@ export const translations = {
     cvConfirm:    { de: 'Herunterladen ↓', en: 'Download ↓' },
     liTitle:      { de: 'LinkedIn öffnen', en: 'Open LinkedIn' },
     liConfirmBtn: { de: 'Profil öffnen →', en: 'Open profile →' },
+    siteTitle:      { de: 'Website öffnen', en: 'Open website' },
+    siteConfirmBtn: { de: 'Website öffnen →', en: 'Open website →' },
   },
 
   lite: {

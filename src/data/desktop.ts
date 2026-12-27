@@ -100,9 +100,13 @@ const PROJECT_SAY: Record<string, Str> = {
     de: 'Websites für ein Café und eine Kneipe in Saarlouis. Beide pflegen ihre Inhalte selbst.',
     en: 'Websites for a café and a pub in Saarlouis. Both maintain their content themselves.',
   },
+  videospiele: {
+    de: 'Ich entwickle gerade viele Online-Games. Der Trailer ist nur ein Einblick.',
+    en: 'I am developing a lot of online games right now. The trailer is just a glimpse.',
+  },
   'demolishion-acorns': {
-    de: 'Mein Hauptprojekt bei den Spielen. Spaßige PvP-Gefechte, online über meinen eigenen Server.',
-    en: 'My main project when it comes to games. Fun PvP battles, online on my own server.',
+    de: 'Spaßige PvP-Gefechte, online über meinen eigenen Server.',
+    en: 'Fun PvP battles, online on my own server.',
   },
   'directors-bluff': {
     de: 'Entstanden für den Epic MegaJam. Gebaut mit Unreal Engine und C++.',
@@ -127,10 +131,6 @@ const PROJECT_SAY: Record<string, Str> = {
   pollo: {
     de: 'Ein Jump-and-Run im Browser. Pepe sammelt Münzen und Tabasco für den Kampf gegen die Henne.',
     en: 'A jump and run in the browser. Pepe collects coins and Tabasco to fight the hen.',
-  },
-  bubble: {
-    de: 'Ein Pokédex im Browser. Die Daten kommen aus der PokéAPI.',
-    en: 'A Pokédex in the browser. The data comes from the PokéAPI.',
   },
   memory: {
     de: 'Memory als Web-App, gebaut mit Angular.',
@@ -204,7 +204,7 @@ function projectFolder(p: Project, card: string | null = p.key): Entry {
     files.push({
       id: 'clip', type: 'file', icon: 'video', name: same('clip.mp4'), doc: { kind: 'video', key: p.key },
       say: p.wip
-        ? { de: 'Der Clip zeigt einen Zwischenstand. Das Spiel ist noch im Aufbau.', en: 'The clip shows work in progress. The game is still being built.' }
+        ? { de: 'Noch im Aufbau. Der Clip zeigt einen Zwischenstand.', en: 'Still being built. The clip shows work in progress.' }
         : { de: 'Ein kurzer Clip ohne Ton.', en: 'A short clip without sound.' },
     });
   }

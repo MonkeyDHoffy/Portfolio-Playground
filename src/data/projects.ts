@@ -15,7 +15,7 @@ export const projectOrigins: Record<ProjectOrigin, Str> = {
 };
 
 export type ProjectIconKey =
-  | 'checks' | 'workflows' | 'gastro' | 'acorns' | 'bluff' | 'brainfood';
+  | 'checks' | 'workflows' | 'gastro' | 'acorns' | 'bluff' | 'brainfood' | 'games';
 
 export type Project = {
   key: string;
@@ -44,6 +44,8 @@ export type Project = {
   featured?: boolean;
   /** Kurzer Clip ohne Ton (MP4), läuft beim Überfahren der Karte und in der großen Ansicht. */
   clip?: string;
+  /** Längere Aufnahme, nur in der großen Ansicht. Wird erst geladen, wenn jemand den Knopf drückt. */
+  longClip?: { src: string; length: string };
   /** Statt des Symbols ein Fenster, in dem die Wackelkopf-Figur auftaucht (Station „window“ in game/stage.js). */
   window?: boolean;
   /** Standbild zum Clip, falls es kein Screenshot unter `image` gibt. */
@@ -120,23 +122,22 @@ export const projects: Project[] = [
     window: true,
   },
   {
-    // Auf der Seite heißt das Spiel „Demolition Acorns“ (Janniks Entscheidung vom 3.12.2026). Schlüssel und
-    // Dateinamen behalten die alte Schreibweise, das Repo heißt inzwischen „demolition-acorns“.
-    key: 'demolishion-acorns',
+    // Janniks Wunsch vom 27.12.2026: eine große Karte für die Videospiele, darin die Trailer hintereinander. Der Text nennt keine Spielnamen.
+    key: 'videospiele',
     featured: true,
     wip: true,
-    title: 'Demolition Acorns',
+    title: 'Videospiele',
     origin: 'own',
-    tag: { de: 'Online-Multiplayer auf eigenem Server', en: 'Online multiplayer on my own server' },
+    tag: { de: 'Online-Games mit KI, Blender und verschiedenen Engines', en: 'Online games with AI, Blender and different engines' },
     description: {
-      de: 'Ein Online-Multiplayer-Game für Browser und Windows und mein Hauptprojekt bei den Spielen. Spieler treten in spaßigen PvP-Gefechten gegeneinander an. Gespielt wird online über meinen eigenen Server. Drin stecken Netzwerkcode, der Spielserver, Bots und ein Level-Editor. Meine Spiele zeige ich nur als Clip.',
-      en: 'An online multiplayer game for browser and Windows, and my main project when it comes to games. Players face each other in fun PvP battles. It is played online on my own server. It includes netcode, the game server, bots and a level editor. I only show my games as clips.',
+      de: 'Ich entwickle zurzeit viele Online-Games und arbeite mich dafür mit KI in verschiedene Systeme ein: Engines wie Roblox und Godot, dazu Blender für die 3D-Modelle. Der Trailer ist nur ein kurzer Einblick, es sind mehrere Projekte in Arbeit.',
+      en: 'I am currently developing a lot of online games and use AI to work my way into different systems: engines such as Roblox and Godot, plus Blender for the 3D models. The trailer is just a brief look, several projects are in the works.',
     },
-    stack: ['Godot 4', 'GDScript', 'Python', 'ElevenLabs-API'],
-    icon: 'acorns',
-    clip: '/assets/clips/demolishion-acorns.mp4',
-    poster: '/assets/clips/demolishion-acorns.jpg',
-    note: clipNote,
+    stack: ['Roblox Studio', 'Luau', 'Godot 4', 'Blender'],
+    icon: 'games',
+    clip: '/assets/clips/videospiele.mp4',
+    poster: '/assets/clips/videospiele.jpg',
+    longClip: { src: '/assets/clips/videospiele-gameplay.mp4', length: '3:50' },
   },
   {
     key: 'lead-finder',
@@ -226,19 +227,22 @@ export const projects: Project[] = [
     github: 'https://github.com/MonkeyDHoffy/El-Pollo-Loco',
   },
   {
-    key: 'bubble',
-    clip: '/assets/clips/bubble.mp4',
-    title: 'Pokédex',
-    origin: 'academy',
-    tag: { de: 'JavaScript-App mit PokéAPI', en: 'JavaScript app using the PokéAPI' },
+    // Auf der Seite heißt das Spiel „Demolition Acorns“ (Janniks Entscheidung vom 3.12.2026). Schlüssel und
+    // Dateinamen behalten die alte Schreibweise, das Repo heißt inzwischen „demolition-acorns“.
+    key: 'demolishion-acorns',
+    wip: true,
+    title: 'Demolition Acorns',
+    origin: 'own',
+    tag: { de: 'Online-Multiplayer auf eigenem Server', en: 'Online multiplayer on my own server' },
     description: {
-      de: 'Ein Pokédex im Browser: Die Daten kommen aus der PokéAPI, jedes Pokémon steht als Karte mit Nummer, Bild und Typ da, dazu gibt es eine Suche. Gebaut mit JavaScript, HTML und CSS, ohne Framework.',
-      en: 'A Pokédex in the browser: the data comes from the PokéAPI, every Pokémon is shown as a card with number, image and type, and there is a search. Built with JavaScript, HTML and CSS, without a framework.',
+      de: 'Ein Online-Multiplayer-Game für Browser und Windows. Spieler treten in spaßigen PvP-Gefechten gegeneinander an. Gespielt wird online über meinen eigenen Server. Drin stecken Netzwerkcode, der Spielserver, Bots und ein Level-Editor. Meine Spiele zeige ich nur als Clip.',
+      en: 'An online multiplayer game for browser and Windows. Players face each other in fun PvP battles. It is played online on my own server. It includes netcode, the game server, bots and a level editor. I only show my games as clips.',
     },
-    stack: ['JavaScript', 'HTML', 'CSS', 'PokéAPI'],
-    image: '/assets/projects/bubble.jpg',
-    live: 'https://pokedex.hoffja.de',
-    github: 'https://github.com/MonkeyDHoffy/Pok-dex',
+    stack: ['Godot 4', 'GDScript', 'Python', 'ElevenLabs-API'],
+    icon: 'acorns',
+    clip: '/assets/clips/demolishion-acorns.mp4',
+    poster: '/assets/clips/demolishion-acorns.jpg',
+    note: clipNote,
   },
   {
     key: 'memory',
