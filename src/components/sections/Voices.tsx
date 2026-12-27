@@ -44,11 +44,11 @@ export function Voices() {
   const marqueeVoices = Array.from({ length: COPIES }, () => voices).flat();
 
   const [liPopup, setLiPopup] = useState<{
-    open: boolean; url: string; name: string; anchorEl: HTMLElement | null;
-  }>({ open: false, url: '', name: '', anchorEl: null });
+    open: boolean; url: string; name: string; company: boolean; anchorEl: HTMLElement | null;
+  }>({ open: false, url: '', name: '', company: false, anchorEl: null });
 
-  const openLiPopup = (url: string, name: string, el: HTMLElement) => {
-    setLiPopup({ open: true, url, name, anchorEl: el });
+  const openLiPopup = (url: string, name: string, company: boolean, el: HTMLElement) => {
+    setLiPopup({ open: true, url, name, company, anchorEl: el });
   };
   const closeLiPopup = () => setLiPopup(s => ({ ...s, open: false }));
 
@@ -319,7 +319,7 @@ export function Voices() {
                 onClick={(e) => {
                   if (!v.profileUrl || v.wink) return;
                   if (Date.now() < suppressClickUntilRef.current) return;
-                  openLiPopup(v.profileUrl, v.sender, e.currentTarget as HTMLElement);
+                  openLiPopup(v.profileUrl, v.sender, !!v.avatar.logo, e.currentTarget as HTMLElement);
                 }}
               >
                 <EdgeGlow />
@@ -442,13 +442,17 @@ export function Voices() {
         isOpen={liPopup.open}
         anchorEl={liPopup.anchorEl}
         icon="💼"
-        title={t('popup.liTitle')}
+        title={t(liPopup.company ? 'popup.siteTitle' : 'popup.liTitle')}
         message={
-          lang === 'de'
+          liPopup.company
+            ? lang === 'de'
+              ? `Du wirst zur Website von ${liPopup.name} weitergeleitet.`
+              : `You'll be redirected to the ${liPopup.name} website.`
+            : lang === 'de'
             ? `Du wirst zum LinkedIn-Profil von ${liPopup.name} weitergeleitet.`
             : `You'll be redirected to ${liPopup.name}'s LinkedIn profile.`
         }
-        confirmLabel={t('popup.liConfirmBtn')}
+        confirmLabel={t(liPopup.company ? 'popup.siteConfirmBtn' : 'popup.liConfirmBtn')}
         cancelLabel={t('popup.cancel')}
         confirmHref={liPopup.url}
         onConfirm={closeLiPopup}

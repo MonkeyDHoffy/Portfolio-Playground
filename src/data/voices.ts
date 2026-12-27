@@ -10,7 +10,7 @@ export type Voice = {
   avatar: { initials: string; color: string; image?: string; logo?: boolean };
   /** Zeile unter dem Namen, z. B. wer für eine Firma spricht. Ohne Angabe steht dort „LinkedIn“ oder der Augenzwinker-Hinweis. */
   source?: Record<Lang, string>;
-  /** URL to a LinkedIn profile. When present, clicking the card opens a confirmation popup. */
+  /** Link hinter der Karte: LinkedIn-Profil oder, bei einem Firmenlogo, die Website der Firma. Ein Klick fragt vorher nach. */
   profileUrl?: string;
   when: Record<Lang, string>;
   text: Record<Lang, string>;
@@ -79,7 +79,8 @@ export const voices: Voice[] = [
     sender: 'ARTUS Interactive',
     handle: '@artus',
     avatar: { initials: 'A', color: '#0f1713', image: '/assets/voices/artus.webp', logo: true },
-    source: { de: 'Referenz', en: 'Reference' },
+    profileUrl: 'https://artus.com',
+    source: { de: 'artus.com ↗', en: 'artus.com ↗' },
     when: { de: '', en: '' },
     text: {
       de: 'Jannik hat sich sehr gut in Prozesse eingearbeitet (diese sogar hinterfragt), KI-basierte Workflows gebaut und das Team damit spürbar unterstützt.',

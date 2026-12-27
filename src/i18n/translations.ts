@@ -299,6 +299,8 @@ export const translations = {
     cvConfirm:    { de: 'Herunterladen ↓', en: 'Download ↓' },
     liTitle:      { de: 'LinkedIn öffnen', en: 'Open LinkedIn' },
     liConfirmBtn: { de: 'Profil öffnen →', en: 'Open profile →' },
+    siteTitle:      { de: 'Website öffnen', en: 'Open website' },
+    siteConfirmBtn: { de: 'Website öffnen →', en: 'Open website →' },
   },
 
   lite: {
