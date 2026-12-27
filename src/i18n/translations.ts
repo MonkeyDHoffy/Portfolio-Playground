@@ -18,9 +18,10 @@ export const translations = {
     title1:      { de: 'Ich baue Web-Apps und', en: 'I build web apps and' },
     titleAccent: { de: 'KI-Automatisierungen', en: 'AI automations' },
     titleEnd:    { de: '.', en: '.' },
+    // \u2060 hält „Web-Apps“ in einer Zeile zusammen
     blurb: {
-      de: 'Jannik Hoff, Software Developer aus Saarlouis. Web-Apps baue ich vom Frontend bis zum Betrieb auf dem eigenen Server. Dazu plane, baue und betreue ich KI-Workflows.',
-      en: 'Jannik Hoff, software developer based in Saarlouis, Germany. I build web apps from the frontend to running them on my own server. I also plan, build and maintain AI workflows.',
+      de: 'Jannik Hoff, Software Developer aus Saarlouis. Ich entwickle Web-\u2060Apps, bringe sie online und halte sie am Laufen. Dazu plane, baue und betreue ich KI-Workflows.',
+      en: 'Jannik Hoff, software developer based in Saarlouis, Germany. I develop web apps, get them online and keep them running. I also plan, build and maintain AI workflows.',
     },
     workCta:    { de: 'Meine Projekte', en: 'Check my work' },
     contactCta: { de: 'Kontaktier mich', en: 'Contact Me' },
@@ -173,6 +174,7 @@ export const translations = {
   contact: {
     titleA: { de: "Lass uns", en: "Let's" },
     titleB: { de: 'zusammenarbeiten', en: 'work together' },
+    // \u2060 hält „Web-Apps“ in einer Zeile zusammen
     blurb: {
       de: 'Erzähl mir kurz von deinem Projekt, deinem Team oder der Rolle. Ich arbeite mich schnell in neue Themen ein, denke pragmatisch mit und freue mich darauf, mich in einem starken Team weiterzuentwickeln.',
       en: 'Tell me a bit about your project, team, or role. I ramp up quickly in new areas, think pragmatically, and look forward to growing within a strong team.',
