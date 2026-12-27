@@ -51,6 +51,12 @@ export function ProjectIcon({ icon, color }: { icon: ProjectIconKey; color: stri
           <path d="M17 39h14M20 44h8M20 20l4 4 4-4M24 24v10" />
         </>
       )}
+      {icon === 'games' && (
+        <>
+          <path d="M14 14h20a10 10 0 0 1 9.8 8l2 10.5a5.5 5.5 0 0 1-9.9 4L32 31H16l-3.9 5.5a5.5 5.5 0 0 1-9.9-4l2-10.5A10 10 0 0 1 14 14z" {...soft} />
+          <path d="M16 18.5v7M12.5 22h7M30 24.5h.1M34.5 20h.1" />
+        </>
+      )}
     </svg>
   );
 }

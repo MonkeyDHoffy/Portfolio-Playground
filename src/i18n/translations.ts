@@ -110,7 +110,7 @@ export const translations = {
     close:     { de: 'Schließen', en: 'Close' },
     clip:      { de: 'Clip', en: 'clip' },
     wip:       { de: 'Im Aufbau', en: 'In progress' },
-    wipNote:   { de: 'Dieses Spiel ist noch im Aufbau. Der Clip zeigt einen Zwischenstand und nicht das fertige Spiel.', en: 'This game is still in progress. The clip shows work in progress, not the finished game.' },
+    wipNote:   { de: 'Noch im Aufbau. Der Clip zeigt einen Zwischenstand, nichts Fertiges.', en: 'Still in progress. The clip shows an interim state, not a finished game.' },
     liveDemo:  { de: 'Live Demo', en: 'Live Demo' },
     imageAlt:  { de: 'Vorschau von {p}', en: 'Preview of {p}' },
     repoPrivate:     { de: 'privat', en: 'private' },
