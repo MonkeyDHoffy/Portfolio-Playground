@@ -6,8 +6,11 @@ export type Voice = {
   sender: string;
   /** Displayed as a subdued username below the sender name. */
   handle: string;
-  avatar: { initials: string; color: string; image?: string };
-  /** URL to a LinkedIn profile. When present, clicking the card opens a confirmation popup. */
+  /** `logo: true` zeigt das Bild als freistehendes Firmenlogo statt im runden Rahmen. */
+  avatar: { initials: string; color: string; image?: string; logo?: boolean };
+  /** Zeile unter dem Namen, z. B. wer für eine Firma spricht. Ohne Angabe steht dort „LinkedIn“ oder der Augenzwinker-Hinweis. */
+  source?: Record<Lang, string>;
+  /** Link hinter der Karte: LinkedIn-Profil oder, bei einem Firmenlogo, die Website der Firma. Ein Klick fragt vorher nach. */
   profileUrl?: string;
   when: Record<Lang, string>;
   text: Record<Lang, string>;
@@ -70,5 +73,19 @@ export const voices: Voice[] = [
       en: 'Productive, focused, fast. He uses the tooling effectively and keeps the project clean.',
     },
     likes: 176, reposts: 33, replies: 4,
+  },
+  {
+    id: 'artus',
+    sender: 'ARTUS Interactive',
+    handle: '@artus',
+    avatar: { initials: 'A', color: '#0f1713', image: '/assets/voices/artus.webp', logo: true },
+    profileUrl: 'https://artus.com',
+    source: { de: 'artus.com ↗', en: 'artus.com ↗' },
+    when: { de: '', en: '' },
+    text: {
+      de: 'Jannik hat sich sehr gut in Prozesse eingearbeitet (diese sogar hinterfragt), KI-basierte Workflows gebaut und das Team damit spürbar unterstützt.',
+      en: 'Jannik familiarised himself with processes very well (and even questioned them), built AI-based workflows and noticeably supported the team with them.',
+    },
+    likes: 0, reposts: 0, replies: 0,
   },
 ];
