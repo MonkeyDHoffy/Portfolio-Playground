@@ -101,8 +101,8 @@ const PROJECT_SAY: Record<string, Str> = {
     en: 'Websites for a café and a pub in Saarlouis. Both maintain their content themselves.',
   },
   videospiele: {
-    de: 'Ich baue gerade an mehreren Spielen. Hier siehst du zwei davon.',
-    en: 'I am working on several games right now. Here are two of them.',
+    de: 'Ich entwickle gerade viele Online-Games. Der Trailer ist nur ein Einblick.',
+    en: 'I am developing a lot of online games right now. The trailer is just a glimpse.',
   },
   'demolishion-acorns': {
     de: 'Spaßige PvP-Gefechte, online über meinen eigenen Server.',

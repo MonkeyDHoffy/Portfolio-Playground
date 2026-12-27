@@ -120,21 +120,20 @@ export const projects: Project[] = [
     window: true,
   },
   {
-    // Janniks Wunsch vom 27.12.2026: eine große Karte für die Videospiele, darin die Trailer beider Spiele hintereinander.
-    // Angaben aus den (privaten) Repos Moschhammerball und b-soccer.
+    // Janniks Wunsch vom 27.12.2026: eine große Karte für die Videospiele, darin die Trailer hintereinander. Der Text nennt keine Spielnamen.
     key: 'videospiele',
     featured: true,
     wip: true,
     title: 'Videospiele',
     origin: 'own',
-    tag: { de: 'Mehrere Spiele in Arbeit, mit Roblox, Godot und Unreal Engine', en: 'Several games in the works, with Roblox, Godot and Unreal Engine' },
+    tag: { de: 'Online-Games mit verschiedenen Engines', en: 'Online games in different engines' },
     description: {
-      de: 'Ich entwickle zurzeit KI-gestützt mehrere Videospiele und arbeite mich dabei in verschiedene Engines ein: Roblox, Godot und Unreal Engine. Die Trailer geben einen kurzen Einblick in zwei davon. In Moschhammerball schlagen zwei Teams einen riesigen Ball mit Hämmern ins Tor, mit Dash, Greifhaken und Hammerwurf. Pew Pew Ball ist Arcade-Fußball, 4 gegen 4, mit zehn Klassen und über 30 Power-ups von der Bazooka bis zur Riesenente. Beide sind Multiplayer-Spiele für Roblox: Der Server berechnet Ball und Treffer, Bots füllen freie Plätze, und automatische Tests prüfen die Spiellogik.',
-      en: 'I am currently developing several video games with AI support and getting to know different engines along the way: Roblox, Godot and Unreal Engine. The trailers give a brief look at two of them. In Moschhammerball two teams use hammers to smash a giant ball into the goal, with a dash, a grappling hook and hammer throws. Pew Pew Ball is 4 v 4 arcade football with ten classes and more than 30 power-ups, from a bazooka to a giant duck. Both are multiplayer games for Roblox: the server calculates the ball and the hits, bots fill empty spots, and automated tests check the game logic.',
+      de: 'Ich entwickle zurzeit viele Online-Games, KI-gestützt und mit verschiedenen Engines, darunter Roblox und Godot. Dazu gehören Multiplayer, Spiellogik, Bots und 3D-Modelle. Der Trailer ist nur ein kurzer Einblick, es sind mehrere Projekte in Arbeit.',
+      en: 'I am currently developing a lot of online games, with AI support and in different engines, including Roblox and Godot. That covers multiplayer, game logic, bots and 3D models. The trailer is just a brief look, several projects are in the works.',
     },
-    stack: ['Roblox Studio', 'Luau', 'Godot 4', 'Unreal Engine 5', 'Blender'],
+    stack: ['Roblox Studio', 'Luau', 'Godot 4', 'Blender'],
     icon: 'games',
-    note: { de: 'Trailer folgen', en: 'Trailers coming soon' },
+    note: { de: 'Trailer folgt', en: 'Trailer coming soon' },
   },
   {
     key: 'lead-finder',
