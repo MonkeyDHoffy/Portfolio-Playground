@@ -44,6 +44,8 @@ export type Project = {
   featured?: boolean;
   /** Kurzer Clip ohne Ton (MP4), läuft beim Überfahren der Karte und in der großen Ansicht. */
   clip?: string;
+  /** Längere Aufnahme, nur in der großen Ansicht. Wird erst geladen, wenn jemand den Knopf drückt. */
+  longClip?: { src: string; length: string };
   /** Statt des Symbols ein Fenster, in dem die Wackelkopf-Figur auftaucht (Station „window“ in game/stage.js). */
   window?: boolean;
   /** Standbild zum Clip, falls es kein Screenshot unter `image` gibt. */
@@ -135,6 +137,7 @@ export const projects: Project[] = [
     icon: 'games',
     clip: '/assets/clips/videospiele.mp4',
     poster: '/assets/clips/videospiele.jpg',
+    longClip: { src: '/assets/clips/videospiele-gameplay.mp4', length: '3:50' },
   },
   {
     key: 'lead-finder',
