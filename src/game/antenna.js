@@ -18,12 +18,15 @@ const OM = TAU / 6;          // Drehung in Ruhe: eine Umdrehung in sechs Sekunde
 const TARGET = 1.05;         // Winkel, in dem das Speisehorn zur Figur zeigt (zum Stuhl, am Band zu ihrem Platz)
 const FWD_MAX = 3.6;         // so weit schwenkt sie in Drehrichtung weiter, sonst auf dem kürzeren Weg zurück
 const SPIN_UP = 1.1;         // Sekunden, bis sie nach dem Senden wieder ihr Tempo hat
+const STUCK = 0.35;          // Winkel, in dem es klemmt, solange die Figur daran hämmert (Reflektor fast von vorn)
 const CY = -30;              // Höhe der Reflektormitte
 
 /** Maße, die Bühne und Kabel brauchen (Einheiten der Antenne, relativ zu ihrem Fußpunkt). */
 export const ANT = {
   feed: { x: -10.5 * Math.sin(TARGET), y: CY + 1.4 },   // Speisehorn, wenn sie eingerastet ist
   jack: { x: 13, y: -5 },                               // Kabelanschluss rechts am Sockel
+  // Oberkante des Reflektors links, wenn das Peilradar klemmt: Dort trifft der Hammer
+  edge: { x: -17, y: CY - 5.3 },
   box: { l: 40, r: 22, t: 48, b: 4 },                   // Platz samt Wellen und Schatten
 };
 
@@ -58,9 +61,9 @@ function dot(g, x, y, r, color, blur) {
 
 /**
  * th = Drehwinkel um die Hochachse, lk = Stärke des Sendens (0…1, nur eingerastet), t = Laufzeit in Sekunden,
- * blur = Maßstab der Leuchtschatten (sie rechnen in Bildpunkten, nicht in Einheiten).
+ * hot = die Leuchte am Sockel flackert nach einem Treffer (0…1), blur = Maßstab der Leuchtschatten (sie rechnen in Bildpunkten, nicht in Einheiten).
  */
-function draw(g, th, lk, t, blur) {
+function draw(g, th, lk, t, blur, hot = 0) {
   const sn = Math.sin(th), cs = Math.cos(th), lit = lk > 0.02;
   const glow = lit ? PAL.tangerine : PAL.emerald;
   g.fillStyle = 'rgba(0, 0, 0, 0.38)'; g.beginPath(); g.ellipse(0, 0.6, 15, 2.2, 0, 0, TAU); g.fill();
@@ -74,7 +77,7 @@ function draw(g, th, lk, t, blur) {
   shapes(g, [{ path: box(g, -13, -10, 26, 10, 2.6), fill: span(g, 0, -10, 0, 0, PAL.seat) }]);
   line(g, [-10.8, -8.9, 10.8, -8.9], 'rgba(244, 247, 245, 0.14)', 0.6);
   for (let i = 0; i < 3; i++) line(g, [-9.5 + i * 2.6, -6.4, -9.5 + i * 2.6, -3.4], 'rgba(8, 12, 10, 0.6)', 0.8);
-  dot(g, 8.4, -5, 1.1, glow, (lit ? 6 : 2.5 + breathe(t) * 1.5) * blur);
+  dot(g, 8.4, -5, 1.1, hot > 0 ? PAL.tangerine : glow, (lit ? 6 : 2.5 + breathe(t) * 1.5) * blur);
   // Reflektor: ein gewölbtes Band, um die Hochachse gedreht. Von vorn sieht man die Rippen, von hinten die Streben.
   const W = 17, H = 4.6, c = 0.014;
   const pts = [];
@@ -132,6 +135,8 @@ export function createAntenna() {
   let th = 2.2, v = OM, plan = null, locked = false, want = false;
   // level = Sendestärke laut Bühne, on = gezeigte Stärke (klingt weich aus)
   let level = 0, on = 0;
+  // work = die Figur hämmert daran: Es dreht sich nicht. sh/sv = Wackeln nach einem Treffer (Bogenmaß), hot = Leuchte flackert
+  let work = false, sh = 0, sv = 0, hot = 0;
   let seen = false, raf = 0, last = 0, paintedAt = 0, t = 0, fresh = false;
 
   const mark = () => { if (canvas) canvas.dataset.lock = locked ? '1' : '0'; };
@@ -142,6 +147,9 @@ export function createAntenna() {
     const dt = clamp((now - last) / 1000 || 0, 0, 0.05);
     last = now; t += dt;
     on = level > on ? level : Math.max(level, on - dt * 3.2);
+    // Wackeln klingt aus wie bei einem Mast auf einem Sockel. In kleinen Schritten, damit die Feder stabil bleibt.
+    for (let i = 0; i < 3; i++) { const h = dt / 3; sv += (-sh * 900 - sv * 13) * h; sh += sv * h; }
+    hot = Math.max(0, hot - dt * 5);
     if (plan) {
       if (plan.u < 1) {
         // Schwenk: vom laufenden Tempo ohne Ruck auf den Zielwinkel, dort steht sie
@@ -152,6 +160,10 @@ export function createAntenna() {
       }
       // Die Bühne braucht sie nicht mehr: erst aussenden lassen, dann wieder drehen
       if (!want && on <= 0.02) release();
+    } else if (work) {
+      const goal = STUCK + TAU * Math.round((th - STUCK) / TAU);
+      v += (-(th - goal) * 60 - v * 9) * dt;
+      th += v * dt;
     } else {
       v += clamp(OM - v, -OM * dt * 3, (OM * dt) / SPIN_UP);
       th = (th + v * dt + TAU) % TAU;
@@ -164,7 +176,8 @@ export function createAntenna() {
     g.setTransform(d, 0, 0, d, 0, 0);
     g.clearRect(0, 0, canvas.width / d, canvas.height / d);
     g.translate(ox, oy); g.scale(ks, ks);
-    draw(g, th, locked ? on : 0, t, ks * d);
+    g.rotate(sh);
+    draw(g, th, locked ? on : 0, t, ks * d, hot);
   }
 
   // Steht sie eingerastet und sendet nicht, ruht der Takt. Sonst: Schwenk und Senden in jedem Bild, die ruhige Drehung
@@ -173,7 +186,7 @@ export function createAntenna() {
   function frame(now) {
     raf = 0;
     if (!canvas || !canvas.isConnected) return;
-    const busy = !!plan || on > 0.02 || Math.abs(v - OM) > 0.004;
+    const busy = !!plan || on > 0.02 || (work ? Math.abs(sv) > 0.02 || Math.abs(v) > 0.02 : Math.abs(v - OM) > 0.004);
     if (busy || !fresh || now - paintedAt >= (isLite() ? 46 : 30)) { advance(now); paint(now); }
     if (seen && !still()) raf = requestAnimationFrame(frame);
   }
@@ -224,6 +237,10 @@ export function createAntenna() {
     },
     /** Sendestärke 0…1 (Wellen und Leuchten, sichtbar nur eingerastet) */
     send(s) { if (s !== level) { level = s; if (s > 0.02) wake(); } },
+    /** Die Figur arbeitet daran (oder nicht mehr): Es klemmt, statt sich zu drehen. */
+    work(on_) { if (on_ !== work) { work = on_; wake(); } },
+    /** Ein Hammerschlag trifft: Es wackelt, ruckt ein Stück weiter, und die Leuchte flackert. */
+    hit() { sv += 1.5; v += 2.4; hot = 1; wake(); },
     /** Zeigt sie auf den Stuhl? Ohne Canvas gibt es nichts abzuwarten. */
     locked: () => !canvas || locked,
     /** Sekunden, bis sie eingerastet ist: 0 = steht schon, Infinity = sie peilt gerade gar nicht. */

@@ -388,18 +388,13 @@ p { text-wrap: pretty; }
    Figur auf den ersten Bildschirm (geprüft ab 360 × 600, mit eingeblendeter Browserleiste). */
 .hero { padding: 80px clamp(20px, 5vw, 40px); }
 .hero-status { margin: 0 0 20px; font-size: 16px; }
-/* Hinweis hinter dem Status („Neue Seite, wird laufend optimiert“): leiser als dieser */
-.hero-note { font-weight: 400; color: rgba(244, 247, 245, 0.55); }
 .hero-title { margin: 0 0 28px; }
 .hero-blurb { margin: 0 auto 40px; font-size: 20px; line-height: 1.55; }
 .hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .cta-fx.hero-cta { padding: 14px 26px; font-size: 15px; }
 @media (max-width: 520px) {
-  .hero { padding: 26px 16px 80px; }
+  .hero { padding: 26px 16px 144px; }
   .hero-status { margin-bottom: 12px; font-size: 15px; }
-  /* am Handy in einer eigenen, kleineren Zeile: nebeneinander passt beides nicht */
-  .hero-note { display: block; margin-top: 1px; font-size: 13px; line-height: 1.35; }
-  .hero-note-sep { display: none; }
   .hero-title { margin-bottom: 18px; }
   .hero-blurb { margin-bottom: 24px; font-size: 17px; line-height: 1.5; }
   .hero-ctas { gap: 10px; }
@@ -407,7 +402,7 @@ p { text-wrap: pretty; }
 }
 /* Kurze Handys (unter 640 px Höhe mit Browserleiste): noch etwas enger */
 @media (max-width: 520px) and (max-height: 640px) {
-  .hero { padding: 10px 16px 72px; }
+  .hero { padding: 10px 16px 136px; }
   .hero-status { margin-bottom: 8px; }
   .hero-title { margin-bottom: 14px; }
   .hero-blurb { margin-bottom: 17px; font-size: 16px; }
@@ -427,6 +422,10 @@ p { text-wrap: pretty; }
   .hero-title { margin-bottom: calc(16px + var(--hx) * 0.12); }
   .hero-blurb { margin-bottom: calc(20px + var(--hx) * 0.2); font-size: calc(17px + var(--hx) * 0.03); }
 }
+/* Platz für das Schild über der Figur: ab 1200 px Breite steht es links neben dem Text, darunter unter dem Text und
+   links neben den Buttons, auf schmalen Tablets ganz unter den Buttons */
+@media (min-width: 861px) and (max-width: 1199px) { .hero { padding-bottom: calc(142px + var(--hx) * 0.08); } }
+@media (min-width: 521px) and (max-width: 860px) { .hero { padding-bottom: calc(190px + var(--hx) * 0.08); } }
 
 /* Laufband unter dem Hero (Variante 07) */
 .ticker-wrap {
@@ -446,6 +445,34 @@ p { text-wrap: pretty; }
 /* Platzhalter für die nachgeladene Sektion „Über mich“ (App.tsx) */
 .lazy-hold { min-height: 100vh; }
 .wst--band .wst-canvas, .wst--band .wst-ant { z-index: 2; }
+/* Schild „Seite im Umbau“: Tafel an einem Pfosten, der hinter der Figur auf dem Band steht. Metall wie das Peilradar.
+   Platz, Lage und Länge des Pfostens (--post-x, --post-h) setzt game/stage.js. */
+.wst-sign { position: absolute; z-index: 1; left: 0; top: 0; width: 236px; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease; }
+.wst-sign.is-set { visibility: visible; }
+.wst-sign.is-quiet { opacity: 0.12; }
+.wst-sign-post {
+  position: absolute; left: var(--post-x, 0); top: 100%; width: 7px; height: var(--post-h, 0); margin-left: -3.5px;
+  background: linear-gradient(90deg, #6b7872, #3d4a44 45%, #222b27);
+  box-shadow: 0 0 0 1.5px #101714;
+}
+.wst-sign-board {
+  position: relative; margin: 0; padding: 17px 12px 10px; overflow: hidden;
+  display: flex; flex-direction: column; gap: 1px; text-align: center;
+  background: #141a17; border: 1.5px solid var(--tangerine); border-radius: 6px;
+  box-shadow: 0 0 0 2px #101714, 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+/* Warnstreifen an der Oberkante */
+.wst-sign-board::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+  background: repeating-linear-gradient(-45deg, var(--tangerine) 0 9px, #101714 9px 18px);
+}
+.wst-sign-board strong { font-family: var(--ff-head); font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--paper); }
+.wst-sign-board span { font-size: 14px; line-height: 1.35; color: rgba(244, 247, 245, 0.8); }
+@media (max-width: 520px) {
+  .wst-sign { width: 216px; }
+  .wst-sign-board { padding: 14px 8px 7px; }
+  .wst-sign-board strong { font-size: 17px; }
+}
 .wst-cable { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
 /* Das Kabel ist eine Leiterbahn: flach, mit 45°-Knicken. Ohne Strom dunkles Emerald mit dunklem Rand gegen den
    Hintergrund. Mit Strom: heller Kern, Tangerine und vier weiche Lichtsäume, die wie eine Leuchtröhre strahlen. */

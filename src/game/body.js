@@ -44,10 +44,11 @@ export function snapK(k, d = 1, max = Infinity) {
 }
 
 // Zeichenfläche in Körper-Pixeln, Fußpunkt bei (OX, OY)
-const AW = 68, AH = 74, OX = 30, OY = 70;
+const AW = 84, AH = 80, OX = 34, OY = 76;
 
 // Ein Buchstabe je Farbton: Hemd L S s d (hell nach dunkel), hinterer Ärmel F f e, T-Shirt W w v, Hose P p q,
-// hinteres Hosenbein G g x, Haut H h k, hintere Hand J j, Schuh B b, hinterer Schuh c, Sohle n, o = Kontur
+// hinteres Hosenbein G g x, Haut H h k, hintere Hand J j, Schuh B b, hinterer Schuh c, Sohle n, o = Kontur,
+// Hammer: Stiel T t, Kopf U u V
 const TONE = {
   o: '#101714',
   L: '#687d72', S: PAL.shirt[0], s: PAL.shirt[1], d: PAL.shirt[2],
@@ -58,6 +59,7 @@ const TONE = {
   H: PAL.skin[0], h: PAL.skin[1], k: PAL.skin[2], J: PAL.skinFar[0], j: PAL.skinFar[1],
   B: '#ffffff', b: PAL.shoe[2], c: '#d2d9d5', n: PAL.sole[2],
   E: PAL.emerald, N: '#1b2420',
+  T: PAL.tangerine, t: '#b45a10', U: '#e3eae6', u: '#a3afa8', V: '#66736c',
 };
 const KEYS = Object.keys(TONE);
 const IDX = Object.fromEntries(KEYS.map((ch, i) => [ch, i + 1]));
@@ -166,11 +168,18 @@ const HAND_KEYS_FAR = ['.JJ.', 'JJJj', 'JJjj'];
 const SHOE_SIDE = ['EBBBBB....', 'BBBBBBBBBb', 'nnnnnnnnnn'];
 const SHOE_SIDE_FAR = ['cccccc....', 'cccccccccb', 'nnnnnnnnnn'];
 
+// Faust um den Stiel des Hammers
+const FIST_TOOL = ['.HHH.', 'HHHHh', 'HhHhk', '.hkk.'];
+
 const TAU = Math.PI * 2;
 /** Halbe Schrittlänge in Körper-Pixeln: So weit steht der Fuß beim Gehen vor und hinter der Hüfte. */
 export const STEP = 5.5;
 /** Weiter als so reichen die Beine nicht (gestreckt, Fuß am Boden). */
 export const STEP_MAX = 6.5;
+/** Länge des Hammerstiels vor der Hand in Körper-Pixeln. */
+const HAMMER = 12;
+/** Beim Hämmern: Hier trifft der Kopf des Hammers (Körper-Pixel rechts vom Fußpunkt). */
+export const HIT_X = 31;
 
 export function createBody() {
   const art = new Uint8Array(AW * AH), lay = new Uint8Array(AW * AH);
@@ -218,6 +227,12 @@ export function createBody() {
   };
 
   // ---------- Teile ----------
+  // Hammer in der Hand (x, y). a = Richtung des Stiels (0 = nach rechts, negativ = nach oben), der Kopf sitzt quer davor
+  const hammer = (x, y, a) => {
+    const c = Math.cos(a), s = Math.sin(a), ex = x + c * HAMMER, ey = y + s * HAMMER;
+    limb(x - c * 3, y - s * 3, ex, ey, 2, ['T', 'T', 't']);
+    limb(ex + s * 3, ey - c * 3, ex - s * 3, ey + c * 3, 4, ['U', 'u', 'V']);
+  };
   // Hängender Arm von vorn. side = −1 links (hell), +1 rechts (im Schatten)
   const armDown = (side) => {
     const x = side < 0 ? -14 : 10, rows = side < 0 ? 'LSSS' : 'sssd';
@@ -245,7 +260,7 @@ export function createBody() {
   };
   // Arm zappelt: wie beim Winken erhoben, der Unterarm schlägt hin und her und hebt und senkt sich dabei.
   // side = −1 links, +1 rechts, p = Phase
-  const armFlail = (side, p) => {
+  const armFlail = (side, p, tool) => {
     const mid = -0.5, f = Math.sin(p), lift = Math.cos(p);
     const ex = mid + side * 18.5, ey = -42 - lift * 1.5;
     const wx = ex + side + f * 3.4, wy = -54 - lift * 3.2;
@@ -254,7 +269,9 @@ export function createBody() {
     limb(ex, ey, wx, wy, 4, tones);
     const hx = Math.round(wx - 2), hy = Math.round(wy);
     R(hx, hy - 3, 4, 1, 'd');
-    if (side < 0) M(hx - 2, hy - 10, HAND_OPEN_L); else M(hx - 3, hy - 10, HAND_OPEN);
+    if (side < 0) M(hx - 2, hy - 10, HAND_OPEN_L);
+    else if (tool) { hammer(hx + 2, hy - 5, -1.35 + f * 0.35); M(hx, hy - 7, FIST_TOOL); }
+    else M(hx - 3, hy - 10, HAND_OPEN);
   };
   // Rechter Arm klopft: Faust neben dem Gesicht, Unterarm senkrecht. big = Faust im Schlag
   const armKnock = (big) => {
@@ -295,8 +312,8 @@ export function createBody() {
 
   // ---------- Haltungen ----------
   /** Von vorn: steht, winkt (wave 0…1, f = Neigung des Unterarms), klopft (knock 0…1, hit = Schlag) oder zappelt
-   *  mit beiden Armen (flail 0…1, fp = Phase). */
-  function front({ wave = 0, f = 0, knock = 0, hit = 0, flail = 0, fp = 0 }) {
+   *  mit beiden Armen (flail 0…1, fp = Phase). tool = sie hat dabei den Hammer in der Hand. */
+  function front({ wave = 0, f = 0, knock = 0, hit = 0, flail = 0, fp = 0, tool = false }) {
     M(-10, -3, FRONT_SHOES);
     M(-8, -17, FRONT_LEGS);
     M(-14, -44, FRONT_TOP);
@@ -304,7 +321,7 @@ export function createBody() {
     headShadow(0);
     if (flail > 0.5) {
       part(() => armFlail(-1, fp));
-      part(() => armFlail(1, fp + Math.PI));
+      part(() => armFlail(1, fp + Math.PI, tool));
       return;
     }
     armDown(-1);
@@ -314,8 +331,8 @@ export function createBody() {
   }
 
   /** Geht nach rechts. ph = Phase des Schritts: Ein halber Umlauf ist ein Schritt. step = halbe Schrittlänge,
-   *  wave 0…1 = der hintere Arm winkt dabei (f = Neigung des Unterarms). */
-  function side(ph, { step = STEP, wave = 0, f = 0 } = {}) {
+   *  wave 0…1 = der hintere Arm winkt dabei (f = Neigung des Unterarms), tool = der vordere Arm trägt den Hammer. */
+  function side(ph, { step = STEP, wave = 0, f = 0, tool = false } = {}) {
     const hipY = -17;
     const leg = (near) => {
       const s = stepAt(ph + (near ? 0 : Math.PI), step), hx = near ? -2 : 2;
@@ -334,7 +351,8 @@ export function createBody() {
       limb(k.ex, k.ey, k.hx, k.hy, 4, tones);
       const wx = Math.round(k.hx), wy = Math.round(k.hy);
       R(wx - 2, wy + 1, 4, 1, near ? 'd' : 'e');
-      M(wx - 2, wy + 2, near ? HAND_SIDE : HAND_SIDE_FAR);
+      if (near && tool) { hammer(wx, wy + 3, 0.25); M(wx - 2, wy + 2, FIST_TOOL); }
+      else M(wx - 2, wy + 2, near ? HAND_SIDE : HAND_SIDE_FAR);
     };
     if (wave > 0.5) armWaveFar(f); else arm(false);
     leg(false);
@@ -342,6 +360,33 @@ export function createBody() {
     part(() => torsoQ(-10, -18));
     headShadow(0);
     part(() => arm(true));
+  }
+
+  /** Steht mit festem Stand und hämmert nach rechts. u = Schlag (0 = ausgeholt, 1 = getroffen), top = Höhe der
+   *  getroffenen Kante über dem Boden (Körper-Pixel). Der hintere Arm schlägt: So bleibt das Gesicht frei. */
+  function work({ u = 0, top = 28 }) {
+    const leg = (near) => {
+      const hx = near ? -2 : 2, k = ik(hx, -17, near ? -7 : 8, -3, 8, 8, -1), tones = near ? ['P', 'p', 'q'] : ['G', 'g', 'x'];
+      limb(hx, -16, k.ex, k.ey, 6, tones);
+      limb(k.ex, k.ey, k.hx, k.hy - 1, 5, tones);
+      M(Math.round(k.hx) - 3, Math.round(k.hy), near ? SHOE_SIDE : SHOE_SIDE_FAR);
+    };
+    // schlagender Arm: Der Hammer dreht sich im Schlag nach vorn und trifft mit dem Kopf von oben
+    const hy = -(top + 5), k = ik(4, -39, 16 + 2 * u, -53 + (hy + 53) * u, 9.2, 9.2, u > 0.5 ? 1 : -1);
+    const x = Math.round(k.hx), y = Math.round(k.hy);
+    leg(false);
+    limb(4, -39, k.ex, k.ey, 5, ['F', 'f', 'e']);
+    limb(k.ex, k.ey, k.hx, k.hy, 4, ['F', 'f', 'e']);
+    part(() => { hammer(x + 1, y, -1.75 + 1.75 * u); M(x - 1, y - 2, FIST_TOOL); });
+    part(() => leg(true));
+    part(() => torsoQ(-10, -18));
+    headShadow(0);
+    // vorderer Arm: angewinkelt, die Hand hält vor dem Bauch dagegen
+    part(() => {
+      limb(-7, -39, -9, -30.5, 4, ['L', 'S', 'd']);
+      limb(-9, -30.5, 1, -25.5, 4, ['L', 'S', 'd']);
+      M(2, -28, HAND_KEYS);
+    });
   }
 
   /** Sitzt am Schreibtisch, Blick nach rechts. near/far = Hand hebt sich beim Tippen (0/1), drift = Hände wandern,
@@ -423,6 +468,7 @@ export function createBody() {
   return {
     front: (g, o) => render(g, () => front(o)),
     side: (g, ph, o) => render(g, () => side(ph, o)),
+    work: (g, o) => render(g, () => work(o)),
     seat: (g, o) => render(g, () => seat(o)),
   };
 }
