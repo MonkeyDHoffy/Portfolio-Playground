@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLang } from '../../i18n/LanguageContext';
 import { projectOrigins, projects } from '../../data/projects';
 import { ProjectMedia } from './ProjectMedia';
+import { OsIcon } from '../desktop/OsIcon';
 import { EMERALD, TANGERINE } from '../../styles/palette';
 
 type Props = {
@@ -91,7 +92,12 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
                   {t('projects.liveDemo')} ↗
                 </a>
               )}
-              {p.github && <a href={p.github} target="_blank" rel="noreferrer" className="pd-link">GitHub ↗</a>}
+              {p.github && (
+                <a href={p.github} target="_blank" rel="noreferrer" className="pd-link" title={p.repoPrivate ? t('projects.repoPrivateHint') : undefined}>
+                  GitHub ↗{' '}
+                  {p.repoPrivate && <span className="pd-lock"><OsIcon icon="lock" size={14} />{t('projects.repoPrivate')}</span>}
+                </a>
+              )}
               {!p.clip && p.note && <span className="pd-note">{p.note[lang]}</span>}
             </div>
           </div>
@@ -132,10 +138,16 @@ export function ProjectDialog({ index, colorOf, onGo, onClose }: Props) {
         .pd-stack { font-family: var(--ff-mono); font-size: 12px; line-height: 1.7; color: ${EMERALD}; }
         .pd-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
         .pd-link {
+          display: inline-flex; align-items: center; gap: 10px;
           padding: 10px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.3);
           color: #fff; font-weight: 700; font-size: 14px; text-decoration: none;
         }
         .pd-link:hover { border-color: #fff; }
+        /* Privates Repo: Schloss und „privat“ stehen im Knopf, damit man es vor dem Klick weiß */
+        .pd-lock {
+          display: inline-flex; align-items: center; gap: 4px; padding-left: 10px; border-left: 1px solid rgba(255,255,255,0.22);
+          font-family: var(--ff-mono); font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.72);
+        }
         .pd-note { padding: 10px 14px; border: 1px dashed rgba(255,255,255,0.25); border-radius: 10px; font-family: var(--ff-mono); font-size: 12px; color: rgba(255,255,255,0.7); }
         .pd-nav {
           display: flex; align-items: center; justify-content: space-between; gap: 12px;

@@ -14,7 +14,9 @@ const TOP = 5;           // so viele Sprachen stehen einzeln da, der Rest als â€
 const picked = PICKED.flatMap((pick) => {
   const p = pick.project ? projects.find((x) => x.key === pick.project) : undefined;
   const title = pick.title ?? p?.title, tag = pick.tag ?? p?.tag, stack = pick.stack ?? p?.stack ?? [];
-  return title && tag ? [{ repo: pick.repo, title, tag, stack, locked: !!pick.private }] : [];
+  // Private Repos sind nur verlinkt, wenn ihr Projekt das Repo selbst verlinkt
+  const href = pick.private ? p?.github ?? null : `${GH_URL}/${pick.repo}`;
+  return title && tag ? [{ repo: pick.repo, title, tag, stack, href, locked: !!pick.private }] : [];
 });
 
 export function GitHubApp() {
@@ -90,7 +92,7 @@ export function GitHubApp() {
         <section className="wgh-sec">
           <h3>{t('os.github.picked')}</h3>
           <ul className="wgh-repos">
-            {picked.map(({ repo, title, tag, stack, locked }) => {
+            {picked.map(({ repo, title, tag, stack, href, locked }) => {
               const pushed = date(live?.list.find((r) => r.name === repo)?.pushed ?? null, { month: 'short', year: 'numeric' });
               const text = (
                 <span className="wgh-repo">
@@ -99,19 +101,18 @@ export function GitHubApp() {
                   <small>{stack.join(' Â· ')}{pushed && <em>{t('os.github.pushed').replace('{d}', pushed)}</em>}</small>
                 </span>
               );
+              const lock = locked && <span className="wgh-lock"><OsIcon icon="lock" size={15} />{t('os.github.private')}</span>;
               return (
                 <li key={repo}>
-                  {locked ? (
-                    <div className="wgh-row is-locked">
+                  {href ? (
+                    <a className={`wgh-row${locked ? ' has-lock' : ''}`} href={href} target="_blank" rel="noopener noreferrer" title={locked ? t('projects.repoPrivateHint') : undefined}>
                       {text}
-                      <span className="wgh-lock"><OsIcon icon="lock" size={15} />{t('os.github.private')}</span>
-                    </div>
-                  ) : (
-                    <a className="wgh-row" href={`${GH_URL}/${repo}`} target="_blank" rel="noopener noreferrer">
-                      {text}
+                      {lock}
                       <span className="wgh-go"><OsIcon icon="link" size={16} /></span>
                       {newTab}
                     </a>
+                  ) : (
+                    <div className="wgh-row is-locked">{text}{lock}</div>
                   )}
                 </li>
               );

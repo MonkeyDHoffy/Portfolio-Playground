@@ -29,8 +29,15 @@ export type Project = {
   icon?: ProjectIconKey;
   /** Statt des Symbols eine kleine gezeichnete Animation (components/projects: LeadMap, DictationScene, ServerScene). */
   scene?: 'leads' | 'dictation' | 'server';
+  /** Adresse einer Live-Vorschau. Steht sie da, zeigen große Ansicht und hoffjaOS den Knopf dafür vor dem Repo-Link. */
   live?: string;
   github?: string;
+  /**
+   * Das Repo unter `github` ist privat. Der Link steht trotzdem da (Janniks Wunsch vom 3.12.2026) und trägt überall
+   * ein Schloss mit „privat“: Wer keinen Zugang hat, sieht auf GitHub nur „Seite nicht gefunden“. Wird das Repo
+   * öffentlich, fällt die Zeile weg.
+   */
+  repoPrivate?: boolean;
   /** Hinweis für Karten ohne Link und ohne Clip, zum Beispiel wenn ein Clip noch folgt. */
   note?: Str;
   /** Hauptprojekt: steht in der Galerie groß oben. */
@@ -65,6 +72,8 @@ export const projects: Project[] = [
     },
     stack: ['TypeScript', 'React', 'Node.js', 'Playwright', 'Vitest', 'Docker'],
     icon: 'checks',
+    github: 'https://github.com/MonkeyDHoffy/uatwatchdog',
+    repoPrivate: true,
   },
   {
     key: 'ki-workflows',
@@ -73,10 +82,10 @@ export const projects: Project[] = [
     poster: '/assets/clips/ki-workflows.jpg',
     title: 'KI-Workflows',
     origin: 'job',
-    tag: { de: 'AI & Automation in einer Digitalagentur', en: 'AI & automation at a digital agency' },
+    tag: { de: 'AI & Automation im Betrieb', en: 'AI & automation in daily operations' },
     description: {
-      de: 'Sechs Monate lang habe ich in einer Digitalagentur KI-Workflows und Agenten geplant, gebaut und betreut. Ein Beispiel: Aus einem Meeting-Transkript wird ein fertiges Protokoll in der Firmenvorlage. Ein anderer Workflow sammelt Nachrichten und verteilt sie ans Team. Die Einzelheiten bleiben intern.',
-      en: 'For six months I planned, built and maintained AI workflows and agents at a digital agency. One example: a meeting transcript becomes finished minutes in the company template. Another workflow collects news and distributes it to the team. The details stay internal.',
+      de: 'Sechs Monate lang habe ich beruflich KI-Workflows und Agenten geplant, gebaut und betreut. Ein Beispiel: Aus einem Meeting-Transkript wird ein fertiges Protokoll in der Firmenvorlage. Ein anderer Workflow sammelt Nachrichten und verteilt sie ans Team. Die Einzelheiten bleiben intern.',
+      en: 'For six months I planned, built and maintained AI workflows and agents on the job. One example: a meeting transcript becomes finished minutes in the company template. Another workflow collects news and distributes it to the team. The details stay internal.',
     },
     stack: ['Langdock', 'n8n', 'Power Automate', 'REST-APIs', 'Webhooks'],
     icon: 'workflows',
@@ -107,11 +116,12 @@ export const projects: Project[] = [
     },
     stack: ['JavaScript', 'Vite', 'Playwright'],
     icon: 'brainfood',
+    github: 'https://github.com/MonkeyDHoffy/brain-food',
     window: true,
   },
   {
-    // Auf der Seite heißt das Spiel „Demolition Acorns“ (Janniks Entscheidung vom 3.12.2026). Schlüssel, Repo und
-    // Dateinamen behalten die alte Schreibweise.
+    // Auf der Seite heißt das Spiel „Demolition Acorns“ (Janniks Entscheidung vom 3.12.2026). Schlüssel und
+    // Dateinamen behalten die alte Schreibweise, das Repo heißt inzwischen „demolition-acorns“.
     key: 'demolishion-acorns',
     featured: true,
     wip: true,

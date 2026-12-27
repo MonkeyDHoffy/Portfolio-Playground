@@ -1,6 +1,14 @@
 // Kopf der Wackelkopf-Figur: Foto in zwei Teilen, der Oberkopf klappt beim Reden auf (wie im Brain-Food-Vortrag).
 // Augen und Brauen sind gezeichnet und haben Trägheit. Gezeichnet wird ins übergebene Canvas, Anker = Kinn.
 
+// So oft ist die Seite aus dem Hintergrund zurückgekommen. Danach baut jeder Kopf seinen Zwischenspeicher neu (siehe
+// compose). Ein Zähler für alle Köpfe, damit nicht jeder Kopf eigene Lauscher am Dokument hinterlässt.
+let returns = 0;
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) returns++; });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) returns++; });
+}
+
 /**
  * @param {string} ASSETS Ordner mit head_upper.webp und head_jaw.webp
  */
@@ -16,18 +24,53 @@ export function createHead(ASSETS) {
   const jaw = new Image();
   // Geschlossener Mund: beide Teile einmal in Originalgröße zusammensetzen, sonst bleibt beim Skalieren eine Naht.
   // Darunter liegen dieselben Teile um 2 px versetzt, damit halbtransparente Schnittkanten Haut statt Grund zeigen.
-  let seamless = null;
+  //
+  // Dieser Zwischenspeicher darf nie leer gezeichnet werden: Sonst stehen Augen und Brauen ohne Kopf da, bis die Seite
+  // neu geladen wird (gemeldet vom Handy am 4.12.2026). Verliert der Browser seinen Zeichenkontext, auf dem Handy
+  // etwa nach einer Pause im Hintergrund, leert er jedes Canvas (nachgestellt mit beendetem GPU-Prozess). Sichtbare
+  // Flächen zeichnet die Bühne danach von selbst neu, ein einmal gefüllter Speicher bliebe leer. Deshalb:
+  //   1. Meldet der Browser den Verlust (contextlost, isContextLost), gilt der Speicher sofort als leer.
+  //   2. Kommt die Seite aus dem Hintergrund zurück (returns), wird er neu gebaut, auch ohne Meldung.
+  //   3. Nach jedem Zusammensetzen wird einmal nachgesehen, ob wirklich etwas drin ist (PROBE). Wenn nicht: später
+  //      noch einmal, mit wachsendem Abstand.
+  //   4. Solange der Speicher fehlt, zeichnet drawHead beide Teile direkt aus den Bildern.
+  // Beim Zeichnen kostet das nichts: Der Speicher bleibt ein gewöhnliches Canvas, ausgelesen wird einmal je Aufbau.
+  const PROBE = { x: 200, y0: 300, y1: 450 };   // Spalte von der Nase (Oberkopf) zum Kinn (Kiefer): beide Enden deckend
+  let seamless = null, lost = () => false, seen = returns, retryAt = 0, fails = 0;
+  const filled = (x) => {
+    try {
+      const d = x.getImageData(PROBE.x, PROBE.y0, 1, PROBE.y1 - PROBE.y0 + 1).data;
+      return d[3] > 200 && d[d.length - 1] > 200;
+    } catch { return true; }   // Auslesen gesperrt: nicht prüfbar, dem Speicher trauen
+  };
   const compose = () => {
     if (!upper.naturalWidth || !jaw.naturalWidth) return;
+    seamless = null; seen = returns;
     const c = document.createElement('canvas');
     c.width = HW; c.height = HH;
     const x = c.getContext('2d');
-    x.drawImage(jaw, 0, -2, HW, HH); x.drawImage(upper, 0, 2, HW, HH);
-    x.drawImage(jaw, 0, 0, HW, HH); x.drawImage(upper, 0, 0, HW, HH);
-    seamless = c;
+    if (x) {
+      x.drawImage(jaw, 0, -2, HW, HH); x.drawImage(upper, 0, 2, HW, HH);
+      x.drawImage(jaw, 0, 0, HW, HH); x.drawImage(upper, 0, 0, HW, HH);
+      if (filled(x)) {
+        c.addEventListener('contextlost', () => { if (seamless === c) { seamless = null; retryAt = 0; } });
+        c.addEventListener('contextrestored', () => { if (!seamless) compose(); });
+        seamless = c; fails = 0;
+        lost = () => typeof x.isContextLost === 'function' && x.isContextLost();
+        return;
+      }
+    }
+    // Leer geblieben: später noch einmal, mit wachsendem Abstand (1 s, 2 s, 4 s … höchstens 1 min)
+    retryAt = performance.now() + Math.min(60000, 1000 * 2 ** fails++);
   };
-  upper.addEventListener('load', compose);
-  jaw.addEventListener('load', compose);
+  // Vor jedem Zeichnen: Ist der Speicher noch zu gebrauchen? Wenn nicht, neu bauen.
+  const guard = () => {
+    if (seamless && (seen !== returns || lost())) { seamless = null; retryAt = 0; }
+    if (!seamless && performance.now() >= retryAt) compose();
+  };
+  const loaded = () => { if (!seamless) compose(); };
+  upper.addEventListener('load', loaded);
+  jaw.addEventListener('load', loaded);
   upper.src = `${ASSETS}head_upper.webp`;
   jaw.src = `${ASSETS}head_jaw.webp`;
   const head = {
@@ -93,8 +136,38 @@ export function createHead(ASSETS) {
     head.browT = 0.5;
   }
 
-  function drawHead(cx, chinY, height, facing = 1) {
+  // Bauhelm: sitzt auf dem Oberkopf und klappt mit ihm. Gezeichnet in Bildpunkten des Fotos. Er deckt die Haare oben
+  // ab, an den Schläfen schauen sie unter der Krempe hervor.
+  const DOME = new Path2D('M20 150 C10 20 88 -62 206 -62 C324 -62 400 20 390 150 Z');
+  const RIDGE = new Path2D('M166 146 C160 60 166 -20 178 -70 C190 -80 224 -80 236 -70 C248 -20 254 60 248 146 Z');
+  const BRIM = new Path2D('M-2 150 C-2 128 14 120 36 124 C140 104 272 104 374 124 C398 120 414 128 414 150 C414 166 402 172 386 168 C276 142 136 142 26 168 C10 172 -2 166 -2 150 Z');
+  function drawHelmet() {
+    g.save();
+    g.lineJoin = 'round';
+    // Schatten der Krempe auf der Stirn
+    g.fillStyle = 'rgba(30, 14, 4, 0.28)';
+    g.beginPath(); g.moveTo(44, 158); g.quadraticCurveTo(206, 128, 366, 158); g.lineTo(358, 178); g.quadraticCurveTo(206, 152, 52, 178); g.fill();
+    g.strokeStyle = '#101714'; g.lineWidth = 14;
+    for (const p of [DOME, RIDGE, BRIM]) g.stroke(p);
+    const shell = g.createLinearGradient(20, -40, 390, 130);
+    shell.addColorStop(0, '#ffb066'); shell.addColorStop(0.35, '#F58220'); shell.addColorStop(1, '#a9500c');
+    g.fillStyle = shell; g.fill(DOME);
+    // Glanz auf der Lichtseite
+    g.strokeStyle = 'rgba(255, 255, 255, 0.5)'; g.lineWidth = 11; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(58, 74); g.quadraticCurveTo(70, 18, 112, -16); g.stroke();
+    const ridge = g.createLinearGradient(160, 0, 254, 0);
+    ridge.addColorStop(0, '#ffc48c'); ridge.addColorStop(0.4, '#f98f33'); ridge.addColorStop(1, '#c4610f');
+    g.fillStyle = ridge; g.fill(RIDGE);
+    g.strokeStyle = 'rgba(80, 34, 4, 0.45)'; g.lineWidth = 5; g.stroke(RIDGE);
+    const brim = g.createLinearGradient(0, 112, 0, 172);
+    brim.addColorStop(0, '#ffa553'); brim.addColorStop(0.5, '#F58220'); brim.addColorStop(1, '#b45a10');
+    g.fillStyle = brim; g.fill(BRIM);
+    g.restore();
+  }
+
+  function drawHead(cx, chinY, height, facing = 1, helmet = false) {
     if (!upper.complete || !upper.naturalWidth) return;
+    guard();
     const k = height / HH;
     g.save();
     g.translate(cx, chinY);
@@ -172,6 +245,7 @@ export function createHead(ASSETS) {
         g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(cx2, cy, ox, oy); g.stroke();
       }
     });
+    if (helmet) drawHelmet();
     g.restore();
     g.restore();
   }
@@ -184,7 +258,7 @@ export function createHead(ASSETS) {
     ready: () => upper.complete && upper.naturalWidth > 0 && jaw.complete && jaw.naturalWidth > 0,
     /** Bewegt sich am Kopf gerade sichtbar etwas (Augen, Brauen, Neigung, Mund, Lidschlag)? */
     busy: () => moved > 0.1 || head.blink > 0 || head.browT > 0 || head.target > 0.01 || head.open > 0.01,
-    /** Kopf zeichnen: (cx, chinY) = Kinn, height = Kopfhöhe in den Einheiten des Canvas. */
-    draw(ctx, cx, chinY, height) { g = ctx; drawHead(cx, chinY, height); },
+    /** Kopf zeichnen: (cx, chinY) = Kinn, height = Kopfhöhe in den Einheiten des Canvas, helmet = mit Bauhelm. */
+    draw(ctx, cx, chinY, height, helmet = false) { g = ctx; drawHead(cx, chinY, height, 1, helmet); },
   };
 }

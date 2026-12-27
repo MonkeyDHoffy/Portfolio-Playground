@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createHead, type Head } from '../../game/head';
+import { keepPainted } from '../../lib/repaint';
 
 const ASSETS = '/assets/game/';
 const W = 84, H = 100;   // Zeichenfläche in doppelter Auflösung, im Bild 42 × 50 px
@@ -51,21 +52,26 @@ export function SayHead({ on, text }: { on: boolean; text: string }) {
 
 const PIC = 64;         // Zeichenfläche des kleinen Kopfbilds, im Bild halb so groß
 
-/** Kleines rundes Kopfbild neben dem Namen (Stories am Handy). Steht still: einmal gezeichnet, sobald das Foto geladen ist. */
+/**
+ * Kleines rundes Kopfbild neben dem Namen (Stories am Handy). Steht still: gezeichnet, sobald das Foto geladen ist,
+ * und noch einmal, wenn der Browser die Fläche geleert hat (lib/repaint.ts).
+ */
 export function HeadPic() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const g = ref.current?.getContext('2d');
-    if (!g) return;
+    const c = ref.current, g = c?.getContext('2d');
+    if (!c || !g) return;
     const head = createHead(ASSETS);
     let timer = 0, tries = 0;
     const paint = () => {
+      window.clearTimeout(timer);
       if (!head.ready()) { if (tries++ < 80) timer = window.setTimeout(paint, 120); return; }
       g.clearRect(0, 0, PIC, PIC);
       head.draw(g, PIC / 2, PIC + 3, PIC * 1.12);
     };
     paint();
-    return () => window.clearTimeout(timer);
+    const release = keepPainted(c, paint);
+    return () => { window.clearTimeout(timer); release(); };
   }, []);
   return <canvas ref={ref} className="wsy-head" width={PIC} height={PIC} aria-hidden />;
 }

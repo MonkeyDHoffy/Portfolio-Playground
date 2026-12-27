@@ -4,6 +4,7 @@ import { Board } from './Board';
 import { INK, clamp, fit, hold, keyDir, pick, pill, runLoop, type GameProps, type Phase, type View } from './loop';
 import { PONG, createPong, resizePong, stepPong, type PongState } from './pongCore';
 import { pongLines } from './lines';
+import { keepPainted } from '../../../lib/repaint';
 import { unlock } from '../../../achievements/store';
 
 const typing = (on: boolean) => window.dispatchEvent(new CustomEvent('wackel:typing', { detail: on }));
@@ -78,10 +79,12 @@ export function Pong({ say, active }: GameProps) {
       draw();
     };
     measure();
-    if (!('ResizeObserver' in window)) return;
+    // steht das Spiel (Pause, Ende), zeichnet sonst niemand neu, wenn der Browser die Fläche geleert hat
+    const release = keepPainted(canvas, draw);
+    if (!('ResizeObserver' in window)) return release;
     const ro = new ResizeObserver(measure);
     ro.observe(field);
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); release(); };
   }, [draw]);
 
   // Tafel kommt oder geht: Feld neu zeichnen, damit der Ball dazu passt
