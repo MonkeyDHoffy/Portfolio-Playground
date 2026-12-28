@@ -20,8 +20,8 @@ export const translations = {
     titleEnd:    { de: '.', en: '.' },
     // \u2060 hält „Web-Apps“ in einer Zeile zusammen
     blurb: {
-      de: 'Jannik Hoff, Software Developer & AI Engineer aus Saarlouis. Meine Web-\u2060Apps bringe ich selbst online und halte sie am Laufen. Dazu plane, baue und betreue ich KI-Workflows.',
-      en: 'Jannik Hoff, Software Developer & AI Engineer based in Saarlouis, Germany. I get my web apps online myself and keep them running. I also plan, build and maintain AI workflows.',
+      de: 'Jannik Hoff, Software Developer & AI Engineer aus Saarlouis. Meine Web-\u2060Apps bringe ich selbst online und halte sie am Laufen. Dazu plane, baue und betreue ich KI-\u2060Workflows und Agenten.',
+      en: 'Jannik Hoff, Software Developer & AI Engineer based in Saarlouis, Germany. I get my web apps online myself and keep them running. I also plan, build and maintain AI workflows and agents.',
     },
     workCta:    { de: 'Meine Projekte', en: 'Check my work' },
     contactCta: { de: 'Kontaktier mich', en: 'Contact Me' },
@@ -34,8 +34,8 @@ export const translations = {
   about: {
     title: { de: 'Hey, ich bin Jannik.', en: "Hey, I'm Jannik." },
     p1: {
-      de: 'Programmieren habe ich bei der Developer Akademie gelernt, von Hand und von Grund auf. Danach war ich sechs Monate bei einer Digitalagentur im Bereich AI & Automation und habe dort eigene Projekte verantwortet. Heute baue ich Web-Apps, Automatisierungen und KI-Agenten und arbeite dabei viel mit Coding-Agenten wie Claude Code.',
-      en: 'I learned programming at Developer Akademie, by hand and from the ground up. After that I spent six months in AI & automation at a digital agency, where I was responsible for my own projects. Today I build web apps, automations and AI agents, and I work a lot with coding agents such as Claude Code.',
+      de: 'Programmieren habe ich bei der Developer Akademie gelernt, von Hand und von Grund auf. Mit KI und Automatisierung habe ich in der Zeit auch schon angefangen. Danach war ich sechs Monate bei einer Digitalagentur für KI und Automatisierung zuständig. Heute baue ich Web-Apps, KI-Agenten und Automatisierungen. Die KI schreibt dabei viel Code, aber wie alles zusammenspielt, entscheide ich.',
+      en: 'I learned programming at Developer Akademie, by hand and from the ground up. That is also when I started with AI and automation. After that I spent six months at a digital agency, in charge of AI and automation. Today I build web apps, AI agents and automations. The AI writes a lot of the code, but I decide how it all fits together.',
     },
     location: {
       de: 'Ansässig in Saarlouis. Ich suche eine Festanstellung: remote, hybrid oder vor Ort im Saarland und in Luxemburg.',
@@ -93,8 +93,8 @@ export const translations = {
     titleA: { de: 'Mein', en: 'My' },
     titleB: { de: 'Tech-Stack', en: 'tech stack' },
     intro: {
-      de: 'Das Handwerk habe ich bei der Developer Akademie gelernt, vieles darüber hinaus habe ich mir selbst angeeignet. Verlangt ein Projekt etwas Neues, arbeite ich mich gern ein.',
-      en: 'I learned the craft at Developer Akademie and taught myself a lot beyond that. When a project calls for something new, I am happy to learn it.',
+      de: 'Programmieren habe ich bei der Developer Akademie gelernt und in vielen eigenen Projekten, vom Frontend bis zum Backend. Mit KI und Automatisierung habe ich in der Zeit auch schon angefangen. Neue Tools und Modelle probiere ich laufend aus.',
+      en: 'I learned programming at Developer Akademie and in many projects of my own, from frontend to backend. That is also when I started with AI and automation. I am always trying out new tools and models.',
     },
   },
 
@@ -178,8 +178,8 @@ export const translations = {
     titleB: { de: 'zusammenarbeiten', en: 'work together' },
     // \u2060 hält „Web-Apps“ in einer Zeile zusammen
     blurb: {
-      de: 'Erzähl mir kurz von deinem Projekt, deinem Team oder der Rolle. Ich arbeite mich schnell in neue Themen ein, denke pragmatisch mit und freue mich darauf, mich in einem starken Team weiterzuentwickeln.',
-      en: 'Tell me a bit about your project, team, or role. I ramp up quickly in new areas, think pragmatically, and look forward to growing within a strong team.',
+      de: 'Erzähl mir kurz, worum es geht: dein Projekt, dein Team oder die Stelle. Ich schaue mir erst an, wie ihr arbeitet und wo es hakt. Dann baue ich etwas, das dazu passt.',
+      en: 'Tell me what it is about: your project, your team or the role. First I look at how you work and where things get stuck. Then I build something that fits.',
     },
     sayHello: { de: 'Sag Hallo →', en: 'Say Hello →' },
     form: {

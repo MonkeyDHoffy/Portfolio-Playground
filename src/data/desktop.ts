@@ -269,7 +269,7 @@ const skillFiles: Entry[] = [
   {
     id: 'extras', type: 'file', icon: 'text', doc: { kind: 'skills', group: 'extras' },
     name: { de: 'sonst-noch.txt', en: 'more.txt' },
-    say: { de: 'Was sonst noch dazugehört. Django lerne ich gerade.', en: 'What else belongs to it. I am learning Django at the moment.' },
+    say: { de: 'Was sonst noch dazugehört.', en: 'What else belongs to it.' },
   },
 ];
 
@@ -321,7 +321,7 @@ export const pathSteps: PathStep[] = [
     },
     points: [
       { de: 'Frontend-Track abgeschlossen: HTML, CSS, JavaScript, TypeScript, Angular', en: 'Frontend track completed: HTML, CSS, JavaScript, TypeScript, Angular' },
-      { de: 'Backend-Track mit Python läuft berufsbegleitend', en: 'Backend track with Python is running alongside work' },
+      { de: 'Mit KI und Automatisierung in der Zeit auch schon angefangen', en: 'Already started with AI and automation during that time' },
     ],
   },
   {
@@ -342,10 +342,10 @@ export const pathSteps: PathStep[] = [
   {
     tone: 't',
     tag: { de: 'Heute', en: 'Today' },
-    title: { de: 'Web-Apps, Automatisierungen, KI-Agenten', en: 'Web apps, automations, AI agents' },
+    title: { de: 'Software, KI-Agenten, Automatisierungen', en: 'Software, AI agents, automations' },
     text: {
-      de: 'Viel davon mit Coding-Agenten wie Claude Code. Privat entwickle ich laufend Websites, Web-Apps und Videospiele.',
-      en: 'A lot of it with coding agents such as Claude Code. In my own time I keep building websites, web apps and video games.',
+      de: 'Die KI schreibt viel Code, aber wie alles zusammenspielt, entscheide ich. Privat baue ich eigentlich immer irgendwas: Websites, Web-Apps, Videospiele.',
+      en: 'The AI writes a lot of the code, but I decide how it all fits together. In my own time I am pretty much always building something: websites, web apps, video games.',
     },
   },
 ];
