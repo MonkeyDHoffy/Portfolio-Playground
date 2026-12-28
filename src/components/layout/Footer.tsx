@@ -4,7 +4,7 @@ const LINE = 'rgba(255,255,255,0.12)';
 
 export function Footer() {
   const { t, lang } = useLang();
-  const roleText = lang === 'de' ? 'Software Developer · KI & Automatisierung' : 'Software Developer · AI & Automation';
+  const roleText = 'Software Developer & AI Engineer';
 
   return (
     <footer
