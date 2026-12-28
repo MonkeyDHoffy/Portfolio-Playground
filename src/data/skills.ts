@@ -64,5 +64,4 @@ export const skillGroups: { key: string; label: Str; color: string; skills: Skil
 export const skillExtras: { label: Str; items: string }[] = [
   { label: { de: 'Mobile & Spiele', en: 'Mobile & Games' }, items: 'React Native / Expo, Godot 4' },
   { label: { de: 'Tools & Methoden', en: 'Tools & Methods' }, items: 'Scrum, Jira, Confluence, Figma, Microsoft 365' },
-  { label: { de: 'Lerne gerade', en: 'Currently learning' }, items: 'Django' },
 ];

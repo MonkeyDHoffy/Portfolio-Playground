@@ -69,8 +69,8 @@ export const projects: Project[] = [
     origin: 'own',
     tag: { de: 'Prüft und überwacht Websites: Links, SEO, Barrierefreiheit, Datenschutz', en: 'Checks and monitors websites: links, SEO, accessibility, privacy' },
     description: {
-      de: 'Eine Plattform, die Websites automatisch prüft und überwacht, immer nach denselben festen Regeln: Erreichbarkeit, Links, SEO, Barrierefreiheit, Cookie-Banner und Tracking. 23 Prüfmodule, über 11.000 automatisierte Tests und eine REST-API mit 20 Endpunkten. Ich baue sie gerade als eigenes Projekt neu auf.',
-      en: 'A platform that checks and monitors websites automatically, always by the same fixed rules: availability, links, SEO, accessibility, cookie banners and tracking. 23 check modules, more than 11,000 automated tests and a REST API with 20 endpoints. I am currently rebuilding it as my own project.',
+      de: 'Eine Plattform, die Websites automatisch prüft und überwacht, immer nach denselben festen Regeln: Erreichbarkeit, Links, SEO, Barrierefreiheit, Cookie-Banner und Tracking. 23 Prüfmodule, über 11.000 automatisierte Tests und eine REST-API mit 20 Endpunkten. Ich baue sie gerade als eigenes Projekt neu auf, mit KI-Agenten in Claude Code.',
+      en: 'A platform that checks and monitors websites automatically, always by the same fixed rules: availability, links, SEO, accessibility, cookie banners and tracking. 23 check modules, more than 11,000 automated tests and a REST API with 20 endpoints. I am currently rebuilding it as my own project, with AI agents in Claude Code.',
     },
     stack: ['TypeScript', 'React', 'Node.js', 'Playwright', 'Vitest', 'Docker'],
     icon: 'checks',
@@ -86,8 +86,8 @@ export const projects: Project[] = [
     origin: 'job',
     tag: { de: 'AI & Automation im Betrieb', en: 'AI & automation in daily operations' },
     description: {
-      de: 'Sechs Monate lang habe ich beruflich KI-Workflows und Agenten geplant, gebaut und betreut. Ein Beispiel: Aus einem Meeting-Transkript wird ein fertiges Protokoll in der Firmenvorlage. Ein anderer Workflow sammelt Nachrichten und verteilt sie ans Team. Die Einzelheiten bleiben intern.',
-      en: 'For six months I planned, built and maintained AI workflows and agents on the job. One example: a meeting transcript becomes finished minutes in the company template. Another workflow collects news and distributes it to the team. The details stay internal.',
+      de: 'Sechs Monate lang habe ich beruflich KI-Workflows und Agenten geplant, gebaut und betreut. Die Agenten arbeiten über Schnittstellen mit den vorhandenen Systemen. Ein Beispiel: Aus einem Meeting-Transkript wird ein fertiges Protokoll in der Firmenvorlage. Ein anderer Workflow sammelt Nachrichten, fasst sie per KI zusammen und verteilt sie ans Team. Die Einzelheiten bleiben intern.',
+      en: 'For six months I planned, built and maintained AI workflows and agents on the job. The agents work with the existing systems through APIs. One example: a meeting transcript becomes finished minutes in the company template. Another workflow collects news, summarises it with AI and distributes it to the team. The details stay internal.',
     },
     stack: ['Langdock', 'n8n', 'Power Automate', 'REST-APIs', 'Webhooks'],
     icon: 'workflows',

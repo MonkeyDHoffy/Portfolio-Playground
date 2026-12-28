@@ -31,8 +31,8 @@ export const DECK: Slide[] = [
     kicker: { de: 'Was mich antreibt', en: 'What drives me' },
     title: { de: 'Aus Ideen mache ich Software, die läuft.', en: 'I turn ideas into software that works.' },
     text: {
-      de: 'Frontend, Backend, Automatisierung: Ich baue Projekte von Grund auf und verbessere sie immer weiter.',
-      en: 'Frontend, backend, automation: I build projects from scratch and keep improving them.',
+      de: 'Erst schaue ich mir den Ablauf an, dann kommt die Technik: Frontend, Backend oder KI-Agent.',
+      en: 'First I look at the process, then comes the tech: frontend, backend or AI agent.',
     },
     say: { de: 'Aus einer Idee etwas zu bauen, das wirklich läuft: Das treibt mich an.', en: 'Turning an idea into something that really works is what drives me.' },
   },
@@ -49,21 +49,21 @@ export const DECK: Slide[] = [
   {
     id: 'learn',
     kicker: { de: 'Was mir Spaß macht', en: 'What I enjoy' },
-    title: { de: 'Neue Tools probiere ich einfach aus.', en: 'I love exploring new tools.' },
+    title: { de: 'Neue Tools und Modelle ausprobieren.', en: 'Trying out new tools and models.' },
     text: {
-      de: 'Dazulernen gehört für mich fest dazu. Damit beschäftige ich mich auch privat leidenschaftlich gern.',
-      en: 'Learning is part of how I work. I keep at it in my own time too, simply because I enjoy it.',
+      de: 'Bei KI auf dem Laufenden zu bleiben und damit an meinen Projekten zu bauen, ist quasi mein Hobby.',
+      en: 'Keeping up with AI and using it in my own projects is pretty much my hobby.',
     },
-    say: { de: 'Neues zu lernen macht mir einfach Spaß, auch privat.', en: 'Learning new things is simply fun for me, in my own time too.' },
+    say: { de: 'Kaum was macht mir gerade so viel Spaß wie neue Modelle und Tools.', en: 'Hardly anything is as much fun to me right now as new models and tools.' },
   },
   {
     id: 'build',
     kicker: { de: 'Was ich daraus mache', en: 'What comes of it' },
     title: { de: 'An eigenen Projekten baue ich laufend weiter.', en: 'I keep building my own projects.' },
-    text: { de: 'Mein Portfolio wächst mit jedem davon.', en: 'My portfolio grows with each of them.' },
+    text: { de: 'Alleine und im Team, von der Oberfläche bis zum eigenen Server.', en: 'On my own and in a team, from the interface to my own server.' },
     say: {
-      de: 'Gelernt habe ich bei der Developer Akademie. Danach war ich in einer Digitalagentur für Automatisierungen verantwortlich.',
-      en: 'I learned at Developer Akademie. After that I was responsible for automations at a digital agency.',
+      de: 'Gelernt habe ich bei der Developer Akademie. Danach war ich in einer Digitalagentur für KI und Automatisierung zuständig.',
+      en: 'I learned at Developer Akademie. After that I was in charge of AI and automation at a digital agency.',
     },
   },
 ];
@@ -106,12 +106,12 @@ export const STATIONS: Station[] = [
   {
     id: 'agency',
     title: { de: 'Digitalagentur', en: 'Digital agency' },
-    text: { de: 'Für Automatisierungen verantwortlich', en: 'Responsible for automations' },
+    text: { de: 'Zuständig für KI und Automatisierung', en: 'In charge of AI and automation' },
   },
   {
     id: 'now',
     title: { de: 'Heute', en: 'Today' },
-    text: { de: 'Software und KI-Automatisierungen', en: 'Software and AI automations' },
+    text: { de: 'Software, KI-Agenten, Automatisierungen', en: 'Software, AI agents, automations' },
   },
 ];
 
