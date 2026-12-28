@@ -43,7 +43,7 @@ function intro(i: number, lang: Lang): Step[] {
     case 0:
       return [
         { s: 'cmd', text: 'whoami' },
-        { s: 'card', card: { tag: 'Saarlouis', title: 'Jannik Hoff', sub: de ? 'Software Developer · KI & Automatisierung' : 'Software Developer · AI & Automation', tone: 'w' } },
+        { s: 'card', card: { tag: 'Saarlouis', title: 'Jannik Hoff', sub: 'Software Developer & AI Engineer', tone: 'w' } },
         { s: 'cmd', text: de ? 'jannik werdegang' : 'jannik path' },
       ];
     case 1:
@@ -158,7 +158,7 @@ function command(raw: string, lang: Lang): { steps: Step[]; open?: Target; clear
     ] }] };
   }
   if (name === 'whoami') {
-    return { steps: [echo, { s: 'card', card: { tag: 'Saarlouis', title: 'Jannik Hoff', sub: de ? 'Software Developer · KI & Automatisierung' : 'Software Developer · AI & Automation', tone: 'w' } }] };
+    return { steps: [echo, { s: 'card', card: { tag: 'Saarlouis', title: 'Jannik Hoff', sub: 'Software Developer & AI Engineer', tone: 'w' } }] };
   }
   const list = name === 'erfolge' || name === 'achievements' || name === 'awards';
   if (list && rest[0] === 'reset') {

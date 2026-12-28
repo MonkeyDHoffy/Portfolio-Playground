@@ -23,8 +23,8 @@ export const DECK: Slide[] = [
   {
     id: 'hello',
     title: { de: 'Hey, ich bin Jannik.', en: "Hey, I'm Jannik." },
-    text: { de: 'Software Developer · KI & Automatisierung', en: 'Software Developer · AI & Automation' },
-    say: { de: 'Hey, ich bin Jannik. Ich baue Web-Apps und KI-Automatisierungen.', en: "Hey, I'm Jannik. I build web apps and AI automations." },
+    text: { de: 'Software Developer & AI Engineer', en: 'Software Developer & AI Engineer' },
+    say: { de: 'Hey, ich bin Jannik. Ich entwickle Software und KI-Automatisierungen.', en: "Hey, I'm Jannik. I build software and AI automations." },
   },
   {
     id: 'drive',
@@ -111,7 +111,7 @@ export const STATIONS: Station[] = [
   {
     id: 'now',
     title: { de: 'Heute', en: 'Today' },
-    text: { de: 'Web-Apps und KI-Automatisierungen', en: 'Web apps and AI automations' },
+    text: { de: 'Software und KI-Automatisierungen', en: 'Software and AI automations' },
   },
 ];
 
